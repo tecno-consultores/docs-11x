@@ -1,0 +1,68 @@
+# SPDX-License-Identifier: MIT
+# QA-11X Ephemeral Governance & Local Cache Hygiene
+.agents/ACTIVE_TASK.md
+.agents/.qa-evidence.json
+.agents/.qa-11x-version
+.agents/.cache/
+.agents/backups/
+.agents/proposals/
+.agents/artifacts/
+.agents/tmp/
+.agents/mcp_config.json
+graphify-out/
+*.11x-backup
+*.11x-incoming
+.agents/**/*.bak
+
+# Built static portal & Zensical caches (never commit build outputs)
+/site/
+.cache/
+
+# Cloudflare credentials & secrets (0600 local only; never commit)
+.env
+.env.*
+.env.cloudflare
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Python caches & coverage
+__pycache__/
+*.py[cod]
+*$py.class
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+*.egg-info/
+.venv/
+venv/
+.uv/
+
+# Node deployer local caches (keep website/deployer/pnpm-lock.yaml tracked)
+website/deployer/node_modules/
+website/deployer/.wrangler/
+
+# QA-11X reports & temporary artifacts
+.trivycache/
+/trivy-results*.json
+/trivy-results*.sarif
+/sbom*.cdx.json
+/cbom*.cdx.json
+/reports/
+/junit.xml
+release-readiness.*
+qa-11x-last-failure.json
+
+# OS / Editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/

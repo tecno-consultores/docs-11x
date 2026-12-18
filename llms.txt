@@ -1,0 +1,27 @@
+# docs-11x (v1.0.0) — Unified 11X Technical Documentation Portal (MIT)
+
+> Canonical bilingual (EN `/` + ES `/es/`) technical manual for the Tecno Consultores 11X family (`QA-11X` + `Ops-11X` + `QA↔Ops Integration` + `MCP & AI Agents`).
+> Published portal: `https://docs-11x.tecnoconsultores.net/`
+> Public AI index: `https://docs-11x.tecnoconsultores.net/llms.txt` (`<= 4,096 B`) and `https://docs-11x.tecnoconsultores.net/llms-full.txt`
+> Human docs: `README.md` / `README.es.md` · Agent governance: `AGENTS.md` · Spec: `docs/specs/features/docs-11x-portal.spec.md`
+
+## Architecture & Sovereignty Invariants
+1. **Pure Thin-Repo (`tier: enterprise`):** Zero vendored `.agents/scripts/`; invokes pinned `@sinfallas/mcp-qa-11x@3.23.1` via `scripts/run-qa11x-cli.sh` inside serialized non-root ephemeral Docker (`QA_MAX_CONCURRENT_CONTAINERS=1`, `--network none`).
+2. **Centralized Bilingual Truth:** 1:1 EN (`website/docs/`, `zensical.toml`) and ES (`website/docs-es/`, `zensical.es.toml`) parity, `font = false`, `anchor_linenums = false`, DevSecOps 11X WCAG 2.1/2.2 AA dark-first palette (`#22d3ee`/`#0891b2` + `#46b074`) in byte-identical `stylesheets/extra.css`, per-page language switcher, and `hreflang="x-default"`.
+3. **Zero Spec/Secret Leakage:** `docs/specs/` stays strictly outside `docs_dir`; `scripts/validate-docs.py` and `make docs-check` fail closed on `*spec*` leaks, broken internal links, missing Phase 2 redirect slugs, or `SEC-06` secrets.
+4. **Local Deploy Sovereignty (`QA-GIT-GATE-01`):** `.github/workflows/ci.yml` is strictly verification-only (`permissions: contents: read`, SHA-40 pinned actions). Cloudflare Pages deployment executes locally via `./scripts/deploy-cloudflare.sh` in a `read_only: true` Wrangler container (`0600` `.env.cloudflare`, `:ro` `site/` mount). Never auto-`git push` or auto-deploy.
+
+## CLI & Verification Commands (Rule Zero Docker)
+- `python3 scripts/generate-llms-txt.py --config zensical.toml [--check] [--json]`
+- `python3 scripts/validate-docs.py [--en-config zensical.toml] [--es-config zensical.es.toml] [--json]`
+- `./scripts/deploy-cloudflare.sh --dry-run|--preview|--production [--build] [--build-image] [--env-file .env.cloudflare] [--json]`
+- `./scripts/run-qa11x-cli.sh <certify|audit|doctor> [args...]`
+- `./scripts/run-docs-lab.sh [--json]` (offline trimodal Virgin/Nominal/Degraded lab)
+- `make docs-llms | docs-build | docs-serve | docs-serve-es | docs-check | docs-clean`
+- `make qa-lint | qa-unit | qa-lab | qa-ci | validate-calm | certify | clean`
+
+## Exit Codes (`QA-CLI-DUAL-UX-01`)
+- `0`: PASS (`DOCS-*-000`)
+- `1`: Validation, drift, or lab assertion FAIL (`DOCS-VAL-*`, `DOCS-LLMS-*`, `DOCS-LAB-*`)
+- `2`: CLI usage, insecure `.env.cloudflare` permissions (`!= 0600`), or missing `site/` artifact (`DOCS-CLI-001`, `DOCS-DEPLOY-002`)
+- `20`: Offline `@sinfallas/mcp-qa-11x` CLI or Docker unavailable (`DOCS-QA11X-NA-001`)

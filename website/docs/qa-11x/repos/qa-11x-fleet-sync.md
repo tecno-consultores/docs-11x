@@ -1,0 +1,45 @@
+# `qa-11x-fleet-sync` — Multi-Arch OCI Fleet & Fail-Closed Rotator
+
+- **Repository:** [`tecno-consultores/qa-11x-fleet-sync`](https://github.com/tecno-consultores/qa-11x-fleet-sync)
+- **Version:** `v1.1.0` · **Stack:** Pure Python stdlib (`dependencies = []`) + Bash wrapper (`scripts/fleet-sync.sh`) · Manual Launchpad `.deb` (`1.1.0-1`) · MIT License
+
+---
+
+## Purpose & Fleet Inventory
+
+`qa-11x-fleet-sync` verifies live multi-architecture OCI digests, executes serialized runtime contract probes & Trivy gates (`max_high: 0`, `max_critical: 0`), rotates `@sha256:` pins atomically across repositories, and exports cryptographically sealed `dist/fleet.lock.json` (`schema_version: "1.0"`).
+
+`fleet-manifest.json` tracks **45 OCI images** across 3 groups: `21` `qa-11x`, `16` `third-party`, and `8` `ops-11x`.
+
+## CLI Commands & Exit Codes
+
+```bash
+# Check live registry digests against fleet-manifest.json (Anti-SSRF hardened)
+./scripts/fleet-sync.sh check --group qa-11x --json
+
+# Run serialized host runtime probes + Trivy certification (QA_MAX_CONCURRENT_CONTAINERS=1)
+./scripts/fleet-sync.sh verify-contracts --group qa-11x --all
+
+# Dry-run or apply fail-closed @sha256: rotation (requires fresh <=24h certified cache)
+./scripts/fleet-sync.sh rotate --dry-run --repo ../qa-testing-blueprints --json
+./scripts/fleet-sync.sh rotate --apply --repo ../qa-testing-blueprints
+
+# Export deterministic fleet.lock.json (+ .sha256, optional .hmac & offline .cosign.bundle)
+./scripts/fleet-sync.sh export-lock --output dist/fleet.lock.json --cosign-key /path/outside/repo.key --json
+
+# Verify lockfile integrity and detached Cosign v3 sidecar offline (--network none)
+./scripts/fleet-sync.sh verify-lock --lockfile dist/fleet.lock.json --cosign-pub /path/to/pub.pem --require-cosign --json
+```
+
+| Exit Code | Meaning |
+| :---: | :--- |
+| `0` | PASS / OK |
+| `1` | CLI error, uncertified cache, tamper failure, or rotation blocked |
+| `10` | `DRIFT_STALE` detected by `check` |
+| `20` | `BROKEN_404`, `ARCH_MISMATCH`, or transport error in `check` |
+
+## Security & Fail-Closed Guardrails
+
+- **Anti-SSRF (`SEC-SSRF-01`):** HTTPS-only, blocks credentials in URL, localhost, metadata IPs, RFC1918, CGNAT `100.64.0.0/10`, and IPv6-mapped IPv4; pins TCP connections to validated IP with TLS SNI, caps redirects (`<= 5`), strips cross-origin `Authorization`, and caps responses (`<= 8 MiB`).
+- **Fail-Closed Rotation (`R2`):** Certification cache (`0700` dir / `0600` file, 24h TTL) binds `manifest_sha256` and optional `FLEET_SIGNING_KEY` HMAC. `rotate --apply` skips historical paths (`CHANGELOG*.md`, `manifest.json`, `graphify-out/**`) and re-anchors `manifest_sha256` atomically.
+- **Offline Cosign (`I1`):** Rejects private keys inside Git worktrees or symlinks (`QA-COSIGN-KEY-IN-REPO`) and writes detached `.cosign.bundle` sidecars without mutating `fleet.lock.json`.

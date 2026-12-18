@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: MIT
+# Copyright (C) 2026 Tecno Consultores
+# Pure Thin-Repo Rule Zero Lefthook configuration for docs-11x (QA_MAX_CONCURRENT_CONTAINERS=1).
+
+pre-commit:
+  parallel: false
+  commands:
+    repo-bash-lint:
+      glob: "{scripts/*.sh}"
+      run: bash -c 'files=(); for f in "$@"; do [ -f "$f" ] || continue; case "$f" in scripts/verificar-secretos.sh|scripts/auditar-infra.sh|scripts/limpieza.sh|scripts/actualizar-grafos-graphify.sh) continue ;; esac; files+=("$f"); done; [ "${#files[@]}" -eq 0 ] && exit 0; docker run --rm --restart=no --network none --cap-drop=ALL --security-opt=no-new-privileges:true -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$(pwd):/repo:ro" -w /repo "${QA_BASH_IMAGE:-sinfallas/base-bash-qa@sha256:9aa9aff39303b33268917378585f1706cfec079a02aaabc6bf29c8df2cd5059d}" bash -c '\''shellcheck -x "$@" && shfmt -i 2 -ci -d "$@"'\'' _ "${files[@]}"' _ {staged_files}
+
+    repo-python-lint:
+      glob: "{scripts/*.py,tests/**/*.py}"
+      run: bash -c 'files=(); for f in "$@"; do [ -f "$f" ] || continue; files+=("$f"); done; [ "${#files[@]}" -eq 0 ] && exit 0; docker run --rm --restart=no --network none --cap-drop=ALL --security-opt=no-new-privileges:true -u "$(id -u):$(id -g)" -e HOME=/tmp -e RUFF_CACHE_DIR=/tmp/ruff-cache -e PYTHONDONTWRITEBYTECODE=1 -e PYTHONPATH=/app -v "$(pwd):/app:ro" -w /app sinfallas/base-python-uv:3.15@sha256:b7b2fe03853e3e26229d3f61bb0a92ccfae3251b450eb402cd5f9c57e0e530f7 bash -c '\''ruff check "$@" && ruff format --check "$@"'\'' _ "${files[@]}"' _ {staged_files}
+
+    docs-parity-and-llms:
+      glob: "{zensical*.toml,website/docs/**,website/docs-es/**}"
+      run: docker run --rm --restart=no --network none --cap-drop=ALL --security-opt=no-new-privileges:true -u "$(id -u):$(id -g)" -e HOME=/tmp -e PYTHONDONTWRITEBYTECODE=1 -v "$(pwd):/app:ro" -w /app sinfallas/base-python-uv:3.15@sha256:b7b2fe03853e3e26229d3f61bb0a92ccfae3251b450eb402cd5f9c57e0e530f7 bash -euo pipefail -c 'python3 scripts/validate-docs.py --en-config zensical.toml --es-config zensical.es.toml && python3 scripts/generate-llms-txt.py --config zensical.toml --check'
+
+    secret-scan:
+      glob: "**/*"
+      run: ./scripts/verificar-secretos.sh {staged_files}
+
+commit-msg:
+  commands:
+    conventional-commits:
+      run: |-
+        bash -c 'first_line=$(head -n 1 "$1"); [ "${#first_line}" -le 100 ] && { printf "%s\n" "$first_line" | grep -Eq "^(Merge |Revert \")" || printf "%s\n" "$first_line" | grep -Eq "^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert|security)(\([a-z0-9._/-]+\))?!?: .{1,100}$"; } || { echo "❌ [Conventional Commits] Formato requerido (<= 100 chars): ^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert|security)(\([a-z0-9._/-]+\))?!?: .{1,100}$" >&2; exit 1; }' _ {1}
+
+pre-push:
+  parallel: false
+  commands:
+    trivy-iac-scan:
+      run: ./scripts/auditar-infra.sh
+
+    workflows-lint:
+      glob: "{.github/workflows/*.yml,.github/workflows/*.yaml}"
+      run: ./scripts/run-qa11x-cli.sh audit --mode security --project-path /app --fail-on high
+
+    calm-architecture-gate:
+      run: ./scripts/run-qa11x-cli.sh audit --mode calm --project-path /app --architecture-path architecture/docs-11x.calm.json --profile generic
+
+    certify-11x-gate:
+      run: ./scripts/run-qa11x-cli.sh certify --project-path /app --offline

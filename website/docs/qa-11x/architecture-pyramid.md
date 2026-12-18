@@ -1,0 +1,57 @@
+# 13-Layer Architecture & Quality Pyramid
+
+QA-11X replaces ad-hoc test suites with a **13-layer verification pyramid** plus **4 transversal meta-gates**, engineered to prevent silent regressions, false-green mocks, and spec drift across all 15 stacks.
+
+---
+
+## The 13-Layer Quality Pyramid
+
+| Layer | Name | Primary Tools / Controls | Blocking Bar |
+| :---: | :--- | :--- | :--- |
+| **L01** | Static Analysis, Secrets & SBOM | `ruff`, `eslint`, `shellcheck`, `clippy`, `golangci-lint`, CycloneDX SBOM, Trivy | `0` lint errors, `0` secrets, `0` Trivy HIGH/CRITICAL |
+| **L02** | Strict Types & Complexity | `mypy --strict`, `tsc --noEmit`, `PHPStan max`, `Radon`, `SonarJS`, `cyclop` | `0` type errors, `CC <= 5`, `MI >= A`, `max-params <= 4` |
+| **L03** | Hermetic Unit Tests | `pytest`, `vitest`, `pest`, `xUnit`, `JUnit`, `go test -race`, `bats + kcov` | `>= 95.0%` line, branch, and diff coverage (`QA-COV-01`) |
+| **L04** | Live DB & ORM Parity | Disposable `postgres:17-alpine`, Alembic/EF/Flyway/SQLx, Squawk PG17 | Live `FORCE RLS`, WORM `seq_num`, zero unsafe locks |
+| **L05** | Contracts & API Fuzzing | Pact V4, Schemathesis OpenAPI fuzzing, bidirectional route parity | `0` schema mismatches, `0` orphan endpoints |
+| **L06** | Black-Box API BDD | Karate Labs API (`sinfallas/karatelabs:2.1.4`) or proportional JVM-free runners | Dynamic UUID `Idempotency-Key` (`QA-KARATE-IDEMP`) |
+| **L07** | Black-Box UI / HTTP / SSG | Karate Labs UI, OWASP OSHP & Dual Refresh (`?refresh=true`) checks | `0` broken HTTP/cache/header contracts |
+| **L08** | Mutation Testing | `mutmut`, `Stryker`, `Infection`, `Stryker.NET`, `PITest`, `gremlins`, `cargo-mutants` | **`MSI >= 80%`** (incremental AST-scoped via M46) |
+| **L09** | Real-Browser E2E & A11y | Playwright Screenplay (`v1.65.2-noble`), `@axe-core/playwright`, Lighthouse CI | `0` WCAG 2.1/2.2 AA violations, Perf `>= 90`, `CLS = 0` |
+| **L10** | Load & Concurrency | `grafana/k6:2.4.0`, Locust, Artillery | p95/p99 latency & concurrency lock thresholds |
+| **L11** | Dynamic DAST | `zaproxy/zap-stable:2.15.0`, OSHP headers, Fail-Secure init | `0` high/critical dynamic findings |
+| **L12** | Chaos & Pre-Chaos RED | `gaiaadm/pumba:0.10.1` (isolated compose) + Prometheus `/metrics` (`trace_id`) | Recovery under fault injection with RED telemetry |
+| **L13** | Trimodal & 3-Phase Clock | Virgin / Nominal / Degraded fixtures + Pending / Active / Expired clock phases | `0` state-blindness defects + 11 UAT Anti-Silo rules |
+
+### 4 Transversal Meta-Gates
+1. **Graphify AST + FINOS CALM + 12-Check Certification Gate:** Pre-edit impact analysis, topological boundaries (`.agents/boundaries.json`), FINOS CALM `7` mandatory controls, and signed `pr_verdict_attestation.json`.
+2. **Dual-Mode AI Evals & `promptGuard`:** Mode 1 `$0` offline CI contracts + Mode 2 live DeepEval (`Hallucination <= 0.05`, `Faithfulness >= 0.90`) & Promptfoo OWASP LLM Top 10.
+3. **5-Stage Vibe-Rescue:** Prototype-to-enterprise hardening (`VIBE-SEC-001`..`VIBE-QA-005`) without breaking existing UX.
+4. **Enterprise TMS & Release Gate:** Zero-infra Jira/Zephyr/Xray/GitHub traceability sync and `GO`/`NO_GO` release evaluation (`exit 30` on `NO_GO`).
+
+---
+
+## Spec-Driven Development (SDD / EARS)
+
+For `FULL_11X` changes, the [`qa-11x-spec-driven`](../mcp/skills/qa-11x-spec-driven.md) lifecycle eliminates silent requirement drift:
+
+1. **Author (`FORWARD`):** Draft a feature spec under `<specsDir>/<slug>.spec.md` with immutable `REQ-NNN` IDs in **EARS syntax** (`Ubiquitous`, `Event-driven`, `State-driven`, `Optional`, and mandatory `Unwanted: IF ... THEN`), measurable numeric thresholds, and explicit `Out of Scope` (Anti-YAGNI).
+2. **Human Approval (`DRAFT -> APPROVED`):** Obtain explicit operator approval before writing production code, and anchor `spec_path` in `session_flight_recorder`.
+3. **Mechanical Verification (`verify_spec_conformance.py`):** Every `MUST` row in the Conformance Matrix requires `Status: PASS`, a real workspace `file:L<line>` implementation pointer, and a real test file pointer literally containing the `REQ-NNN` token.
+4. **JIT Backfill (`BACKFILL_AS_BUILT`):** Legacy modules are documented Just-In-Time strictly as `Status: DRAFT` (never auto-approved) until human review.
+
+---
+
+## 11 UAT Anti-Blindness Invariants
+
+To stop tests from passing locally while failing in production:
+1. **Unmocked Cross-Module Propagation:** Mutate Module A and query Consumer Module B against a live DB without mocks.
+2. **3-Phase Temporal Lifecycle:** Assert Pending (`t < starts_at`), Active (`starts_at <= t <= ends_at`), and Expired/Reverted (`t > ends_at` + audit).
+3. **Audit Args, `JSONB`/`Decimal` & Human Identities:** Assert `write_audit_log` arguments; serialize `Decimal` safely without `default=str`; ban raw UUID v4 in human display fields (`UI-11X-02`).
+4. **Dual Auto + Manual Refresh:** Pair `setInterval` (`clearInterval`) / WebSocket with explicit manual refresh (`?refresh=true`).
+5. **Heavy-Transfer Timeouts & Batch Status:** Require `timeout >= 180s` + 0-byte purge; assert per-item `results[].status` on `200 OK` batches.
+6. **Zero Hardcoded Pass:** Unverified checks must emit `SKIPPED` / `detected: false`.
+7. **Post-Import `Settings` Sync (`QA-SMOKE-01`) & Prod Secrets (`SEC-15`):** Mutate env + settings object cleanly in `finally` with ephemeral `>= 32B` keys.
+8. **Pre-Auth Challenge Continuity (`SEC-16`):** Certify `login -> mfa/enroll|verify` in one unmocked KeyDB test (`>= 128-bit` `challenge_id`, atomic `GETDEL`/Lua, `TTL <= 300s`).
+9. **Unmocked Orchestrator Boot & Healthcheck (`QA-HEALTH-01`):** Boot real entrypoints under prod settings without mocking `OPTIONAL_WORKERS`.
+10. **CLI + MCP `TTY` Anti-Hang (`QA-CLI-TTY-01`):** Bare dual CLI/MCP runs on interactive TTY without `--stdio` print help and exit `0` within `<= 5s`.
+11. **SDK Transport & Lockfile Smoke (`QA-CONTRACT-SDK-01`, `QA-DOCKER-LOCK-01`):** Drive MCP/ACP over real `InMemoryTransport` and install container deps strictly from frozen lockfiles + post-build smoke tests.

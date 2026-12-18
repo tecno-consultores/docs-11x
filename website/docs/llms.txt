@@ -1,0 +1,50 @@
+# docs-11x
+
+> Unified bilingual technical documentation for the Tecno Consultores 11X Family: QA-11X, Ops-11X, frozen QA-Ops contracts, and MCP AI Agents.
+
+Canonical English links for AI coding agents and documentation tools:
+
+## Overview
+
+- [Home](https://docs-11x.tecnoconsultores.net/)
+
+## QA-11X
+
+- [Overview](https://docs-11x.tecnoconsultores.net/qa-11x/)
+- [Quick Start](https://docs-11x.tecnoconsultores.net/qa-11x/quickstart/)
+- [13-Layer Architecture & Pyramid](https://docs-11x.tecnoconsultores.net/qa-11x/architecture-pyramid/)
+- [Polyglot Blueprints (15 Stacks)](https://docs-11x.tecnoconsultores.net/qa-11x/blueprints/)
+- [Security, STIG & AI Governance](https://docs-11x.tecnoconsultores.net/qa-11x/security/)
+- [Wave 4–5 Features](https://docs-11x.tecnoconsultores.net/qa-11x/wave4-5-features/)
+- **Repositories (10)** (`https://docs-11x.tecnoconsultores.net/qa-11x/repos/<slug>/`): `qa-11x-ecosystem`, `qa-11x`, `qa-11x-lab`, `qa-11x-website`, `qa-11x-fleet-sync`, `qa-11x-ci-adapters`, `qa-11x-compliance-bundle`, `qa-11x-hub`, `qa-11x-ui`, `qa-11x-bench`
+
+## Ops-11X
+
+- [Overview & 5 Laws](https://docs-11x.tecnoconsultores.net/ops-11x/)
+- [Quick Start & CLI](https://docs-11x.tecnoconsultores.net/ops-11x/quickstart/)
+- [Sovereign Blueprints](https://docs-11x.tecnoconsultores.net/ops-11x/blueprints/)
+- [Kubernetes & AI Gateway](https://docs-11x.tecnoconsultores.net/ops-11x/kubernetes-and-ai-gateway/)
+- [Security, DR & Drift](https://docs-11x.tecnoconsultores.net/ops-11x/security-and-dr/)
+- [Engine, Rules & Schemas](https://docs-11x.tecnoconsultores.net/ops-11x/engine-and-rules/)
+- [Launchpad .deb Packaging](https://docs-11x.tecnoconsultores.net/ops-11x/packaging-launchpad/)
+
+## QA↔Ops Integration
+
+- [Decoupled Architecture](https://docs-11x.tecnoconsultores.net/integration/)
+- [Frozen Contracts](https://docs-11x.tecnoconsultores.net/integration/contracts/)
+- [End-to-End Flow](https://docs-11x.tecnoconsultores.net/integration/end-to-end-flow/)
+- [Local Sovereignty](https://docs-11x.tecnoconsultores.net/integration/local-sovereignty/)
+
+## MCP & AI Agents
+
+- [Catalog & Token Economy](https://docs-11x.tecnoconsultores.net/mcp/)
+- [QA-11X MCP Tools (20)](https://docs-11x.tecnoconsultores.net/mcp/qa-11x-tools/)
+- [Ops-11X MCP Tools (8)](https://docs-11x.tecnoconsultores.net/mcp/ops-11x-tools/)
+- [AI Agent Playbook](https://docs-11x.tecnoconsultores.net/mcp/agent-playbook/)
+- [Skills Index (13 + Ops)](https://docs-11x.tecnoconsultores.net/mcp/skills/)
+- **QA-11X Skills (13)** (`https://docs-11x.tecnoconsultores.net/mcp/skills/<slug>/`): `qa-11x-architect`, `qa-11x-docker-certifier`, `docker-trivy-keydb-hardening`, `graphify-ast-navigator`, `refactoring-ui`, `qa-11x-devsecops-hardener`, `qa-11x-systematic-debugging`, `qa-11x-screenplay-builder`, `qa-11x-llm-evaluator`, `qa-11x-vibe-rescue`, `tactical-patterns-11x`, `qa-11x-reverse-specs`, `qa-11x-spec-driven`
+
+## Full Documentation Corpus
+
+- [Complete Markdown Reference](https://docs-11x.tecnoconsultores.net/llms-full.txt)
+- [Spanish Mirror Portal](https://docs-11x.tecnoconsultores.net/es/)

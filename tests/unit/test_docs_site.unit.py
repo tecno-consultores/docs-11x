@@ -1,0 +1,502 @@
+# SPDX-License-Identifier: MIT
+# Copyright (C) 2026 Tecno Consultores
+"""Unit and contract verification for docs-11x portal, Python engines, CI, and governance."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import os
+import shutil
+import stat
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+from types import ModuleType
+
+import pytest
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DOCS_ROOT = REPO_ROOT / "website" / "docs"
+DOCS_ES_ROOT = REPO_ROOT / "website" / "docs-es"
+ZENSICAL_TOML = REPO_ROOT / "zensical.toml"
+ZENSICAL_ES_TOML = REPO_ROOT / "zensical.es.toml"
+LLMS_SCRIPT = REPO_ROOT / "scripts" / "generate-llms-txt.py"
+VALIDATE_SCRIPT = REPO_ROOT / "scripts" / "validate-docs.py"
+DEPLOY_SCRIPT = REPO_ROOT / "scripts" / "deploy-cloudflare.sh"
+QA_CLI_SCRIPT = REPO_ROOT / "scripts" / "run-qa11x-cli.sh"
+LAB_SCRIPT = REPO_ROOT / "scripts" / "run-docs-lab.sh"
+
+
+def _load_script_module(name: str, path: Path) -> ModuleType:
+    spec = importlib.util.spec_from_file_location(name, path)
+    assert spec is not None
+    assert spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_req_001_bilingual_zensical_theme_overrides_and_parity() -> None:
+    """REQ-001: Dual EN/ES Zensical config, 5 tabs, DevSecOps 11X CSS, switcher, hreflang."""
+    en = tomllib.loads(ZENSICAL_TOML.read_text(encoding="utf-8"))["project"]
+    es = tomllib.loads(ZENSICAL_ES_TOML.read_text(encoding="utf-8"))["project"]
+
+    assert en["site_url"] == "https://docs-11x.tecnoconsultores.net/"
+    assert en["docs_dir"] == "website/docs"
+    assert en["site_dir"] == "site"
+    assert en["theme"]["language"] == "en"
+    assert en["theme"]["font"] is False
+    assert en["theme"]["custom_dir"] == "website/overrides"
+    assert "stylesheets/extra.css" in en["extra_css"]
+    assert (
+        en["markdown_extensions"]["pymdownx"]["highlight"]["anchor_linenums"] is False
+    )
+
+    assert es["site_url"] == "https://docs-11x.tecnoconsultores.net/es/"
+    assert es["docs_dir"] == "website/docs-es"
+    assert es["site_dir"] == "site/es"
+    assert es["theme"]["language"] == "es"
+    assert es["theme"]["font"] is False
+    assert es["theme"]["custom_dir"] == "website/overrides"
+    assert "stylesheets/extra.css" in es["extra_css"]
+    assert (
+        es["markdown_extensions"]["pymdownx"]["highlight"]["anchor_linenums"] is False
+    )
+
+    assert len(en["nav"]) == 5
+    assert len(es["nav"]) == 5
+    assert "navigation.tabs" in en["theme"]["features"]
+    assert "navigation.tabs" in es["theme"]["features"]
+
+    # Dark-first palette with Light and System toggle
+    assert en["theme"]["palette"][0]["scheme"] == "slate"
+    assert en["theme"]["palette"][1]["scheme"] == "default"
+    assert en["theme"]["palette"][2]["media"] == "(prefers-color-scheme)"
+
+    # Byte-identical DevSecOps 11X CSS with Electric Cyan + Tecno Consultores green
+    en_css = (DOCS_ROOT / "stylesheets" / "extra.css").read_bytes()
+    es_css = (DOCS_ES_ROOT / "stylesheets" / "extra.css").read_bytes()
+    assert en_css == es_css
+    css_text = en_css.decode("utf-8")
+    assert "#22d3ee" in css_text
+    assert "#0891b2" in css_text
+    assert "#46b074" in css_text
+
+    # Overrides: hreflang="x-default" and route-preserving EN<->ES switcher
+    main_html = (REPO_ROOT / "website" / "overrides" / "main.html").read_text(
+        encoding="utf-8"
+    )
+    assert 'hreflang="x-default"' in main_html
+    assert "https://docs-11x.tecnoconsultores.net/" in main_html
+
+    alt_html = (
+        REPO_ROOT / "website" / "overrides" / "partials" / "alternate.html"
+    ).read_text(encoding="utf-8")
+    assert 'aria-current="page"' in alt_html
+    assert "https://docs-11x.tecnoconsultores.net" in alt_html
+
+
+def test_req_002_all_10_repos_13_skills_ops_and_phase2_slugs() -> None:
+    """REQ-002: Complete EN/ES documentation covering 10 QA repos, 13 skills, Ops-11X, integration."""
+    val_mod = _load_script_module("validate_docs_req002", VALIDATE_SCRIPT)
+    findings, stats = val_mod.validate_portal(ZENSICAL_TOML, ZENSICAL_ES_TOML)
+    assert findings == [], f"Unexpected findings: {findings}"
+    assert stats["en_pages"] == 46
+    assert stats["es_pages"] == 46
+    assert stats["phase2_slugs"] == 27
+
+    for slug in val_mod.REQUIRED_PHASE2_SLUGS:
+        assert (DOCS_ROOT / slug).is_file()
+        assert (DOCS_ES_ROOT / slug).is_file()
+
+
+def test_req_003_generate_llms_txt_full_branch_and_cli(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """REQ-003: Deterministic llms.txt (<=4096 B), llms-full.txt, --check, --json, and error paths."""
+    mod = _load_script_module("generate_llms_txt_req003", LLMS_SCRIPT)
+
+    # Repo check passes in text and --json modes
+    assert mod.main(["--config", str(ZENSICAL_TOML), "--check"]) == 0
+    assert mod.main(["--config", str(ZENSICAL_TOML), "--check", "--json"]) == 0
+    ok_json = json.loads(capsys.readouterr().out)
+    assert ok_json["status"] == "PASS"
+    assert ok_json["llms_txt_bytes"] <= 4096
+
+    # Helper branches: canonical URL, non-dict nav entry, non-str/list value, summary skip
+    assert mod._canonical_url("https://docs-11x.tecnoconsultores.net/", "index.md") == (
+        "https://docs-11x.tecnoconsultores.net/"
+    )
+    assert mod._canonical_url(
+        "https://docs-11x.tecnoconsultores.net/", "mcp/index.md"
+    ) == ("https://docs-11x.tecnoconsultores.net/mcp/")
+    assert mod._canonical_url("https://docs-11x.tecnoconsultores.net/", "raw.txt") == (
+        "https://docs-11x.tecnoconsultores.net/raw.txt"
+    )
+    assert mod._flatten_entry("ignored", 123, "Overview", "") == []
+    assert mod._flatten_nav(["not-a-dict", {"Home": "index.md"}]) == [
+        mod.NavPage("Overview", "", "Home", "index.md")
+    ]
+    assert mod._extract_first_summary("# Only Heading\n---\n") == ""
+
+    # Isolated sample tests write + stale --check + --json error budgets
+    sample_docs = tmp_path / "website" / "docs"
+    (sample_docs / "group").mkdir(parents=True)
+    (sample_docs / "index.md").write_text(
+        "# Home\n\nIntro paragraph.\n", encoding="utf-8"
+    )
+    (sample_docs / "group" / "a.md").write_text("# A\n", encoding="utf-8")
+    cfg = tmp_path / "zensical.toml"
+    cfg.write_text(
+        '[project]\nsite_name = "demo"\nsite_description = "Desc"\n'
+        'site_url = "https://docs-11x.tecnoconsultores.net/"\ndocs_dir = "website/docs"\n'
+        'nav = [{ "Home" = "index.md" }, { "Cat" = [{ "Items" = [{ "A" = "group/a.md" }] }] }]\n',
+        encoding="utf-8",
+    )
+    assert mod.main(["--config", str(cfg), "--check"]) == 1
+    assert "Stale or missing" in capsys.readouterr().err
+    assert mod.main(["--config", str(cfg), "--check", "--json"]) == 1
+    stale_json = json.loads(capsys.readouterr().err)
+    assert stale_json["diagnostic_code"] == "DOCS-LLMS-001"
+    assert not (sample_docs / "llms.txt").exists()
+
+    assert mod.main(["--config", str(cfg)]) == 0
+    assert mod.main(["--config", str(cfg), "--check"]) == 0
+
+    # Error paths: empty nav, path escape, specs path, missing page, >4096 B overflow
+    empty_cfg = tmp_path / "empty.toml"
+    empty_cfg.write_text(
+        '[project]\nsite_name="x"\nsite_description="y"\nsite_url="https://x/"\nnav=[]\n',
+        encoding="utf-8",
+    )
+    assert mod.main(["--config", str(empty_cfg), "--json"]) == 2
+    assert json.loads(capsys.readouterr().err)["exit_code"] == 2
+
+    with pytest.raises(ValueError, match="escapes"):
+        mod._resolve_doc_path(sample_docs, "../../etc/passwd")
+    with pytest.raises(ValueError, match="specs"):
+        mod._resolve_doc_path(sample_docs, "specs/internal.md")
+    with pytest.raises(FileNotFoundError, match="Missing"):
+        mod._resolve_doc_path(sample_docs, "missing.md")
+
+    huge_meta = mod.SiteMeta("x", "d" * 4200, "https://x/", sample_docs)
+    with pytest.raises(ValueError, match="exceeds 4096"):
+        mod._render_llms_index(huge_meta, [mod.NavPage("Home", "", "Home", "index.md")])
+
+
+def test_req_004_validate_docs_all_checks_and_json_caps(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """REQ-004: validate-docs.py covers parity, links, anchors, specs, SEC-06, CSS, slugs, caps."""
+    mod = _load_script_module("validate_docs_req004", VALIDATE_SCRIPT)
+
+    # Repo PASS in text and --json modes
+    assert (
+        mod.main(
+            ["--en-config", str(ZENSICAL_TOML), "--es-config", str(ZENSICAL_ES_TOML)]
+        )
+        == 0
+    )
+    assert "[PASS]" in capsys.readouterr().out
+    assert (
+        mod.main(
+            [
+                "--en-config",
+                str(ZENSICAL_TOML),
+                "--es-config",
+                str(ZENSICAL_ES_TOML),
+                "--json",
+            ]
+        )
+        == 0
+    )
+    out = capsys.readouterr().out
+    assert len(out.encode("utf-8")) <= 2048
+    assert json.loads(out)["status"] == "PASS"
+
+    # Helper branches: nav values, duplicate heading anchors, empty heading, non-md links
+    assert mod._iter_nav_value(42) == []
+    assert mod._iter_nav_paths(["skip", {"A": "a.md"}]) == ["a.md"]
+    anchors = mod._extract_anchors(
+        "# Title\n## Title\n### !!!\n```md\n# Ignored\n```\n"
+    )
+    assert anchors == {"title", "title-1"}
+
+    # Build broken fixture covering every finding category
+    en_docs = tmp_path / "en"
+    es_docs = tmp_path / "es"
+    (en_docs / "stylesheets").mkdir(parents=True)
+    (es_docs / "stylesheets").mkdir(parents=True)
+    (en_docs / "stylesheets" / "extra.css").write_text(
+        "body{color:red}\n", encoding="utf-8"
+    )
+    (es_docs / "stylesheets" / "extra.css").write_text(
+        "body{color:blue}\n", encoding="utf-8"
+    )
+    secret_val = "ghp_" + ("Z" * 24)
+    (en_docs / "index.md").write_text(
+        "# Home\n\n"
+        "[Ext](https://example.com)\n"
+        "[Escape](../../outside.md)\n"
+        "[Broken](missing.md)\n"
+        "[BadAnchor](#does-not-exist)\n"
+        "[GoodAnchor](#home)\n"
+        f"docs/specs/bad.spec.md {secret_val}\n",
+        encoding="utf-8",
+    )
+    (es_docs / "other.md").write_text("# Otro\n", encoding="utf-8")
+    en_cfg = tmp_path / "en.toml"
+    es_cfg = tmp_path / "es.toml"
+    en_cfg.write_text(
+        '[project]\ndocs_dir="en"\nnav=[{"Home"="index.md"},{"S"="specs/x.md"},{"M"="nope.md"}]\n',
+        encoding="utf-8",
+    )
+    es_cfg.write_text(
+        '[project]\ndocs_dir="es"\nnav=[{"Otro"="other.md"}]\n', encoding="utf-8"
+    )
+    site_dir = tmp_path / "site"
+    (site_dir / "specs").mkdir(parents=True)
+    (site_dir / "specs" / "leaked.html").write_text("x", encoding="utf-8")
+
+    assert (
+        mod.main(
+            [
+                "--en-config",
+                str(en_cfg),
+                "--es-config",
+                str(es_cfg),
+                "--site-dir",
+                str(site_dir),
+            ]
+        )
+        == 1
+    )
+    assert "[DOCS-VAL-" in capsys.readouterr().err
+
+    assert (
+        mod.main(
+            [
+                "--en-config",
+                str(en_cfg),
+                "--es-config",
+                str(es_cfg),
+                "--site-dir",
+                str(site_dir),
+                "--json",
+            ]
+        )
+        == 1
+    )
+    err_json = capsys.readouterr().err
+    assert len(err_json.encode("utf-8")) <= 8192
+    codes = {f["code"] for f in json.loads(err_json)["findings"]}
+    assert {
+        "DOCS-VAL-PARITY",
+        "DOCS-VAL-SPEC",
+        "DOCS-VAL-MISSING",
+        "DOCS-VAL-SLUG",
+        "DOCS-VAL-CSS",
+        "DOCS-VAL-SEC06",
+        "DOCS-VAL-LINK",
+        "DOCS-VAL-ANCHOR",
+        "DOCS-VAL-SITE",
+    } <= codes
+
+    # Missing CSS branch + truncation cap + invalid TOML exit 2
+    (en_docs / "stylesheets" / "extra.css").unlink()
+    assert mod._check_css_parity(en_docs, es_docs)[0].code == "DOCS-VAL-CSS"
+
+    many = [mod.Finding("DOCS-VAL-LINK", f"p{i}.md", "m" * 120) for i in range(120)]
+    capped = mod._cap_json_payload(many, {"findings": len(many)})
+    assert len(capped.encode("utf-8")) <= 8192
+    assert json.loads(capped)["truncated"] is True
+
+    bad_cfg = tmp_path / "bad.toml"
+    bad_cfg.write_text('[project]\ndocs_dir="en"\nnav=[]\n', encoding="utf-8")
+    assert (
+        mod.main(["--en-config", str(bad_cfg), "--es-config", str(bad_cfg), "--json"])
+        == 2
+    )
+    assert json.loads(capsys.readouterr().err)["exit_code"] == 2
+    assert mod.main(["--en-config", str(bad_cfg), "--es-config", str(bad_cfg)]) == 2
+    assert "Error:" in capsys.readouterr().err
+
+
+def test_req_005_docker_compose_docs_and_qa_hardening() -> None:
+    """REQ-005: Pinned Zensical & QA Compose files enforce non-root, read_only, network_mode none."""
+    docs_compose = (REPO_ROOT / "docker-compose.docs.yml").read_text(encoding="utf-8")
+    for token in (
+        "zensical/zensical@sha256:15a49523da2c9c2b306f7aa757ce97dbfab7b7aede0fc157e322a2013c01f75c",
+        "read_only: true",
+        "no-new-privileges:true",
+        "- ALL",
+        "network_mode: none",
+        "127.0.0.1:8000:8000",
+        "docs-build:",
+        "docs-build-es:",
+        "docs-serve:",
+        "docs-serve-es:",
+        'restart: "no"',
+    ):
+        assert token in docs_compose
+
+    qa_compose = (REPO_ROOT / "docker-compose.qa.yml").read_text(encoding="utf-8")
+    qa_active = "\n".join(
+        line for line in qa_compose.splitlines() if not line.lstrip().startswith("#")
+    )
+    assert "sinfallas/base-python-uv:3.15@sha256:" in qa_active
+    assert "sinfallas/base-bash-qa@sha256:" in qa_active
+    assert "docker.sock" not in qa_active
+
+
+def test_req_006_cloudflare_deployer_headers_and_exit2_guards(tmp_path: Path) -> None:
+    """REQ-006: wrangler.toml, OSHP _headers, pinned deployer, and exit-2 permission/artifact guards."""
+    wrangler = tomllib.loads((REPO_ROOT / "wrangler.toml").read_text(encoding="utf-8"))
+    assert wrangler["name"] == "docs-11x"
+    assert wrangler["pages_build_output_dir"] == "site"
+
+    headers = (DOCS_ROOT / "_headers").read_text(encoding="utf-8")
+    for token in (
+        "X-Content-Type-Options: nosniff",
+        "X-Frame-Options: DENY",
+        "Strict-Transport-Security:",
+        "Content-Security-Policy:",
+        "/llms.txt",
+        "/llms-full.txt",
+        "Content-Type: text/plain; charset=utf-8",
+        "/assets/*",
+        "/es/assets/*",
+    ):
+        assert token in headers
+
+    robots = (DOCS_ROOT / "robots.txt").read_text(encoding="utf-8")
+    assert "Sitemap: https://docs-11x.tecnoconsultores.net/sitemap.xml" in robots
+    assert "Sitemap: https://docs-11x.tecnoconsultores.net/es/sitemap.xml" in robots
+
+    dockerfile = (REPO_ROOT / "website" / "deployer" / "Dockerfile").read_text(
+        encoding="utf-8"
+    )
+    assert "sinfallas/base-node-ionic:26@sha256:3349056a" in dockerfile
+    assert "USER appuser" in dockerfile
+    assert "pnpm install --frozen-lockfile" in dockerfile
+    assert (REPO_ROOT / "website" / "deployer" / "pnpm-lock.yaml").is_file()
+
+    # Executable modes (QA-GIT-MODE-01)
+    for script in (
+        LLMS_SCRIPT,
+        VALIDATE_SCRIPT,
+        DEPLOY_SCRIPT,
+        QA_CLI_SCRIPT,
+        LAB_SCRIPT,
+    ):
+        assert script.stat().st_mode & stat.S_IXUSR
+
+    # Insecure 0644 .env.cloudflare must abort with exit 2
+    bad_env = tmp_path / ".env.cloudflare"
+    bad_env.write_text("CLOUDFLARE_API_TOKEN=dummy\n", encoding="utf-8")
+    os.chmod(bad_env, 0o644)
+    res_perm = subprocess.run(
+        [str(DEPLOY_SCRIPT), "--dry-run", "--env-file", str(bad_env)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert res_perm.returncode == 2
+    assert "Insecure permissions" in res_perm.stderr
+
+    # Missing site/ artifacts must abort with exit 2 (works with /tmp mounted noexec)
+    fake_root = tmp_path / "repo"
+    fake_root.mkdir(parents=True)
+    shutil.copy2(REPO_ROOT / "wrangler.toml", fake_root / "wrangler.toml")
+    res_miss = subprocess.run(
+        ["bash", str(DEPLOY_SCRIPT), "--dry-run"],
+        env={**os.environ, "DOCS11X_REPO_ROOT": str(fake_root)},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert res_miss.returncode == 2
+
+
+def test_req_007_pure_thin_repo_enterprise_governance() -> None:
+    """REQ-007: Enterprise Pure Thin-Repo config, bounded AGENTS/llms, bilingual docs, 0 vendored scripts."""
+    cfg = json.loads((REPO_ROOT / ".qa-11x.json").read_text(encoding="utf-8"))
+    assert cfg["schemaVersion"] == 3
+    assert cfg["tier"] == "enterprise"
+    assert cfg["tierConfirmedByUser"] is True
+    assert cfg["stacks"] == ["python", "bash-scripts"]
+
+    assert not (REPO_ROOT / ".agents" / "scripts").exists()
+    assert (REPO_ROOT / "AGENTS.md").stat().st_size <= 8192
+    assert (REPO_ROOT / "llms.txt").stat().st_size <= 4096
+
+    for base in (
+        "README",
+        "CHANGELOG",
+        "ROADMAP",
+        "TESTING",
+        "SECURITY",
+        "CONTRIBUTING",
+        "CODE_OF_CONDUCT",
+    ):
+        assert (REPO_ROOT / f"{base}.md").is_file()
+        assert (REPO_ROOT / f"{base}.es.md").is_file()
+
+    gitignore = (REPO_ROOT / ".gitignore").read_text(encoding="utf-8")
+    for entry in ("/site/", ".cache/", ".env.cloudflare"):
+        assert entry in gitignore
+    assert "**/site" in (REPO_ROOT / ".trivy.yaml").read_text(encoding="utf-8")
+    assert (REPO_ROOT / "lefthook.yml").is_file()
+
+
+def test_req_008_and_req_010_readonly_ci_and_local_sovereignty() -> None:
+    """REQ-008 & REQ-010: Verification-only CI (contents: read, SHA-40, 0 deploy/push) & sovereignty."""
+    workflows = list((REPO_ROOT / ".github" / "workflows").glob("*.y*ml"))
+    assert len(workflows) == 1
+    assert workflows[0].name == "ci.yml"
+    ci_text = workflows[0].read_text(encoding="utf-8")
+    ci_active = "\n".join(
+        line for line in ci_text.splitlines() if not line.lstrip().startswith("#")
+    )
+
+    assert "contents: read" in ci_active
+    assert "persist-credentials: false" in ci_active
+    assert "actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5" in ci_active
+    for forbidden in (
+        "wrangler",
+        "pages deploy",
+        "git push",
+        "npm publish",
+        "write-all",
+    ):
+        assert forbidden not in ci_active
+
+    env_example = (REPO_ROOT / ".env.example").read_text(encoding="utf-8")
+    assert "CLOUDFLARE_API_TOKEN=" in env_example
+    assert "CLOUDFLARE_ACCOUNT_ID=" in env_example
+
+
+def test_req_009_site_check_rejects_specs_and_missing_artifacts(tmp_path: Path) -> None:
+    """REQ-009: Compiled site validation fails on *spec* artifacts or missing core outputs."""
+    val_mod = _load_script_module("validate_docs_req009", VALIDATE_SCRIPT)
+    site_dir = tmp_path / "site"
+    for rel in val_mod.REQUIRED_SITE_ARTIFACTS:
+        p = site_dir / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text("ok\n", encoding="utf-8")
+    allowed_skill = site_dir / "mcp" / "skills" / "qa-11x-spec-driven" / "index.html"
+    allowed_skill.parent.mkdir(parents=True, exist_ok=True)
+    allowed_skill.write_text("ok\n", encoding="utf-8")
+    assert val_mod._check_site_dir(site_dir) == []
+
+    # Removing one required artifact fails
+    (site_dir / "es" / "index.html").unlink()
+    assert any(f.code == "DOCS-VAL-SITE" for f in val_mod._check_site_dir(site_dir))
+
+    # Leaking a *spec* file fails
+    (site_dir / "es" / "index.html").write_text("ok\n", encoding="utf-8")
+    (site_dir / "feature-spec.html").write_text("leak\n", encoding="utf-8")
+    assert any(f.code == "DOCS-VAL-SPEC" for f in val_mod._check_site_dir(site_dir))

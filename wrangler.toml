@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: MIT
+# Copyright (C) 2026 Tecno Consultores
+# Cloudflare Pages configuration for https://docs-11x.tecnoconsultores.net/
+
+name = "docs-11x"
+compatibility_date = "2026-12-18"
+pages_build_output_dir = "site"

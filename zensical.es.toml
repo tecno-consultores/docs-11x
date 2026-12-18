@@ -1,0 +1,174 @@
+# SPDX-License-Identifier: MIT
+# Copyright (C) 2026 Tecno Consultores
+
+[project]
+site_name = "docs-11x"
+site_description = "Documentación técnica bilingüe unificada para la Familia 11X de Tecno Consultores: QA-11X, Ops-11X, contratos congelados QA-Ops y Agentes IA MCP."
+site_author = "Tecno Consultores"
+site_url = "https://docs-11x.tecnoconsultores.net/es/"
+copyright = "Copyright &copy; 2026 Tecno Consultores — Licencia MIT"
+
+repo_url = "https://github.com/tecno-consultores/docs-11x"
+repo_name = "tecno-consultores/docs-11x"
+edit_uri = "edit/main/website/docs-es/"
+
+docs_dir = "website/docs-es"
+site_dir = "site/es"
+extra_css = ["stylesheets/extra.css"]
+
+nav = [
+  { "Inicio" = "index.md" },
+  { "QA-11X" = [
+    { "Visión General" = "qa-11x/index.md" },
+    { "Inicio Rápido" = "qa-11x/quickstart.md" },
+    { "Arquitectura y Pirámide (13 Capas)" = "qa-11x/architecture-pyramid.md" },
+    { "Blueprints Políglotas (15 Stacks)" = "qa-11x/blueprints.md" },
+    { "Seguridad, STIG y Gobernanza IA" = "qa-11x/security.md" },
+    { "Capacidades Wave 4–5" = "qa-11x/wave4-5-features.md" },
+    { "Repositorios" = [
+      { "qa-11x-ecosystem" = "qa-11x/repos/qa-11x-ecosystem.md" },
+      { "qa-11x (Núcleo)" = "qa-11x/repos/qa-11x.md" },
+      { "qa-11x-lab" = "qa-11x/repos/qa-11x-lab.md" },
+      { "qa-11x-website" = "qa-11x/repos/qa-11x-website.md" },
+      { "qa-11x-fleet-sync" = "qa-11x/repos/qa-11x-fleet-sync.md" },
+      { "qa-11x-ci-adapters" = "qa-11x/repos/qa-11x-ci-adapters.md" },
+      { "qa-11x-compliance-bundle" = "qa-11x/repos/qa-11x-compliance-bundle.md" },
+      { "qa-11x-hub" = "qa-11x/repos/qa-11x-hub.md" },
+      { "qa-11x-ui" = "qa-11x/repos/qa-11x-ui.md" },
+      { "qa-11x-bench" = "qa-11x/repos/qa-11x-bench.md" },
+    ] },
+  ] },
+  { "Ops-11X" = [
+    { "Visión General y 5 Leyes" = "ops-11x/index.md" },
+    { "Inicio Rápido y CLI" = "ops-11x/quickstart.md" },
+    { "Blueprints Soberanos" = "ops-11x/blueprints.md" },
+    { "Kubernetes y AI Gateway" = "ops-11x/kubernetes-and-ai-gateway.md" },
+    { "Seguridad, DR y Drift" = "ops-11x/security-and-dr.md" },
+    { "Motor, Reglas y Esquemas" = "ops-11x/engine-and-rules.md" },
+    { "Empaquetado Launchpad .deb" = "ops-11x/packaging-launchpad.md" },
+  ] },
+  { "Integración QA↔Ops" = [
+    { "Arquitectura Desacoplada" = "integration/index.md" },
+    { "Contratos Congelados" = "integration/contracts.md" },
+    { "Flujo de Extremo a Extremo" = "integration/end-to-end-flow.md" },
+    { "Soberanía Local" = "integration/local-sovereignty.md" },
+  ] },
+  { "MCP & Agentes IA" = [
+    { "Catálogo y Economía de Tokens" = "mcp/index.md" },
+    { "Herramientas MCP QA-11X (20)" = "mcp/qa-11x-tools.md" },
+    { "Herramientas MCP Ops-11X (8)" = "mcp/ops-11x-tools.md" },
+    { "Playbook para Agentes IA" = "mcp/agent-playbook.md" },
+    { "Skills QA-11X" = [
+      { "Índice de Skills (13 + Ops)" = "mcp/skills/index.md" },
+      { "qa-11x-architect" = "mcp/skills/qa-11x-architect.md" },
+      { "qa-11x-docker-certifier" = "mcp/skills/qa-11x-docker-certifier.md" },
+      { "docker-trivy-keydb-hardening" = "mcp/skills/docker-trivy-keydb-hardening.md" },
+      { "graphify-ast-navigator" = "mcp/skills/graphify-ast-navigator.md" },
+      { "refactoring-ui" = "mcp/skills/refactoring-ui.md" },
+      { "qa-11x-devsecops-hardener" = "mcp/skills/qa-11x-devsecops-hardener.md" },
+      { "qa-11x-systematic-debugging" = "mcp/skills/qa-11x-systematic-debugging.md" },
+      { "qa-11x-screenplay-builder" = "mcp/skills/qa-11x-screenplay-builder.md" },
+      { "qa-11x-llm-evaluator" = "mcp/skills/qa-11x-llm-evaluator.md" },
+      { "qa-11x-vibe-rescue" = "mcp/skills/qa-11x-vibe-rescue.md" },
+      { "tactical-patterns-11x" = "mcp/skills/tactical-patterns-11x.md" },
+      { "qa-11x-reverse-specs" = "mcp/skills/qa-11x-reverse-specs.md" },
+      { "qa-11x-spec-driven" = "mcp/skills/qa-11x-spec-driven.md" },
+    ] },
+  ] },
+]
+
+[project.theme]
+custom_dir = "website/overrides"
+font = false
+language = "es"
+features = [
+  "content.code.annotate",
+  "content.code.copy",
+  "content.code.select",
+  "content.footnote.tooltips",
+  "content.tabs.link",
+  "content.tooltips",
+  "navigation.footer",
+  "navigation.indexes",
+  "navigation.instant",
+  "navigation.instant.prefetch",
+  "navigation.path",
+  "navigation.sections",
+  "navigation.tabs",
+  "navigation.top",
+  "navigation.tracking",
+  "search.highlight",
+  "toc.follow",
+]
+
+[project.theme.icon]
+logo = "lucide/shield-check"
+repo = "fontawesome/brands/github"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "cyan"
+accent = "teal"
+toggle.icon = "lucide/moon"
+toggle.name = "Cambiar a modo claro"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "cyan"
+accent = "teal"
+toggle.icon = "lucide/sun"
+toggle.name = "Usar preferencia del sistema"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme)"
+toggle.icon = "lucide/sun-moon"
+toggle.name = "Cambiar a modo oscuro"
+
+[[project.extra.alternate]]
+name = "English"
+link = "https://docs-11x.tecnoconsultores.net/"
+lang = "en"
+
+[[project.extra.alternate]]
+name = "Español"
+link = "https://docs-11x.tecnoconsultores.net/es/"
+lang = "es"
+
+[[project.extra.social]]
+icon = "fontawesome/brands/github"
+link = "https://github.com/tecno-consultores"
+name = "Tecno Consultores en GitHub"
+
+[[project.extra.social]]
+icon = "lucide/shield-check"
+link = "https://qa-11x.tecnoconsultores.net/es/"
+name = "Portal de Producto QA-11X"
+
+[[project.extra.social]]
+icon = "lucide/server"
+link = "https://ops-11x.tecnoconsultores.net/"
+name = "Portal de Producto Ops-11X"
+
+[project.markdown_extensions]
+abbr = {}
+admonition = {}
+attr_list = {}
+def_list = {}
+footnotes = {}
+md_in_html = {}
+tables = {}
+toc.permalink = true
+pymdownx.betterem = {}
+pymdownx.details = {}
+pymdownx.highlight.anchor_linenums = false
+pymdownx.highlight.line_spans = "__span"
+pymdownx.highlight.pygments_lang_class = true
+pymdownx.inlinehilite = {}
+pymdownx.keys = {}
+pymdownx.smartsymbols = {}
+pymdownx.superfences = {}
+pymdownx.tabbed.alternate_style = true
+pymdownx.tabbed.combine_header_slug = true
+pymdownx.tasklist.custom_checkbox = true

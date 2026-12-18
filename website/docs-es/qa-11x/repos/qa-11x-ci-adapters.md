@@ -1,0 +1,38 @@
+# `qa-11x-ci-adapters` — Adaptadores CI Multi-Forja Solo Verificación
+
+- **Repositorio:** [`tecno-consultores/qa-11x-ci-adapters`](https://github.com/tecno-consultores/qa-11x-ci-adapters)
+- **Versión:** `v1.1.0` · **Stack:** Python stdlib puro (`dependencies = []`) + Bash (`core/qa-11x-ci-runner.sh`) + Plantillas YAML · Licencia MIT
+
+---
+
+## Propósito y Plataformas Soportadas
+
+`qa-11x-ci-adapters` replica las compuertas proporcionales AST de QA-11X (`docs-only` / `pr-targeted` / `nightly-full` / `full-regression`) en 4 plataformas CI fuera de GitHub con **cero imágenes Docker nuevas** y **cero permisos de despliegue o `git push`** (`QA-GIT-GATE-01`):
+
+- **GitLab CI/CD Components:** `templates/qa-11x-gate/template.yml` (emite GitLab SAST `v15.0.7` y Code Quality JSON)
+- **Azure DevOps Pipelines:** `azure-pipelines/qa-11x-gate.yml` (anotaciones `##vso[task.logissue]`)
+- **Bitbucket Pipelines:** `bitbucket/qa-11x-gate.yml` (Code Insights JSON limitado a `1,000` anotaciones)
+- **Forgejo / Gitea Actions:** `forgejo/qa-11x-gate/action.yml` (anotaciones `::error` / `::warning`)
+
+## Interfaz CLI y Contratos Congelados
+
+```bash
+# Ejecutar compuerta proporcional offline emitiendo ci_gate_result.json (1.0.0)
+./core/qa-11x-ci-runner.sh --tier auto --base-ref main --export-format gitlab --json
+
+# Convertir SARIF 2.1.0 saneado + OpenVEX + cobertura + mutación a reporte CI
+python3 core/sarif_to_ci.py \
+  --input .agents/.cache/sarif/audit.sarif \
+  --format gitlab-sast \
+  --openvex .openvex.json \
+  --mutation-summary .agents/.cache/mutation_summary.json \
+  --verify-cosign-bundle .agents/artifacts/pr_verdict_attestation.json.cosign.bundle \
+  --emit-ci-result .agents/artifacts/ci_gate_result.json
+
+# Validar plantillas YAML contra zizmor, reglas verification-only y paridad fleet.lock
+python3 core/validate_adapters.py --fleet-lock ../qa-11x-fleet-sync/dist/fleet.lock.json --json
+```
+
+- **Códigos de salida:** `0` PASS, `1` fallo de compuerta / entrada inválida / violación de seguridad.
+- **Reglas de Seguridad (`validate_adapters.py`):** Bloquea `git push`, `publish`, `wrangler deploy`, `kubectl apply`, `terraform/tofu apply`, `docker push`, `permissions: write-all` (`ADAPTER-VERIFY-ONLY`), `npm`/`npx` (`ADAPTER-NPM-FORBIDDEN`), imágenes sin pinear (`ADAPTER-IMAGE-UNPINNED`), falta de timeouts (`ADAPTER-TIMEOUT-MISSING`), claves YAML duplicadas (`ADAPTER-YAML-DUP-KEY`), `SEC-CI-ACTION-REF`, `SEC-CI-PR-TARGET-01`, `SEC-CI-ARTIPACKED-01`, `SEC-CI-INJECT-01`, `QA-CI-ESCAPE-01`, `QA-DOCKER-LOOP-01` y `ADAPTER-FLEET-DRIFT`.
+- **Esquemas Producidos (`schemas/`):** `ci-gate-result.v1.schema.json` (`1.0.0`, incl. `mutation_msi_pct`/`mutation_mode`), `gitlab-sast.v15.schema.json`, `gitlab-codequality.v1.schema.json` y `bitbucket-code-insights.v1.schema.json`.

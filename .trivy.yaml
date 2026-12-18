@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: MIT
+# Copyright (C) 2026 Tecno Consultores
+# Official Trivy configuration for tecno-consultores/docs-11x (Standard QA-11X)
+scan:
+  skip-dirs:
+    - "**/site"
+    - "**/.cache"
+    - "**/node_modules"
+    - "**/.git"
+    - "**/graphify-out"
+    - "**/.venv"
+    - "**/.pytest_cache"
+    - "**/.mypy_cache"
+    - "**/.ruff_cache"
+    - "**/reports"

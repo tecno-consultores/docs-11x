@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+# Degraded trimodal fixture (EN): missing Phase 2 slugs, broken link, broken anchor, spec leak.
+
+[project]
+site_name = "degraded-docs"
+site_description = "Degraded portal fixture"
+site_url = "https://docs-11x.tecnoconsultores.net/"
+docs_dir = "docs-en"
+site_dir = "site"
+nav = [
+  { "Home" = "index.md" },
+]

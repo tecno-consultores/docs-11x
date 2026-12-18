@@ -1,0 +1,79 @@
+# SPDX-License-Identifier: MIT
+# Copyright (C) 2026 Tecno Consultores
+# Strictly read-only verification CI for tecno-consultores/docs-11x (QA-GIT-GATE-01 / SEC-CI-*).
+# ZERO deploy, publish, or git push jobs — Cloudflare Pages deploy is strictly local.
+
+name: Docs-11X Offline Verification CI
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-11x-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify-docs-11x:
+    name: Serialized Rule Zero Verification (Zensical EN/ES, Python, BATS/kcov, Lab)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      QA_OFFLINE: "1"
+      QA_MAX_CONCURRENT_CONTAINERS: "1"
+      COMPOSE_PARALLEL_LIMIT: "1"
+    steps:
+      - name: Checkout repository (zero persisted credentials)
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+
+      - name: Pull pinned Rule Zero verification images
+        run: |
+          set -euo pipefail
+          docker pull zensical/zensical@sha256:15a49523da2c9c2b306f7aa757ce97dbfab7b7aede0fc157e322a2013c01f75c
+          docker pull sinfallas/base-python-uv:3.15@sha256:b7b2fe03853e3e26229d3f61bb0a92ccfae3251b450eb402cd5f9c57e0e530f7
+          docker pull sinfallas/base-bash-qa@sha256:9aa9aff39303b33268917378585f1706cfec079a02aaabc6bf29c8df2cd5059d
+          docker pull sinfallas/base-node-ionic:26@sha256:3349056a95914ff0d8ea2373ef21f9519d2350c5fbf14cbc99b5b87b1904ccf9
+
+      - name: Pre-fetch pinned @sinfallas/mcp-qa-11x CLI into ephemeral offline cache
+        run: |
+          set -euo pipefail
+          ./scripts/run-qa11x-cli.sh --prefetch-dir /tmp/qa11x-cli
+          echo "QA11X_CLI_CACHE_DIR=/tmp/qa11x-cli" >> "${GITHUB_ENV}"
+
+      - name: Run Python QA (Ruff, Mypy strict, Radon Grade A, Bandit) and Bash lint
+        run: |
+          set -euo pipefail
+          make qa-lint
+
+      - name: Run Python unit suite (>=95% line+branch) and Bash BATS/kcov (>=95%)
+        run: |
+          set -euo pipefail
+          make qa-unit
+
+      - name: Build offline EN and ES Zensical sites and verify zero drift or spec leakage
+        run: |
+          set -euo pipefail
+          make docs-build
+          make docs-check
+
+      - name: Run offline trimodal lab and FINOS CALM validation
+        run: |
+          set -euo pipefail
+          make qa-lab
+          make validate-calm
+
+      - name: Clean ephemeral Docker caches and build artifacts
+        if: always()
+        run: |
+          make clean-cache
+          make docs-clean
+          rm -rf /tmp/qa11x-cli

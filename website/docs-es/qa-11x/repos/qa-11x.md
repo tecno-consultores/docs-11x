@@ -1,0 +1,35 @@
+# `qa-11x` (`qa-testing-blueprints`) — Motor Central y Servidor MCP
+
+- **Repositorio:** [`tecno-consultores/qa-11x`](https://github.com/tecno-consultores/qa-11x) *(carpeta local: `qa-testing-blueprints`)*
+- **Paquete:** `@sinfallas/mcp-qa-11x` **`v3.23.2`** · MCP Registry: `io.github.tecno-consultores/mcp-qa-11x` · Node `>= 24.0.0` · Licencia MIT
+
+---
+
+## Arquitectura y Manifiesto
+
+`qa-11x` es el motor central autoritativo que empaqueta:
+- **`manifest.json` (`schema_version: "1.0.0"`, `blueprint_version: "3.23.2"`):** Índice criptográfico SHA-256 de **`321` artefactos** en **15 stacks hidratables** + `architecture/` + `mcp-server/`, junto a `mcp_tools_catalog_sha256`.
+- **`mcp-server/`:** Servidor MCP en TypeScript y CLI headless (`bin: mcp-qa-11x`) con **20 herramientas MCP**, **13 recursos MCP** (`?lang=en|es`), **14 subcomandos CLI** y filtrado de tokens `--toolset=core|auto|full`.
+- **`.agents/skills/`:** **13 skills modulares de carga progresiva** instaladas globalmente en los IDEs mediante `install-skill` (cero duplicación en repositorios consumidores).
+- **`.agents/schemas/`:** **9 esquemas JSON Draft 2020-12** que rigen `.qa-11x.json` v3, `pr_verdict_attestation.json`, `qa-evidence`, `sarif-profile`, `sarif-baseline`, `mutation-summary`, `session-diagnosis`, `session_checkpoint` y `boundaries`.
+
+## Capacidades Principales
+
+- **Certificación Headless (`certify`):** Ejecuta la compuerta de 12 chequeos (más el chequeo 13 opt-in criptográfico TDD `RED -> GREEN`) emitiendo `pr_verdict_attestation.json` firmado (`"APTO PARA MERGE"` o `"BLOQUEADO"`), `attestation_sha256`, `.hmac` opcional y sidecar desacoplado `.cosign.bundle` Wave 5 (`I1`).
+- **Auditor Estático de Seguridad (`audit`):** Evalúa 45 reglas deterministas mapeadas a 22 controles DISA ASD STIG V6R5 y OWASP ASVS 5.0 con salida SARIF 2.1.0 (redactada bajo `SEC-06`), Línea Base SARIF Día 1 (`M45`) y validación FINOS CALM (`7` controles obligatorios).
+- **Módulos Operacionales Wave 4–5:** `verify_pg_migration_safety.py` (`squawk v2.75.0`), `auditar-sast.sh` (`base-sast-opengrep:2.2.0`), `select_tests_by_blast_radius.py` (`M46`), `cosign_sidecar.py` (`cosign v3.1.6`) y `diagnose-session` (auditor forense de transcripciones en 5 dimensiones).
+
+## Ejemplos Rápidos de CLI
+
+```bash
+# Auditoría estática headless (text / json / sarif)
+npx -y @sinfallas/mcp-qa-11x@latest audit --mode all --format json
+
+# Inspeccionar blast radius AST respecto a main
+npx -y @sinfallas/mcp-qa-11x@latest blast-radius --changed-since main --git-signals
+
+# Ejecutar compuerta completa de certificación + release gate
+npx -y @sinfallas/mcp-qa-11x@latest certify --strict --release-gate
+```
+
+Ver también: [Herramientas MCP QA-11X (20) y 14 Subcomandos CLI](../../mcp/qa-11x-tools.md) · [15 Blueprints Políglotas](../blueprints.md) · [Índice de 13 Skills](../../mcp/skills/index.md).

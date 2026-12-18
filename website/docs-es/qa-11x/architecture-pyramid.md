@@ -1,0 +1,57 @@
+# Arquitectura y Pirámide de Calidad (13 Capas)
+
+QA-11X reemplaza las suites ad-hoc por una **pirámide de verificación de 13 capas** más **4 meta-compuertas transversales**, diseñada para eliminar regresiones silenciosas, falsos verdes por mocks y deriva de requisitos en los 15 stacks.
+
+---
+
+## La Pirámide de Calidad de 13 Capas
+
+| Capa | Nombre | Herramientas / Controles Principales | Umbral Bloqueante |
+| :---: | :--- | :--- | :--- |
+| **L01** | Análisis Estático, Secretos y SBOM | `ruff`, `eslint`, `shellcheck`, `clippy`, `golangci-lint`, CycloneDX SBOM, Trivy | `0` errores lint, `0` secretos, `0` Trivy HIGH/CRITICAL |
+| **L02** | Tipado Estricto y Complejidad | `mypy --strict`, `tsc --noEmit`, `PHPStan max`, `Radon`, `SonarJS`, `cyclop` | `0` errores de tipos, `CC <= 5`, `MI >= A`, `max-params <= 4` |
+| **L03** | Pruebas Unitarias Herméticas | `pytest`, `vitest`, `pest`, `xUnit`, `JUnit`, `go test -race`, `bats + kcov` | `>= 95.0%` cobertura de líneas, ramas y diff (`QA-COV-01`) |
+| **L04** | BD Viva y Paridad ORM | `postgres:17-alpine` efímero, Alembic/EF/Flyway/SQLx, Squawk PG17 | `FORCE RLS` vivo, WORM `seq_num`, cero bloqueos inseguros |
+| **L05** | Contratos y Fuzzing API | Pact V4, fuzzing OpenAPI con Schemathesis, paridad bidireccional de rutas | `0` discrepancias de esquema, `0` endpoints huérfanos |
+| **L06** | BDD Caja Negra de API | Karate Labs API (`sinfallas/karatelabs:2.1.4`) o runners proporcionales sin JVM | UUID dinámico en `Idempotency-Key` (`QA-KARATE-IDEMP`) |
+| **L07** | Caja Negra UI / HTTP / SSG | Karate Labs UI, contratos OWASP OSHP y Refresco Dual (`?refresh=true`) | `0` contratos HTTP/caché/cabeceras rotos |
+| **L08** | Pruebas de Mutación | `mutmut`, `Stryker`, `Infection`, `Stryker.NET`, `PITest`, `gremlins`, `cargo-mutants` | **`MSI >= 80%`** (incremental por grafo AST con M46) |
+| **L09** | E2E Navegador Real y A11y | Playwright Screenplay (`v1.65.2-noble`), `@axe-core/playwright`, Lighthouse CI | `0` violaciones WCAG 2.1/2.2 AA, Perf `>= 90`, `CLS = 0` |
+| **L10** | Carga y Concurrencia | `grafana/k6:2.4.0`, Locust, Artillery | Umbrales p95/p99 y bloqueos de concurrencia |
+| **L11** | DAST Dinámico | `zaproxy/zap-stable:2.15.0`, cabeceras OSHP, inicio Fail-Secure | `0` hallazgos dinámicos altos/críticos |
+| **L12** | Caos y Telemetría RED Pre-Caos | `gaiaadm/pumba:0.10.1` (compose aislado) + Prometheus `/metrics` (`trace_id`) | Recuperación verificada ante inyección de fallos |
+| **L13** | Fixtures Trimodales y Reloj 3 Fases | Estados Virgin / Nominal / Degraded + fases Pending / Active / Expired | `0` defectos de ceguera de estado + 11 reglas Anti-Silo |
+
+### 4 Meta-Compuertas Transversales
+1. **Graphify AST + FINOS CALM + Compuerta de Certificación 12 Checks:** Análisis de impacto previo a editar, fronteras topológicas (`.agents/boundaries.json`), `7` controles obligatorios FINOS CALM y `pr_verdict_attestation.json` firmado.
+2. **Evaluaciones IA Dual-Mode y `promptGuard`:** Modo 1 contratos CI offline `$0` + Modo 2 vivo DeepEval (`Hallucination <= 0.05`, `Faithfulness >= 0.90`) y Promptfoo OWASP LLM Top 10.
+3. **Vibe-Rescue en 5 Etapas:** Endurecimiento de prototipos IA a estándar empresarial (`VIBE-SEC-001`..`VIBE-QA-005`) sin romper su UX.
+4. **TMS Empresarial y Release Gate:** Sincronización sin infraestructura con Jira/Zephyr/Xray/GitHub y compuerta `GO`/`NO_GO` (`exit 30` en `NO_GO`).
+
+---
+
+## Desarrollo Guiado por Especificaciones (SDD / EARS)
+
+Para cambios `FULL_11X`, el ciclo [`qa-11x-spec-driven`](../mcp/skills/qa-11x-spec-driven.md) erradica la deriva silenciosa de requisitos:
+
+1. **Redacción (`FORWARD`):** Redactar la especificación con IDs inmutables `REQ-NNN` en **sintaxis EARS** (`Ubiquitous`, `Event-driven`, `State-driven`, `Optional` y `Unwanted: IF ... THEN` obligatorio), umbrales numéricos medibles y sección explícita `Out of Scope` (Anti-YAGNI).
+2. **Aprobación Humana (`DRAFT -> APPROVED`):** Obtener confirmación explícita del operador antes de escribir código productivo y registrar `spec_path` en `session_flight_recorder`.
+3. **Verificación Mecánica (`verify_spec_conformance.py`):** Cada fila `MUST` de la Matriz de Conformidad exige `Status: PASS`, puntero real `archivo:L<línea>` de implementación y puntero de prueba que contenga literalmente el token `REQ-NNN`.
+4. **Backfill JIT (`BACKFILL_AS_BUILT`):** Los módulos legados se documentan Just-In-Time estrictamente como `Status: DRAFT` (nunca autoaprobados) hasta revisión humana.
+
+---
+
+## 11 Invariantes UAT Anti-Ceguera
+
+Para impedir pruebas verdes en local que fallan en producción:
+1. **Propagación Entre Módulos Sin Mocks:** Mutar Módulo A y consultar Módulo Consumidor B contra BD viva sin mocks.
+2. **Ciclo Temporal de 3 Fases:** Verificar Pendiente (`t < starts_at`), Activo (`starts_at <= t <= ends_at`) y Expirado/Revertido (`t > ends_at` + auditoría).
+3. **Argumentos de Auditoría, `JSONB`/`Decimal` e Identidades Humanas:** Verificar argumentos de `write_audit_log`; serializar `Decimal` sin `default=str`; prohibir UUID v4 crudo en nombres visibles (`UI-11X-02`).
+4. **Refresco Dual Automático y Manual:** Emparejar `setInterval` (`clearInterval`) / WebSocket con refresco manual (`?refresh=true`).
+5. **Timeouts de Transferencia Pesada y Lotes:** Exigir `timeout >= 180s` + purga de archivos 0-byte; validar `results[].status` en lotes `200 OK`.
+6. **Cero PASS Hardcodeado:** Todo chequeo no ejecutado debe devolver `SKIPPED` / `detected: false`.
+7. **Sincronización Post-Import de `Settings` (`QA-SMOKE-01`) y Secretos Prod (`SEC-15`):** Mutar env + objeto de configuración y restaurar en `finally` con claves efímeras `>= 32B`.
+8. **Continuidad de Reto Pre-Auth (`SEC-16`):** Certificar `login -> mfa/enroll|verify` en una prueba KeyDB sin mocks (`challenge_id >= 128 bits`, `GETDEL`/Lua atómico, `TTL <= 300s`).
+9. **Arranque Real y Healthcheck (`QA-HEALTH-01`):** Arrancar entrypoints reales con configuración productiva sin mockear `OPTIONAL_WORKERS`.
+10. **Anti-Bloqueo TTY en CLI + MCP (`QA-CLI-TTY-01`):** Invocaciones sin `--stdio` en TTY interactivo imprimen ayuda y salen con `0` (`<= 5s`).
+11. **Transporte SDK y Smoke de Lockfiles (`QA-CONTRACT-SDK-01`, `QA-DOCKER-LOCK-01`):** Probar servidores de protocolo sobre `InMemoryTransport` real e instalar dependencias en Docker exclusivamente desde lockfiles congelados + smoke post-build.

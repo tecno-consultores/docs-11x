@@ -1,0 +1,9 @@
+{
+  "name": "docs-11x-cloudflare-deployer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Isolated Wrangler deployer for docs-11x documentation on Cloudflare Pages",
+  "dependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

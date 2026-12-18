@@ -1,0 +1,44 @@
+# Python Stdlib Engine, Rule Catalog & Frozen Schemas
+
+`ops-11x/engine/` is a **zero-dependency pure Python 3.15 stdlib** verification engine (`dependencies = []`, `28` modules, `CC <= 5`, `mypy --strict`, Radon Grade A, Bandit `0`, `pytest >= 95%` branch coverage, `mutmut MSI >= 80%`) with a fail-closed stdlib JSON/YAML-1.2 subset parser (`_yaml_lite.py` rejecting tabs, duplicate keys, anchors, aliases, and custom tags).
+
+---
+
+## 1. Public Engine Modules (`10` Entrypoints + `18` Internal Helpers)
+
+- `engine/cli.py` — Unified `ops-11x` Dual-UX CLI (`9` subcommands, token budgets via `_token_econ.py`).
+- `engine/inspect_topology.py` — Parses & validates `client-topology.yaml` (`_topology_schema.py`, `_topology_m3.py`, `_topology_m4.py`).
+- `engine/audit_hardening.py` — Static security/IaC SARIF 2.1.0 auditor (`_sarif_rules.py`, `_gitlab_rules.py`, `_pii_guard.py`, `_obs_rules.py`, `_k8s_rules.py`, `_ai_rules.py`, `_external_scanners.py`).
+- `engine/deploy_gate.py` — Evaluates `GO`/`NO_GO` combining topology, `pr_verdict_attestation.json`, `fleet.lock.json`, `.sha256`/`.hmac`/`.cosign.bundle`, Restic, and `N-1` digest (`_deploy_crypto.py`, `_deploy_sidecars.py`).
+- `engine/runbook_gen.py` — Deterministic release & `< 15s` rollback runbook generator (blocks on `NO_GO`).
+- `engine/bootstrap_ops.py` — Non-destructive local template scaffolder.
+- `engine/analyze_plan.py` — Blast-radius classifier (`LOW`/`MEDIUM`/`HIGH`/`DESTRUCTIVE`) for OpenTofu JSON plans, Ansible check diffs, Compose configs, and **Squawk PG17 migrations**.
+- `engine/dr_restore.py` — Verifies `dr_restore_report.json` (`1.0.0`).
+- `engine/audit_drift.py` — Offline / opt-in Anti-SSRF live drift SARIF auditor (`_drift_ssrf.py`).
+
+---
+
+## 2. Complete Rule Catalog (`32` Built-In Rules + External Adapters)
+
+| Family | Rule IDs | What They Enforce |
+| :--- | :--- | :--- |
+| **Core Hardening (`7`)** | `OPS-SEC-001`, `OPS-IMG-001`, `OPS-EXP-001`, `OPS-CNT-001`, `OPS-CNT-002`, `OPS-SOC-001`, `OPS-CI-001` | No cleartext secrets/`.env`, `@sha256:` pins, no `0.0.0.0:5432/6379/3306`, no `privileged`, `read_only`+`cap_drop: ALL`, no `docker.sock`, no GitLab `shell` executor. |
+| **GitLab CI (`4`)** | `OPS-GL-001`, `OPS-GL-002`, `OPS-GL-003`, `OPS-GL-004` | No `shell`/prod tags, pinned protected `ops-11x-templates` includes, protected-branch secret gating, mandatory `when: manual` on prod deploys. |
+| **Greenmask PII (`2`)** | `OPS-PII-001`, `OPS-PII-002` | No cleartext seed/DSN password in `greenmask*.yml`; zero real emails, SSNs, or Luhn-valid payment cards in `.sql` dumps (zero PII echoed). |
+| **Observability (`3`)** | `OPS-OBS-001`, `OPS-OBS-002`, `OPS-OBS-003` | Zero `docker.sock`/`source: docker` in CrowdSec/obs; stack `mem_limit <= 1024 MiB`; no wildcard bindings on `8428/9428/8000/8080/8090`. |
+| **Kubernetes (`3`)** | `OPS-K8S-001`, `OPS-K8S-002`, `OPS-K8S-003` | Pod Security `restricted` (`runAsNonRoot`, `readOnlyRootFilesystem`, `drop: [ALL]`, `RuntimeDefault`); `@sha256:` + CPU/mem limits; manual ArgoCD/Flux promotion. |
+| **AI Gateway (`3`)** | `OPS-AI-001`, `OPS-AI-002`, `OPS-AI-003` | Permanent `LiteLLM` ban; no wildcard exposure on `11434/8085/4000`; SOPS-only keys + finite positive `budget_usd_monthly`. |
+| **Drift (`10`)** | `OPS-DRIFT-TLS`, `HSTS`, `XCTO`, `XFO`, `REFERRER`, `PERMS`, `CSP`, `SERVER`, `TOFU`, `ANSIBLE` | TLS >= 1.2 & cert >= 14d, 6 OSHP headers, stripped `Server`, and IaC state parity. |
+| **External Scanners** | `GITLEAKS-*`, `TRIVY-IAC`, `OPA-CONFTEST`, `ANSIBLE-LINT`, `OPS-EXT-001` | Normalized to `SEC-06` redacted SARIF 2.1.0 (raw `Secret`/`Match` stripped). |
+
+### Squawk PG17 Migration Integration (`engine/analyze_plan.py`)
+Auto-detects Squawk JSON reports (`source_format: "squawk_migrations"`), blocking (`DESTRUCTIVE`, `blocked: true` unless `--backup-override-verified`) on destructive DDL (`ban-drop-column`, `ban-drop-table`, `ban-drop-database`, `ban-truncate`, `ban-drop-not-null`) and table-locking ops (`adding-field-with-default`, `require-concurrent-index-creation`, `changing-column-type`, `adding-not-nullable-field`, `adding-foreign-key-constraint`).
+
+---
+
+## 3. Frozen JSON Schemas (`schemas/`, Draft 2020-12, `additionalProperties: false`)
+
+1. `schemas/client-topology.schema.json` (`"1.0"`) — 4 providers, 3 profiles, 14 node roles, opt-in `observability`, `anonymization`, `kubernetes`, `ai_gateway`.
+2. `schemas/ops-deploy-verdict.schema.json` (`"1.0.0"`) — `GO`/`NO_GO`, target & rollback digests, attestation, `fleet_lock`, `checks[]`, `blockers[]`.
+3. `schemas/ops-blast-radius.schema.json` (`"1.0.0"`) — `source_format`, `risk_level`, `blocked`, `backup_override_verified`, `destructive_targets[]`.
+4. `schemas/ops-dr-report.schema.json` (`"1.0.0"`) — `engine` (`postgres17|mysql`), dataset SHA-256 parity, row counts, `container_destroyed`, `restore_duration_seconds`.

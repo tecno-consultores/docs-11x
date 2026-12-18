@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MIT
+# Virgin trimodal fixture: empty nav must fail closed in generate-llms-txt.py and validate-docs.py.
+
+[project]
+site_name = "virgin-docs"
+site_description = "Uninitialized portal"
+site_url = "https://docs-11x.tecnoconsultores.net/"
+docs_dir = "website/docs"
+site_dir = "site"
+nav = []

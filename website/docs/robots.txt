@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://docs-11x.tecnoconsultores.net/sitemap.xml
+Sitemap: https://docs-11x.tecnoconsultores.net/es/sitemap.xml

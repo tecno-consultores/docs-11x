@@ -1,0 +1,39 @@
+# `qa-11x-compliance-bundle` — Deterministic OSCAL, SLSA & OpenVEX Bundler
+
+- **Repository:** [`tecno-consultores/qa-11x-compliance-bundle`](https://github.com/tecno-consultores/qa-11x-compliance-bundle)
+- **Version:** `v1.2.0` · **Stack:** Pure Python 3.15 stdlib (`dependencies = []`) + Bash wrapper (`scripts/compliance-bundle.sh`) · Manual Launchpad `.deb` (`1.2.0-1`) · MIT License
+
+---
+
+## Purpose & Zero-Source Determinism
+
+`qa-11x-compliance-bundle` compiles local read-only QA-11X artifacts into **bit-for-bit deterministic, zero-source-code audit evidence bundles** inside `--network none --read-only` Docker (`sinfallas/base-python-uv:3.15`):
+- **Deterministic Outputs:** UUIDv5 seeded from `NAMESPACE_QA11X`, deterministic `.tar.gz` (`PAX_FORMAT`, `mtime=0`, `uid=0`, `gid=0`, `mode=0644`, `compresslevel=9`), and strict duplicate JSON key rejection.
+- **Zero Source Code (`SEC-06`):** Verifies zero embedded code snippets, redacts secrets and `<LOCAL_HOME>` paths, and neutralizes CSV formula injection (`=`, `+`, `-`, `@`, `\t`, `\r`).
+- **Inputs Collected (`:ro`):** `pr_verdict_attestation.json`, `*.sarif`, `ci_gate_result.json`, EARS `*.spec.md`, FINOS CALM `*.calm.json`, CycloneDX SBOM (`*.cdx.json`), OpenVEX `.openvex.json` (`v0.2.0`), `fleet.lock.json`, `mutation_summary.json`, and `sarif-baseline.json`.
+
+## Generated Evidence Artifacts (5 Core + Detached Cosign Sidecars)
+
+1. **`oscal-assessment-results.json`:** **NIST OSCAL v1.1.3** mapping `51` explicit `SEC-*`/`QA-*`/`UI-*` rules across DISA ASD STIG V6R5, OWASP ASVS 5.0, and opt-in `--frameworks iso27001,soc2,eu-cra,dora` (or `all`).
+2. **`traceability-matrix.json` & `.csv`:** EARS `REQ-NNN` requirements linked to implementation and test pointers (`schema_version: 1`).
+3. **`provenance.intoto.jsonl`:** Two-line **in-toto v1** JSONL combining `slsa.dev/provenance/v1` and `slsa.dev/verification_summary/v1` (`slsaVersion: "1.1"`, `verifiedLevels: ["QA_11X_VERIFIED"]`).
+4. **`EXECUTIVE_AUDIT_REPORT.md`:** Executive summary rendered in `--lang en|es`.
+5. **`bundle-manifest.json`:** SHA-256 integrity manifest (`schema_version: 1`, optional `hmac_sha256` via `QA11X_ATTESTATION_KEY` / `COMPLIANCE_SIGNING_KEY`, plus optional detached `bundle-manifest.json.cosign.bundle` & `provenance.intoto.jsonl.cosign.bundle` under `I1`).
+
+## CLI Commands & Exit Codes
+
+```bash
+# Build deterministic multi-framework bundle + archive + offline Cosign v3 sidecars
+./scripts/compliance-bundle.sh build \
+  --repo /path/to/repo --output ./dist/bundle \
+  --frameworks all --lang en --archive --cosign-key /outside/cosign.key --json
+
+# Verify archive/directory integrity, zero-source hygiene, HMAC & Cosign offline
+./scripts/compliance-bundle.sh verify \
+  --bundle ./dist/bundle --cosign-pub /outside/cosign.pub --require-cosign --json
+
+# Inspect bundle summary counts
+./scripts/compliance-bundle.sh inspect --bundle ./dist/bundle --json
+```
+
+Exit codes: `0` PASS, `1` tamper / verification / missing evidence error, `2` CLI usage error.

@@ -1,0 +1,59 @@
+# QA-11X MCP Tools (20), Resources (13) & CLI (14)
+
+- **Package:** `@sinfallas/mcp-qa-11x` **`v3.23.2`** (`bin: mcp-qa-11x`, Node `>= 24.0.0`, MCP Registry: `io.github.tecno-consultores/mcp-qa-11x`)
+
+---
+
+## 1. All 20 Canonical MCP Tools (`--toolset=core|auto|full`)
+
+| # | Tool Name | Set | Purpose |
+| :-: | :--- | :---: | :--- |
+| 1 | `inspect_project_config` | `core` | Detect 15 stacks, linter flags, missing pillars, tier readiness, and update status |
+| 2 | `inspect_ast_blast_radius` | `core` | Query `graphify-out/graph.json` for code Q&A, hotspots, and pre-edit blast radius |
+| 3 | `audit_test_pyramid_gaps` | `core` | Audit L01–L13 coverage gaps, orphan files/APIs, and spec coverage |
+| 4 | `fetch_blueprint_bundle` | `core` | Fetch SHA-256 verified stack blueprints & scripts (`include_content: false` index mode) |
+| 5 | `bootstrap_or_merge_11x` | `core` | Surgically merge `.example` templates without altering app code (`dry_run` default) |
+| 6 | `init_or_append_agents_md` | `core` | Create/update `AGENTS.md` Thin-Repo connector, `.qa-11x.json`, and governance docs |
+| 7 | `reconcile_agents_governance` | `core` | Back up, prune duplicated local `.agents/` rules, and patch `.gitignore` |
+| 8 | `propose_skill_evolution_pr` | `core` | Generate Dual-Consumer skill evolution proposal & GitHub URL (never emails directly) |
+| 9 | `session_flight_recorder` | `core` | Atomic `save`/`recover`/`clear` of `0600` `session_checkpoint.json` & `ACTIVE_TASK.md` |
+| 10 | `run_ephemeral_qa` | `core` | Run serialized Rule Zero Docker QA stages (`lint`, `unit`, `sast`, `all`, etc.), `expect_red`, auto-clean L1 |
+| 11 | `clean_workspace_11x` | `core` | 3-level cleanup (L1 caches, stopped containers, orphan nets; preserves reports & Docker images) |
+| 12 | `audit_security_stig_owasp` | `core` | 22 STIG V6R5 / ASVS 5.0 controls + 45 static rules, SARIF 2.1.0, baseline |
+| 13 | `certify_11x_gate` | `core` | 12-check pre-commit certification gate (+ 13th opt-in `RED -> GREEN`) |
+| 14 | `analyze_ecosystem_specs` | `ext` | Zero-footprint multi-repo `:ro` reverse-specs, OpenAPI 3.1, HTML explorer |
+| 15 | `audit_vibe_prototype` | `ext` | Diagnose/harden AI prototypes (`VIBE-SEC-001`..`QA-005`) + PG17 RLS SQL |
+| 16 | `evaluate_agent_trajectory` | `ext` | Offline/Docker evaluation of agent trajectories & RAG (`rawTrace`, AST order) |
+| 17 | `run_llm_red_team` | `ext` | Audit Promptfoo configs vs OWASP LLM Top 10 & run offline/Docker probes |
+| 18 | `validate_calm_architecture` | `ext` | Validate FINOS CALM `1.2` models and 7 mandatory QA-11X controls |
+| 19 | `evaluate_release_gate` | `ext` | Evaluate `GO`/`NO_GO` release gate from anti-XXE JUnit XML, telemetry & defects |
+| 20 | `sync_enterprise_tms` | `ext` | Zero-infra traceability sync (`inventory`/`push`/`pull`) for Jira, Zephyr, Xray, GitHub Issues |
+
+### `--toolset` Filtering (`QA_11X_TOOLSET`)
+- `full` *(default)*: All **20** tools (`<= 22.5 KB`).
+- `core`: Strictly the **13** core tools (`<= 14.3 KB`).
+- `auto`: Starts with `core` and conditionally enables extension tools from workspace markers (`.bolt`/`.lovable`/`.v0`/`.replit` -> `audit_vibe_prototype`; `architecture/` or `enterprise` tier -> `validate_calm_architecture`; AI/Promptfoo markers -> `evaluate_agent_trajectory` + `run_llm_red_team`; `.qa-11x.json` -> `evaluate_release_gate` + `sync_enterprise_tms`; `>= 2` subprojects -> `analyze_ecosystem_specs`).
+
+---
+
+## 2. All 13 MCP Resources (`?lang=en|es`)
+
+1. `blueprint://manifest` (`application/json`)
+2. `blueprint://core/philosophy`
+3. `blueprint://security/disa-owasp-22`
+4. `blueprint://database/postgres-rls-worm`
+5. `blueprint://{stack}/readme` *(template across all 15 stacks)*
+6. `blueprint://ui/refactoring-ui/{topic}` *(template)*
+7. `blueprint://core/active-task-template`
+8. `blueprint://core/cleanup-script`
+9. `blueprint://core/roadmap-validator`
+10. `blueprint://ai/evals-redteam`
+11. `blueprint://mobile-appium/readme`
+12. `blueprint://vibe-rescue/readme`
+13. `blueprint://skills/tactical-patterns-11x`
+
+---
+
+## 3. All 14 CLI Subcommands (`mcp-qa-11x`)
+
+`quickstart` · `install-skill` (`install`) · `init-agents` (`init-agents-md`) · `reconcile-agents` · `tms-sync` · `doctor` (`status`, supports `--fleet-lock`) · `upgrade` (`cache-clean`) · `certify` (`--strict`, `--release-gate`, `--share`, `--badge`) · `audit` (`security|pyramid|vibe|calm|all`, `text|json|sarif`, `--fail-on`) · `blast-radius` (`--changed-since`, `--git-signals`) · `mcp-config` (`--client auto|all|<id>`, 21 IDEs, `--install`, `--toolset`) · `completion` (`fish|bash|zsh`) · `uninstall` (`--scope project|global|all`) · `diagnose-session` (`--discover`, `--transcript`, `--redact skeleton|evidence|full`).

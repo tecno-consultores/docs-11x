@@ -1,0 +1,29 @@
+{
+  "rules_sets": [
+    {
+      "kind": "layers",
+      "root": ".",
+      "layers": [
+        "tests",
+        "scripts"
+      ]
+    },
+    {
+      "kind": "forbidden",
+      "rules": [
+        {
+          "source": "scripts",
+          "forbidden": [
+            "tests"
+          ]
+        },
+        {
+          "source": "website",
+          "forbidden": [
+            "tests"
+          ]
+        }
+      ]
+    }
+  ]
+}

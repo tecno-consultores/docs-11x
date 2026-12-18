@@ -1,0 +1,25 @@
+# MCP Catalog & AI Token Economy
+
+The 11X Family provides **3 hardened Model Context Protocol (MCP) servers** engineered for deterministic verification, strict workspace confinement, and minimal context-window overhead (`QA-AI-TOKEN-ECON-01`).
+
+---
+
+## 1. MCP Server Inventory (`29` Total Model-Visible Tools)
+
+| MCP Server | Package / Version | Model Tools | Resources / App Tools | Purpose |
+| :--- | :--- | :---: | :--- | :--- |
+| **QA-11X Core** | `@sinfallas/mcp-qa-11x` (`v3.23.2`) | **`20`** (`13` core + `7` ext) | `13` resources (`?lang=en\|es`) | Discovery, AST blast radius, bootstrap, Rule Zero Docker QA, STIG/OWASP, CALM, AI evals, certification |
+| **Ops-11X** | `@sinfallas/mcp-ops-11x` (`v1.0.1`) | **`8`** *(frozen ceiling)* | `7` RO/plan/gate + `1` opt-in local scaffold | Topology, hardening SARIF, deploy gate, runbook, blast radius, DR verify, Anti-SSRF drift |
+| **QA-11X UI** | `@sinfallas/qa-11x-ui` (`v1.1.1`) | **`1`** (`open_qa11x_studio`) | `1` UI resource + `5` app-only tools | Read-only `SEP-1865` visual studio (`< 2 MiB`) for Antigravity / VS Code / MCP Apps |
+
+---
+
+## 2. AI Token Economy (`QA-AI-TOKEN-ECON-01` & `OPS-AI-TOKEN-ECON-01`)
+
+To prevent context-window saturation across multi-repo coding sessions:
+- **Lean MCP Tool Lists:** `--toolset=core` exposes `13` QA tools (`<= 14.3 KB`); `--toolset=auto` dynamically activates extension tools from workspace markers; `--toolset=full` stays `<= 22.5 KB`; `@sinfallas/mcp-ops-11x` stays `<= 5 KB`.
+- **Dual-UX Compact JSON (`QA-CLI-DUAL-UX-01`):** Every CLI supports `--json` with `NO_COLOR=1`, zero ANSI escapes, minified keys, **`PASS <= 2 KB`**, and **`FAIL <= 8 KB`** (truncated with `truncated: true` + `report_path` to `.agents/.cache/`).
+- **Bounded Root Governance:** Every repository enforces `AGENTS.md <= 8 KB` and `llms.txt <= 4 KB`, plus progressive-disclosure skills loaded only on demand (`0` prompt overhead until matched).
+- **AST-First Navigation:** Query `inspect_ast_blast_radius` (`graphify-out/graph.json`) before running `grep` or targeted `40–80L` reads.
+
+Explore: [QA-11X MCP Tools (20)](qa-11x-tools.md) · [Ops-11X MCP Tools (8)](ops-11x-tools.md) · [AI Agent Playbook](agent-playbook.md) · [13 QA-11X Skills](skills/index.md).

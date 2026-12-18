@@ -1,0 +1,219 @@
+{
+  "$schema": "https://calm.finos.org/release/1.2/meta/calm.json",
+  "metadata": [
+    {
+      "qa-11x": {
+        "standard": "QA-11X v3.23",
+        "version": "1.0.0",
+        "project": "docs-11x",
+        "tier": "enterprise",
+        "owner": "Tecno Consultores"
+      }
+    }
+  ],
+  "unique-id": "docs-11x-architecture",
+  "name": "docs-11x Bilingual Technical Documentation Portal Architecture (FINOS CALM)",
+  "description": "Declarative trust-boundary architecture for tecno-consultores/docs-11x separating internal EARS specs from public bilingual Markdown sources, offline Zensical static builds, verification-only GitHub Actions CI, and local hardened Wrangler Cloudflare Pages deployment.",
+  "nodes": [
+    {
+      "unique-id": "internal-specs-governance",
+      "node-type": "system",
+      "name": "Internal Governance & EARS Specs (docs/specs/)",
+      "description": "Repository governance files, ADRs, and approved EARS specifications strictly isolated outside Zensical docs_dir."
+    },
+    {
+      "unique-id": "public-markdown-sources",
+      "node-type": "system",
+      "name": "Bilingual Public Markdown Sources (website/docs & website/docs-es)",
+      "description": "1:1 English and Spanish technical documentation covering QA-11X, Ops-11X, QA-Ops contracts, and MCP/AI agents."
+    },
+    {
+      "unique-id": "python-validation-engines",
+      "node-type": "service",
+      "name": "Offline Python 3.15 Stdlib Engines (generate-llms-txt.py & validate-docs.py)",
+      "description": "Zero-dependency deterministic generators and validators enforcing EN-ES parity, link integrity, SEC-06 redaction, and Phase 2 slug stability inside --network none Docker."
+    },
+    {
+      "unique-id": "zensical-offline-builder",
+      "node-type": "service",
+      "name": "Hardened Zensical Offline SSG Container",
+      "description": "Pinned non-root read-only zensical/zensical container with network_mode: none compiling EN (/) and ES (/es/) static HTML bundles into site/."
+    },
+    {
+      "unique-id": "github-readonly-ci",
+      "node-type": "service",
+      "name": "Verification-Only GitHub Actions CI (.github/workflows/ci.yml)",
+      "description": "Read-only verification pipeline (permissions: contents: read, SHA-40 pinned actions) running offline build, linters, Pytest, BATS/kcov, and trimodal lab with zero deploy or push capability."
+    },
+    {
+      "unique-id": "local-wrangler-deployer",
+      "node-type": "service",
+      "name": "Local Hardened Wrangler Deployer Container",
+      "description": "Human-triggered local deployment container (read_only: true, cap_drop: ALL, :ro site/ mount, 0600 .env.cloudflare) publishing verified static artifacts to Cloudflare Pages."
+    },
+    {
+      "unique-id": "cloudflare-pages-edge",
+      "node-type": "system",
+      "name": "Cloudflare Pages Edge (https://docs-11x.tecnoconsultores.net/)",
+      "description": "Static HTTPS edge serving compiled EN/ES documentation, llms.txt endpoints, sitemaps, and OWASP OSHP security headers."
+    }
+  ],
+  "relationships": [
+    {
+      "unique-id": "rel-engines-validate-markdown",
+      "description": "Python stdlib engines validate 1:1 parity, links, secrets, and generate deterministic English llms.txt / llms-full.txt.",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "python-validation-engines"
+          },
+          "destination": {
+            "node": "public-markdown-sources"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "rel-zensical-compiles-markdown",
+      "description": "Offline Zensical container compiles validated EN and ES Markdown trees into static site/ without touching internal specs.",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "zensical-offline-builder"
+          },
+          "destination": {
+            "node": "public-markdown-sources"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "rel-ci-verifies-builder",
+      "description": "Read-only GitHub Actions CI executes Python engines and offline Zensical builds without publishing credentials.",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "github-readonly-ci"
+          },
+          "destination": {
+            "node": "zensical-offline-builder"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "rel-deployer-reads-site",
+      "description": "Local Wrangler deployer mounts verified site/ read-only after enforcing 0600 credential permissions.",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "local-wrangler-deployer"
+          },
+          "destination": {
+            "node": "zensical-offline-builder"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "rel-ci-audits-internal-specs",
+      "description": "Read-only CI and governance checks verify EARS spec conformance while keeping internal specs strictly outside Zensical docs_dir.",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "github-readonly-ci"
+          },
+          "destination": {
+            "node": "internal-specs-governance"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "rel-deployer-publishes-edge",
+      "description": "Human-approved local deploy uploads static bundle and _headers to Cloudflare Pages.",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "local-wrangler-deployer"
+          },
+          "destination": {
+            "node": "cloudflare-pages-edge"
+          }
+        }
+      }
+    }
+  ],
+  "controls": {
+    "rule-zero-offline-builds": {
+      "enabled": true,
+      "description": "All static builds, Python/Bash linters, unit tests, and trimodal labs execute inside serialized non-root read-only containers with --network none and cap_drop: ALL.",
+      "requirements": [
+        {
+          "requirement-url": "https://calm.finos.org/release/1.2/meta/control-requirement.json",
+          "config": {
+            "control-id": "DOCS-RULE-ZERO-01",
+            "name": "Rule Zero Ephemeral Offline Execution",
+            "description": "Enforce pinned digests, non-root execution, read_only rootfs, and network_mode: none for build and verification stages."
+          }
+        }
+      ],
+      "nodes": [
+        "python-validation-engines",
+        "zensical-offline-builder",
+        "github-readonly-ci"
+      ],
+      "relationships": [
+        "rel-engines-validate-markdown",
+        "rel-zensical-compiles-markdown",
+        "rel-ci-verifies-builder"
+      ]
+    },
+    "zero-spec-and-secret-leakage": {
+      "enabled": true,
+      "description": "Internal EARS specifications under docs/specs/ and cleartext secrets (SEC-06) are mechanically blocked from public Markdown, llms*.txt, and compiled site/.",
+      "requirements": [
+        {
+          "requirement-url": "https://calm.finos.org/release/1.2/meta/control-requirement.json",
+          "config": {
+            "control-id": "DOCS-ISOLATION-01",
+            "name": "Strict Spec and Secret Isolation",
+            "description": "Keep docs/specs/ outside docs_dir and fail closed on *spec* artifacts or secret patterns."
+          }
+        }
+      ],
+      "nodes": [
+        "internal-specs-governance",
+        "public-markdown-sources",
+        "python-validation-engines"
+      ],
+      "relationships": [
+        "rel-engines-validate-markdown",
+        "rel-zensical-compiles-markdown"
+      ]
+    },
+    "local-deploy-sovereignty": {
+      "enabled": true,
+      "description": "CI pipelines hold zero deployment credentials; Cloudflare Pages deploys require explicit local operator execution with 0600 .env.cloudflare and OWASP OSHP headers.",
+      "requirements": [
+        {
+          "requirement-url": "https://calm.finos.org/release/1.2/meta/control-requirement.json",
+          "config": {
+            "control-id": "QA-GIT-GATE-01",
+            "name": "Local Sovereignty & Hardened Static Edge",
+            "description": "Enforce read-only CI, 0600 local credentials, :ro site/ mounts, and OWASP OSHP response headers."
+          }
+        }
+      ],
+      "nodes": [
+        "github-readonly-ci",
+        "local-wrangler-deployer",
+        "cloudflare-pages-edge"
+      ],
+      "relationships": [
+        "rel-deployer-reads-site",
+        "rel-deployer-publishes-edge"
+      ]
+    }
+  }
+}

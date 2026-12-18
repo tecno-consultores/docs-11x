@@ -1,0 +1,12 @@
+{#-
+  SPDX-License-Identifier: MIT
+  Declare supported color schemes early to prevent FOUC and emit x-default hreflang
+  pointing to canonical English documentation.
+-#}
+{% extends "base.html" %}
+
+{% block extrahead %}
+  {{ super() }}
+  <meta name="color-scheme" content="dark light">
+  <link rel="alternate" href="https://docs-11x.tecnoconsultores.net/" hreflang="x-default">
+{% endblock %}

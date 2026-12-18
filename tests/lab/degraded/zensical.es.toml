@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+# Degraded trimodal fixture (ES): divergent nav path vs EN.
+
+[project]
+site_name = "degraded-docs"
+site_description = "Fixture degradado"
+site_url = "https://docs-11x.tecnoconsultores.net/es/"
+docs_dir = "docs-es"
+site_dir = "site/es"
+nav = [
+  { "Inicio" = "other.md" },
+]

@@ -1,0 +1,92 @@
+/* SPDX-License-Identifier: MIT */
+/* DevSecOps 11X Palette (Electric Cyan + Tecno Consultores Green #46b074)
+ * WCAG 2.1/2.2 AA contrast tokens, zero-CLS system font stacks, and Forced Colors support. */
+
+:root {
+  color-scheme: dark light;
+  scroll-padding-top: 5rem;
+  --md-text-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  --md-code-font: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --tc-electric-cyan: #22d3ee;
+  --tc-electric-cyan-deep: #0891b2;
+  --tc-cyan-aa-light: #0e7490;
+  --tc-green-brand: #46b074;
+  --tc-green-aa-light: #157347;
+}
+
+/* Dark-first DevSecOps 11X theme (WCAG AA/AAA on #070b12) */
+[data-md-color-scheme="slate"],
+[data-md-color-scheme="slate"][data-md-color-primary="cyan"] {
+  color-scheme: dark;
+  --md-default-bg-color: #070b12;
+  --md-default-fg-color: #f1f5f9;
+  --md-default-fg-color--light: #cbd5e1;
+  --md-default-fg-color--lighter: #94a3b8;
+  --md-default-fg-color--lightest: #1d2c44;
+  --md-code-bg-color: #0e1624;
+  --md-code-fg-color: #e2e8f0;
+  --md-primary-fg-color: #082834;
+  --md-primary-fg-color--light: #0e7490;
+  --md-primary-fg-color--dark: #041922;
+  --md-primary-bg-color: #f1f5f9;
+  --md-primary-bg-color--light: #cbd5e1;
+  --md-typeset-a-color: var(--tc-electric-cyan);
+  --md-accent-fg-color: var(--tc-green-brand);
+  --md-footer-bg-color: #04070d;
+  --md-footer-bg-color--dark: #04070d;
+}
+
+/* Light DevSecOps 11X theme (WCAG AA >= 4.5:1 on #f8fafc) */
+[data-md-color-scheme="default"],
+[data-md-color-scheme="default"][data-md-color-primary="cyan"] {
+  color-scheme: light;
+  --md-default-bg-color: #f8fafc;
+  --md-default-fg-color: #0f172a;
+  --md-default-fg-color--light: #334155;
+  --md-default-fg-color--lighter: #475569;
+  --md-default-fg-color--lightest: #cbd5e1;
+  --md-code-bg-color: #eef2f7;
+  --md-code-fg-color: #0f172a;
+  --md-primary-fg-color: var(--tc-cyan-aa-light);
+  --md-primary-fg-color--light: var(--tc-electric-cyan-deep);
+  --md-primary-fg-color--dark: #155e75;
+  --md-primary-bg-color: #ffffff;
+  --md-primary-bg-color--light: #e2e8f0;
+  --md-typeset-a-color: var(--tc-cyan-aa-light);
+  --md-accent-fg-color: var(--tc-green-aa-light);
+  --md-footer-bg-color: #0f172a;
+  --md-footer-bg-color--dark: #070b12;
+}
+
+/* Tabular figures for metrics, exit codes, and compliance tables (CLS = 0) */
+.md-typeset table:not([class]) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle brand top-border accent on header tabs */
+.md-tabs {
+  border-bottom: 1px solid var(--tc-green-brand);
+}
+
+/* WCAG 2.2 visible keyboard focus indicators */
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--md-typeset-a-color);
+  outline-offset: 2px;
+}
+
+/* Forced Colors / Windows High Contrast resilience */
+@media (forced-colors: active) {
+  .md-tabs,
+  .md-typeset .admonition,
+  .md-typeset details,
+  .md-typeset pre > code {
+    border: 1px solid CanvasText;
+  }
+
+  a:focus-visible,
+  button:focus-visible {
+    outline: 2px solid Highlight;
+  }
+}
