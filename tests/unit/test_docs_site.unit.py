@@ -500,3 +500,20 @@ def test_req_009_site_check_rejects_specs_and_missing_artifacts(tmp_path: Path) 
     (site_dir / "es" / "index.html").write_text("ok\n", encoding="utf-8")
     (site_dir / "feature-spec.html").write_text("leak\n", encoding="utf-8")
     assert any(f.code == "DOCS-VAL-SPEC" for f in val_mod._check_site_dir(site_dir))
+
+
+def test_req_007_run_qa11x_cli_uses_pnpm_not_npm() -> None:
+    """REQ-007: Hardened sinfallas/base-node-ionic:26 blocks npm/npx; wrapper must use pnpm."""
+    cli_script = (REPO_ROOT / "scripts" / "run-qa11x-cli.sh").read_text(
+        encoding="utf-8"
+    )
+    active = "\n".join(
+        line for line in cli_script.splitlines() if not line.lstrip().startswith("#")
+    )
+    assert "npm install" not in active
+    assert "npx " not in active
+    assert "pnpm add --dir /qa11x-cli --ignore-scripts" in active
+    assert "pnpm dlx --yes" in active
+    assert "pnpm_config_store_dir=/tmp/.pnpm-store" in active
+    assert "pnpm_config_ignore_scripts=true" in active
+    assert "pnpm_config_manage_package_manager_versions=false" in active

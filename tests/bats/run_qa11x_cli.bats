@@ -49,7 +49,7 @@ teardown() {
   [[ "${output}" == *"DOCS-QA11X-NA-001"* ]]
 }
 
-@test "REQ-007: resolves offline upstream, CLI cache, --prefetch-dir, online npx, and fail-closed offline" {
+@test "REQ-007: resolves offline upstream, CLI cache, --prefetch-dir (pnpm), online pnpm dlx, and fail-closed offline" {
   local upstream="${TMP_DIR}/upstream"
   mkdir -p "${upstream}/mcp-server/dist"
   printf '// stub\n' >"${upstream}/mcp-server/dist/index.js"
@@ -72,12 +72,18 @@ teardown() {
   local prefetch_dir="${TMP_DIR}/prefetch"
   DOCS11X_DOCKER_BIN="${STUB_DOCKER}" run bash "${QA_CLI}" --prefetch-dir "${prefetch_dir}"
   [ "${status}" -eq 0 ]
-  [[ "${output}" == *"npm install --prefix /qa11x-cli"* ]]
+  [[ "${output}" == *"pnpm add --dir /qa11x-cli --ignore-scripts @sinfallas/mcp-qa-11x@3.23.1"* ]]
+  [[ "${output}" == *"pnpm_config_store_dir=/tmp/.pnpm-store"* ]]
+  [[ "${output}" == *"pnpm_config_ignore_scripts=true"* ]]
+  [[ "${output}" != *" npm "* ]]
+  [[ "${output}" != *" npx "* ]]
 
   QA11X_UPSTREAM_DIR="${TMP_DIR}/absent" QA11X_CLI_CACHE_DIR="" QA_OFFLINE=0 \
     DOCS11X_DOCKER_BIN="${STUB_DOCKER}" run bash "${QA_CLI}" doctor
   [ "${status}" -eq 0 ]
-  [[ "${output}" == *"npx --yes --ignore-scripts @sinfallas/mcp-qa-11x@3.23.1 doctor"* ]]
+  [[ "${output}" == *"pnpm dlx --yes @sinfallas/mcp-qa-11x@3.23.1 doctor"* ]]
+  [[ "${output}" != *" npm "* ]]
+  [[ "${output}" != *" npx "* ]]
 
   QA11X_UPSTREAM_DIR="${TMP_DIR}/absent" QA11X_CLI_CACHE_DIR="" QA_OFFLINE=1 \
     DOCS11X_DOCKER_BIN="${STUB_DOCKER}" run bash "${QA_CLI}" certify --project-path /app

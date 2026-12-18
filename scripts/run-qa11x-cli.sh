@@ -59,7 +59,7 @@ prefetch_cli_cache() {
   mkdir -p "${target_dir}"
   local cache_abs=""
   cache_abs="$(cd "${target_dir}" && pwd -P)"
-  "${DOCKER_BIN}" run --rm --restart=no --cap-drop=ALL --security-opt=no-new-privileges:true -u "$(id -u):$(id -g)" -e HOME=/tmp -e npm_config_cache=/tmp/.npm -e npm_config_ignore_scripts=true -v "${cache_abs}:/qa11x-cli:rw" -w /tmp "${QA_NODE_IMAGE}" npm install --prefix /qa11x-cli --ignore-scripts --no-audit --no-fund --no-save "${QA11X_CLI_PKG}"
+  "${DOCKER_BIN}" run --rm --restart=no --cap-drop=ALL --security-opt=no-new-privileges:true -u "$(id -u):$(id -g)" -e HOME=/tmp -e XDG_CACHE_HOME=/tmp/.cache -e XDG_DATA_HOME=/tmp/.local/share -e XDG_STATE_HOME=/tmp/.local/state -e PNPM_HOME=/tmp/pnpm -e pnpm_config_store_dir=/tmp/.pnpm-store -e pnpm_config_cache_dir=/tmp/.pnpm-cache -e pnpm_config_ignore_scripts=true -e pnpm_config_manage_package_manager_versions=false -e pnpm_config_package_import_method=copy -e pnpm_config_update_notifier=false -v "${cache_abs}:/qa11x-cli:rw" -w /tmp "${QA_NODE_IMAGE}" pnpm add --dir /qa11x-cli --ignore-scripts "${QA11X_CLI_PKG}"
 }
 
 run_offline_mounted_cli() {
@@ -71,7 +71,7 @@ run_offline_mounted_cli() {
 }
 
 run_online_pinned_cli() {
-  "${DOCKER_BIN}" run --rm --restart=no --cap-drop=ALL --security-opt=no-new-privileges:true -u "$(id -u):$(id -g)" -e HOME=/tmp -e npm_config_cache=/tmp/.npm -e npm_config_ignore_scripts=true -e QA_MAX_CONCURRENT_CONTAINERS=1 -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' -v "${REPO_ROOT}:/app:ro" -w /app "${QA_NODE_IMAGE}" npx --yes --ignore-scripts "${QA11X_CLI_PKG}" "$@"
+  "${DOCKER_BIN}" run --rm --restart=no --cap-drop=ALL --security-opt=no-new-privileges:true -u "$(id -u):$(id -g)" -e HOME=/tmp -e XDG_CACHE_HOME=/tmp/.cache -e XDG_DATA_HOME=/tmp/.local/share -e XDG_STATE_HOME=/tmp/.local/state -e PNPM_HOME=/tmp/pnpm -e pnpm_config_store_dir=/tmp/.pnpm-store -e pnpm_config_cache_dir=/tmp/.pnpm-cache -e pnpm_config_ignore_scripts=true -e pnpm_config_manage_package_manager_versions=false -e pnpm_config_update_notifier=false -e QA_MAX_CONCURRENT_CONTAINERS=1 -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' -v "${REPO_ROOT}:/app:ro" -w /app "${QA_NODE_IMAGE}" pnpm dlx --yes "${QA11X_CLI_PKG}" "$@"
 }
 
 main() {
