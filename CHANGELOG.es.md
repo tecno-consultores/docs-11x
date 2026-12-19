@@ -9,6 +9,11 @@ Todos los cambios relevantes de `tecno-consultores/docs-11x` se documentan aquí
 
 ## [Unreleased]
 
+### Cambiado
+- **Fase 2 Graduada (`100%`) — Transición del Ecosistema y Sincronización `ADR-002` de `qa-11x-website`:**
+  - Se graduó la Fase 2 fuera de `ROADMAP.{md,es.md}` tras la publicación en producción en Cloudflare Pages (`https://docs-11x.tecnoconsultores.net/`), la simplificación `ADR-002` de `qa-11x-website` (`10` rutas canónicas de producto EN/ES, `5` enlaces en cabecera de escritorio con `Docs ↗` y `56` redirecciones HTTP `301` por lista blanca en `_worker.js`, `public/_redirects` y `nginx/default.conf`) y la incorporación de enlaces canónicos bilingües a `docs-11x` en `README.{md,es.md}` de los `12` repositorios hermanos (`10` repos QA-11X + `ops-11x` + `ops-11x-website`).
+  - Se sincronizaron `website/docs/qa-11x/repos/qa-11x-website.md` y `website/docs-es/qa-11x/repos/qa-11x-website.md` (regenerando `website/docs/llms.txt` y `website/docs/llms-full.txt`) para reflejar la arquitectura activa de `ADR-002` (`10` rutas, `5` enlaces en cabecera, `56` redirecciones `301` con `404` estricto en slugs desconocidos, `321` artefactos sincronizados del manifiesto upstream y página de inicio rediseñada orientada a propuesta de valor).
+
 ### Corregido
 - Se reemplazaron las invocaciones bloqueadas `npm install` / `npx` en `scripts/run-qa11x-cli.sh` (`--prefetch-dir` y respaldo `QA_OFFLINE=0`) por `pnpm add --dir /qa11x-cli --ignore-scripts` y `pnpm dlx --yes` para plena compatibilidad con la imagen endurecida `sinfallas/base-node-ionic:26` en GitHub Actions CI, bloqueado con pruebas de regresión en Python y BATS.
 

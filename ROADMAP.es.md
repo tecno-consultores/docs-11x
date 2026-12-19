@@ -11,6 +11,5 @@
 
 | Hito | Nombre | Especificación / Blueprint | Estado | Progreso |
 | :--- | :--- | :--- | :---: | :---: |
-| Fase 2 | Enlaces canónicos en los 11 repos y redirecciones `301` (`ADR-002` en `qa-11x-website`, post-despliegue) | `docs/specs/features/docs-11x-portal.spec.md` | Planificado | 0% |
 
-> ℹ️ *La Fase 1 (portal `SPEC-DOCS-11X`, contenido bilingüe EN/ES, motores Python stdlib, BATS/kcov, laboratorio trimodal offline y CI solo lectura) se registra en [`CHANGELOG.es.md`](CHANGELOG.es.md). La Fase 2 iniciará únicamente después del despliegue local manual y verificación de `https://docs-11x.tecnoconsultores.net/`.*
+> ✅ *No hay hitos activos ni planificados en este momento. La Fase 1 (implementación del portal `SPEC-DOCS-11X`, contenido bilingüe EN/ES, motores Python stdlib, BATS/kcov, laboratorio trimodal offline, CI solo lectura y publicación en `https://docs-11x.tecnoconsultores.net/`) y la Fase 2 (simplificación `ADR-002` con redirecciones `301` en `qa-11x-website` y enlaces canónicos en los 12 repositorios hermanos) se han graduado en [`CHANGELOG.es.md`](CHANGELOG.es.md).*

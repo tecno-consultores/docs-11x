@@ -11,6 +11,5 @@
 
 | Milestone | Name | Specification / Blueprint | Status | Progress |
 | :--- | :--- | :--- | :---: | :---: |
-| Phase 2 | Cross-Repo Canonical Links & `qa-11x-website` `ADR-002` `301` Redirects (post-deploy) | `docs/specs/features/docs-11x-portal.spec.md` | Planned | 0% |
 
-> ℹ️ *Phase 1 (`SPEC-DOCS-11X` portal implementation, bilingual EN/ES content, Python stdlib engines, BATS/kcov, offline trimodal lab, and read-only CI) is tracked in [`CHANGELOG.md`](CHANGELOG.md). Phase 2 begins only after manual local deployment and verification of `https://docs-11x.tecnoconsultores.net/`.*
+> ✅ *No active or planned milestones right now. Phase 1 (`SPEC-DOCS-11X` portal implementation, bilingual EN/ES content, Python stdlib engines, BATS/kcov, offline trimodal lab, read-only CI, and live publication at `https://docs-11x.tecnoconsultores.net/`) and Phase 2 (`qa-11x-website` `ADR-002` `301` handoff + cross-repo canonical links across all 12 sibling repositories) have graduated into [`CHANGELOG.md`](CHANGELOG.md).*

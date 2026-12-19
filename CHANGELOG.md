@@ -9,6 +9,11 @@ All notable changes to `tecno-consultores/docs-11x` are documented in this file 
 
 ## [Unreleased]
 
+### Changed
+- **Graduated Phase 2 (`100%`) — Ecosystem Handoff & `qa-11x-website` `ADR-002` Sync:**
+  - Graduated Phase 2 out of `ROADMAP.{md,es.md}` following live Cloudflare Pages publication (`https://docs-11x.tecnoconsultores.net/`), `qa-11x-website` `ADR-002` simplification (`10` canonical EN/ES product routes, `5` desktop header links with `Docs ↗`, and `56` allowlisted HTTP `301` redirects across `_worker.js`, `public/_redirects`, and `nginx/default.conf`), and canonical bilingual `docs-11x` links in `README.{md,es.md}` across all `12` sibling repositories (`10` QA-11X repos + `ops-11x` + `ops-11x-website`).
+  - Synchronized `website/docs/qa-11x/repos/qa-11x-website.md` and `website/docs-es/qa-11x/repos/qa-11x-website.md` (and regenerated `website/docs/llms.txt` + `website/docs/llms-full.txt`) to document the active `ADR-002` product portal architecture (`10` routes, `5` header links, `56` allowlisted `301` redirects with strict `404` on unknown slugs, `321` synced upstream manifest artifacts, and redesigned value-proposition homepage).
+
 ### Fixed
 - Replaced blocked `npm install` / `npx` invocations in `scripts/run-qa11x-cli.sh` (`--prefetch-dir` and `QA_OFFLINE=0` fallback) with `pnpm add --dir /qa11x-cli --ignore-scripts` and `pnpm dlx --yes` for full compatibility with hardened `sinfallas/base-node-ionic:26` in GitHub Actions CI, locked by Python and BATS regression tests.
 
