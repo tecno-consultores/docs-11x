@@ -3,7 +3,7 @@
 
 [project]
 name = "docs-11x"
-version = "1.0.0"
+version = "1.0.1"
 description = "Unified bilingual (EN/ES) technical documentation portal and validation engines for the 11X family (pure Python 3.15 stdlib)."
 readme = "README.md"
 license = { text = "MIT" }

@@ -9,7 +9,7 @@ All notable changes to `tecno-consultores/docs-11x` are documented in this file 
 
 ## [Unreleased]
 
-## [1.0.0] - 2026-12-19
+## [1.0.1] - 2026-12-19
 
 ### Changed
 - **Live Launchpad PPA (`ppa:sinfallas/stuff`) & `ROADMAP.md` Parity:**
@@ -21,6 +21,8 @@ All notable changes to `tecno-consultores/docs-11x` are documented in this file 
 
 ### Fixed
 - Replaced blocked `npm install` / `npx` invocations in `scripts/run-qa11x-cli.sh` (`--prefetch-dir` and `QA_OFFLINE=0` fallback) with `pnpm add --dir /qa11x-cli --ignore-scripts` and `pnpm dlx --yes` for full compatibility with hardened `sinfallas/base-node-ionic:26` in GitHub Actions CI, locked by Python and BATS regression tests.
+
+## [1.0.0] - 2026-12-18
 
 ### Added
 - Initial **Phase 1** implementation of the unified bilingual (EN `/` + ES `/es/`) Zensical technical documentation portal for the 11X Family (`https://docs-11x.tecnoconsultores.net/`), certified under **Standard QA-11X Enterprise Pure Thin-Repo** (`SPEC-DOCS-11X`).
