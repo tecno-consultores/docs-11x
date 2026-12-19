@@ -22,7 +22,7 @@ Every repository in the 11X Family — QA-11X, Ops-11X, and `docs-11x` — uphol
 
 ## 3. Manual Launchpad.net Packaging & Air-Gapped Operation
 
-- **Launchpad.net `.deb` Payloads:** `ops-11x`, `qa-11x-fleet-sync`, and `qa-11x-compliance-bundle` maintain verified `MANIFEST.json` payloads tested via BATS + rootless `kcov >= 95%`; operators perform GPG signing and Launchpad PPA uploads manually.
+- **Launchpad.net `.deb` Payloads & Live PPA (`ppa:sinfallas/stuff`):** `ops-11x`, `qa-11x-fleet-sync`, and `qa-11x-compliance-bundle` maintain verified `MANIFEST.json` payloads tested via BATS + rootless `kcov >= 95%`. Operators perform GPG signing and uploads manually to [`ppa:sinfallas/stuff`](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff), where signed packages (`ops-11x-target-host`, `ops-11x-runner-host`, `qa-11x-fleet-sync`, `qa-11x-compliance-bundle`) are live for Ubuntu 24.04 LTS (`noble`) and 26.04 LTS (`resolute`).
 - **100% Air-Gapped Ready:**
   - `QA_OFFLINE=1` and `--network none` defaults across all verification containers.
   - Pre-fetched CLI caches (`scripts/run-qa11x-cli.sh --prefetch-dir`) and offline-bundled FINOS CALM `1.2` meta-schemas.

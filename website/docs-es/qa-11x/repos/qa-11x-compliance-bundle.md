@@ -1,7 +1,7 @@
 # `qa-11x-compliance-bundle` — Empaquetador Determinista OSCAL, SLSA y OpenVEX
 
 - **Repositorio:** [`tecno-consultores/qa-11x-compliance-bundle`](https://github.com/tecno-consultores/qa-11x-compliance-bundle)
-- **Versión:** `v1.2.0` · **Stack:** Python 3.15 stdlib puro (`dependencies = []`) + wrapper Bash (`scripts/compliance-bundle.sh`) · `.deb` Launchpad manual (`1.2.0-1`) · Licencia MIT
+- **Versión:** `v1.2.1` · **Stack:** Python 3.15 stdlib puro (`dependencies = []`) + wrapper Bash (`scripts/compliance-bundle.sh`) · PPA Ubuntu en vivo [`ppa:sinfallas/stuff`](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff) (`noble`, `resolute`) · Licencia MIT
 
 ---
 
@@ -23,6 +23,10 @@
 ## Comandos CLI y Códigos de Salida
 
 ```bash
+# Opcional: instalar a nivel de sistema en Ubuntu 24.04 LTS (noble) / 26.04 LTS (resolute) vía Launchpad PPA
+sudo add-apt-repository ppa:sinfallas/stuff
+sudo apt update && sudo apt install qa-11x-compliance-bundle
+
 # Generar paquete determinista multi-marco + archivo + sidecars Cosign v3 offline
 ./scripts/compliance-bundle.sh build \
   --repo /ruta/repo --output ./dist/bundle \

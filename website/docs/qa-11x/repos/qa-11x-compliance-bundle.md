@@ -1,7 +1,7 @@
 # `qa-11x-compliance-bundle` — Deterministic OSCAL, SLSA & OpenVEX Bundler
 
 - **Repository:** [`tecno-consultores/qa-11x-compliance-bundle`](https://github.com/tecno-consultores/qa-11x-compliance-bundle)
-- **Version:** `v1.2.0` · **Stack:** Pure Python 3.15 stdlib (`dependencies = []`) + Bash wrapper (`scripts/compliance-bundle.sh`) · Manual Launchpad `.deb` (`1.2.0-1`) · MIT License
+- **Version:** `v1.2.1` · **Stack:** Pure Python 3.15 stdlib (`dependencies = []`) + Bash wrapper (`scripts/compliance-bundle.sh`) · Live Ubuntu PPA [`ppa:sinfallas/stuff`](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff) (`noble`, `resolute`) · MIT License
 
 ---
 
@@ -23,6 +23,10 @@
 ## CLI Commands & Exit Codes
 
 ```bash
+# Optional: install system-wide on Ubuntu 24.04 LTS (noble) / 26.04 LTS (resolute) via Launchpad PPA
+sudo add-apt-repository ppa:sinfallas/stuff
+sudo apt update && sudo apt install qa-11x-compliance-bundle
+
 # Build deterministic multi-framework bundle + archive + offline Cosign v3 sidecars
 ./scripts/compliance-bundle.sh build \
   --repo /path/to/repo --output ./dist/bundle \

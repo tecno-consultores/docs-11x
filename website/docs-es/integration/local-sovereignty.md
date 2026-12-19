@@ -22,7 +22,7 @@ Cada repositorio de la Familia 11X — QA-11X, Ops-11X y `docs-11x` — impone l
 
 ## 3. Empaquetado Manual en Launchpad.net y Operación Air-Gapped
 
-- **Payloads `.deb` para Launchpad.net:** `ops-11x`, `qa-11x-fleet-sync` y `qa-11x-compliance-bundle` mantienen payloads `MANIFEST.json` verificados con BATS + `kcov >= 95%`; la firma GPG y subida a Launchpad PPA es estrictamente manual.
+- **Payloads `.deb` y PPA Oficial en Vivo (`ppa:sinfallas/stuff`):** `ops-11x`, `qa-11x-fleet-sync` y `qa-11x-compliance-bundle` mantienen payloads `MANIFEST.json` verificados con BATS + `kcov >= 95%`. La firma GPG y la subida son estrictamente manuales hacia [`ppa:sinfallas/stuff`](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff), donde ya están publicados los paquetes firmados (`ops-11x-target-host`, `ops-11x-runner-host`, `qa-11x-fleet-sync` y `qa-11x-compliance-bundle`) para Ubuntu 24.04 LTS (`noble`) y 26.04 LTS (`resolute`).
 - **100% Listo para Air-Gapped:**
   - `QA_OFFLINE=1` y `--network none` por defecto en todos los contenedores de verificación.
   - Cachés CLI precargadas (`scripts/run-qa11x-cli.sh --prefetch-dir`) y meta-esquemas FINOS CALM `1.2` offline.

@@ -1,7 +1,7 @@
 # `qa-11x-fleet-sync` — Multi-Arch OCI Fleet & Fail-Closed Rotator
 
 - **Repository:** [`tecno-consultores/qa-11x-fleet-sync`](https://github.com/tecno-consultores/qa-11x-fleet-sync)
-- **Version:** `v1.1.0` · **Stack:** Pure Python stdlib (`dependencies = []`) + Bash wrapper (`scripts/fleet-sync.sh`) · Manual Launchpad `.deb` (`1.1.0-1`) · MIT License
+- **Version:** `v1.1.1` · **Stack:** Pure Python stdlib (`dependencies = []`) + Bash wrapper (`scripts/fleet-sync.sh`) · Live Ubuntu PPA [`ppa:sinfallas/stuff`](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff) (`noble`, `resolute`) · MIT License
 
 ---
 
@@ -14,6 +14,10 @@
 ## CLI Commands & Exit Codes
 
 ```bash
+# Optional: install system-wide on Ubuntu 24.04 LTS (noble) / 26.04 LTS (resolute) via Launchpad PPA
+sudo add-apt-repository ppa:sinfallas/stuff
+sudo apt update && sudo apt install qa-11x-fleet-sync
+
 # Check live registry digests against fleet-manifest.json (Anti-SSRF hardened)
 ./scripts/fleet-sync.sh check --group qa-11x --json
 

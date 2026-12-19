@@ -9,7 +9,12 @@ Todos los cambios relevantes de `tecno-consultores/docs-11x` se documentan aquí
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-19
+
 ### Cambiado
+- **PPA Launchpad Oficial en Vivo (`ppa:sinfallas/stuff`) y Paridad de `ROADMAP.md`:**
+  - Documentados los paquetes firmados en vivo para Ubuntu 24.04 (`noble`) y 26.04 (`resolute`) (`qa-11x-compliance-bundle`, `qa-11x-fleet-sync`, `ops-11x-target-host`, `ops-11x-runner-host`) en las guías EN/ES de repositorios, `ops-11x/packaging-launchpad` e `integration/local-sovereignty`, regenerando `website/docs/llms.txt` y `website/docs/llms-full.txt`.
+  - Graduada la Fase 2 en `ROADMAP.md` para igualar a `ROADMAP.es.md` (`100%` completada).
 - **Fase 2 Graduada (`100%`) — Transición del Ecosistema y Sincronización `ADR-002` de `qa-11x-website`:**
   - Se graduó la Fase 2 fuera de `ROADMAP.{md,es.md}` tras la publicación en producción en Cloudflare Pages (`https://docs-11x.tecnoconsultores.net/`), la simplificación `ADR-002` de `qa-11x-website` (`10` rutas canónicas de producto EN/ES, `5` enlaces en cabecera de escritorio con `Docs ↗` y `56` redirecciones HTTP `301` por lista blanca en `_worker.js`, `public/_redirects` y `nginx/default.conf`) y la incorporación de enlaces canónicos bilingües a `docs-11x` en `README.{md,es.md}` de los `12` repositorios hermanos (`10` repos QA-11X + `ops-11x` + `ops-11x-website`).
   - Se sincronizaron `website/docs/qa-11x/repos/qa-11x-website.md` y `website/docs-es/qa-11x/repos/qa-11x-website.md` (regenerando `website/docs/llms.txt` y `website/docs/llms-full.txt`) para reflejar la arquitectura activa de `ADR-002` (`10` rutas, `5` enlaces en cabecera, `56` redirecciones `301` con `404` estricto en slugs desconocidos, `321` artefactos sincronizados del manifiesto upstream y página de inicio rediseñada orientada a propuesta de valor).

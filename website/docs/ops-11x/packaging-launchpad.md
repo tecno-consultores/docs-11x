@@ -1,12 +1,30 @@
 # Launchpad.net Manual `.deb` Packaging (`packaging/deb-payloads/`)
 
-Under **Local Sovereignty (`QA-GIT-GATE-01`)**, Ops-11X (like `qa-11x-fleet-sync` and `qa-11x-compliance-bundle`) ships **verified packaging payloads and `MANIFEST.json` contracts** for strictly manual GPG signing and publication on **Launchpad.net** (or Debian Salsa). Automated APT publishers and signing keys never live in the repository or CI.
+Under **Local Sovereignty (`QA-GIT-GATE-01`)**, Ops-11X (like `qa-11x-fleet-sync` and `qa-11x-compliance-bundle`) ships **verified packaging payloads and `MANIFEST.json` contracts** for strictly manual GPG signing and publication on **Launchpad.net** (`ppa:sinfallas/stuff`). Automated APT publishers and signing keys never live in the repository or CI.
 
 ---
 
-## 1. Verified Payloads (`schema_version: "1.0.0"`, `version: "1.0.1-1"`, `Architecture: all`)
+## 0. Live Official Ubuntu PPA (`ppa:sinfallas/stuff`)
 
-Both payloads target `ubuntu-24.04` and `debian-12`:
+Signed `Architecture: all` packages for **Ubuntu 24.04 LTS (`noble`)** and **Ubuntu 26.04 LTS (`resolute`)** are published live at [`https://launchpad.net/~sinfallas/+archive/ubuntu/stuff`](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff):
+
+```bash
+sudo add-apt-repository ppa:sinfallas/stuff
+sudo apt update
+
+# Ops-11X host packages (never install both on the same host)
+sudo apt install ops-11x-target-host   # Production target hosts (Conflicts: gitlab-runner)
+sudo apt install ops-11x-runner-host   # Dedicated CI runner hosts
+
+# QA-11X standalone CLI packages
+sudo apt install qa-11x-fleet-sync qa-11x-compliance-bundle
+```
+
+---
+
+## 1. Verified Payloads (`schema_version: "1.0.0"`, `Architecture: all`)
+
+Both Ops-11X payloads target `ubuntu-24.04` (`noble`), `ubuntu-26.04` (`resolute`), and `debian-12`:
 
 ### `ops-11x-target-host`
 - **Dependencies:** `ca-certificates`, `openssh-server`, `ufw | nftables`.

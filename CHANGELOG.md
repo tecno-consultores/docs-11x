@@ -9,7 +9,12 @@ All notable changes to `tecno-consultores/docs-11x` are documented in this file 
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-19
+
 ### Changed
+- **Live Launchpad PPA (`ppa:sinfallas/stuff`) & `ROADMAP.md` Parity:**
+  - Documented the live signed Ubuntu 24.04 (`noble`) / 26.04 (`resolute`) PPA packages (`qa-11x-compliance-bundle`, `qa-11x-fleet-sync`, `ops-11x-target-host`, `ops-11x-runner-host`) across EN/ES repo guides, `ops-11x/packaging-launchpad`, and `integration/local-sovereignty`, and regenerated `website/docs/llms.txt` + `website/docs/llms-full.txt`.
+  - Graduated Phase 2 in `ROADMAP.md` to match `ROADMAP.es.md` (`100%` complete).
 - **Graduated Phase 2 (`100%`) — Ecosystem Handoff & `qa-11x-website` `ADR-002` Sync:**
   - Graduated Phase 2 out of `ROADMAP.{md,es.md}` following live Cloudflare Pages publication (`https://docs-11x.tecnoconsultores.net/`), `qa-11x-website` `ADR-002` simplification (`10` canonical EN/ES product routes, `5` desktop header links with `Docs ↗`, and `56` allowlisted HTTP `301` redirects across `_worker.js`, `public/_redirects`, and `nginx/default.conf`), and canonical bilingual `docs-11x` links in `README.{md,es.md}` across all `12` sibling repositories (`10` QA-11X repos + `ops-11x` + `ops-11x-website`).
   - Synchronized `website/docs/qa-11x/repos/qa-11x-website.md` and `website/docs-es/qa-11x/repos/qa-11x-website.md` (and regenerated `website/docs/llms.txt` + `website/docs/llms-full.txt`) to document the active `ADR-002` product portal architecture (`10` routes, `5` header links, `56` allowlisted `301` redirects with strict `404` on unknown slugs, `321` synced upstream manifest artifacts, and redesigned value-proposition homepage).
