@@ -887,7 +887,7 @@ Summary: **Ops-11X** is the independent sibling product to **QA-11X**: while `qa
 # Ops-11X Overview & 5 Constitutional Laws
 
 - **Repository:** [`tecno-consultores/ops-11x`](https://github.com/tecno-consultores/ops-11x) · **Product Portal:** [ops-11x.tecnoconsultores.net](https://ops-11x.tecnoconsultores.net/)
-- **Version:** `v1.0.1` (`contracts/v1.0.0-freeze.json` frozen) · **Tier:** `enterprise` · **License:** MIT
+- **Version:** `v1.0.2` (`contracts/v1.0.0-freeze.json` frozen) · **Tier:** `enterprise` · **License:** MIT
 
 ---
 
@@ -914,9 +914,9 @@ Every blueprint, engine rule, MCP tool, and operator runbook enforces these 5 no
 ## Monorepo Subsystems
 
 - **`engine/`:** Pure Python 3.15 stdlib (`dependencies = []`, `28` modules, `32` built-in rules, `CC <= 5`, `mypy --strict`, `>= 95%` branch coverage, `mutmut MSI >= 80%`).
-- **`mcp-server/`:** `@sinfallas/mcp-ops-11x` `v1.0.1` (`8/8` frozen tools, `tools/list <= 5 KB`, `OPS11X_WORKSPACE_ROOTS`, `confirm_local_write`).
+- **`mcp-server/`:** [`@sinfallas/mcp-ops-11x`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x) `v1.0.2` live on npmjs (`npx -y @sinfallas/mcp-ops-11x --stdio`, `8/8` frozen tools, `tools/list <= 5 KB`, `OPS11X_WORKSPACE_ROOTS`, `confirm_local_write`).
 - **`blueprints/`:** Ansible/Semaphore (`11` roles), hardened prod Compose, `observability-lite` (`928 MiB`), GitLab CD (`7` templates), OpenTofu (`5` modules + `3` OPA policies), Layer 2 K8s Helm (`restricted`) + ArgoCD/Flux, and Sovereign AI Gateway (`Ollama` + `Bifrost`).
-- **`packaging/deb-payloads/`:** Verified manual Launchpad.net `.deb` payloads (`ops-11x-target-host` + `ops-11x-runner-host`).
+- **`packaging/deb-payloads/`:** Verified manual Launchpad.net `.deb` payloads published live on [`ppa:sinfallas/stuff`](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff) (`ops-11x-target-host` + `ops-11x-runner-host` for Ubuntu `24.04`/`26.04` LTS).
 
 Next: [Quick Start & CLI](quickstart.md) · [Sovereign Blueprints](blueprints.md) · [Ops-11X MCP Tools (8)](../mcp/ops-11x-tools.md).
 
@@ -938,7 +938,17 @@ Summary: `sinfallas/base-ops-11x@sha256:fbaad34a579ccaad932b2cbe191a2b5ab17050a9
 
 ---
 
-## 2. Unified CLI (`ops-11x`) & Token Economy (`OPS-AI-TOKEN-ECON-01`)
+## 2. Unified CLI (`ops-11x`), Live MCP Server & Token Economy (`OPS-AI-TOKEN-ECON-01`)
+
+Install the pure Python 3.15 stdlib CLI or launch the live MCP server (`v1.0.2`) directly from npmjs:
+
+```bash
+# Install the ops-11x CLI from Git (zero third-party runtime deps)
+uv tool install git+https://github.com/tecno-consultores/ops-11x.git
+
+# Launch the published MCP server (8 frozen tools, stdio transport)
+npx -y @sinfallas/mcp-ops-11x --stdio
+```
 
 All 9 subcommands enforce `NO_COLOR=1`, zero ANSI codes, and compact minified JSON (`PASS <= 2 KB`, `FAIL <= 8 KB` capped at `--limit 15`, persisting full SARIF `0600` to `.agents/.cache/sarif/`):
 
@@ -1414,7 +1424,7 @@ The 11X Family provides **3 hardened Model Context Protocol (MCP) servers** engi
 | MCP Server | Package / Version | Model Tools | Resources / App Tools | Purpose |
 | :--- | :--- | :---: | :--- | :--- |
 | **QA-11X Core** | `@sinfallas/mcp-qa-11x` (`v3.23.2`) | **`20`** (`13` core + `7` ext) | `13` resources (`?lang=en\|es`) | Discovery, AST blast radius, bootstrap, Rule Zero Docker QA, STIG/OWASP, CALM, AI evals, certification |
-| **Ops-11X** | `@sinfallas/mcp-ops-11x` (`v1.0.1`) | **`8`** *(frozen ceiling)* | `7` RO/plan/gate + `1` opt-in local scaffold | Topology, hardening SARIF, deploy gate, runbook, blast radius, DR verify, Anti-SSRF drift |
+| **Ops-11X** | [`@sinfallas/mcp-ops-11x`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x) (`v1.0.2`) | **`8`** *(frozen ceiling)* | `7` RO/plan/gate + `1` opt-in local scaffold | Topology, hardening SARIF, deploy gate, runbook, blast radius, DR verify, Anti-SSRF drift |
 | **QA-11X UI** | `@sinfallas/qa-11x-ui` (`v1.1.1`) | **`1`** (`open_qa11x_studio`) | `1` UI resource + `5` app-only tools | Read-only `SEP-1865` visual studio (`< 2 MiB`) for Antigravity / VS Code / MCP Apps |
 
 ---
@@ -1502,7 +1512,7 @@ Source: https://docs-11x.tecnoconsultores.net/mcp/ops-11x-tools/
 
 # Ops-11X MCP Tools (8 Frozen Ceiling)
 
-- **Package:** `@sinfallas/mcp-ops-11x` **`v1.0.1`** (`bin: mcp-ops-11x`, Node `>= 22.0.0`, `tools/list <= 5 KB`)
+- **Package:** [`@sinfallas/mcp-ops-11x`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x) **`v1.0.2`** live on npmjs (`npx -y @sinfallas/mcp-ops-11x --stdio`, `bin: mcp-ops-11x`, Node `>= 22.0.0`, `tools/list <= 5 KB`)
 - **Constitutional Ceiling (`OPS-DEPLOY-GATE-01`):** Strictly frozen at **`8/8` tools** (`7` read-only/plan/gate + `1` opt-in local template scaffold). Zero live SSH, zero `ansible-playbook`, zero `tofu apply`, zero remote `docker compose up`.
 
 ---
@@ -1527,7 +1537,7 @@ Source: https://docs-11x.tecnoconsultores.net/mcp/ops-11x-tools/
 - **`OPS11X_WORKSPACE_ROOTS` (`pathGuard.ts`):** Colon-separated env allowlist defaulting to `[process.cwd()]`. Enforces `SEC-PATH-01`: rejects NUL bytes, `..` segments, symlink chains (`> 16`), dangling symlinks, and any `realpathSync` escape outside allowed roots.
 - **`confirm_local_write` Guard:** Calling `bootstrap_or_merge_ops` with `dry_run: false` without `confirm_local_write: true` fails closed with `OPS-DEPLOY-GATE-01` before writing anything. Existing production files are never overwritten (`status: "skipped_existing"`, optional `.ops-11x.example` sidecar).
 - **Allowlisted Python Bridge (`engineBridge.ts`):** Executes `execFileSync("python3", ["-m", moduleName, ...])` strictly against `8` allowlisted modules with zero shell interpolation, `QA_OFFLINE=1`, `NO_COLOR=1`, 30s timeout, and 8 MiB max buffer.
-- **Dual CLI/MCP Anti-Hang (`QA-CLI-TTY-01`):** `mcp-ops-11x --stdio` launches MCP transport; `mcp-ops-11x --json` prints the 8-tool catalog; bare TTY invocation prints help and exits `0`.
+- **Dual CLI/MCP Anti-Hang (`QA-CLI-TTY-01`):** `npx -y @sinfallas/mcp-ops-11x --stdio` launches MCP transport; `npx -y @sinfallas/mcp-ops-11x --json` prints the 8-tool catalog; bare TTY invocation prints help and exits `0`.
 
 ---
 

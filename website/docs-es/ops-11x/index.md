@@ -1,7 +1,7 @@
 # Visión General de Ops-11X y sus 5 Leyes Constitucionales
 
 - **Repositorio:** [`tecno-consultores/ops-11x`](https://github.com/tecno-consultores/ops-11x) · **Portal de Producto:** [ops-11x.tecnoconsultores.net](https://ops-11x.tecnoconsultores.net/)
-- **Versión:** `v1.0.1` (`contracts/v1.0.0-freeze.json` congelado) · **Nivel:** `enterprise` · **Licencia:** MIT
+- **Versión:** `v1.0.2` (`contracts/v1.0.0-freeze.json` congelado) · **Nivel:** `enterprise` · **Licencia:** MIT
 
 ---
 
@@ -28,8 +28,8 @@ Cada blueprint, regla del motor, herramienta MCP y runbook impone estas 5 invari
 ## Subsistemas del Monorepo
 
 - **`engine/`:** Python 3.15 stdlib puro (`dependencies = []`, `28` módulos, `32` reglas integradas, `CC <= 5`, `mypy --strict`, `>= 95%` ramas, `mutmut MSI >= 80%`).
-- **`mcp-server/`:** `@sinfallas/mcp-ops-11x` `v1.0.1` (`8/8` herramientas congeladas, `tools/list <= 5 KB`, `OPS11X_WORKSPACE_ROOTS`, `confirm_local_write`).
+- **`mcp-server/`:** [`@sinfallas/mcp-ops-11x`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x) `v1.0.2` en vivo en npmjs (`npx -y @sinfallas/mcp-ops-11x --stdio`, `8/8` herramientas congeladas, `tools/list <= 5 KB`, `OPS11X_WORKSPACE_ROOTS`, `confirm_local_write`).
 - **`blueprints/`:** Ansible/Semaphore (`11` roles), Compose prod endurecido, `observability-lite` (`928 MiB`), GitLab CD (`7` plantillas), OpenTofu (`5` módulos + `3` políticas OPA), K8s Helm Capa 2 (`restricted`) + ArgoCD/Flux y Sovereign AI Gateway (`Ollama` + `Bifrost`).
-- **`packaging/deb-payloads/`:** Payloads `.deb` verificados para empaquetado manual en Launchpad.net (`ops-11x-target-host` y `ops-11x-runner-host`).
+- **`packaging/deb-payloads/`:** Payloads `.deb` verificados y publicados en vivo en [`ppa:sinfallas/stuff`](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff) (`ops-11x-target-host` y `ops-11x-runner-host` para Ubuntu `24.04`/`26.04` LTS).
 
 Siguiente: [Inicio Rápido y CLI](quickstart.md) · [Blueprints Soberanos](blueprints.md) · [Herramientas MCP Ops-11X (8)](../mcp/ops-11x-tools.md).

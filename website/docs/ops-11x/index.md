@@ -1,7 +1,7 @@
 # Ops-11X Overview & 5 Constitutional Laws
 
 - **Repository:** [`tecno-consultores/ops-11x`](https://github.com/tecno-consultores/ops-11x) · **Product Portal:** [ops-11x.tecnoconsultores.net](https://ops-11x.tecnoconsultores.net/)
-- **Version:** `v1.0.1` (`contracts/v1.0.0-freeze.json` frozen) · **Tier:** `enterprise` · **License:** MIT
+- **Version:** `v1.0.2` (`contracts/v1.0.0-freeze.json` frozen) · **Tier:** `enterprise` · **License:** MIT
 
 ---
 
@@ -28,8 +28,8 @@ Every blueprint, engine rule, MCP tool, and operator runbook enforces these 5 no
 ## Monorepo Subsystems
 
 - **`engine/`:** Pure Python 3.15 stdlib (`dependencies = []`, `28` modules, `32` built-in rules, `CC <= 5`, `mypy --strict`, `>= 95%` branch coverage, `mutmut MSI >= 80%`).
-- **`mcp-server/`:** `@sinfallas/mcp-ops-11x` `v1.0.1` (`8/8` frozen tools, `tools/list <= 5 KB`, `OPS11X_WORKSPACE_ROOTS`, `confirm_local_write`).
+- **`mcp-server/`:** [`@sinfallas/mcp-ops-11x`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x) `v1.0.2` live on npmjs (`npx -y @sinfallas/mcp-ops-11x --stdio`, `8/8` frozen tools, `tools/list <= 5 KB`, `OPS11X_WORKSPACE_ROOTS`, `confirm_local_write`).
 - **`blueprints/`:** Ansible/Semaphore (`11` roles), hardened prod Compose, `observability-lite` (`928 MiB`), GitLab CD (`7` templates), OpenTofu (`5` modules + `3` OPA policies), Layer 2 K8s Helm (`restricted`) + ArgoCD/Flux, and Sovereign AI Gateway (`Ollama` + `Bifrost`).
-- **`packaging/deb-payloads/`:** Verified manual Launchpad.net `.deb` payloads (`ops-11x-target-host` + `ops-11x-runner-host`).
+- **`packaging/deb-payloads/`:** Verified manual Launchpad.net `.deb` payloads published live on [`ppa:sinfallas/stuff`](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff) (`ops-11x-target-host` + `ops-11x-runner-host` for Ubuntu `24.04`/`26.04` LTS).
 
 Next: [Quick Start & CLI](quickstart.md) · [Sovereign Blueprints](blueprints.md) · [Ops-11X MCP Tools (8)](../mcp/ops-11x-tools.md).

@@ -1,6 +1,6 @@
 # Herramientas MCP Ops-11X (Techo Congelado de 8)
 
-- **Paquete:** `@sinfallas/mcp-ops-11x` **`v1.0.1`** (`bin: mcp-ops-11x`, Node `>= 22.0.0`, `tools/list <= 5 KB`)
+- **Paquete:** [`@sinfallas/mcp-ops-11x`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x) **`v1.0.2`** en vivo en npmjs (`npx -y @sinfallas/mcp-ops-11x --stdio`, `bin: mcp-ops-11x`, Node `>= 22.0.0`, `tools/list <= 5 KB`)
 - **Techo Constitucional (`OPS-DEPLOY-GATE-01`):** Congelado estrictamente en **`8/8` herramientas** (`7` solo lectura/plan/gate + `1` scaffold local opt-in). Cero SSH vivo, cero `ansible-playbook`, cero `tofu apply`, cero `docker compose up` remoto.
 
 ---
@@ -25,4 +25,4 @@
 - **`OPS11X_WORKSPACE_ROOTS` (`pathGuard.ts`):** Lista de directorios separados por `:` (por defecto `[process.cwd()]`). Aplica `SEC-PATH-01`: rechaza bytes NUL, segmentos `..`, cadenas de symlinks (`> 16`), symlinks rotos y cualquier escape por `realpathSync`.
 - **Guardia `confirm_local_write`:** Invocar `bootstrap_or_merge_ops` con `dry_run: false` sin `confirm_local_write: true` falla cerrado con `OPS-DEPLOY-GATE-01` antes de escribir. Nunca sobreescribe archivos productivos existentes (`status: "skipped_existing"`, sidecar `.ops-11x.example` opcional).
 - **Puente Python con Lista Blanca (`engineBridge.ts`):** Invoca `execFileSync("python3", ["-m", moduleName, ...])` únicamente contra `8` módulos autorizados sin interpolación shell, con `QA_OFFLINE=1`, `NO_COLOR=1`, timeout 30s y buffer máx. 8 MiB.
-- **Anti-Bloqueo CLI/MCP (`QA-CLI-TTY-01`):** `mcp-ops-11x --stdio` inicia el transporte MCP; `mcp-ops-11x --json` imprime el catálogo de 8 herramientas; en TTY sin argumentos imprime ayuda y sale `0`.
+- **Anti-Bloqueo CLI/MCP (`QA-CLI-TTY-01`):** `npx -y @sinfallas/mcp-ops-11x --stdio` inicia el transporte MCP; `npx -y @sinfallas/mcp-ops-11x --json` imprime el catálogo de 8 herramientas; en TTY sin argumentos imprime ayuda y sale `0`.

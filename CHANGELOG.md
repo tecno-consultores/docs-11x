@@ -9,6 +9,9 @@ All notable changes to `tecno-consultores/docs-11x` are documented in this file 
 
 ## [Unreleased]
 
+### Changed
+- **Ops-11X `v1.0.2` & Published `@sinfallas/mcp-ops-11x@1.0.2` Sync:** Updated EN/ES `ops-11x/{index,quickstart}` and `mcp/{index,ops-11x-tools}` (plus regenerated `website/docs/llms-full.txt`) to reflect `ops-11x v1.0.2`, live npmjs publication (`npx -y @sinfallas/mcp-ops-11x --stdio`), Git-installable CLI (`uv tool install`), and live `ppa:sinfallas/stuff` packages.
+
 ## [1.0.1] - 2026-12-19
 
 ### Changed

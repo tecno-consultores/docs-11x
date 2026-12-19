@@ -10,7 +10,17 @@
 
 ---
 
-## 2. Unified CLI (`ops-11x`) & Token Economy (`OPS-AI-TOKEN-ECON-01`)
+## 2. Unified CLI (`ops-11x`), Live MCP Server & Token Economy (`OPS-AI-TOKEN-ECON-01`)
+
+Install the pure Python 3.15 stdlib CLI or launch the live MCP server (`v1.0.2`) directly from npmjs:
+
+```bash
+# Install the ops-11x CLI from Git (zero third-party runtime deps)
+uv tool install git+https://github.com/tecno-consultores/ops-11x.git
+
+# Launch the published MCP server (8 frozen tools, stdio transport)
+npx -y @sinfallas/mcp-ops-11x --stdio
+```
 
 All 9 subcommands enforce `NO_COLOR=1`, zero ANSI codes, and compact minified JSON (`PASS <= 2 KB`, `FAIL <= 8 KB` capped at `--limit 15`, persisting full SARIF `0600` to `.agents/.cache/sarif/`):
 
