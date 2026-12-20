@@ -25,10 +25,10 @@ The 11X Family strictly separates **what is verified** (`QA-11X`, air-gapped off
 
 | Pillar | Scope | Primary Package / Version | Start Here |
 | :--- | :--- | :--- | :--- |
-| **QA-11X** | 13-layer verification pyramid, 15 polyglot stacks, 22 STIG/ASVS controls (45 static rules), Wave 4–5, 10 repos | `@sinfallas/mcp-qa-11x` (`v3.23.2`) | [QA-11X Overview](qa-11x/index.md) · [Quick Start](qa-11x/quickstart.md) |
+| **QA-11X** | 13-layer verification pyramid, 15 polyglot stacks, 22 STIG/ASVS controls (46 static rules), Wave 4–5, 10 repos | `@sinfallas/mcp-qa-11x` (`v3.24.0`) | [QA-11X Overview](qa-11x/index.md) · [Quick Start](qa-11x/quickstart.md) |
 | **Ops-11X** | 5 Constitutional Laws, Ansible/Semaphore, Zot, Greenmask, Observability-Lite, OpenTofu, K8s Helm, Ollama+Bifrost | `ops-11x@1.1.0` (PyPI) · `@sinfallas/mcp-ops-11x@1.1.0` (npm) · `base-ops-11x:1.1.0` | [Ops-11X Overview](ops-11x/index.md) · [Quick Start](ops-11x/quickstart.md) |
 | **QA↔Ops Integration** | 11 frozen QA contracts + Ops `v1.1.0` ledger, Cosign/HMAC attestation verification, zero `docker.sock` | Frozen Contracts `v1.1.0` + Wave 4–5 | [Decoupled Architecture](integration/index.md) · [Frozen Contracts](integration/contracts.md) |
-| **MCP & AI Agents** | 20 QA MCP tools, 8 Ops MCP tools, 1 UI tool, 26 Proxmox MCP tools, 29 MikroTik MCP tools, 13 modular skills, token economy | `84` MCP tools + `15` skills | [MCP Catalog](mcp/index.md) · [MikroTik MCP](mikrotik-mcp/index.md) · [Proxmox MCP](proxmox-mcp/index.md) |
+| **MCP & AI Agents** | 20 QA MCP tools, 8 Ops MCP tools, 1 UI tool, 26 Proxmox MCP tools, 29 MikroTik MCP tools, 16 modular/companion skills, token economy | `84` MCP tools + `16` skills | [MCP Catalog](mcp/index.md) · [MikroTik MCP](mikrotik-mcp/index.md) · [Proxmox MCP](proxmox-mcp/index.md) |
 | **mygit CLI** | Zero-dependency Python 3.11+ Git CLI: multi-forge mirroring, SemVer releases, parallel worktrees, compact `--json` | `mygit-cli@2.5.0` (PyPI / PPA) | [mygit Overview](mygit/index.md) · [AI Playbook](mygit/ai-agents/playbook.md) |
 
 ---
@@ -44,11 +44,11 @@ The 11X Family strictly separates **what is verified** (`QA-11X`, air-gapped off
 
 <!-- Section: QA-11X | Title: Overview | URL: https://docs-11x.tecnoconsultores.net/qa-11x/ -->
 Source: https://docs-11x.tecnoconsultores.net/qa-11x/
-Summary: **Standard QA-11X** (`v3.23.2`, MIT Open Source) is a deterministic, polyglot software quality, security-by-design, and 
+Summary: **Standard QA-11X** (`v3.24.0`, MIT Open Source) is a deterministic, polyglot software quality, security-by-design, and 
 
 # QA-11X Overview
 
-**Standard QA-11X** (`v3.23.2`, MIT Open Source) is a deterministic, polyglot software quality, security-by-design, and AI coding agent governance standard engineered by Tecno Consultores. Its core engine is distributed via `@sinfallas/mcp-qa-11x` (`321` SHA-256 verified blueprint artifacts, `20` MCP tools, `13` resources, `14` CLI subcommands, `13` modular skills, and `15` hydratable stacks).
+**Standard QA-11X** (`v3.24.0`, MIT Open Source) is a deterministic, polyglot software quality, security-by-design, and AI coding agent governance standard engineered by Tecno Consultores. Its core engine is distributed via `@sinfallas/mcp-qa-11x` (`321` SHA-256 verified blueprint artifacts, `20` MCP tools, `13` resources, `14` CLI subcommands, `13` modular skills, and `15` hydratable stacks).
 
 ---
 
@@ -70,7 +70,7 @@ Every linter, typechecker, unit test, migration check, mutation suite, SAST scan
 4. **Anti-JSDOM, SSR & Dual Refresh:** Ban `position: fixed` floating footers (`UI-11X-01`), unguarded SSR browser globals (`QA-SSR-HYDRATION-01`), and unpinned Playwright images (`QA-PLAYWRIGHT-PIN-01`); pair WebSocket/polling with manual `[ 🔄 Refresh ]` (`?refresh=true`).
 5. **Surgical Merge & Pure Thin-Repo:** Merge `.example` templates safely without overwriting app code; maintain zero duplicated local copies of global skills/rules (`reconcile-agents`).
 6. **Proportional BDD, Zero Orphans & `QA-TEST-SYNC-01`:** Dynamic `Idempotency-Key` UUIDs (`QA-KARATE-IDEMP`); zero orphan UI components or API routes; co-evolve unit, integration, BATS, and Karate suites on every change.
-7. **22 DISA STIG V6R5 & OWASP ASVS 5.0 Controls (45 Static Rules):** Enforce PostgreSQL 17 RLS (`NOBYPASSRLS` + `after_begin` + `security_invoker`), WORM audit chains, AES-256-GCM vaults, anti-SSRF, `NFKC` + Unicode smuggling (`SEC-17`), OSHP, Argon2id/Passkeys L3, CycloneDX + OpenVEX, SHA-40 + `zizmor` CI (`SEC-CI-*`), RSC DAL (`SEC-RSC-01`), MASVS v2.1 (`SEC-MOB-01`), and KeyDB WS PubSub (`SEC-WS-PUBSUB-01`).
+7. **22 DISA STIG V6R5 & OWASP ASVS 5.0 Controls (46 Static Rules):** Enforce PostgreSQL 17 RLS (`NOBYPASSRLS` + `after_begin` + `security_invoker`), WORM audit chains, AES-256-GCM vaults, anti-SSRF, `NFKC` + Unicode smuggling (`SEC-17`), OSHP, Argon2id/Passkeys L3, CycloneDX + OpenVEX, SHA-40 + `zizmor` CI (`SEC-CI-*`), RSC DAL (`SEC-RSC-01`), MASVS v2.1 (`SEC-MOB-01`), KeyDB WS PubSub (`SEC-WS-PUBSUB-01`), and `QA-IGNORE-FORBIDDEN`.
 8. **RED Pre-Chaos Telemetry:** Expose `/metrics` (`trace_id`) before running load (`k6`) or chaos (`Pumba`) profiles.
 9. **Trimodal Fixtures, Mock Parity & 3-Phase Clock:** Verify Virgin, Nominal, and Degraded states across 3 clock phases (`t < starts_at`, `starts_at <= t <= ends_at`, `t > ends_at`), anchor external mocks to sanitized real captures (`QA-MOCK-PARITY-01`), enforce `100755` executable scripts (`QA-GIT-MODE-01`), and run Graphify AST blast-radius before edits + refresh after.
 10. **Closure, Fresh Evidence & `QA-GIT-GATE-01`:** Require fresh Docker output before reporting PASS, keep `ACTIVE_TASK.md <= 40` lines, run `certify_11x_gate` + `clean_workspace_11x(dry_run=false)`, commit locally only, and log escapes via `propose_skill_evolution_pr`.
@@ -101,7 +101,7 @@ Summary: Run a **15-second Zero-LLM security and pyramid audit** on any reposito
 
 # QA-11X Quick Start
 
-Run a **15-second Zero-LLM security and pyramid audit** on any repository, onboard under **Pure Thin-Repo** in 30 seconds, or wire `@sinfallas/mcp-qa-11x` (`v3.23.2`) into any of the **21 supported IDE/CLI AI clients**.
+Run a **15-second Zero-LLM security and pyramid audit** on any repository, onboard under **Pure Thin-Repo** in 30 seconds, or wire `@sinfallas/mcp-qa-11x` (`v3.24.0`) into any of the **28 supported AI coding agents** (`21` native MCP clients).
 
 ---
 
@@ -110,7 +110,7 @@ Run a **15-second Zero-LLM security and pyramid audit** on any repository, onboa
 Run the static auditor directly without installing global files or calling any LLM:
 
 ```bash
-# Static security (45 rules), 13-layer pyramid, vibe-rescue & FINOS CALM audit
+# Static security (46 rules), 13-layer pyramid, vibe-rescue & FINOS CALM audit
 npx -y @sinfallas/mcp-qa-11x@latest audit --mode all --format text
 
 # Machine-readable SARIF 2.1.0 output with severity gate
@@ -139,14 +139,14 @@ npx -y @sinfallas/mcp-qa-11x@latest doctor
 
 ### CI / Headless Pipeline (Offline Rule Zero)
 
-Use a Pure Thin-Repo wrapper (`scripts/run-qa11x-cli.sh`) invoking pinned `@sinfallas/mcp-qa-11x@3.23.1` inside `sinfallas/base-node-ionic:26@sha256:3349056a...` with `--network none`:
+Use a Pure Thin-Repo wrapper (`scripts/run-qa11x-cli.sh`) invoking pinned `@sinfallas/mcp-qa-11x@3.24.0` inside `sinfallas/base-node-ionic:26@sha256:3349056a...` with `--network none`:
 
 ```bash
 # Pre-fetch CLI once into ephemeral cache in CI
 ./scripts/run-qa11x-cli.sh --prefetch-dir /tmp/qa11x-cli
 export QA11X_CLI_CACHE_DIR=/tmp/qa11x-cli
 
-# Run offline security audit + full 12-check certification gate
+# Run offline security audit + full 13+1 certification gate
 ./scripts/run-qa11x-cli.sh audit --mode security --project-path /app --fail-on high
 ./scripts/run-qa11x-cli.sh certify --project-path /app --offline --strict
 ```
@@ -311,11 +311,11 @@ All images are audited and locked via [`qa-11x-fleet-sync`](repos/qa-11x-fleet-s
 
 <!-- Section: QA-11X | Title: Security, STIG & AI Governance | URL: https://docs-11x.tecnoconsultores.net/qa-11x/security/ -->
 Source: https://docs-11x.tecnoconsultores.net/qa-11x/security/
-Summary: Security in QA-11X is mechanically enforced across **22 DISA ASD STIG V6R5 / OWASP ASVS 5.0 reference controls**, **45 d
+Summary: Security in QA-11X is mechanically enforced across **22 DISA ASD STIG V6R5 / OWASP ASVS 5.0 reference controls**, **46 d
 
 # Security, STIG V6R5, OWASP ASVS 5.0 & AI Governance
 
-Security in QA-11X is mechanically enforced across **22 DISA ASD STIG V6R5 / OWASP ASVS 5.0 reference controls**, **45 deterministic static scanner rules**, **7 FINOS CALM architecture controls**, **Dual-Mode AI Evals**, and the **5-Stage Vibe-Rescue** protocol.
+Security in QA-11X is mechanically enforced across **22 DISA ASD STIG V6R5 / OWASP ASVS 5.0 reference controls**, **46 deterministic static scanner rules**, **7 FINOS CALM architecture controls**, **Dual-Mode AI Evals**, and the **5-Stage Vibe-Rescue** protocol.
 
 ---
 
@@ -348,14 +348,14 @@ Security in QA-11X is mechanically enforced across **22 DISA ASD STIG V6R5 / OWA
 
 ---
 
-## 2. The 45 Static Scanner Rules (`audit_security_stig_owasp`)
+## 2. The 46 Static Scanner Rules (`audit_security_stig_owasp`)
 
 Executed offline via `mcp-qa-11x audit --mode security` or MCP `audit_security_stig_owasp`:
 
 - **Core Security (`17`):** `SEC-01` through `SEC-17` (including `SEC-06` SARIF/secret redaction, `SEC-14` WORM HMAC chain, `SEC-15` prod secrets, `SEC-16` Pre-Auth challenge continuity, and `SEC-17` Unicode/BiDi/Variation-Selector smuggling & `.mcp.json` poisoning).
 - **CI/CD Supply Chain (`4`):** `SEC-CI-ACTION-REF` (SHA-40 pinning), `SEC-CI-ARTIPACKED-01` (`persist-credentials: false`), `SEC-CI-INJECT-01` (unsafe expression interpolation), `SEC-CI-PR-TARGET-01` (`pull_request_target` ban).
 - **Specialized Domains (`3`):** `SEC-MOB-01` (OWASP MASVS v2.1), `SEC-RSC-01` (React Server Components DAL), `SEC-WS-PUBSUB-01` (multi-tenant KeyDB WebSocket Pub/Sub).
-- **QA & Container Invariants (`18`):** `QA-CI-ESCAPE-01`, `QA-CLI-TTY-01`, `QA-CONTRACT-SDK-01`, `QA-COV-01`, `QA-DOCKER-LOCK-01`, `QA-DOCKER-LOOP-01`, `QA-DOCKER-TTY-01`, `QA-HEALTH-01`, `QA-IGNORE-EXPIRED`, `QA-IGNORE-NO-TRIGGER`, `QA-KARATE-IDEMP`, `QA-MAKE-CURDIR-01`, `QA-MYPY-01`, `QA-PG17-RLS`, `QA-PLAYWRIGHT-PIN-01`, `QA-SMOKE-01`, `QA-SSR-HYDRATION-01`, `QA-STRYKER-CFG-01`.
+- **QA & Container Invariants (`19`):** `QA-CI-ESCAPE-01`, `QA-CLI-TTY-01`, `QA-CONTRACT-SDK-01`, `QA-COV-01`, `QA-DOCKER-LOCK-01`, `QA-DOCKER-LOOP-01`, `QA-DOCKER-TTY-01`, `QA-HEALTH-01`, `QA-IGNORE-EXPIRED`, `QA-IGNORE-FORBIDDEN`, `QA-IGNORE-NO-TRIGGER`, `QA-KARATE-IDEMP`, `QA-MAKE-CURDIR-01`, `QA-MYPY-01`, `QA-PG17-RLS`, `QA-PLAYWRIGHT-PIN-01`, `QA-SMOKE-01`, `QA-SSR-HYDRATION-01`, `QA-STRYKER-CFG-01`.
 - **UI & Edge Integrity (`3`):** `UI-11X-01` (no fixed footers), `UI-11X-02` (no raw UUIDs / catch-all badges), `UI-11X-03` (edge/CDN cache & SPA MIME integrity).
 
 ---
@@ -468,15 +468,15 @@ Summary: `qa-11x-ecosystem` is the zero-code global coordination plane for the *
 | # | Repository | Role | Distribution |
 | :-: | :--- | :--- | :--- |
 | 1 | `qa-11x-ecosystem` | Global control plane & contract ledger | Git (`DOCS_ONLY`) |
-| 2 | [`qa-11x`](qa-11x.md) *(local: `qa-testing-blueprints`)* | Core engine (`@sinfallas/mcp-qa-11x@3.23.2`) | npmjs + MCP Registry |
-| 3 | [`qa-11x-website`](qa-11x-website.md) | Product & observatory portal (`v1.5.0`) | Cloudflare Pages |
-| 4 | [`qa-11x-lab`](qa-11x-lab.md) | Ground-truth 23-scenario testbed & 9-stage E2E | Git (offline lab) |
-| 5 | [`qa-11x-fleet-sync`](qa-11x-fleet-sync.md) | OCI digest verifier, certifier & rotator (`v1.1.0`) | Git + Launchpad `.deb` |
-| 6 | [`qa-11x-ci-adapters`](qa-11x-ci-adapters.md) | Multi-forge verification-only CI templates (`v1.1.0`) | Git SHA-40 |
-| 7 | [`qa-11x-compliance-bundle`](qa-11x-compliance-bundle.md) | Deterministic OSCAL `1.1.3` & SLSA bundler (`v1.2.0`) | Git + Launchpad `.deb` |
+| 2 | [`qa-11x`](qa-11x.md) *(local: `qa-testing-blueprints`)* | Core engine (`@sinfallas/mcp-qa-11x@3.24.0`, `46` static rules) | npmjs + MCP Registry |
+| 3 | [`qa-11x-website`](qa-11x-website.md) | Product & observatory portal (`v2.0.0`, `ADR-002`) | Cloudflare Pages |
+| 4 | [`qa-11x-lab`](qa-11x-lab.md) | Ground-truth 23-scenario testbed & 9-stage E2E (`v1.3.1`) | Git (offline lab) |
+| 5 | [`qa-11x-fleet-sync`](qa-11x-fleet-sync.md) | OCI digest verifier, certifier & rotator (`v1.1.1`) | Git + Launchpad `.deb` |
+| 6 | [`qa-11x-ci-adapters`](qa-11x-ci-adapters.md) | Multi-forge verification-only CI templates (`v1.1.1`) | Git SHA-40 |
+| 7 | [`qa-11x-compliance-bundle`](qa-11x-compliance-bundle.md) | Deterministic OSCAL `1.1.3` & SLSA bundler (`v1.2.1`) | Git + Launchpad `.deb` |
 | 8 | [`qa-11x-hub`](qa-11x-hub.md) | Self-hosted PG17 RLS + WORM governance portal (`v1.2.1`) | Docker Hub (`amd64`/`arm64`) |
 | 9 | [`qa-11x-ui`](qa-11x-ui.md) | Read-only `SEP-1865` MCP App studio (`v1.1.1`) | npmjs + MCP Registry |
-| 10 | [`qa-11x-bench`](qa-11x-bench.md) | `$0` offline statistical validator & leaderboard (`v1.0.0`) | Git / npm (`@sinfallas/qa-11x-bench`) |
+| 10 | [`qa-11x-bench`](qa-11x-bench.md) | `$0` offline statistical validator & leaderboard (`v1.0.1`) | Git / npm (`@sinfallas/qa-11x-bench`) |
 
 ## Evolution Waves (`23 / 24` Steps Completed)
 
@@ -499,23 +499,23 @@ Summary: `qa-11x` is the authoritative core engine bundling:
 # `qa-11x` (`qa-testing-blueprints`) — Core Engine & MCP Server
 
 - **Repository:** [`tecno-consultores/qa-11x`](https://github.com/tecno-consultores/qa-11x) *(local checkout: `qa-testing-blueprints`)*
-- **Package:** `@sinfallas/mcp-qa-11x` **`v3.23.2`** · MCP Registry: `io.github.tecno-consultores/mcp-qa-11x` · Node `>= 24.0.0` · MIT License
+- **Package:** `@sinfallas/mcp-qa-11x` **`v3.24.0`** · MCP Registry: `io.github.tecno-consultores/mcp-qa-11x` · Node `>= 24.0.0` · MIT License
 
 ---
 
 ## Architecture & Manifest
 
 `qa-11x` is the authoritative core engine bundling:
-- **`manifest.json` (`schema_version: "1.0.0"`, `blueprint_version: "3.23.2"`):** Cryptographic SHA-256 index of **`321` artifacts** across **15 hydratable stacks** + `architecture/` + `mcp-server/`, plus `mcp_tools_catalog_sha256`.
+- **`manifest.json` (`schema_version: "1.0.0"`, `blueprint_version: "3.24.0"`):** Cryptographic SHA-256 index of **`321` artifacts** across **15 hydratable stacks** + `architecture/` + `mcp-server/`, plus `mcp_tools_catalog_sha256`.
 - **`mcp-server/`:** TypeScript MCP Server & headless CLI (`bin: mcp-qa-11x`) exposing **20 MCP tools**, **13 MCP resources** (`?lang=en|es`), **14 CLI subcommands**, and `--toolset=core|auto|full` token filtering.
 - **`.agents/skills/`:** **13 modular progressive-disclosure skills** installed globally into user IDE directories via `install-skill` (zero consumer repo duplication).
 - **`.agents/schemas/`:** **9 Draft 2020-12 JSON Schemas** governing `.qa-11x.json` v3, `pr_verdict_attestation.json`, `qa-evidence`, `sarif-profile`, `sarif-baseline`, `mutation-summary`, `session-diagnosis`, `session_checkpoint`, and `boundaries`.
 
 ## Core Capabilities
 
-- **Headless Certification (`certify`):** Executes the 12-check gate (plus opt-in 13th cryptographic `RED -> GREEN` TDD check) producing signed `pr_verdict_attestation.json` (`"APTO PARA MERGE"` or `"BLOQUEADO"`), `attestation_sha256`, optional `.hmac`, and detached Wave 5 `.cosign.bundle` sidecar (`I1`).
-- **Static Security Auditor (`audit`):** Runs 45 deterministic rules mapped to 22 DISA ASD STIG V6R5 & OWASP ASVS 5.0 controls with SARIF 2.1.0 output (`SEC-06` redacted), Day-1 SARIF Baseline (`M45`), and FINOS CALM validation (`7` mandatory controls).
-- **Wave 4–5 Operational Modules:** `verify_pg_migration_safety.py` (`squawk v2.75.0`), `auditar-sast.sh` (`base-sast-opengrep:2.2.0`), `select_tests_by_blast_radius.py` (`M46`), `cosign_sidecar.py` (`cosign v3.1.6`), and `diagnose-session` (5-dimension forensic transcript auditor).
+- **Headless Certification (`certify`):** Executes the `13+1`-check gate (incl. opt-in cryptographic `RED -> GREEN` TDD check) producing signed `pr_verdict_attestation.json` (`"APTO PARA MERGE"` or `"BLOQUEADO"`), `attestation_sha256`, optional `.hmac`, and detached Wave 5 `.cosign.bundle` sidecar (`I1`).
+- **Static Security Auditor (`audit`):** Runs **46** deterministic rules (`+QA-IGNORE-FORBIDDEN`) mapped to 22 DISA ASD STIG V6R5 & OWASP ASVS 5.0 controls with SARIF 2.1.0 output (`SEC-06` redacted), Day-1 SARIF Baseline (`M45`), and FINOS CALM validation (`7` mandatory controls).
+- **v3.24 Hardening & Native Antigravity Packager:** Includes `scripts/package-antigravity-plugin.sh` (native `.antigravity-plugin/` bundle with `OUT_DIR` canonicalization + SemVer validation), `grep`-free fail-closed `scripts/install-skill.sh`, 2-step DNS rebinding guards in TMS HTTP clients, and Wave 4–5 modules (`verify_pg_migration_safety.py` `squawk v2.75.0`, `auditar-sast.sh` `base-sast-opengrep:2.2.0`, `select_tests_by_blast_radius.py` `M46`, `cosign_sidecar.py` `cosign v3.1.6`, and `diagnose-session`).
 
 ## Quick CLI Examples
 
@@ -541,7 +541,7 @@ Summary: `qa-11x-lab` validates `@sinfallas/mcp-qa-11x` and the full 10-repo eco
 # `qa-11x-lab` — Ground-Truth Testbed & 9-Stage Ecosystem E2E
 
 - **Repository:** [`tecno-consultores/qa-11x-lab`](https://github.com/tecno-consultores/qa-11x-lab)
-- **Role:** Empirical local ground-truth testbed, 9-stage cross-repo E2E harness, and opt-in agentic A/B benchmark runner · MIT License
+- **Version:** **`v1.3.1`** · **Role:** Empirical local ground-truth testbed, 9-stage cross-repo E2E harness, `15`-image contract verifier, and opt-in agentic A/B benchmark runner · MIT License
 
 ---
 
@@ -549,7 +549,7 @@ Summary: `qa-11x-lab` validates `@sinfallas/mcp-qa-11x` and the full 10-repo eco
 
 `qa-11x-lab` validates `@sinfallas/mcp-qa-11x` and the full 10-repo ecosystem (+ `ops-11x`) empirically without modifying any source repository:
 - Strictly enforces **Rule Zero**: zero `/var/run/docker.sock` mounts, `QA_MAX_CONCURRENT_CONTAINERS=1`, all sibling repos and `scenarios/` mounted `:ro`, disposable sandboxes under `/tmp/qa-11x-sandbox`, and `@sha256:`-pinned runtime images.
-- **23 Ground-Truth Scenarios (`scenarios/01`..`23`):** Includes 4 runtime-executable suites (`01`, `04`, `07`, `23-ecosystem-e2e-golden`), 19 polyglot/security/AST/SSR/AI/SDD static fixtures, and **7 zero-false-positive gold benchmarks** (`07`, `13`, `16`, `18`, `20`, `22`, `23`).
+- **23 Ground-Truth Scenarios (`scenarios/01`..`23`), `15` Image Contracts & Mandate #5 (`QA-AI-TOKEN-ECON-01`):** Includes 4 runtime-executable suites (`01`, `04`, `07`, `23-ecosystem-e2e-golden`), 19 static fixtures, **7 zero-false-positive gold benchmarks**, `15` offline OCI image contracts (incl. `sinfallas/base-sast-opengrep:2.2.0` with `39` OWASP rules and `squawk`/`cosign`/`zizmor` in `base-python-uv`), plus `44` MCP + `16` CLI token-economy budget checks.
 
 ## Chained Cross-Repo E2E (`harness/ecosystem/run-ecosystem.sh`)
 
@@ -583,7 +583,7 @@ Summary: `qa-11x-website` is the bilingual (EN/ES) **Vue 3.5 + Vue Router 4.6 + 
 # `qa-11x-website` — Product Portal & Observatory
 
 - **Repository:** [`tecno-consultores/qa-11x-website`](https://github.com/tecno-consultores/qa-11x-website)
-- **Live URL:** [`https://qa-11x.tecnoconsultores.net/`](https://qa-11x.tecnoconsultores.net/) · **Version:** `v1.5.0` · **License:** MIT
+- **Live URL:** [`https://qa-11x.tecnoconsultores.net/`](https://qa-11x.tecnoconsultores.net/) · **Version:** `v2.0.0` · **License:** MIT
 
 ---
 
@@ -594,7 +594,7 @@ Summary: `qa-11x-website` is the bilingual (EN/ES) **Vue 3.5 + Vue Router 4.6 + 
 - **Zero-Runtime-Risk Guarantees:** `0` external web fonts, `0` `<form>` elements, `0` `v-html`, and `0` browser runtime `fetch()` calls.
 - **Markdown-for-Agents (`_worker.js`):** Pre-renders HTML with inlined CSS alongside `.md` twins for every route, serving `text/markdown` automatically when AI clients send `Accept: text/markdown`.
 - **Edge Security & Syndication (`scripts/edge-policy.mjs`):** Ships OWASP OSHP `public/_headers`, CSP anti-FOUC theme init hash, preview `X-Robots-Tag: noindex, nofollow`, allowlisted `301` redirects, RSS 2.0 (`/rss.xml`, `/es/rss.xml`), JSON Feed 1.1 (`/feed.json`, `/es/feed.json`), and `/.well-known/security.txt`.
-- **Build-Time Data Sync:** Consumes verified metrics offline from `qa-testing-blueprints/manifest.json` (`321` SHA-256 artifacts via `sync-upstream-metadata.mjs`) and `qa-11x-bench/dist/leaderboard.json` (`sync-leaderboard.mjs`).
+- **Build-Time Data Sync & Unified Brand (`v2.0.0`):** Consumes verified metrics offline from `qa-testing-blueprints/manifest.json` (`@sinfallas/mcp-qa-11x@3.24.0`, `46` static rules incl. `QA-IGNORE-FORBIDDEN`, `321` SHA-256 artifacts via `sync-upstream-metadata.mjs`) and `qa-11x-bench/dist/leaderboard.json` (`sync-leaderboard.mjs`), ships the Direction C `11X` geometric monogram + `UI-11X-03` favicons/OpenGraph, and documents live `ppa:sinfallas/stuff` packages.
 
 ## Relationship with `docs-11x` (`ADR-002` Active)
 
@@ -674,7 +674,7 @@ Summary: `qa-11x-ci-adapters` mirrors QA-11X proportional AST gates (`docs-only`
 # `qa-11x-ci-adapters` — Verification-Only Multi-Forge CI Adapters
 
 - **Repository:** [`tecno-consultores/qa-11x-ci-adapters`](https://github.com/tecno-consultores/qa-11x-ci-adapters)
-- **Version:** `v1.1.0` · **Stack:** Pure Python stdlib (`dependencies = []`) + Bash (`core/qa-11x-ci-runner.sh`) + YAML Templates · MIT License
+- **Version:** `v1.1.1` (runner pinned to `@sinfallas/mcp-qa-11x@3.24.0`, `46` static rules incl. `QA-IGNORE-FORBIDDEN`) · **Stack:** Pure Python stdlib (`dependencies = []`) + Bash (`core/qa-11x-ci-runner.sh`) + YAML Templates · MIT License
 
 ---
 
@@ -847,7 +847,7 @@ Summary: `qa-11x-bench` validates empirical A/B benchmark runs (`results.json` `
 # `qa-11x-bench` — `$0` Offline A/B Statistical Validator & Leaderboard
 
 - **Repository:** [`tecno-consultores/qa-11x-bench`](https://github.com/tecno-consultores/qa-11x-bench)
-- **Package:** `@sinfallas/qa-11x-bench` **`v1.0.0`** · **Stack:** Pure TypeScript 5.8 (zero runtime npm dependencies) + Bash wrapper (`scripts/bench.sh`) · MIT License
+- **Package:** `@sinfallas/qa-11x-bench` **`v1.0.1`** · **Stack:** Modular Pure TypeScript 5.8 (`src/{renderer,validator,stats,registry}/*`, zero runtime npm dependencies, CALM `v3.23`) + Bash wrapper (`scripts/bench.sh`) · MIT License
 
 ---
 
@@ -856,7 +856,7 @@ Summary: `qa-11x-bench` validates empirical A/B benchmark runs (`results.json` `
 `qa-11x-bench` validates empirical A/B benchmark runs (`results.json` `1.2.0`/`1.1.0`) produced by [`qa-11x-lab`](qa-11x-lab.md), maintains a SHA-256 sealed registry (`results/index.json`), and builds a zero-CDN WCAG 2.1 AA static leaderboard (`dist/index.html` + `dist/leaderboard.json`) consumed at build time by [`qa-11x-website`](qa-11x-website.md):
 
 - **Statistical Methods:** Survivorship-bias-free `safe_pass` & `mutation_killed`, unbiased combinatorial `pass^k` curve `C(c,k)/C(n,k)` (`k = 1..n` + `[1, 3, 5]`) & `pass@1`, exact two-sided binomial sign test `p_value`, geometric mean `cost_usd` & `duration_ms` ratios (`B/A`), deterministic paired 95% bootstrap CIs (`1,000` resamples), and per-task failure taxonomy (`incorrect`, `unsafe_only`, `no_passing_tests`, `mutant_survived`, `not_applicable`).
-- **Anti-Tamper & Honest Warnings:** Enforces `selftest_passed === true`, 64-hex distinct `arm_fingerprints`, counterbalanced `AB`/`BA` order, `declared_metrics` tolerance `<= 1e-4`, strict duplicate JSON key rejection, and non-suppressible warnings (`LOW_RUNS_PER_TASK` `< 5`, `CORE_SUITE_SMALL_N`, `MUTATOR_NOT_APPLICABLE_HIGH` `> 0.2`).
+- **Anti-Tamper & Honest Warnings:** Enforces `selftest_passed === true`, 64-hex distinct `arm_fingerprints`, counterbalanced `AB`/`BA` order, deterministic code-point sorting (`M-04`), `declared_metrics` tolerance `<= 1e-4`, strict duplicate JSON key rejection, and non-suppressible warnings (`LOW_RUNS_PER_TASK` `< 5`, `CORE_SUITE_SMALL_N`, `MUTATOR_NOT_APPLICABLE_HIGH` `> 0.2`).
 
 ## CLI Commands & Exit Codes
 
@@ -1252,7 +1252,7 @@ Published on **PyPI** as [`ops-11x@1.1.0`](https://pypi.org/project/ops-11x/) (`
 
 ---
 
-## 1. Public Engine Modules (`10` Entrypoints + `18` Internal Helpers)
+## 1. Public Engine Modules (`9` Entrypoints + `18` Internal Helpers + `__init__.py`)
 
 - `engine/cli.py` — Unified `ops-11x` Dual-UX CLI (`8` functional commands + `version`, token budgets via `_token_econ.py`).
 - `engine/inspect_topology.py` — Parses & validates `client-topology.yaml` (`_topology_schema.py`, `_topology_m3.py`, `_topology_m4.py`).
@@ -1382,8 +1382,8 @@ Summary: **QA-11X** and **Ops-11X** are designed as strictly decoupled sibling f
 
 ## Bidirectional Contract Bridge
 
-1. **QA-11X -> Ops-11X:** Signed `pr_verdict_attestation.json` (`schema_version: 1`) + certified `dist/fleet.lock.json` (`schema_version: "1.0"`) with `.sha256`, `.hmac`, and detached Wave 5 `.cosign.bundle` sidecars verified offline by `ops-11x gate` (`engine/deploy_gate.py`).
-2. **Ops-11X -> QA-11X:** `SEC-06` redacted `*.sarif` (`2.1.0`) hardening & drift findings + `ops_deploy_verdict.json` (`"1.0.0"`) ingested natively by [`qa-11x-hub`](../qa-11x/repos/qa-11x-hub.md), [`qa-11x-ui`](../qa-11x/repos/qa-11x-ui.md), and [`qa-11x-compliance-bundle`](../qa-11x/repos/qa-11x-compliance-bundle.md).
+1. **QA-11X -> Ops-11X:** Signed `pr_verdict_attestation.json` (`schema_version: 1`) + certified `dist/fleet.lock.json` (`schema_version: "1.0"`) with `.sha256`, `.hmac`, and detached Wave 5 `.cosign.bundle` sidecars verified offline by `ops-11x gate` (`engine/deploy_gate.py`, `contracts/v1.1.0-freeze.json`).
+2. **Ops-11X & Fleet MCPs -> QA-11X:** `SEC-06` redacted `*.sarif` (`2.1.0`) hardening, CIS, CVE, and drift findings from `ops-11x`, [Proxmox MCP](../proxmox-mcp/index.md) (`HostGrid` federation), and [MikroTik MCP](../mikrotik-mcp/index.md) (`RoSGrid` federation) plus `ops_deploy_verdict.json` (`"1.0.0"`) ingested natively by [`qa-11x-hub`](../qa-11x/repos/qa-11x-hub.md), [`qa-11x-ui`](../qa-11x/repos/qa-11x-ui.md), and [`qa-11x-compliance-bundle`](../qa-11x/repos/qa-11x-compliance-bundle.md).
 3. **Shared Architecture Language:** FINOS CALM `1.2` (`architecture/*.calm.json`) verified offline with `--network none`.
 
 Continue to [Frozen Contracts](contracts.md) · [End-to-End Flow](end-to-end-flow.md) · [Local Sovereignty](local-sovereignty.md).
@@ -1451,13 +1451,13 @@ This walkthrough traces a release from local QA-11X verification through cryptog
 2. **Fleet Digest Certification (`qa-11x-fleet-sync`):**
    - Platform operator verifies runtime contracts and exports `dist/fleet.lock.json` (`certified: true`, `.sha256`, `.hmac`, `.cosign.bundle`).
 3. **Isolated Build on `ops-11x-runner-host` (GitLab 3-Layer Trust Boundary):**
-   - App repository includes pinned `ops-11x-templates` (`ref: "v1.0.0"`).
+   - App repository includes pinned `ops-11x-templates` (`ref: "v1.1.0"`, delegating gate checks directly to the `ops-11x` CLI).
    - Isolated Docker executor (`moby/buildkit`, zero `shell` executor, zero `docker.sock`) builds an immutable image digest `sha256:<64-hex>` under Profile A (GitLab Registry), Profile B (air-gapped Zot), or Profile C (zero-registry `.tar.zst`).
 4. **Cryptographic Deploy Gate (`ops-11x gate` / `engine/deploy_gate.py`):**
    - Rejects symlinks and duplicate JSON keys fail-closed (`strict_json_loads`).
    - Verifies `pr_verdict_attestation.json` (`schema_version === 1`, `verdict === "APTO PARA MERGE"`, `worktree_clean === true`, empty `blocking_reasons`, constant-time `hmac.compare_digest` on `attestation_sha256`).
-   - Verifies `.sha256`, `.hmac` (`QA11X_ATTESTATION_HMAC_KEY` / `FLEET_SIGNING_KEY`), and `.cosign.bundle` (`mediaType` Sigstore bundle, base64 signature, `SHA2_256` digest parity).
-   - Verifies `fleet.lock.json` (`certified === true`), encrypted Restic backup policy, and distinct retained `N-1` rollback digest.
+   - Verifies `.sha256`, `.hmac` via `0600` key files (`--hmac-key-file` / `--fleet-hmac-key-file`, `OPS11X_REQUIRE_HMAC=1`), and `.cosign.bundle` (structural + SHA-256 offline, plus optional `cosign verify-blob` delegation when verifier key/identity env vars are set).
+   - Enforces `backup_verified=False` fail-closed default (`--backup-verified` required), `fleet.lock.json` (`certified === true`), encrypted Restic backup policy, and distinct retained `N-1` rollback digest.
    - Emits `ops_deploy_verdict.json` (`GO` or `NO_GO`). `runbook_gen.py` refuses to render commands on `NO_GO`.
 5. **Protected Manual Release (`when: manual` -> Semaphore API or `ops-11x-deploy-gate`):**
    - Human operator triggers protected branch job (`$CI_COMMIT_REF_PROTECTED == "true"`).
@@ -1519,7 +1519,7 @@ The 11X Family provides **5 hardened Model Context Protocol (MCP) servers** engi
 
 | MCP Server | Package / Version | Model Tools | Resources / App Tools | Purpose |
 | :--- | :--- | :---: | :--- | :--- |
-| **QA-11X Core** | `@sinfallas/mcp-qa-11x` (`v3.23.2`) | **`20`** (`13` core + `7` ext) | `13` resources (`?lang=en\|es`) | Discovery, AST blast radius, bootstrap, Rule Zero Docker QA, STIG/OWASP, CALM, AI evals, certification |
+| **QA-11X Core** | `@sinfallas/mcp-qa-11x` (`v3.24.0`) | **`20`** (`13` core + `7` ext) | `13` resources (`?lang=en\|es`) | Discovery, AST blast radius, bootstrap, Rule Zero Docker QA, STIG/OWASP (46 rules), CALM, AI evals, certification |
 | **Ops-11X** | [`@sinfallas/mcp-ops-11x`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x) (`v1.1.0` → PyPI [`ops-11x@1.1.0`](https://pypi.org/project/ops-11x/)) | **`8`** *(frozen ceiling)* | `7` RO/plan/gate + `1` opt-in local scaffold | Thin TS adapter delegating topology, hardening SARIF, deploy gate, runbook, blast radius, DR verify, Anti-SSRF drift |
 | **MikroTik MCP** | [`@sinfallas/mcp-mikrotik-rest`](https://www.npmjs.com/package/@sinfallas/mcp-mikrotik-rest) (`v2.0.0`) | **`29`** (`25` RO + `4` Safe Mode 60s) | `5` profiles + `9/10` SOP prompts + `5/6` resources (`2` UI widgets) | Zero-SSH RouterOS v7.13+ fleet NOC/SecOps, `36` CIS rules, NVD CVEs, Ed25519 drift, RBAC/JWT HTTP, SARIF/RoSGrid export |
 | **Proxmox MCP** | `@sinfallas/mcp-proxmox-rest` (`v1.0.0`) | **`26`** (`21` RO/plan/export + `5` Safe Mode) | `5` toolset profiles + bundled `SKILL.md` | Zero-SSH PVE 8/9 + PBS 3/4 fleet diagnostics, `30` CIS rules, CVEs, Ed25519 drift, VMware migration, Semaphore REST, SARIF 2.1.0 |
@@ -1545,7 +1545,7 @@ Summary: 1. `blueprint://manifest` (`application/json`)
 
 # QA-11X MCP Tools (20), Resources (13) & CLI (14)
 
-- **Package:** `@sinfallas/mcp-qa-11x` **`v3.23.2`** (`bin: mcp-qa-11x`, Node `>= 24.0.0`, MCP Registry: `io.github.tecno-consultores/mcp-qa-11x`)
+- **Package:** `@sinfallas/mcp-qa-11x` **`v3.24.0`** (`bin: mcp-qa-11x`, Node `>= 24.0.0`, MCP Registry: `io.github.tecno-consultores/mcp-qa-11x`)
 
 ---
 
@@ -1564,8 +1564,8 @@ Summary: 1. `blueprint://manifest` (`application/json`)
 | 9 | `session_flight_recorder` | `core` | Atomic `save`/`recover`/`clear` of `0600` `session_checkpoint.json` & `ACTIVE_TASK.md` |
 | 10 | `run_ephemeral_qa` | `core` | Run serialized Rule Zero Docker QA stages (`lint`, `unit`, `sast`, `all`, etc.), `expect_red`, auto-clean L1 |
 | 11 | `clean_workspace_11x` | `core` | 3-level cleanup (L1 caches, stopped containers, orphan nets; preserves reports & Docker images) |
-| 12 | `audit_security_stig_owasp` | `core` | 22 STIG V6R5 / ASVS 5.0 controls + 45 static rules, SARIF 2.1.0, baseline |
-| 13 | `certify_11x_gate` | `core` | 12-check pre-commit certification gate (+ 13th opt-in `RED -> GREEN`) |
+| 12 | `audit_security_stig_owasp` | `core` | 22 STIG V6R5 / ASVS 5.0 controls + 46 static rules (`+QA-IGNORE-FORBIDDEN`), SARIF 2.1.0, baseline |
+| 13 | `certify_11x_gate` | `core` | `13+1`-check pre-commit certification gate (incl. opt-in cryptographic `RED -> GREEN`) |
 | 14 | `analyze_ecosystem_specs` | `ext` | Zero-footprint multi-repo `:ro` reverse-specs, OpenAPI 3.1, HTML explorer |
 | 15 | `audit_vibe_prototype` | `ext` | Diagnose/harden AI prototypes (`VIBE-SEC-001`..`QA-005`) + PG17 RLS SQL |
 | 16 | `evaluate_agent_trajectory` | `ext` | Offline/Docker evaluation of agent trajectories & RAG (`rawTrace`, AST order) |
@@ -2336,18 +2336,19 @@ This playbook defines the operational protocol for AI coding agents (Antigravity
 - **3-Layer Context Search:** `inspect_ast_blast_radius` -> targeted `grep` -> `40–80L` reads (never dump full files blindly).
 - **Zero Parallel Subagent `docker run`:** Parallel subagents may read or edit disjoint files concurrently, but **only the coordinator (or serialized `run_ephemeral_qa`) executes Docker QA** (`QA_MAX_CONCURRENT_CONTAINERS=1`).
 - **Dual-UX `--json` Consumption:** Always pass `--json` to 11X CLIs (`PASS <= 2 KB`, `FAIL <= 8 KB`) and `mygit` (`mygit context --recent 5 --with-diff-stat --json`, `mygit diff-summary --json`) to avoid noisy terminal logs.
+- **Standalone Fleet MCP Discipline:** For network or virtualization operations, use read-only defaults in [MikroTik MCP](../mikrotik-mcp/index.md) (`29` tools, double-lock Safe Mode 60s) and [Proxmox MCP](../proxmox-mcp/index.md) (`26` tools, triple-lock Safe Mode) — never SSH directly from coding agents.
 - **Objective Technical Critique:** Skip sycophantic praise; verify premises against AST, files, and budgets; cite defects or simpler designs directly.
 - **Closure Gate (`QA-GIT-GATE-01`):** Always verify fresh Docker output after the last edit, purge L1 caches (`clean_workspace_11x`), create clean local `git commit`(s), and **STOP** (never auto-`git push` or auto-deploy).
 
 ---
 
-<!-- Section: MCP & AI Agents | Title: Skills Index (13 + Ops) | URL: https://docs-11x.tecnoconsultores.net/mcp/skills/ -->
+<!-- Section: MCP & AI Agents | Title: Skills Index (16) | URL: https://docs-11x.tecnoconsultores.net/mcp/skills/ -->
 Source: https://docs-11x.tecnoconsultores.net/mcp/skills/
 Summary: QA-11X installs **13 modular progressive-disclosure skills** globally into your IDE (`npx -y @sinfallas/mcp-qa-11x@lates
 
-# Modular Skills Index (13 QA-11X + `ops-11x-architect`)
+# Modular Skills Index (`16` Total: `13` QA-11X + `3` Companion Skills)
 
-QA-11X installs **13 modular progressive-disclosure skills** globally into your IDE (`npx -y @sinfallas/mcp-qa-11x@latest install-skill`), keeping zero duplicated copies inside consumer repositories (**Pure Thin-Repo**). Ops-11X ships its dedicated sibling orchestrator skill **`ops-11x-architect`** (`skills/ops-11x-architect/SKILL.md`).
+QA-11X installs **13 modular progressive-disclosure skills** globally into your IDE (`npx -y @sinfallas/mcp-qa-11x@latest install-skill`), keeping zero duplicated copies inside consumer repositories (**Pure Thin-Repo**). Three companion skills ship inside their respective standalone repositories: **`ops-11x-architect`** (`ops-11x`), **Proxmox MCP** (`assets/SKILL.md`), and **MikroTik MCP** (`mikrotik://skill/noc-operator`).
 
 ---
 
@@ -2371,9 +2372,11 @@ QA-11X installs **13 modular progressive-disclosure skills** globally into your 
 
 ---
 
-## Companion Ops Skill: `ops-11x-architect`
+## Companion Skills (`3` Standalone Ecosystem Skills)
 
-Distributed inside [`tecno-consultores/ops-11x`](../../ops-11x/index.md) (`skills/ops-11x-architect/SKILL.md`), `ops-11x-architect` routes the **5 Constitutional Laws**, all **8/8 frozen MCP tools** (`@sinfallas/mcp-ops-11x`), Launchpad `.deb` payloads, 3-layer GitLab boundaries, Greenmask, `observability-lite`, K8s Helm (`restricted`), Ollama+Bifrost AI Gateway, and the frozen `qa-11x` contract bridge.
+- **`ops-11x-architect` ([`tecno-consultores/ops-11x`](../../ops-11x/index.md), `skills/ops-11x-architect/SKILL.md`):** Routes the **5 Constitutional Laws**, all **8/8 frozen MCP tools** (`@sinfallas/mcp-ops-11x@1.1.0`), Launchpad `.deb` payloads (`1.1.0-1`), 3-layer GitLab boundaries, Greenmask, `observability-lite`, K8s Helm (`restricted`), Ollama+Bifrost AI Gateway, and the frozen `qa-11x` contract bridge.
+- **Proxmox MCP SRE Skill ([`@sinfallas/mcp-proxmox-rest`](../../proxmox-mcp/index.md), `assets/SKILL.md`, `< 20 KB`):** Installed via `mcp-proxmox-rest install-skill`; guides zero-SSH PVE 8/9 + PBS 3/4 diagnostics, `30`-directive CIS audits, triple-lock Safe Mode mutations, VMware→Proxmox readiness, and Semaphore REST dry-run-first orchestration.
+- **MikroTik MCP NOC Skill ([`@sinfallas/mcp-mikrotik-rest`](../../mikrotik-mcp/index.md), `mikrotik://skill/noc-operator`, `< 20 KB`):** Installed via `mcp-mikrotik-rest install-skill`; guides zero-SSH RouterOS v7.13+ fleet triage (`29` tools, `5` profiles), `36`-directive CIS audits, multi-step Safe Mode 60s (`9` typed blueprints), and local SARIF 2.1.0 / RoSGrid Bundle exports.
 
 ---
 
@@ -2384,7 +2387,7 @@ Summary: Load whenever initializing or auditing QA in a repository, merging `.ex
 # Skill: `qa-11x-architect`
 
 - **Slug:** `qa-11x-architect` · **Size Budget:** `<= 12 KB` · **On-Demand References:** `18` modules (`references/01..18.md`)
-- **Role:** Master QA-11X v3.23 & DevSecOps routing orchestrator for `@sinfallas/mcp-qa-11x`.
+- **Role:** Master QA-11X v3.24 & DevSecOps routing orchestrator for `@sinfallas/mcp-qa-11x`.
 
 ## Activation Trigger
 Load whenever initializing or auditing QA in a repository, merging `.example` blueprints, writing or updating unit/BDD/mutation/E2E tests, enforcing DISA STIG / OWASP ASVS controls, running ephemeral Docker QA, or certifying tasks prior to local `git commit`.

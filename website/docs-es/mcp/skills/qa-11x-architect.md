@@ -1,7 +1,7 @@
 # Skill: `qa-11x-architect`
 
 - **Slug:** `qa-11x-architect` · **Presupuesto de Tamaño:** `<= 12 KB` · **Referencias Bajo Demanda:** `18` módulos (`references/01..18.md`)
-- **Rol:** Orquestador maestro QA-11X v3.23 y DevSecOps para `@sinfallas/mcp-qa-11x`.
+- **Rol:** Orquestador maestro QA-11X v3.24 y DevSecOps para `@sinfallas/mcp-qa-11x`.
 
 ## Disparador de Activación
 Cargar al inicializar o auditar QA en un repositorio, fusionar blueprints `.example`, crear/actualizar pruebas unitarias/BDD/mutación/E2E, imponer controles DISA STIG / OWASP ASVS, ejecutar Docker QA efímero o certificar tareas antes del `git commit` local.

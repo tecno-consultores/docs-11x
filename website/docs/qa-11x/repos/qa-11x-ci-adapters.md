@@ -1,7 +1,7 @@
 # `qa-11x-ci-adapters` — Verification-Only Multi-Forge CI Adapters
 
 - **Repository:** [`tecno-consultores/qa-11x-ci-adapters`](https://github.com/tecno-consultores/qa-11x-ci-adapters)
-- **Version:** `v1.1.0` · **Stack:** Pure Python stdlib (`dependencies = []`) + Bash (`core/qa-11x-ci-runner.sh`) + YAML Templates · MIT License
+- **Version:** `v1.1.1` (runner pinned to `@sinfallas/mcp-qa-11x@3.24.0`, `46` static rules incl. `QA-IGNORE-FORBIDDEN`) · **Stack:** Pure Python stdlib (`dependencies = []`) + Bash (`core/qa-11x-ci-runner.sh`) + YAML Templates · MIT License
 
 ---
 

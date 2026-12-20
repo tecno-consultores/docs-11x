@@ -1,6 +1,6 @@
 # Seguridad, STIG V6R5, OWASP ASVS 5.0 y Gobernanza IA
 
-La seguridad en QA-11X se impone mecánicamente a través de **22 controles de referencia DISA ASD STIG V6R5 / OWASP ASVS 5.0**, **45 reglas estáticas deterministas**, **7 controles de arquitectura FINOS CALM**, **Evaluaciones IA Dual-Mode** y el protocolo **Vibe-Rescue de 5 Etapas**.
+La seguridad en QA-11X se impone mecánicamente a través de **22 controles de referencia DISA ASD STIG V6R5 / OWASP ASVS 5.0**, **46 reglas estáticas deterministas**, **7 controles de arquitectura FINOS CALM**, **Evaluaciones IA Dual-Mode** y el protocolo **Vibe-Rescue de 5 Etapas**.
 
 ---
 
@@ -33,14 +33,14 @@ La seguridad en QA-11X se impone mecánicamente a través de **22 controles de r
 
 ---
 
-## 2. Las 45 Reglas del Escáner Estático (`audit_security_stig_owasp`)
+## 2. Las 46 Reglas del Escáner Estático (`audit_security_stig_owasp`)
 
 Se ejecutan offline mediante `mcp-qa-11x audit --mode security` o la herramienta MCP `audit_security_stig_owasp`:
 
 - **Seguridad Central (`17`):** `SEC-01` hasta `SEC-17` (incluyendo `SEC-06` redacción SARIF/secretos, `SEC-14` cadena WORM HMAC, `SEC-15` secretos prod, `SEC-16` continuidad de reto Pre-Auth y `SEC-17` smuggling Unicode/BiDi/Variation-Selector y envenenamiento `.mcp.json`).
 - **Cadena de Suministro CI/CD (`4`):** `SEC-CI-ACTION-REF` (pineo SHA-40), `SEC-CI-ARTIPACKED-01` (`persist-credentials: false`), `SEC-CI-INJECT-01` (interpolación insegura), `SEC-CI-PR-TARGET-01` (prohibición de `pull_request_target`).
 - **Dominios Especializados (`3`):** `SEC-MOB-01` (OWASP MASVS v2.1), `SEC-RSC-01` (DAL en React Server Components), `SEC-WS-PUBSUB-01` (KeyDB WebSocket Pub/Sub multi-tenant).
-- **Invariantes QA y Contenedores (`18`):** `QA-CI-ESCAPE-01`, `QA-CLI-TTY-01`, `QA-CONTRACT-SDK-01`, `QA-COV-01`, `QA-DOCKER-LOCK-01`, `QA-DOCKER-LOOP-01`, `QA-DOCKER-TTY-01`, `QA-HEALTH-01`, `QA-IGNORE-EXPIRED`, `QA-IGNORE-NO-TRIGGER`, `QA-KARATE-IDEMP`, `QA-MAKE-CURDIR-01`, `QA-MYPY-01`, `QA-PG17-RLS`, `QA-PLAYWRIGHT-PIN-01`, `QA-SMOKE-01`, `QA-SSR-HYDRATION-01`, `QA-STRYKER-CFG-01`.
+- **Invariantes QA y Contenedores (`19`):** `QA-CI-ESCAPE-01`, `QA-CLI-TTY-01`, `QA-CONTRACT-SDK-01`, `QA-COV-01`, `QA-DOCKER-LOCK-01`, `QA-DOCKER-LOOP-01`, `QA-DOCKER-TTY-01`, `QA-HEALTH-01`, `QA-IGNORE-EXPIRED`, `QA-IGNORE-FORBIDDEN`, `QA-IGNORE-NO-TRIGGER`, `QA-KARATE-IDEMP`, `QA-MAKE-CURDIR-01`, `QA-MYPY-01`, `QA-PG17-RLS`, `QA-PLAYWRIGHT-PIN-01`, `QA-SMOKE-01`, `QA-SSR-HYDRATION-01`, `QA-STRYKER-CFG-01`.
 - **Integridad UI y Edge (`3`):** `UI-11X-01` (sin footers fijos), `UI-11X-02` (sin UUIDs crudos ni badges genéricos), `UI-11X-03` (caché edge/CDN e integridad MIME SPA).
 
 ---

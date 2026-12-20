@@ -71,7 +71,7 @@ nav = [
     ] },
     { "AI Agent Playbook" = "mcp/agent-playbook.md" },
     { "QA-11X Skills" = [
-      { "Skills Index (13 + Ops)" = "mcp/skills/index.md" },
+      { "Skills Index (16)" = "mcp/skills/index.md" },
       { "qa-11x-architect" = "mcp/skills/qa-11x-architect.md" },
       { "qa-11x-docker-certifier" = "mcp/skills/qa-11x-docker-certifier.md" },
       { "docker-trivy-keydb-hardening" = "mcp/skills/docker-trivy-keydb-hardening.md" },

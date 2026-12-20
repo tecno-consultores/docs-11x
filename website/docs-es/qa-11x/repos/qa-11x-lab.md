@@ -1,7 +1,7 @@
 # `qa-11x-lab` — Banco de Pruebas Ground-Truth y E2E de 9 Etapas
 
 - **Repositorio:** [`tecno-consultores/qa-11x-lab`](https://github.com/tecno-consultores/qa-11x-lab)
-- **Rol:** Banco de pruebas empírico local, arnés E2E inter-repositorio de 9 etapas y ejecutor opt-in de benchmarks A/B · Licencia MIT
+- **Versión:** **`v1.3.1`** · **Rol:** Banco de pruebas empírico local, arnés E2E inter-repositorio de 9 etapas, verificador de `15` contratos de imagen y ejecutor opt-in de benchmarks A/B · Licencia MIT
 
 ---
 
@@ -9,7 +9,7 @@
 
 `qa-11x-lab` valida `@sinfallas/mcp-qa-11x` y todo el ecosistema de 10 repositorios (+ `ops-11x`) empíricamente sin modificar ningún repositorio fuente:
 - Aplica estrictamente **Regla Cero**: cero montajes de `/var/run/docker.sock`, `QA_MAX_CONCURRENT_CONTAINERS=1`, todos los repositorios hermanos y `scenarios/` montados `:ro`, sandboxes efímeros bajo `/tmp/qa-11x-sandbox` e imágenes pineadas con `@sha256:`.
-- **23 Escenarios Ground-Truth (`scenarios/01`..`23`):** Incluye 4 suites ejecutables en runtime (`01`, `04`, `07`, `23-ecosystem-e2e-golden`), 19 fixtures estáticos políglotas/seguridad/AST/SSR/IA/SDD y **7 benchmarks dorados con cero falsos positivos** (`07`, `13`, `16`, `18`, `20`, `22`, `23`).
+- **23 Escenarios Ground-Truth (`scenarios/01`..`23`), `15` Contratos de Imagen y Mandato #5 (`QA-AI-TOKEN-ECON-01`):** Incluye 4 suites ejecutables en runtime (`01`, `04`, `07`, `23-ecosystem-e2e-golden`), 19 fixtures estáticos, **7 benchmarks dorados con cero falsos positivos**, `15` contratos offline de imágenes OCI (incl. `sinfallas/base-sast-opengrep:2.2.0` con `39` reglas OWASP y `squawk`/`cosign`/`zizmor` en `base-python-uv`), más `44` checks MCP + `16` CLI de economía de tokens.
 
 ## E2E Encadenado Inter-Repositorio (`harness/ecosystem/run-ecosystem.sh`)
 

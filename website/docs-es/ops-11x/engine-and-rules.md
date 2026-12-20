@@ -9,7 +9,7 @@ Publicado en **PyPI** como [`ops-11x@1.1.0`](https://pypi.org/project/ops-11x/) 
 
 ---
 
-## 1. Módulos Públicos del Motor (`10` Entrypoints + `18` Auxiliares)
+## 1. Módulos Públicos del Motor (`9` Entrypoints + `18` Auxiliares + `__init__.py`)
 
 - `engine/cli.py` — CLI unificado Dual-UX `ops-11x` (`8` comandos funcionales + `version` y presupuestos de tokens en `_token_econ.py`).
 - `engine/inspect_topology.py` — Analiza y valida `client-topology.yaml` (`_topology_schema.py`, `_topology_m3.py`, `_topology_m4.py`).

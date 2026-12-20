@@ -17,8 +17,8 @@
 
 ## Puente Bidireccional de Contratos
 
-1. **QA-11X -> Ops-11X:** `pr_verdict_attestation.json` firmado (`schema_version: 1`) + `dist/fleet.lock.json` certificado (`schema_version: "1.0"`) con sidecars `.sha256`, `.hmac` y `.cosign.bundle` Wave 5 verificados offline por `ops-11x gate` (`engine/deploy_gate.py`).
-2. **Ops-11X -> QA-11X:** Hallazgos `*.sarif` (`2.1.0`) de hardening y drift redactados bajo `SEC-06` + `ops_deploy_verdict.json` (`"1.0.0"`) ingeridos nativamente por [`qa-11x-hub`](../qa-11x/repos/qa-11x-hub.md), [`qa-11x-ui`](../qa-11x/repos/qa-11x-ui.md) y [`qa-11x-compliance-bundle`](../qa-11x/repos/qa-11x-compliance-bundle.md).
+1. **QA-11X -> Ops-11X:** `pr_verdict_attestation.json` firmado (`schema_version: 1`) + `dist/fleet.lock.json` certificado (`schema_version: "1.0"`) con sidecars `.sha256`, `.hmac` y `.cosign.bundle` Wave 5 verificados offline por `ops-11x gate` (`engine/deploy_gate.py`, `contracts/v1.1.0-freeze.json`).
+2. **Ops-11X y MCPs de Flota -> QA-11X:** Hallazgos `*.sarif` (`2.1.0`) de hardening, CIS, CVE y drift redactados bajo `SEC-06` desde `ops-11x`, [Proxmox MCP](../proxmox-mcp/index.md) (federación `HostGrid`) y [MikroTik MCP](../mikrotik-mcp/index.md) (federación `RoSGrid`) junto a `ops_deploy_verdict.json` (`"1.0.0"`), ingeridos nativamente por [`qa-11x-hub`](../qa-11x/repos/qa-11x-hub.md), [`qa-11x-ui`](../qa-11x/repos/qa-11x-ui.md) y [`qa-11x-compliance-bundle`](../qa-11x/repos/qa-11x-compliance-bundle.md).
 3. **Lenguaje de Arquitectura Compartido:** FINOS CALM `1.2` (`architecture/*.calm.json`) verificado offline bajo `--network none`.
 
 Continúa en [Contratos Congelados](contracts.md) · [Flujo de Extremo a Extremo](end-to-end-flow.md) · [Soberanía Local](local-sovereignty.md).

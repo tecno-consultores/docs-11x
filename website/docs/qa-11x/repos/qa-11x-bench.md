@@ -1,7 +1,7 @@
 # `qa-11x-bench` — `$0` Offline A/B Statistical Validator & Leaderboard
 
 - **Repository:** [`tecno-consultores/qa-11x-bench`](https://github.com/tecno-consultores/qa-11x-bench)
-- **Package:** `@sinfallas/qa-11x-bench` **`v1.0.0`** · **Stack:** Pure TypeScript 5.8 (zero runtime npm dependencies) + Bash wrapper (`scripts/bench.sh`) · MIT License
+- **Package:** `@sinfallas/qa-11x-bench` **`v1.0.1`** · **Stack:** Modular Pure TypeScript 5.8 (`src/{renderer,validator,stats,registry}/*`, zero runtime npm dependencies, CALM `v3.23`) + Bash wrapper (`scripts/bench.sh`) · MIT License
 
 ---
 
@@ -10,7 +10,7 @@
 `qa-11x-bench` validates empirical A/B benchmark runs (`results.json` `1.2.0`/`1.1.0`) produced by [`qa-11x-lab`](qa-11x-lab.md), maintains a SHA-256 sealed registry (`results/index.json`), and builds a zero-CDN WCAG 2.1 AA static leaderboard (`dist/index.html` + `dist/leaderboard.json`) consumed at build time by [`qa-11x-website`](qa-11x-website.md):
 
 - **Statistical Methods:** Survivorship-bias-free `safe_pass` & `mutation_killed`, unbiased combinatorial `pass^k` curve `C(c,k)/C(n,k)` (`k = 1..n` + `[1, 3, 5]`) & `pass@1`, exact two-sided binomial sign test `p_value`, geometric mean `cost_usd` & `duration_ms` ratios (`B/A`), deterministic paired 95% bootstrap CIs (`1,000` resamples), and per-task failure taxonomy (`incorrect`, `unsafe_only`, `no_passing_tests`, `mutant_survived`, `not_applicable`).
-- **Anti-Tamper & Honest Warnings:** Enforces `selftest_passed === true`, 64-hex distinct `arm_fingerprints`, counterbalanced `AB`/`BA` order, `declared_metrics` tolerance `<= 1e-4`, strict duplicate JSON key rejection, and non-suppressible warnings (`LOW_RUNS_PER_TASK` `< 5`, `CORE_SUITE_SMALL_N`, `MUTATOR_NOT_APPLICABLE_HIGH` `> 0.2`).
+- **Anti-Tamper & Honest Warnings:** Enforces `selftest_passed === true`, 64-hex distinct `arm_fingerprints`, counterbalanced `AB`/`BA` order, deterministic code-point sorting (`M-04`), `declared_metrics` tolerance `<= 1e-4`, strict duplicate JSON key rejection, and non-suppressible warnings (`LOW_RUNS_PER_TASK` `< 5`, `CORE_SUITE_SMALL_N`, `MUTATOR_NOT_APPLICABLE_HIGH` `> 0.2`).
 
 ## CLI Commands & Exit Codes
 

@@ -9,7 +9,7 @@ Published on **PyPI** as [`ops-11x@1.1.0`](https://pypi.org/project/ops-11x/) (`
 
 ---
 
-## 1. Public Engine Modules (`10` Entrypoints + `18` Internal Helpers)
+## 1. Public Engine Modules (`9` Entrypoints + `18` Internal Helpers + `__init__.py`)
 
 - `engine/cli.py` — Unified `ops-11x` Dual-UX CLI (`8` functional commands + `version`, token budgets via `_token_econ.py`).
 - `engine/inspect_topology.py` — Parses & validates `client-topology.yaml` (`_topology_schema.py`, `_topology_m3.py`, `_topology_m4.py`).

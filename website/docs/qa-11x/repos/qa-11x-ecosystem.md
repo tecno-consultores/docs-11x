@@ -14,15 +14,15 @@
 | # | Repository | Role | Distribution |
 | :-: | :--- | :--- | :--- |
 | 1 | `qa-11x-ecosystem` | Global control plane & contract ledger | Git (`DOCS_ONLY`) |
-| 2 | [`qa-11x`](qa-11x.md) *(local: `qa-testing-blueprints`)* | Core engine (`@sinfallas/mcp-qa-11x@3.23.2`) | npmjs + MCP Registry |
-| 3 | [`qa-11x-website`](qa-11x-website.md) | Product & observatory portal (`v1.5.0`) | Cloudflare Pages |
-| 4 | [`qa-11x-lab`](qa-11x-lab.md) | Ground-truth 23-scenario testbed & 9-stage E2E | Git (offline lab) |
-| 5 | [`qa-11x-fleet-sync`](qa-11x-fleet-sync.md) | OCI digest verifier, certifier & rotator (`v1.1.0`) | Git + Launchpad `.deb` |
-| 6 | [`qa-11x-ci-adapters`](qa-11x-ci-adapters.md) | Multi-forge verification-only CI templates (`v1.1.0`) | Git SHA-40 |
-| 7 | [`qa-11x-compliance-bundle`](qa-11x-compliance-bundle.md) | Deterministic OSCAL `1.1.3` & SLSA bundler (`v1.2.0`) | Git + Launchpad `.deb` |
+| 2 | [`qa-11x`](qa-11x.md) *(local: `qa-testing-blueprints`)* | Core engine (`@sinfallas/mcp-qa-11x@3.24.0`, `46` static rules) | npmjs + MCP Registry |
+| 3 | [`qa-11x-website`](qa-11x-website.md) | Product & observatory portal (`v2.0.0`, `ADR-002`) | Cloudflare Pages |
+| 4 | [`qa-11x-lab`](qa-11x-lab.md) | Ground-truth 23-scenario testbed & 9-stage E2E (`v1.3.1`) | Git (offline lab) |
+| 5 | [`qa-11x-fleet-sync`](qa-11x-fleet-sync.md) | OCI digest verifier, certifier & rotator (`v1.1.1`) | Git + Launchpad `.deb` |
+| 6 | [`qa-11x-ci-adapters`](qa-11x-ci-adapters.md) | Multi-forge verification-only CI templates (`v1.1.1`) | Git SHA-40 |
+| 7 | [`qa-11x-compliance-bundle`](qa-11x-compliance-bundle.md) | Deterministic OSCAL `1.1.3` & SLSA bundler (`v1.2.1`) | Git + Launchpad `.deb` |
 | 8 | [`qa-11x-hub`](qa-11x-hub.md) | Self-hosted PG17 RLS + WORM governance portal (`v1.2.1`) | Docker Hub (`amd64`/`arm64`) |
 | 9 | [`qa-11x-ui`](qa-11x-ui.md) | Read-only `SEP-1865` MCP App studio (`v1.1.1`) | npmjs + MCP Registry |
-| 10 | [`qa-11x-bench`](qa-11x-bench.md) | `$0` offline statistical validator & leaderboard (`v1.0.0`) | Git / npm (`@sinfallas/qa-11x-bench`) |
+| 10 | [`qa-11x-bench`](qa-11x-bench.md) | `$0` offline statistical validator & leaderboard (`v1.0.1`) | Git / npm (`@sinfallas/qa-11x-bench`) |
 
 ## Evolution Waves (`23 / 24` Steps Completed)
 

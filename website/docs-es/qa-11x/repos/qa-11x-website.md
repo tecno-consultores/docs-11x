@@ -1,7 +1,7 @@
 # `qa-11x-website` — Portal de Producto y Observatorio
 
 - **Repositorio:** [`tecno-consultores/qa-11x-website`](https://github.com/tecno-consultores/qa-11x-website)
-- **URL Publicada:** [`https://qa-11x.tecnoconsultores.net/es/`](https://qa-11x.tecnoconsultores.net/es/) · **Versión:** `v1.5.0` · **Licencia:** MIT
+- **URL Publicada:** [`https://qa-11x.tecnoconsultores.net/es/`](https://qa-11x.tecnoconsultores.net/es/) · **Versión:** `v2.0.0` · **Licencia:** MIT
 
 ---
 
@@ -12,7 +12,7 @@
 - **Garantías Cero Riesgo en Runtime:** `0` fuentes externas, `0` elementos `<form>`, `0` `v-html` y `0` llamadas `fetch()` en navegador.
 - **Markdown-for-Agents (`_worker.js`):** Prerenderiza HTML con CSS inline junto a gemelos `.md` por ruta, devolviendo `text/markdown` cuando un agente IA envía `Accept: text/markdown`.
 - **Seguridad Edge y Sindicación (`scripts/edge-policy.mjs`):** Publica cabeceras OWASP OSHP en `public/_headers`, hash CSP anti-FOUC, `X-Robots-Tag: noindex, nofollow` en previews, redirecciones `301` por lista blanca, RSS 2.0 (`/rss.xml`, `/es/rss.xml`), JSON Feed 1.1 (`/feed.json`, `/es/feed.json`) y `/.well-known/security.txt`.
-- **Sincronización Offline en Build:** Consume métricas verificadas de `qa-testing-blueprints/manifest.json` (`321` artefactos SHA-256 mediante `sync-upstream-metadata.mjs`) y `qa-11x-bench/dist/leaderboard.json` (`sync-leaderboard.mjs`).
+- **Sincronización Offline en Build e Identidad Unificada (`v2.0.0`):** Consume métricas verificadas de `qa-testing-blueprints/manifest.json` (`@sinfallas/mcp-qa-11x@3.24.0`, `46` reglas estáticas incl. `QA-IGNORE-FORBIDDEN`, `321` artefactos SHA-256 mediante `sync-upstream-metadata.mjs`) y `qa-11x-bench/dist/leaderboard.json` (`sync-leaderboard.mjs`), adopta el monograma geométrico `11X` Dirección C + favicons/OpenGraph `UI-11X-03` y documenta los paquetes `ppa:sinfallas/stuff`.
 
 ## Relación con `docs-11x` (`ADR-002` Activo)
 

@@ -1,6 +1,6 @@
 # QA-11X Overview
 
-**Standard QA-11X** (`v3.23.2`, MIT Open Source) is a deterministic, polyglot software quality, security-by-design, and AI coding agent governance standard engineered by Tecno Consultores. Its core engine is distributed via `@sinfallas/mcp-qa-11x` (`321` SHA-256 verified blueprint artifacts, `20` MCP tools, `13` resources, `14` CLI subcommands, `13` modular skills, and `15` hydratable stacks).
+**Standard QA-11X** (`v3.24.0`, MIT Open Source) is a deterministic, polyglot software quality, security-by-design, and AI coding agent governance standard engineered by Tecno Consultores. Its core engine is distributed via `@sinfallas/mcp-qa-11x` (`321` SHA-256 verified blueprint artifacts, `20` MCP tools, `13` resources, `14` CLI subcommands, `13` modular skills, and `15` hydratable stacks).
 
 ---
 
@@ -22,7 +22,7 @@ Every linter, typechecker, unit test, migration check, mutation suite, SAST scan
 4. **Anti-JSDOM, SSR & Dual Refresh:** Ban `position: fixed` floating footers (`UI-11X-01`), unguarded SSR browser globals (`QA-SSR-HYDRATION-01`), and unpinned Playwright images (`QA-PLAYWRIGHT-PIN-01`); pair WebSocket/polling with manual `[ 🔄 Refresh ]` (`?refresh=true`).
 5. **Surgical Merge & Pure Thin-Repo:** Merge `.example` templates safely without overwriting app code; maintain zero duplicated local copies of global skills/rules (`reconcile-agents`).
 6. **Proportional BDD, Zero Orphans & `QA-TEST-SYNC-01`:** Dynamic `Idempotency-Key` UUIDs (`QA-KARATE-IDEMP`); zero orphan UI components or API routes; co-evolve unit, integration, BATS, and Karate suites on every change.
-7. **22 DISA STIG V6R5 & OWASP ASVS 5.0 Controls (45 Static Rules):** Enforce PostgreSQL 17 RLS (`NOBYPASSRLS` + `after_begin` + `security_invoker`), WORM audit chains, AES-256-GCM vaults, anti-SSRF, `NFKC` + Unicode smuggling (`SEC-17`), OSHP, Argon2id/Passkeys L3, CycloneDX + OpenVEX, SHA-40 + `zizmor` CI (`SEC-CI-*`), RSC DAL (`SEC-RSC-01`), MASVS v2.1 (`SEC-MOB-01`), and KeyDB WS PubSub (`SEC-WS-PUBSUB-01`).
+7. **22 DISA STIG V6R5 & OWASP ASVS 5.0 Controls (46 Static Rules):** Enforce PostgreSQL 17 RLS (`NOBYPASSRLS` + `after_begin` + `security_invoker`), WORM audit chains, AES-256-GCM vaults, anti-SSRF, `NFKC` + Unicode smuggling (`SEC-17`), OSHP, Argon2id/Passkeys L3, CycloneDX + OpenVEX, SHA-40 + `zizmor` CI (`SEC-CI-*`), RSC DAL (`SEC-RSC-01`), MASVS v2.1 (`SEC-MOB-01`), KeyDB WS PubSub (`SEC-WS-PUBSUB-01`), and `QA-IGNORE-FORBIDDEN`.
 8. **RED Pre-Chaos Telemetry:** Expose `/metrics` (`trace_id`) before running load (`k6`) or chaos (`Pumba`) profiles.
 9. **Trimodal Fixtures, Mock Parity & 3-Phase Clock:** Verify Virgin, Nominal, and Degraded states across 3 clock phases (`t < starts_at`, `starts_at <= t <= ends_at`, `t > ends_at`), anchor external mocks to sanitized real captures (`QA-MOCK-PARITY-01`), enforce `100755` executable scripts (`QA-GIT-MODE-01`), and run Graphify AST blast-radius before edits + refresh after.
 10. **Closure, Fresh Evidence & `QA-GIT-GATE-01`:** Require fresh Docker output before reporting PASS, keep `ACTIVE_TASK.md <= 40` lines, run `certify_11x_gate` + `clean_workspace_11x(dry_run=false)`, commit locally only, and log escapes via `propose_skill_evolution_pr`.

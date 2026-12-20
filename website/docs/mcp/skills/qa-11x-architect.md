@@ -1,7 +1,7 @@
 # Skill: `qa-11x-architect`
 
 - **Slug:** `qa-11x-architect` · **Size Budget:** `<= 12 KB` · **On-Demand References:** `18` modules (`references/01..18.md`)
-- **Role:** Master QA-11X v3.23 & DevSecOps routing orchestrator for `@sinfallas/mcp-qa-11x`.
+- **Role:** Master QA-11X v3.24 & DevSecOps routing orchestrator for `@sinfallas/mcp-qa-11x`.
 
 ## Activation Trigger
 Load whenever initializing or auditing QA in a repository, merging `.example` blueprints, writing or updating unit/BDD/mutation/E2E tests, enforcing DISA STIG / OWASP ASVS controls, running ephemeral Docker QA, or certifying tasks prior to local `git commit`.

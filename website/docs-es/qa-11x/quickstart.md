@@ -1,6 +1,6 @@
 # Inicio Rápido de QA-11X
 
-Ejecuta una **auditoría de seguridad y pirámide sin LLM en 15 segundos** sobre cualquier repositorio, adopta **Pure Thin-Repo** en 30 segundos o conecta `@sinfallas/mcp-qa-11x` (`v3.23.2`) en cualquiera de los **21 clientes IDE/CLI IA soportados**.
+Ejecuta una **auditoría de seguridad y pirámide sin LLM en 15 segundos** sobre cualquier repositorio, adopta **Pure Thin-Repo** en 30 segundos o conecta `@sinfallas/mcp-qa-11x` (`v3.24.0`) en cualquiera de los **28 agentes IA de programación soportados** (`21` clientes MCP nativos).
 
 ---
 
@@ -9,7 +9,7 @@ Ejecuta una **auditoría de seguridad y pirámide sin LLM en 15 segundos** sobre
 Ejecuta el auditor estático directamente sin instalar archivos globales ni consumir tokens LLM:
 
 ```bash
-# Auditoría estática de seguridad (45 reglas), pirámide 13 capas, vibe-rescue y FINOS CALM
+# Auditoría estática de seguridad (46 reglas), pirámide 13 capas, vibe-rescue y FINOS CALM
 npx -y @sinfallas/mcp-qa-11x@latest audit --mode all --format text
 
 # Salida SARIF 2.1.0 legible por máquina con umbral de severidad
@@ -38,14 +38,14 @@ npx -y @sinfallas/mcp-qa-11x@latest doctor
 
 ### Pipeline CI / Headless (Regla Cero Offline)
 
-Utiliza el wrapper Pure Thin-Repo (`scripts/run-qa11x-cli.sh`) invocando `@sinfallas/mcp-qa-11x@3.23.1` pineado dentro de `sinfallas/base-node-ionic:26@sha256:3349056a...` con `--network none`:
+Utiliza el wrapper Pure Thin-Repo (`scripts/run-qa11x-cli.sh`) invocando `@sinfallas/mcp-qa-11x@3.24.0` pineado dentro de `sinfallas/base-node-ionic:26@sha256:3349056a...` con `--network none`:
 
 ```bash
 # Precargar CLI una sola vez en caché efímera en CI
 ./scripts/run-qa11x-cli.sh --prefetch-dir /tmp/qa11x-cli
 export QA11X_CLI_CACHE_DIR=/tmp/qa11x-cli
 
-# Ejecutar auditoría de seguridad offline y compuerta de certificación de 12 chequeos
+# Ejecutar auditoría de seguridad offline y compuerta de certificación de 13+1 chequeos
 ./scripts/run-qa11x-cli.sh audit --mode security --project-path /app --fail-on high
 ./scripts/run-qa11x-cli.sh certify --project-path /app --offline --strict
 ```

@@ -1,6 +1,6 @@
 # QA-11X Quick Start
 
-Run a **15-second Zero-LLM security and pyramid audit** on any repository, onboard under **Pure Thin-Repo** in 30 seconds, or wire `@sinfallas/mcp-qa-11x` (`v3.23.2`) into any of the **21 supported IDE/CLI AI clients**.
+Run a **15-second Zero-LLM security and pyramid audit** on any repository, onboard under **Pure Thin-Repo** in 30 seconds, or wire `@sinfallas/mcp-qa-11x` (`v3.24.0`) into any of the **28 supported AI coding agents** (`21` native MCP clients).
 
 ---
 
@@ -9,7 +9,7 @@ Run a **15-second Zero-LLM security and pyramid audit** on any repository, onboa
 Run the static auditor directly without installing global files or calling any LLM:
 
 ```bash
-# Static security (45 rules), 13-layer pyramid, vibe-rescue & FINOS CALM audit
+# Static security (46 rules), 13-layer pyramid, vibe-rescue & FINOS CALM audit
 npx -y @sinfallas/mcp-qa-11x@latest audit --mode all --format text
 
 # Machine-readable SARIF 2.1.0 output with severity gate
@@ -38,14 +38,14 @@ npx -y @sinfallas/mcp-qa-11x@latest doctor
 
 ### CI / Headless Pipeline (Offline Rule Zero)
 
-Use a Pure Thin-Repo wrapper (`scripts/run-qa11x-cli.sh`) invoking pinned `@sinfallas/mcp-qa-11x@3.23.1` inside `sinfallas/base-node-ionic:26@sha256:3349056a...` with `--network none`:
+Use a Pure Thin-Repo wrapper (`scripts/run-qa11x-cli.sh`) invoking pinned `@sinfallas/mcp-qa-11x@3.24.0` inside `sinfallas/base-node-ionic:26@sha256:3349056a...` with `--network none`:
 
 ```bash
 # Pre-fetch CLI once into ephemeral cache in CI
 ./scripts/run-qa11x-cli.sh --prefetch-dir /tmp/qa11x-cli
 export QA11X_CLI_CACHE_DIR=/tmp/qa11x-cli
 
-# Run offline security audit + full 12-check certification gate
+# Run offline security audit + full 13+1 certification gate
 ./scripts/run-qa11x-cli.sh audit --mode security --project-path /app --fail-on high
 ./scripts/run-qa11x-cli.sh certify --project-path /app --offline --strict
 ```

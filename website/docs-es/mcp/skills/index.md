@@ -1,6 +1,6 @@
-# Índice de Skills Modulares (13 QA-11X + `ops-11x-architect`)
+# Índice de Skills Modulares (`16` Total: `13` QA-11X + `3` Skills Acompañantes)
 
-QA-11X instala **13 skills modulares de carga progresiva** globalmente en tu IDE (`npx -y @sinfallas/mcp-qa-11x@latest install-skill`), manteniendo cero copias duplicadas en repositorios consumidores (**Pure Thin-Repo**). Ops-11X distribuye su skill hermana **`ops-11x-architect`** (`skills/ops-11x-architect/SKILL.md`).
+QA-11X instala **13 skills modulares de carga progresiva** globalmente en tu IDE (`npx -y @sinfallas/mcp-qa-11x@latest install-skill`), manteniendo cero copias duplicadas en repositorios consumidores (**Pure Thin-Repo**). Tres skills acompañantes se distribuyen dentro de sus repositorios standalone: **`ops-11x-architect`** (`ops-11x`), **Proxmox MCP** (`assets/SKILL.md`) y **MikroTik MCP** (`mikrotik://skill/noc-operator`).
 
 ---
 
@@ -24,6 +24,8 @@ QA-11X instala **13 skills modulares de carga progresiva** globalmente en tu IDE
 
 ---
 
-## Skill Hermana de Operaciones: `ops-11x-architect`
+## Skills Acompañantes (`3` Skills Standalone del Ecosistema)
 
-Distribuida en [`tecno-consultores/ops-11x`](../../ops-11x/index.md) (`skills/ops-11x-architect/SKILL.md`), `ops-11x-architect` enruta las **5 Leyes Constitucionales**, las **8/8 herramientas MCP congeladas** (`@sinfallas/mcp-ops-11x`), payloads Launchpad `.deb`, frontera GitLab 3 capas, Greenmask, `observability-lite`, K8s Helm (`restricted`), Ollama+Bifrost AI Gateway y el puente de contratos con `qa-11x`.
+- **`ops-11x-architect` ([`tecno-consultores/ops-11x`](../../ops-11x/index.md), `skills/ops-11x-architect/SKILL.md`):** Enruta las **5 Leyes Constitucionales**, las **8/8 herramientas MCP congeladas** (`@sinfallas/mcp-ops-11x@1.1.0`), payloads Launchpad `.deb` (`1.1.0-1`), frontera GitLab 3 capas, Greenmask, `observability-lite`, K8s Helm (`restricted`), Ollama+Bifrost AI Gateway y el puente de contratos con `qa-11x`.
+- **Skill SRE de Proxmox MCP ([`@sinfallas/mcp-proxmox-rest`](../../proxmox-mcp/index.md), `assets/SKILL.md`, `< 20 KB`):** Instalada con `mcp-proxmox-rest install-skill`; guía diagnósticos cero-SSH PVE 8/9 + PBS 3/4, auditorías CIS de `30` directivas, mutaciones Safe Mode con triple bloqueo, migración VMware→Proxmox y orquestación Semaphore REST *dry-run* previo.
+- **Skill NOC de MikroTik MCP ([`@sinfallas/mcp-mikrotik-rest`](../../mikrotik-mcp/index.md), `mikrotik://skill/noc-operator`, `< 20 KB`):** Instalada con `mcp-mikrotik-rest install-skill`; guía triaje cero-SSH en flotas RouterOS v7.13+ (`29` herramientas, `5` perfiles), auditorías CIS de `36` directivas, Safe Mode 60s multipaso (`9` blueprints tipados) y exportaciones locales SARIF 2.1.0 / RoSGrid Bundle.

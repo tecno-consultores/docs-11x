@@ -833,3 +833,41 @@ def test_req_019_proposals_inbox_isolation_and_v250_proxmox_sync(
         assert "make qa-bats" in sec
         assert "make docs-serve" not in sec
         assert proxmox_url in proxmox
+
+
+def test_req_020_qa11x_v324_and_ecosystem_cross_reference_parity() -> None:
+    """REQ-020: QA-11X v3.24.0 (46 rules), satellite versions, and 16 skills stay synced EN/ES."""
+    for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
+        home = (docs_root / "index.md").read_text(encoding="utf-8")
+        qa_sec = (docs_root / "qa-11x" / "security.md").read_text(encoding="utf-8")
+        eco = (docs_root / "qa-11x" / "repos" / "qa-11x-ecosystem.md").read_text(
+            encoding="utf-8"
+        )
+        web = (docs_root / "qa-11x" / "repos" / "qa-11x-website.md").read_text(
+            encoding="utf-8"
+        )
+        ci_ad = (docs_root / "qa-11x" / "repos" / "qa-11x-ci-adapters.md").read_text(
+            encoding="utf-8"
+        )
+        bench = (docs_root / "qa-11x" / "repos" / "qa-11x-bench.md").read_text(
+            encoding="utf-8"
+        )
+        lab = (docs_root / "qa-11x" / "repos" / "qa-11x-lab.md").read_text(
+            encoding="utf-8"
+        )
+        skills = (docs_root / "mcp" / "skills" / "index.md").read_text(encoding="utf-8")
+
+        assert "v3.24.0" in home
+        assert "3.23.2" not in home
+        assert "`16`" in home
+        assert "46" in qa_sec
+        assert "QA-IGNORE-FORBIDDEN" in qa_sec
+        for token in ("3.24.0", "v2.0.0", "v1.3.1", "v1.1.1", "v1.2.1", "v1.0.1"):
+            assert token in eco
+        assert "v1.5.0" not in eco
+        assert "v2.0.0" in web
+        assert "v1.1.1" in ci_ad
+        assert "v1.0.1" in bench
+        assert "v1.3.1" in lab
+        assert "mikrotik://skill/noc-operator" in skills
+        assert "mcp-proxmox-rest" in skills

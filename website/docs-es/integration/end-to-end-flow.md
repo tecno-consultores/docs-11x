@@ -12,13 +12,13 @@ Este recorrido traza un lanzamiento desde la verificación local QA-11X y la com
 2. **Certificación de Flota (`qa-11x-fleet-sync`):**
    - El operador de plataforma valida contratos de runtime y exporta `dist/fleet.lock.json` (`certified: true`, `.sha256`, `.hmac`, `.cosign.bundle`).
 3. **Compilación Aislada en `ops-11x-runner-host` (Frontera GitLab de 3 Capas):**
-   - El repositorio de app incluye `ops-11x-templates` pineado (`ref: "v1.0.0"`).
+   - El repositorio de app incluye `ops-11x-templates` pineado (`ref: "v1.1.0"`, delegando la compuerta directamente al CLI `ops-11x`).
    - El ejecutor Docker aislado (`moby/buildkit`, cero ejecutor `shell`, cero `docker.sock`) compila un digest inmutable `sha256:<64-hex>` bajo Perfil A (GitLab Registry), Perfil B (Zot air-gapped) o Perfil C (`.tar.zst` sin registro).
 4. **Compuerta Criptográfica (`ops-11x gate` / `engine/deploy_gate.py`):**
    - Rechaza symlinks y claves JSON duplicadas (`strict_json_loads`).
    - Verifica `pr_verdict_attestation.json` (`schema_version === 1`, `verdict === "APTO PARA MERGE"`, `worktree_clean === true`, `blocking_reasons` vacío y comparación en tiempo constante `hmac.compare_digest` de `attestation_sha256`).
-   - Verifica `.sha256`, `.hmac` (`QA11X_ATTESTATION_HMAC_KEY` / `FLEET_SIGNING_KEY`) y `.cosign.bundle` (`mediaType` Sigstore, firma base64 y digest `SHA2_256`).
-   - Verifica `fleet.lock.json` (`certified === true`), política Restic cifrada y digest `N-1` distinto retenido.
+   - Verifica `.sha256`, `.hmac` mediante ficheros de clave `0600` (`--hmac-key-file` / `--fleet-hmac-key-file`, `OPS11X_REQUIRE_HMAC=1`) y `.cosign.bundle` (estructural + SHA-256 offline, más delegación opcional a `cosign verify-blob` con clave/identidad en env).
+   - Impone `backup_verified=False` fail-closed por defecto (exige `--backup-verified`), `fleet.lock.json` (`certified === true`), política Restic cifrada y digest `N-1` distinto retenido.
    - Emite `ops_deploy_verdict.json` (`GO` o `NO_GO`). `runbook_gen.py` bloquea la generación si es `NO_GO`.
 5. **Liberación Manual Protegida (`when: manual` -> Semaphore API u `ops-11x-deploy-gate`):**
    - Un operador humano dispara el job en rama protegida (`$CI_COMMIT_REF_PROTECTED == "true"`).
