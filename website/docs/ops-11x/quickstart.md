@@ -4,9 +4,9 @@ Install only the distribution piece your machine needs — see [How the 4 Distri
 
 ---
 
-## 1. Unified CLI (`ops-11x@1.1.0` on PyPI) & MCP Server (`@sinfallas/mcp-ops-11x@1.1.0` on npmjs)
+## 1. Unified CLI (`ops-11x@1.1.0` on PyPI) & MCP Server (`@sinfallas/mcp-ops-11x@1.1.1` on npmjs)
 
-Install the pure Python `>= 3.12` stdlib engine (`0` external dependencies, CI verified on Python `3.12` + `3.15`) from [PyPI](https://pypi.org/project/ops-11x/) first. It is both the standalone CLI and the **mandatory runtime prerequisite** for the thin TypeScript MCP server [`@sinfallas/mcp-ops-11x@1.1.0`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x):
+Install the pure Python `>= 3.12` stdlib engine (`0` external dependencies, CI verified on Python `3.12` + `3.15`) from [PyPI](https://pypi.org/project/ops-11x/) first. It is both the standalone CLI and the **mandatory runtime prerequisite** for the thin TypeScript MCP server [`@sinfallas/mcp-ops-11x@1.1.1`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x):
 
 ```bash
 # 1. Install the core Python engine & CLI from PyPI (recommended)
@@ -20,7 +20,7 @@ OPS11X_WORKSPACE_ROOTS="/path/to/client-ops" \
 ```
 
 !!! note "Automatic Python Interpreter Resolution (`engineBridge.ts`)"
-    `@sinfallas/mcp-ops-11x@1.1.0` automatically detects isolated `uv tool` / `pipx` installations by safely reading up to `1024 B` of the `#!` shebang of `ops-11x` on `PATH` (with `isAbsolute`+`X_OK` guard and minimal env allowlist, or an explicit `OPS11X_PYTHON_BIN` override). See [Ops-11X MCP Tools (8)](../mcp/ops-11x-tools.md) for the 4-step resolution order and MCP client JSON config.
+    `@sinfallas/mcp-ops-11x@1.1.1` automatically detects isolated `uv tool` / `pipx` installations by safely reading up to `1024 B` of the `#!` shebang of `ops-11x` on `PATH` (with `isAbsolute`+`X_OK` guard and minimal env allowlist, or an explicit `OPS11X_PYTHON_BIN` override). See [Ops-11X MCP Tools (8)](../mcp/ops-11x-tools.md) for the 4-step resolution order and MCP client JSON config.
 
 All 9 subcommands enforce `NO_COLOR=1`, zero ANSI codes, and compact minified JSON (`PASS <= 2 KB`, `FAIL <= 8 KB` capped at `--limit 15`, persisting full SARIF `0600` to `.agents/.cache/sarif/`):
 
@@ -73,7 +73,7 @@ ops-11x version --json
 Run all IaC, security, and `ops-11x` audits without installing anything on the host using [`sinfallas/base-ops-11x:1.1.0`](https://hub.docker.com/r/sinfallas/base-ops-11x) (`linux/amd64`; `linux/arm64` pending QEMU/native builder):
 
 - **Pinned Digest:** `sinfallas/base-ops-11x@sha256:c3e143310386beddc7fc923368b740a9dca31f93c7fca9b65788fd432ff9a3e8`
-- **Hardening & Transparency:** `USER 10001:10001`, `HOME=/tmp`, `QA_OFFLINE=1`, `--network none`, `15/15` verified binaries, `0` Python CVEs, `0` secrets, zero `curl | sh`, `uv sync --frozen`. Note: `148` Debian `13.8` OS CVEs (from `sinfallas/base-python-uv`) and `171` Go binary CVEs are transparently tracked for remediation in `v1.1.1` (`ROADMAP.md`).
+- **Hardening & Transparency:** `USER 10001:10001`, `HOME=/tmp`, `QA_OFFLINE=1`, `--network none`, `15/15` verified binaries, `0` Python CVEs, `0` secrets, zero `curl | sh`, `uv sync --frozen`. Note: inherited Debian `13.8` OS CVEs (`148` at `2026-12-19` Trivy publication snapshot, from `sinfallas/base-python-uv`) and upstream Go binary CVEs (`171` at snapshot) are transparently tracked for rebase in `v1.1.1` (`ROADMAP.md`).
 - **15 SHA-256 Verified Embedded Tools:**
   - **Static Binaries (`12`):** `tofu` (`opentofu 1.13.11`), `tflint 0.66.0`, `sops 3.13.3`, `age 1.4.0`, `conftest 0.71.1`, `trivy 0.77.0`, `restic 0.20.0`, `zstd`, `cosign 3.1.6`, `squawk 2.75.0`, `gitleaks 8.30.1` (MIT), `greenmask 0.3.2` (Apache-2.0).
   - **Python Venv (`3` CLIs + Collections):** `ansible-core 2.22.1`, `ansible-lint 26.11.1`, embedded **`ops-11x==1.1.0` CLI**, `community.general 14.1.0`, `community.docker 5.4.2`.
@@ -108,6 +108,6 @@ See [Launchpad `.deb` Packaging](packaging-launchpad.md) for package contents, s
 
 ## 4. Offline Verification Labs (Rule Zero)
 
-- **`./scripts/run-ops-lab.sh [--json]` (`make qa-lab`):** Runs **8 scenarios** on a Docker `--internal` network (`:ro`, 0 `docker.sock`): `virgin`, `nominal`, `degraded` (23 rules + `C-01` adversarial attestation/HMAC/Cosign tamper mutants), `dogfood-qa-11x-hub`, Proxmox+Zot/OpenTofu/Squawk/Drift/DR, Greenmask+`observability-lite`, `k8s-helm`+`ai-gateway`, and `OPS-AI-TOKEN-ECON-01` byte budgets.
+- **`./scripts/run-ops-lab.sh [--json]` (`make qa-lab`):** Runs **8 scenarios** on a Docker `--internal` network (`:ro`, 0 `docker.sock`): `virgin`, `nominal`, `degraded` (22 built-in hardening rules + `GITLEAKS-*` = 23 assertions + `C-01` adversarial attestation/HMAC/Cosign tamper mutants), `dogfood-qa-11x-hub`, Proxmox+Zot/OpenTofu/Squawk/Drift/DR, Greenmask+`observability-lite`, `k8s-helm`+`ai-gateway`, and `OPS-AI-TOKEN-ECON-01` byte budgets.
 - **`./scripts/run-dr-restore-drill.sh [--dry-run] [--json]` (`make qa-dr`):** Serialized non-root (`999:999`) disposable PostgreSQL 17 backup-restore drill verifying SHA-256 dataset & row-count parity and emitting `dr_restore_report.json` (`1.0.0`).
-- **`./scripts/run-image-lab.sh [--image <ref>] [--json]` (`make qa-lab-image`):** Audits `base-ops-11x:1.1.0` Dockerfile + Trivy `config` (`0` HIGH/CRITICAL) + **17 runtime probes** (`UID != 0`, no `docker.sock`, `/opt/ops11x/tool-versions.json`, and all **15/15 embedded binaries** including `ops-11x==1.1.0`).
+- **`./scripts/run-image-lab.sh [--image <ref>] [--dry-run] [--skip-trivy] [--json]` (`make qa-lab-image`):** Audits `base-ops-11x:1.1.0` Dockerfile + offline Trivy `config` & `image --input` (truthful `trivy_status`, `0` HIGH/CRITICAL) + `--read-only --tmpfs /tmp` runtime probes (`UID != 0`, zero `docker.sock`, `sha256sum -c /opt/ops11x/bin.sha256sums`, `/opt/ops11x/tool-versions.json`, and all **15/15 embedded binaries** including `ops-11x==1.1.0`; `17` probes in `fleet-manifest-entry.json`).

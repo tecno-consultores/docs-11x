@@ -1,6 +1,6 @@
 # Herramientas MCP Ops-11X (Techo Congelado de 8)
 
-- **Paquete:** [`@sinfallas/mcp-ops-11x`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x) **`v1.1.0`** en vivo en npmjs (`npx -y @sinfallas/mcp-ops-11x --stdio`, `bin: mcp-ops-11x`, Node `>= 22.0.0`, `tools/list <= 5 KB`, `--test-coverage-branches=95`)
+- **Paquete:** [`@sinfallas/mcp-ops-11x`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x) **`v1.1.1`** en vivo en npmjs y Official MCP Registry ([`io.github.tecno-consultores/mcp-ops-11x`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.tecno-consultores/mcp-ops-11x), `npx -y @sinfallas/mcp-ops-11x --stdio`, `bin: mcp-ops-11x`, Node `>= 22.0.0`, `tools/list <= 5 KB`, `--test-coverage-branches=95`)
 - **Prerrequisito del Motor Central:** [`ops-11x@1.1.0`](https://pypi.org/project/ops-11x/) en PyPI (`Python >= 3.12` stdlib puro, `0` deps externas)
 - **Techo Constitucional (`OPS-DEPLOY-GATE-01`):** Congelado estrictamente en **`8/8` herramientas** (`7` solo lectura/plan/gate + `1` scaffold local opt-in con `dry_run=true` por defecto). Cero SSH vivo, cero `ansible-playbook`, cero `tofu apply`, cero `docker compose up` remoto.
 
@@ -8,10 +8,10 @@
 
 ## 1. Adaptador TypeScript Fino y Prerrequisito PyPI
 
-`@sinfallas/mcp-ops-11x@1.1.0` es un **adaptador MCP ligero en Node/TypeScript** (`@modelcontextprotocol/sdk` + `zod`). **No reimplementa reglas de infraestructura**: valida esquemas Zod, hace cumplir `OPS11X_WORKSPACE_ROOTS` (`SEC-PATH-01`) y delega cada llamada al motor Python de PyPI [`ops-11x@1.1.0`](../ops-11x/engine-and-rules.md) mediante `engineBridge.ts` asíncrono:
+`@sinfallas/mcp-ops-11x@1.1.1` es un **adaptador MCP ligero en Node/TypeScript** (`@modelcontextprotocol/sdk` + `zod`). **No reimplementa reglas de infraestructura**: valida esquemas Zod, hace cumplir `OPS11X_WORKSPACE_ROOTS` (`SEC-PATH-01`) y delega cada llamada al motor Python de PyPI [`ops-11x@1.1.0`](../ops-11x/engine-and-rules.md) mediante `engineBridge.ts` asíncrono:
 
 ```text
-Agente IA (stdio) ─▶ @sinfallas/mcp-ops-11x@1.1.0 (Node/TS) ─▶ engineBridge.ts ─▶ ops-11x@1.1.0 (PyPI Python) ─▶ JSON <= 8 KB + SARIF 2.1.0 offline
+Agente IA (stdio) ─▶ @sinfallas/mcp-ops-11x@1.1.1 (Node/TS) ─▶ engineBridge.ts ─▶ ops-11x@1.1.0 (PyPI Python) ─▶ JSON <= 8 KB + SARIF 2.1.0 offline
 ```
 
 ### Prerrequisito Obligatorio Antes de Ejecutar `npx -y @sinfallas/mcp-ops-11x`
@@ -29,7 +29,7 @@ pip install ops-11x
 Al invocar un módulo autorizado, `engineBridge.ts` resuelve el intérprete Python en este orden determinista exacto:
 
 1. **Variable de entorno `OPS11X_PYTHON_BIN`** — override explícito del intérprete (máxima prioridad).
-2. **Monorepo local (`engine/__init__.py`)** — si corre desde un checkout fuente junto a `mcp-server/`, ejecuta `python3` fijando `PYTHONPATH` a la raíz del repositorio.
+2. **Monorepo local (`engine/__init__.py`)** — si corre desde un checkout fuente junto a `mcp-server/`, busca en `PATH` por orden `python3.15` → `python3.14` → `python3.13` → `python3.12` → `python3` fijando `PYTHONPATH` a la raíz del repositorio.
 3. **Ejecutable `ops-11x` en `PATH`** — aplica guardia `isAbsolute` + `X_OK` y lee de forma segura hasta `1024 B` de su shebang `#!` para resolver entornos aislados de `uv tool` / `pipx` automáticamente sin filtrar `PYTHONPATH`.
 4. **`python3` del sistema** — respaldo para instalaciones vía `pip install ops-11x`.
 

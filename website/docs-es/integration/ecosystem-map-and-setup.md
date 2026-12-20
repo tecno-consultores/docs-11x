@@ -64,7 +64,7 @@ Usa esta tabla de enrutamiento (tanto para ingenieros como para agentes IA):
 | Consultar estado/diffs/historial Git, gestionar worktrees paralelos, espejar forjas o crear releases SemVer | **[`mygit CLI`](../mygit/index.md)** | `mygit context --json` · `mygit diff-summary --json` · `mygit wt` · `mygit release` |
 | Ejecutar lint, tipado, tests (`>= 95%`), SAST/STIG (`46` reglas), blast radius AST, CALM o certificar antes de commit | **[`QA-11X`](../qa-11x/index.md)** | `@sinfallas/mcp-qa-11x` (`20` tools, `13` skills) · `make qa-ci` |
 | Auditar IaC (Compose/GitLab/OpenTofu/K8s/AI Gateway), evaluar deploy gate, blast radius Squawk DDL, simulacro DR o drift Anti-SSRF | **[`Ops-11X`](../ops-11x/index.md)** | CLI `ops-11x` (PyPI) · `@sinfallas/mcp-ops-11x` (`8` tools) · `sinfallas/base-ops-11x:1.1.0` |
-| Diagnosticar clústeres Proxmox VE 8/9 y PBS 3/4, Ceph/ZFS, `30` reglas CIS, CVEs, migración VMware→Proxmox o lanzar plantillas Semaphore | **[`Proxmox MCP`](../proxmox-mcp/index.md)** | `@sinfallas/mcp-proxmox-rest` (`26` tools, `5` perfiles) |
+| Diagnosticar flotas Proxmox VE 8/9, PBS 3/4 y PDM solo lectura (`:8443`), Ceph/ZFS, `30` reglas CIS, CVEs, migración VMware→Proxmox o lanzar plantillas Semaphore | **[`Proxmox MCP`](../proxmox-mcp/index.md)** | `@sinfallas/mcp-proxmox-rest` (`26` tools, `5` perfiles) |
 | Diagnosticar flotas MikroTik RouterOS v7.13+, BGP/OSPF, upgrades L2/PoE, `36` reglas CIS, CVEs NVD o aplicar cambios Safe Mode 60s | **[`MikroTik MCP`](../mikrotik-mcp/index.md)** | `@sinfallas/mcp-mikrotik-rest` (`29` tools, `5` perfiles) |
 | Endurecer hosts destino Ubuntu 24.04/26.04 LTS o servidores dedicados de runners GitLab CI | **[`PPA Launchpad Ops-11X`](../ops-11x/packaging-launchpad.md)** | `ppa:sinfallas/stuff` (`ops-11x-target-host` / `ops-11x-runner-host`) |
 | Inspeccionar compuertas QA, grafo AST, forense de sesiones y SARIF visualmente en tu IDE (`SEP-1865`, RO) | **[`QA-11X UI`](../qa-11x/repos/qa-11x-ui.md)** | `@sinfallas/qa-11x-ui` (`1` tool modelo + `5` solo-app) |
@@ -138,7 +138,7 @@ Usa esta tabla de enrutamiento (tanto para ingenieros como para agentes IA):
     npx -y @sinfallas/mcp-mikrotik-rest init-inventory --output ~/.config/mcp-mikrotik-rest/routers.yaml
 
     # 2. Instalar skills SRE y NOC empaquetadas (< 20 KB)
-    npx -y @sinfallas/mcp-proxmox-rest install-skill [--dir <ruta>]
+    npx -y @sinfallas/mcp-proxmox-rest install-skill --dir ~/.gemini/skills/mcp-proxmox-rest
     npx -y @sinfallas/mcp-mikrotik-rest install-skill --target auto
 
     # 3. Verificar conectividad, huellas TLS TOFU y permisos antes de abrir el IDE
@@ -179,7 +179,7 @@ Incluye únicamente los bloques que necesites en la configuración MCP de tu IDE
     },
     "ops-11x": {
       "command": "npx",
-      "args": ["-y", "@sinfallas/mcp-ops-11x@1.1.0", "--stdio"],
+      "args": ["-y", "@sinfallas/mcp-ops-11x@1.1.1", "--stdio"],
       "env": {
         "OPS11X_WORKSPACE_ROOTS": "/ruta/a/client-ops"
       }

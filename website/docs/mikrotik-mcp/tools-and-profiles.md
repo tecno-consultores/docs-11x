@@ -2,6 +2,8 @@
 
 `@sinfallas/mcp-mikrotik-rest` exposes **29 NOC and SecOps tools** (`25` read-only by default + `4` opt-in fail-closed mutation tools). Every tool declares strict JSON Schema **`outputSchema`**, runtime **`outputValidator`**, explicit MCP **`annotations`**, and dual `content` + `structuredContent` envelopes.
 
+> **MCP Annotations Note (`v2.0.0`):** While `25` tools are exposed by default in read-only mode, `3` of them (`mikrotik_diff_config`, `mikrotik_export_compliance_sarif`, and `mikrotik_plan_poe_aware_upgrade`) declare `readOnlyHint: false` and `idempotentHint: false` (plus `openWorldHint: true` on the latter two) because they support opt-in local file writes, flash exports, or update checks.
+
 ---
 
 ## 1. Five Scoped Toolset Profiles (`MIKROTIK_TOOLSET_PROFILE`)
@@ -29,10 +31,10 @@ Configure globally (`MIKROTIK_TOOLSET_PROFILE`, default `full`) or per HTTP RBAC
 | `mikrotik_check_sfp_optical_ddm` | SFP/SFP+/QSFP optical DOM/DDM Rx/Tx power, temperature, bias, alarms, and thresholds. |
 | `mikrotik_inspect_interfaces_and_l1` | Ethernet L1/L2 counters (degraded speed, MTU/L2MTU, link-downs, RX FCS/CRC, drops) and bounded traffic sample. |
 | `mikrotik_get_l2_topology` | Consolidated MNDP/LLDP/PoE (`/interface/ethernet/poe/monitor`) L2 topology graph with cycle detection. |
-| `mikrotik_plan_poe_aware_upgrade` | Read-only reverse-DAG wave upgrade plan (PoE leaves first, PoE switches/core last; never reboots). |
+| `mikrotik_plan_poe_aware_upgrade` | Passive reverse-DAG wave upgrade plan (PoE leaves first, PoE switches/core and `unknown_poe_load_parents` last; opt-in gated `check_for_updates`; never reboots). |
 | `mikrotik_query_readonly` | 5-barrier guarded REST `GET` / `POST .../print` with `.proplist`, `.query`, `offset`, `compact`, and 11 anti-OOM tables. |
 | `mikrotik_inspect_menu_schema` | `/rest/console/inspect` (`syntax`\|`child`) schema discovery cached by `(version, menu_path)` with `7.13..7.25+` offline fallback. |
-| `mikrotik_inspect_modern_v7` | Inspect `6` v7 domains (`certificates`, `wireguard_vpn`, `ipsec_ikev2`, `containers` excl. `/container/envs`, `netwatch_v7`, `bgp_evpn_rpki`). |
+| `mikrotik_inspect_modern_v7` | Inspect `6` v7 domains (`certificates`, `wireguard_vpn`, `ipsec_ikev2` weak-cipher audit, `containers` excl. `/container/envs`, `netwatch_v7`, `bgp_evpn_rpki`). |
 | `mikrotik_inspect_routing_bgp_ospf` | Parallel BGP sessions/connections (redacting `tcp-md5-key`) and OSPF neighbors/instances. |
 | `mikrotik_query_bgp_looking_glass` | Exact IPv4/IPv6 prefix lookup across `/routing/route` RIB/FIB preserving BGP communities. |
 | `mikrotik_inspect_routing_deep` | BFD sessions, BGP connections, v7 routing filters, inactive routes, MPLS/LDP/VPLS, sanitized RADIUS, passive DNS cache. |

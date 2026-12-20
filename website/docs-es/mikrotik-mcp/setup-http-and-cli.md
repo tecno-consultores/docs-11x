@@ -30,7 +30,7 @@ Genera un certificado TLS (`mcp-ca` + `mcp-https`), activa `www-ssl`, permite TC
 
 ## 2. Stateless Streamable HTTP (`POST /mcp`), RBAC, JWT Local y OTLP
 
-Expone un endpoint NOC compartido endurecido (`127.0.0.1:3000` por defecto) con `GET /healthz`, `POST /mcp` y `GET /.well-known/oauth-protected-resource` (RFC 9728):
+Expone un endpoint NOC compartido endurecido (`127.0.0.1:3000` por defecto) con `GET /healthz` (restringido a CIDRs locales/privados: `127.0.0.1/32`, `::1/128`, RFC 1918, `fc00::/7`), `POST /mcp` y `GET /.well-known/oauth-protected-resource` (también servido en `GET /.well-known/oauth-protected-resource/mcp`, RFC 9728):
 
 | Mecanismo Auth | Configuración | Invariante de Seguridad |
 | :--- | :--- | :--- |
@@ -40,8 +40,8 @@ Expone un endpoint NOC compartido endurecido (`127.0.0.1:3000` por defecto) con 
 
 ### Controles HTTP y de Observabilidad Clave
 - **Guardias de Red y Proxy:** Evalúa `MCP_HTTP_ALLOWED_CIDRS` antes de revelar rutas; enlaces no-loopback o tras proxy exigen `MCP_HTTP_PUBLIC_URL` / `MCP_HTTP_ALLOWED_HOSTS`; `MCP_HTTP_TRUST_PROXY=true` requiere `MCP_HTTP_TRUSTED_PROXY_CIDRS` + `MCP_HTTP_TRUSTED_PROXY_HOPS` (`1..10`).
-- **Rate Limits, Límite de Cuerpo y Log de Auditoría:** `415` pre-parseo para `Content-Type` no JSON, tope de `1 MiB` (`413`), límites atómicos normalizados a IPv6 `/64` (`60` lecturas/min, `15` mutaciones/min), `MCP_HTTP_REQUEST_TIMEOUT_MS` (`504`) y logs NDJSON `0600` a prueba de symlinks (`MCP_HTTP_AUDIT_LOG_PATH`) con `principal_id` y rotación `.1`.
-- **Trazas OTLP Cero Secretos:** `MCP_OTLP_ENDPOINT` opt-in exporta **21** atributos saneados + `traceparent` W3C sin credenciales.
+- **Rate Limits, Límite de Cuerpo y Log de Auditoría:** `415` pre-parseo para `Content-Type` no JSON, tope de `1 MiB` (`413`), límites atómicos normalizados a IPv6 `/64` (`60` lecturas/min, `15` mutaciones/min), `MCP_HTTP_REQUEST_TIMEOUT_MS` (`504`) y logs NDJSON `0600` a prueba de symlinks (`MCP_HTTP_AUDIT_LOG_PATH`, `MCP_HTTP_AUDIT_MAX_BYTES` por defecto `10485760`) con `principal_id` y rotación `.1`.
+- **Trazas OTLP Cero Secretos:** `MCP_OTLP_ENDPOINT` opt-in (con `MCP_OTLP_HEADERS` opcional separado por comas `k=v`, nunca registrado en logs) exporta **21** atributos saneados + `traceparent` W3C sin credenciales.
 - **Contenedor Endurecido Local:** Construible localmente con `docker build -t mcp-mikrotik-rest:local .` (`UID 10001`, `--read-only`, `HEALTHCHECK /healthz`; no se publica imagen en Docker Hub/GHCR).
 
 ---
@@ -56,8 +56,8 @@ La invocación interactiva en TTY muestra ayuda en lugar de quedar bloqueada; lo
 | `doctor [--offline] [--strict] [--json]` | Verifica inventario `0600`, HTTPS/TOFU, RouterOS `>= 7.13`, expiración TLS `/certificate`, cachés y deriva de IDEs. |
 | `init-inventory [--output <file>] [--force]` | Crea una plantilla `0600` YAML o JSON de inventario de flota con credenciales separadas. |
 | `install-skill [--target auto\|...] [--dry-run] [--json]` | Instala idempotentemente el `SKILL.md` empaquetado (`< 20 KB`) con sello de versión y guardia de erratas. |
-| `mcp-config [--client <name\|auto\|all>] [--print\|--install]` | Imprime o fusiona quirúrgicamente configuraciones JSONC en **21** clientes (respaldo `.bak`, `0600`). |
+| `mcp-config [--client <name\|auto\|all>] [--print\|--install]` *(alias `print-config`)* | Imprime o fusiona quirúrgicamente configuraciones JSONC en **21** clientes (respaldo `.bak`, `0600`). |
 | `upgrade [--cache-only] [--target auto] [--offline] [--dry-run] [--json]` | Comprueba npmjs, purga cachés obsoletos `~/.npm/_npx` y resincroniza skills instalados. |
 | `uninstall [--scope global\|workspace\|all] [--client <name\|all>]` | Elimina limpiamente entradas MCP y skills en IDEs preservando inventarios de routers. |
 | `completion <bash\|zsh\|fish>` | Genera autocompletado dinámico de shell por subcomando. |
-| `export-compliance --format sarif\|rosgrid-bundle --output <file> [--online-cve] [--fail-on-critical]` | Genera reportes locales `0600` SARIF 2.1.0 o RoSGrid Federation Bundle v1 con digest SHA-256. |
+| `export-compliance --format sarif\|rosgrid-bundle --output <file> [--router <id>] [--profile all\|base\|isp\|corp] [--online-cve] [--fail-on-critical]` | Genera reportes locales `0600` SARIF 2.1.0 o RoSGrid Federation Bundle v1 con digest SHA-256. |

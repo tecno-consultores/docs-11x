@@ -561,7 +561,8 @@ def test_req_002_ops11x_four_piece_distribution_parity() -> None:
 
         for token in (
             "ops-11x@1.1.0",
-            "@sinfallas/mcp-ops-11x@1.1.0",
+            "@sinfallas/mcp-ops-11x@1.1.1",
+            "io.github.tecno-consultores/mcp-ops-11x",
             "sinfallas/base-ops-11x:1.1.0",
             "ppa:sinfallas/stuff",
             "contracts/v1.1.0-freeze.json",
@@ -577,7 +578,8 @@ def test_req_002_ops11x_four_piece_distribution_parity() -> None:
         assert "execFileSync" not in ops_engine
         assert "OPS11X_PYTHON_BIN" in mcp_ops
         assert "engineBridge.ts" in mcp_ops
-        assert "v1.1.0" in mcp_ops
+        assert "v1.1.1" in mcp_ops
+        assert "io.github.tecno-consultores/mcp-ops-11x" in mcp_ops
         assert "execFileSync" not in mcp_ops
         assert '"mcpServers"' in mcp_ops
         assert "contracts/v1.0.0-freeze.json" in contracts
@@ -1057,3 +1059,68 @@ def test_req_027_qa11x_10_repo_audit_sync_parity() -> None:
         assert "preview-ui.sh" in ui
         assert "qa-11x-website`, `ops-11x-website`" in sov
         assert '"qa-11x-ui"' in map_doc
+
+
+def test_req_028_ops_mikrotik_proxmox_docs_sync_parity() -> None:
+    """Ops-11X (incl. mcp-ops-11x@1.1.1), MikroTik MCP v2.0.0 & Proxmox MCP v1.1.0 sync parity."""
+    for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
+        mk_idx = (docs_root / "mikrotik-mcp" / "index.md").read_text(encoding="utf-8")
+        mk_cis = (docs_root / "mikrotik-mcp" / "cis-cve-and-drift.md").read_text(
+            encoding="utf-8"
+        )
+        mk_tools = (docs_root / "mikrotik-mcp" / "tools-and-profiles.md").read_text(
+            encoding="utf-8"
+        )
+        mk_http = (docs_root / "mikrotik-mcp" / "setup-http-and-cli.md").read_text(
+            encoding="utf-8"
+        )
+        px_dep = (docs_root / "proxmox-mcp" / "deployment-and-semaphore.md").read_text(
+            encoding="utf-8"
+        )
+        px_cis = (docs_root / "proxmox-mcp" / "cis-cve-and-migration.md").read_text(
+            encoding="utf-8"
+        )
+        px_tools = (docs_root / "proxmox-mcp" / "tools-and-profiles.md").read_text(
+            encoding="utf-8"
+        )
+        ops_eng = (docs_root / "ops-11x" / "engine-and-rules.md").read_text(
+            encoding="utf-8"
+        )
+        ops_sec = (docs_root / "ops-11x" / "security-and-dr.md").read_text(
+            encoding="utf-8"
+        )
+        ops_q = (docs_root / "ops-11x" / "quickstart.md").read_text(encoding="utf-8")
+        contracts = (docs_root / "integration" / "contracts.md").read_text(
+            encoding="utf-8"
+        )
+        eco = (docs_root / "integration" / "ecosystem-map-and-setup.md").read_text(
+            encoding="utf-8"
+        )
+        mcp_idx = (docs_root / "mcp" / "index.md").read_text(encoding="utf-8")
+        mcp_ops = (docs_root / "mcp" / "ops-11x-tools.md").read_text(encoding="utf-8")
+
+        assert "io.github.tecno-consultores/mcp-mikrotik-rest" in mk_idx
+        assert "io.github.tecno-consultores/mcp-mikrotik-rest" in mcp_idx
+        assert "io.github.tecno-consultores/mcp-ops-11x" in mcp_idx
+        assert "manual_only_directives" in mk_cis
+        assert "force_overwrite_signed" in mk_cis
+        assert "readOnlyHint: false" in mk_tools
+        assert "unknown_poe_load_parents" in mk_tools
+        assert "MCP_OTLP_HEADERS" in mk_http
+        assert "print-config" in mk_http
+        assert "PROXMOX_JWT_ISSUER" in px_dep
+        assert "PROXMOX_PLAN_SIGNING_SECRET" in px_dep
+        assert "GHCR" not in px_dep
+        assert "`tofu`" not in px_cis
+        assert "PBS-BAK-01..05" in px_cis
+        assert "`13`" in px_tools
+        assert "`11`" in px_tools
+        assert "2375/2376" in ops_eng
+        assert "OPS11X_DRIFT_ALLOW_PORTS" in ops_sec
+        assert "OPS11X_COSIGN_PUBLIC_KEY" in ops_sec
+        assert "bin.sha256sums" in ops_q
+        assert "mcp-server/src/server.ts" in contracts
+        assert "engine/__init__.py" in contracts
+        assert "@sinfallas/mcp-ops-11x@1.1.1" in eco
+        assert "--dir ~/.gemini/skills/mcp-proxmox-rest" in eco
+        assert "python3.15" in mcp_ops

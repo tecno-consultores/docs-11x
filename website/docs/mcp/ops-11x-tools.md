@@ -1,6 +1,6 @@
 # Ops-11X MCP Tools (8 Frozen Ceiling)
 
-- **Package:** [`@sinfallas/mcp-ops-11x`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x) **`v1.1.0`** live on npmjs (`npx -y @sinfallas/mcp-ops-11x --stdio`, `bin: mcp-ops-11x`, Node `>= 22.0.0`, `tools/list <= 5 KB`, `--test-coverage-branches=95`)
+- **Package:** [`@sinfallas/mcp-ops-11x`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x) **`v1.1.1`** live on npmjs & Official MCP Registry ([`io.github.tecno-consultores/mcp-ops-11x`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.tecno-consultores/mcp-ops-11x), `npx -y @sinfallas/mcp-ops-11x --stdio`, `bin: mcp-ops-11x`, Node `>= 22.0.0`, `tools/list <= 5 KB`, `--test-coverage-branches=95`)
 - **Core Engine Prerequisite:** [`ops-11x@1.1.0`](https://pypi.org/project/ops-11x/) on PyPI (`Python >= 3.12` pure stdlib, `0` external deps)
 - **Constitutional Ceiling (`OPS-DEPLOY-GATE-01`):** Strictly frozen at **`8/8` tools** (`7` read-only/plan/gate + `1` opt-in local template scaffold with `dry_run=true` default). Zero live SSH, zero `ansible-playbook`, zero `tofu apply`, zero remote `docker compose up`.
 
@@ -8,10 +8,10 @@
 
 ## 1. Thin TypeScript Adapter & PyPI Prerequisite
 
-`@sinfallas/mcp-ops-11x@1.1.0` is a **thin Node/TypeScript MCP adapter** (`@modelcontextprotocol/sdk` + `zod`). It **does NOT reimplement any infrastructure rules**: it validates Zod schemas, enforces `OPS11X_WORKSPACE_ROOTS` (`SEC-PATH-01`), and delegates every call to the PyPI Python engine [`ops-11x@1.1.0`](../ops-11x/engine-and-rules.md) via async `engineBridge.ts`:
+`@sinfallas/mcp-ops-11x@1.1.1` is a **thin Node/TypeScript MCP adapter** (`@modelcontextprotocol/sdk` + `zod`). It **does NOT reimplement any infrastructure rules**: it validates Zod schemas, enforces `OPS11X_WORKSPACE_ROOTS` (`SEC-PATH-01`), and delegates every call to the PyPI Python engine [`ops-11x@1.1.0`](../ops-11x/engine-and-rules.md) via async `engineBridge.ts`:
 
 ```text
-AI Agent (stdio) ─▶ @sinfallas/mcp-ops-11x@1.1.0 (Node/TS) ─▶ engineBridge.ts ─▶ ops-11x@1.1.0 (PyPI Python) ─▶ JSON <= 8 KB + SARIF 2.1.0 offline
+AI Agent (stdio) ─▶ @sinfallas/mcp-ops-11x@1.1.1 (Node/TS) ─▶ engineBridge.ts ─▶ ops-11x@1.1.0 (PyPI Python) ─▶ JSON <= 8 KB + SARIF 2.1.0 offline
 ```
 
 ### Mandatory Prerequisite Before Running `npx -y @sinfallas/mcp-ops-11x`
@@ -29,7 +29,7 @@ pip install ops-11x
 When executing an allowlisted module, `engineBridge.ts` resolves the Python interpreter in this exact deterministic order:
 
 1. **`OPS11X_PYTHON_BIN` environment variable** — explicit interpreter override (highest priority).
-2. **Local monorepo checkout (`engine/__init__.py`)** — if running from a source checkout alongside `mcp-server/`, runs `python3` with `PYTHONPATH` scoped to the repo root.
+2. **Local monorepo checkout (`engine/__init__.py`)** — if running from a source checkout alongside `mcp-server/`, probes `python3.15` → `python3.14` → `python3.13` → `python3.12` → `python3` on `PATH` with `PYTHONPATH` scoped to the repo root.
 3. **`ops-11x` executable on `PATH`** — verifies `isAbsolute` + `X_OK` and safely reads up to `1024 B` of its `#!` shebang to resolve isolated `uv tool` / `pipx` virtualenvs automatically without leaking `PYTHONPATH`.
 4. **System `python3` fallback** — for global/venv `pip install ops-11x` installations.
 

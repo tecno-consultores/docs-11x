@@ -4,7 +4,7 @@ Publicado en **PyPI** como [`ops-11x@1.1.0`](https://pypi.org/project/ops-11x/) 
 
 ### Un Solo Motor, Tres Formas de Consumo (Cero Reglas Duplicadas)
 1. **CLI Directo para Humanos / CI:** Instalado con `uv tool install ops-11x` (o `pip install ops-11x`) exponiendo `inspect`, `audit`, `blast-radius`, `gate`, `runbook`, `bootstrap`, `dr-verify`, `drift` y `version`.
-2. **Servidor MCP para Agentes IA:** Consumido directamente por debajo desde el adaptador fino en TypeScript [`@sinfallas/mcp-ops-11x@1.1.0`](../mcp/ops-11x-tools.md) mediante `engineBridge.ts` asíncrono (`execFile` contra 8 módulos Python en lista blanca con allowlist mínima de entorno — cero reimplementación de reglas en Node).
+2. **Servidor MCP para Agentes IA:** Consumido directamente por debajo desde el adaptador fino en TypeScript [`@sinfallas/mcp-ops-11x@1.1.1`](../mcp/ops-11x-tools.md) mediante `engineBridge.ts` asíncrono (`execFile` contra 8 módulos Python en lista blanca con allowlist mínima de entorno — cero reimplementación de reglas en Node).
 3. **Caja Docker Offline:** Preinstalado dentro de [`sinfallas/base-ops-11x:1.1.0`](quickstart.md) (`linux/amd64`, `UID 10001`, `--network none`, `15/15` herramientas verificadas, `0` CVEs Python, `0` secretos) para ejecutar auditorías en CI air-gapped sin instalar nada en el host.
 
 ---
@@ -13,7 +13,7 @@ Publicado en **PyPI** como [`ops-11x@1.1.0`](https://pypi.org/project/ops-11x/) 
 
 - `engine/cli.py` — CLI unificado Dual-UX `ops-11x` (`8` comandos funcionales + `version` y presupuestos de tokens en `_token_econ.py`).
 - `engine/inspect_topology.py` — Analiza y valida `client-topology.yaml` (`_topology_schema.py`, `_topology_m3.py`, `_topology_m4.py`).
-- `engine/audit_hardening.py` — Auditor estático SARIF 2.1.0 (`_sarif_rules.py` con SOPS por valor, sin bypass `unix://`, `status: "underReview"` activo; `_gitlab_rules.py` con precedencia semántica de `rules[]`; `_pii_guard.py`; `_obs_rules.py`; `_k8s_rules.py` con PSA y ArgoCD `spec.sources[]` fail-closed; `_ai_rules.py`; `_external_scanners.py`).
+- `engine/audit_hardening.py` — Auditor estático SARIF 2.1.0 sobre `.yml/.yaml/.toml/.conf/.json/.j2/.sql/.sh/.tf/.tfvars` y `Dockerfile*` (`_sarif_rules.py` con SOPS por valor, sin bypass `unix://`, patrones `pypi-`/`AGE-SECRET-KEY-1`/`glft-`, verificación `nginx:${TAG}`, `status: "underReview"` activo; `_gitlab_rules.py` con precedencia semántica de `rules[]`; `_pii_guard.py`; `_obs_rules.py`; `_k8s_rules.py` con PSA y ArgoCD `spec.sources[]` fail-closed; `_ai_rules.py`; `_external_scanners.py` con confinamiento de cadenas symlink).
 - `engine/deploy_gate.py` — Evalúa `GO`/`NO_GO` fail-closed (`backup_verified=False` por defecto; `--hmac-key-file`/`--fleet-hmac-key-file` `0600` y `--backup-verified` sustituyendo flags CLI de secretos eliminados; `OPS11X_REQUIRE_HMAC=1`; `--output` confinado con `O_NOFOLLOW` `0o600`; delegación opcional a `cosign verify-blob` cuando hay clave/identidad en env) combinando topología, `pr_verdict_attestation.json`, `fleet.lock.json`, `.sha256`/`.hmac`/`.cosign.bundle`, Restic y digest `N-1` (`_deploy_crypto.py`, `_deploy_sidecars.py`).
 - `engine/runbook_gen.py` — Generador determinista de runbooks de despliegue y rollback `< 15s` (bloquea en `NO_GO`).
 - `engine/bootstrap_ops.py` — Generador local no destructivo de plantillas.
@@ -27,7 +27,7 @@ Publicado en **PyPI** como [`ops-11x@1.1.0`](https://pypi.org/project/ops-11x/) 
 
 | Familia | IDs de Reglas | Qué Imponen |
 | :--- | :--- | :--- |
-| **Endurecimiento Base (`7`)** | `OPS-SEC-001`, `OPS-IMG-001`, `OPS-EXP-001`, `OPS-CNT-001`, `OPS-CNT-002`, `OPS-SOC-001`, `OPS-CI-001` | Cero secretos/`.env`, pines `@sha256:`, cero `0.0.0.0:5432/6379/3306`, sin `privileged`, `read_only`+`cap_drop: ALL`, cero `docker.sock`, cero ejecutor GitLab `shell`. |
+| **Endurecimiento Base (`7`)** | `OPS-SEC-001`, `OPS-IMG-001`, `OPS-EXP-001`, `OPS-CNT-001`, `OPS-CNT-002`, `OPS-SOC-001`, `OPS-CI-001` | Cero secretos/`.env`, pines `@sha256:` (incl. `nginx:${TAG}`), cero `0.0.0.0`/`[::]`/shorthand en `5432/6379/3306/27017/9200/2375/2376`, sin `privileged`, `read_only`+`cap_drop: ALL`, cero `docker.sock`, cero ejecutor GitLab `shell`. |
 | **GitLab CI (`4`)** | `OPS-GL-001`, `OPS-GL-002`, `OPS-GL-003`, `OPS-GL-004` | Sin `shell`/tags prod, `include:` pineados de `ops-11x-templates`, secretos solo en ramas protegidas y `when: manual` obligatorio en producción. |
 | **Greenmask PII (`2`)** | `OPS-PII-001`, `OPS-PII-002` | Sin semillas/contraseñas en texto claro en `greenmask*.yml`; cero correos reales, SSNs o tarjetas válidas por Luhn en `.sql` (cero eco PII). |
 | **Observabilidad (`3`)** | `OPS-OBS-001`, `OPS-OBS-002`, `OPS-OBS-003` | Cero `docker.sock`/`source: docker` en CrowdSec/obs; suma `mem_limit <= 1024 MiB`; sin exposición wildcard en `8428/9428/8000/8080/8090`. |

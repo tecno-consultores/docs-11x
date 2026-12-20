@@ -1,7 +1,7 @@
 # Ops-11X Overview & 5 Constitutional Laws
 
 - **Repository:** [`tecno-consultores/ops-11x`](https://github.com/tecno-consultores/ops-11x) · **Product Portal:** [ops-11x.tecnoconsultores.net](https://ops-11x.tecnoconsultores.net/)
-- **Published Artifacts:** PyPI [`ops-11x@1.1.0`](https://pypi.org/project/ops-11x/) · npmjs [`@sinfallas/mcp-ops-11x@1.1.0`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x) · Docker Hub [`sinfallas/base-ops-11x:1.1.0`](https://hub.docker.com/r/sinfallas/base-ops-11x) (`linux/amd64`) · Launchpad [`ppa:sinfallas/stuff`](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff) (`1.1.0-1`)
+- **Published Artifacts:** PyPI [`ops-11x@1.1.0`](https://pypi.org/project/ops-11x/) · npmjs [`@sinfallas/mcp-ops-11x@1.1.1`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x) (Official MCP Registry [`io.github.tecno-consultores/mcp-ops-11x`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.tecno-consultores/mcp-ops-11x)) · Docker Hub [`sinfallas/base-ops-11x:1.1.0`](https://hub.docker.com/r/sinfallas/base-ops-11x) (`linux/amd64`) · Launchpad [`ppa:sinfallas/stuff`](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff) (`1.1.0-1`)
 - **Frozen Contracts:** `contracts/v1.1.0-freeze.json` (historical `v1.0.0` preserved intact) · **Tier:** `enterprise` · **License:** MIT
 
 ---
@@ -21,7 +21,7 @@
         │ (stdio JSON-RPC)                             │ (direct CLI)
         ▼                                              ▼
 ┌─────────────────────────────────┐     ┌────────────────────────────────────────┐
-│ @sinfallas/mcp-ops-11x@1.1.0    │────▶│ ops-11x@1.1.0 (PyPI · Python >= 3.12)  │
+│ @sinfallas/mcp-ops-11x@1.1.1    │────▶│ ops-11x@1.1.0 (PyPI · Python >= 3.12)  │
 │ (npmjs · Node >= 22 · TS thin)  │ via │ Core rule engine & unified CLI         │
 │ 8/8 tools · Zod + path guard    │bridge│ 0 external deps · single source truth │
 │ 0 duplicated rules              │     └──────────────────┬─────────────────────┘
@@ -46,7 +46,7 @@
 | Piece / Registry | Published Release | Where It Runs | Responsibility & Relationship |
 | :--- | :--- | :--- | :--- |
 | **PyPI (`ops-11x`)** | [`ops-11x@1.1.0`](https://pypi.org/project/ops-11x/) (`Python >= 3.12` stdlib, CI `3.12` + `3.15`) | Developer workstation or CI | **Single source of truth** for all rules, schemas, and the unified CLI (`inspect`, `audit`, `blast-radius`, `gate`, `runbook`, `bootstrap`, `dr-verify`, `drift`, `version`). Mandatory runtime prerequisite for the Node MCP adapter. |
-| **npmjs (`@sinfallas/mcp-ops-11x`)** | [`@sinfallas/mcp-ops-11x@1.1.0`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x) (`Node >= 22`) | Local AI agent / IDE host | Thin TypeScript MCP adapter (`8/8` frozen tools: `7` RO/plan/gate + `1` opt-in local scaffold). Validates Zod schemas and `OPS11X_WORKSPACE_ROOTS`, then delegates every call to PyPI `ops-11x` via async `engineBridge.ts`. |
+| **npmjs (`@sinfallas/mcp-ops-11x`)** | [`@sinfallas/mcp-ops-11x@1.1.1`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x) (`Node >= 22`, Official MCP Registry `io.github.tecno-consultores/mcp-ops-11x`) | Local AI agent / IDE host | Thin TypeScript MCP adapter (`8/8` frozen tools: `7` RO/plan/gate + `1` opt-in local scaffold). Validates Zod schemas and `OPS11X_WORKSPACE_ROOTS`, then delegates every call to PyPI `ops-11x` via async `engineBridge.ts`. |
 | **Docker Hub (`sinfallas/base-ops-11x`)** | [`sinfallas/base-ops-11x:1.1.0`](https://hub.docker.com/r/sinfallas/base-ops-11x) (`linux/amd64`, `sha256:c3e14331...`) | Any host with Docker (`--network none`) | Self-contained non-root (`UID 10001`) Rule Zero toolbox bundling **15/15 SHA-256 verified tools** (14 IaC/security binaries + embedded `ops-11x==1.1.0`, `0` Python CVEs, `0` secrets) with zero host installations. |
 | **Launchpad PPA (`ppa:sinfallas/stuff`)** | `ops-11x-target-host` & `ops-11x-runner-host` (`1.1.0-1`, `noble`, `resolute`) | **Remote Linux servers only** | Signed `.deb` host-role packages for Ubuntu 24.04/26.04 LTS (plus Debian 12 payloads in Git): hardens production targets (`Conflicts: gitlab-runner`, SSH forced-command) and dedicated CI runners (`0` `docker.sock`). |
 
@@ -56,7 +56,7 @@
     - **Remote production & CI Linux servers:** Install the `.deb` role packages from `ppa:sinfallas/stuff` (`ops-11x-target-host` on target servers, `ops-11x-runner-host` on runner servers — never on laptops and never both on the same host).
 
 !!! warning "Security Transparency (`base-ops-11x:1.1.0` -> `v1.1.1` Roadmap)"
-    `sinfallas/base-ops-11x:1.1.0` (`linux/amd64`, `sha256:c3e143310386beddc7fc923368b740a9dca31f93c7fca9b65788fd432ff9a3e8`) passes `15/15` binary probes with **`0` Python CVEs** and **`0` secrets**, while transparently tracking **`148` Debian `13.8` OS CVEs** (inherited from `sinfallas/base-python-uv`) and **`171` Go binary CVEs** for remediation in `v1.1.1` (`ROADMAP.md`). `linux/arm64` publication remains pending QEMU or native ARM64 builder availability.
+    `sinfallas/base-ops-11x:1.1.0` (`linux/amd64`, `sha256:c3e143310386beddc7fc923368b740a9dca31f93c7fca9b65788fd432ff9a3e8`) passes `15/15` binary probes with **`0` Python CVEs** and **`0` secrets**, while transparently tracking inherited Debian `13.8` OS CVEs (`148` at `2026-12-19` Trivy publication snapshot, inherited from `sinfallas/base-python-uv`) and upstream Go binary CVEs (`171` at snapshot) for rebase in `v1.1.1` (`ROADMAP.md`). `linux/arm64` publication remains pending QEMU or native ARM64 builder availability.
 
 ---
 
@@ -103,7 +103,7 @@ Every blueprint, engine rule, MCP tool, and operator runbook enforces these 5 no
 ## Monorepo Subsystems
 
 - **`engine/`:** Pure Python `>= 3.12` stdlib published as [`ops-11x@1.1.0`](https://pypi.org/project/ops-11x/) on PyPI (`dependencies = []`, CI `3.12` + `3.15`, `28` modules, `32` built-in rules, `CC <= 5`, `mypy --strict`, `>= 95%` branch coverage, tiered `mutmut` `10/27` PR + `27/27` nightly).
-- **`mcp-server/`:** Thin TypeScript adapter [`@sinfallas/mcp-ops-11x@1.1.0`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x) on npmjs (`Node >= 22`, `8/8` frozen tools, `tools/list <= 5 KB`, `OPS11X_WORKSPACE_ROOTS`, `confirm_local_write`, `--test-coverage-branches=95`), delegating 100% of rule execution to PyPI `ops-11x` via async `engineBridge.ts`.
+- **`mcp-server/`:** Thin TypeScript adapter [`@sinfallas/mcp-ops-11x@1.1.1`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x) on npmjs & Official MCP Registry (`io.github.tecno-consultores/mcp-ops-11x`, `Node >= 22`, `8/8` frozen tools, `tools/list <= 5 KB`, `OPS11X_WORKSPACE_ROOTS`, `confirm_local_write`, `--test-coverage-branches=95`), delegating 100% of rule execution to PyPI `ops-11x` via async `engineBridge.ts`.
 - **`docker/base-ops-11x/`:** Hardened non-root image [`sinfallas/base-ops-11x:1.1.0`](https://hub.docker.com/r/sinfallas/base-ops-11x) (`linux/amd64`, `UID 10001`, `--network none`, `15/15` SHA-256 verified tools including embedded `ops-11x==1.1.0`, `0` Python CVEs, `0` secrets; OS/Go CVEs & `linux/arm64` tracked in `v1.1.1`).
 - **`blueprints/`:** Ansible/Semaphore (`11` roles), hardened prod Compose, `observability-lite` (`928 MiB`), GitLab CD (`7` templates), OpenTofu (`5` modules + `3` OPA policies), Layer 2 K8s Helm (`restricted`) + ArgoCD/Flux, and Sovereign AI Gateway (`Ollama` + `Bifrost`).
 - **`packaging/deb-payloads/`:** Verified manual Launchpad.net `.deb` payloads published live on [`ppa:sinfallas/stuff`](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff) (`ops-11x-target-host` + `ops-11x-runner-host` for Ubuntu `24.04`/`26.04` LTS, plus Debian 12 payloads in Git).

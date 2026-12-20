@@ -6,13 +6,13 @@
 
 ## 1. Perfiles de Herramientas (`PROXMOX_TOOLSET_PROFILE`)
 
-| Perfil | Modo por Defecto | Alcance Incluido |
+| Perfil | Herramientas y Modo | Alcance Incluido |
 | :--- | :---: | :--- |
-| `sre-ro` *(por defecto)* | Solo Lectura | Salud del clúster, almacenamiento Ceph/ZFS, cargas, firewall, HA, diagnóstico 360, consulta RO con denylist, datastores PBS, cobertura de respaldos, snapshots/huérfanos, blast radius y logs de tareas |
-| `secops-audit` | Solo Lectura / Export | Auditoría CIS de `30` directivas, escaneo CVE offline/NVD, drift Ed25519, exportación SARIF 2.1.0, planificación de remediación y exportación IaC/Ansible |
-| `pbs-backup` | Solo Lectura (+ snapshot/backup opt-in) | Salud de datastores PBS, cobertura RPO/verify, snapshots vencidos, logs de tareas y opt-in `proxmox_manage_snapshot` + `proxmox_trigger_backup_or_verify` |
-| `vmware-migration` | Solo Lectura / Plan | Auditoría pre/post migración VMware→Proxmox, validaciones de storage/red/cargas/respaldos, blast radius, plan y bundle de remediación |
-| `full` | Las 26 tools | Superficie completa de diagnóstico, auditoría, Safe Mode (`5` mutaciones) y conector REST Semaphore opt-in (siempre sujeta a `PROXMOX_ALLOW_WRITES` + RBAC) |
+| `sre-ro` *(por defecto)* | **`13`** · Solo Lectura | Salud del clúster, almacenamiento Ceph/ZFS, cargas, firewall, HA, diagnóstico 360, consulta RO con denylist, datastores PBS, cobertura de respaldos, snapshots/huérfanos, blast radius y logs de tareas |
+| `secops-audit` | **`10`** · Solo Lectura / Export | Auditoría CIS de `30` directivas, escaneo CVE offline/NVD, drift Ed25519, exportación SARIF 2.1.0, planificación de remediación y exportación IaC/Ansible |
+| `pbs-backup` | **`8`** · Solo Lectura (+ snapshot/backup opt-in) | Salud de datastores PBS, cobertura RPO/verify, snapshots vencidos, logs de tareas y opt-in `proxmox_manage_snapshot` + `proxmox_trigger_backup_or_verify` |
+| `vmware-migration` | **`11`** · Solo Lectura / Plan | Auditoría pre/post migración VMware→Proxmox, validaciones de storage/red/cargas/respaldos, blast radius, plan y bundle de remediación |
+| `full` | **`26`** · Todas las Tools | Superficie completa de diagnóstico, auditoría, Safe Mode (`5` mutaciones) y conector REST Semaphore opt-in (siempre sujeta a `PROXMOX_ALLOW_WRITES` + RBAC) |
 
 ---
 
@@ -31,7 +31,7 @@
 | `proxmox_run_360_diagnostics` | `proxmox:read` | Triaje SRE correlacionado en una sola llamada combinando clúster, almacenamiento, discos físicos/SMART, estado de Ceph, cargas, firewall, snapshots VM/LXC y **correlación cruzada automática PVE ↔ PBS**. |
 | `proxmox_query_readonly` | `proxmox:read` | Consulta `GET /api2/json/*` protegida por 5 barreras y denylist con límite estricto de paginación (`limit <= 100`). |
 | `proxmox_inspect_pbs_datastores` | `proxmox:read` | Capacidad de datastores PBS, factor de deduplicación, antigüedad de GC/verify y política de *prune*. |
-| `proxmox_audit_backup_coverage` | `proxmox:read` | **Correlación cruzada automática PVE ↔ PBS** (más recolección viva de discos/SMART, Ceph y snapshots VM/LXC) para detectar máquinas desprotegidas o fuera de RPO. |
+| `proxmox_audit_backup_coverage` | `proxmox:read` | **Correlación cruzada automática PVE ↔ PBS** contrastando huéspedes PVE contra snapshots de datastores PBS para detectar cargas desprotegidas, datastores degradados y violaciones de RPO/verificación. |
 | `proxmox_inspect_snapshots_and_orphans` | `proxmox:read` | Identifica snapshots antiguos (`> umbral`), invitados bloqueados y discos huérfanos. |
 | `proxmox_get_task_logs` | `proxmox:read` | Obtiene historial paginado de tareas UPID y colas de logs redactadas en nodos PVE o PBS `localhost`. |
 | `proxmox_semaphore_list_templates` | `proxmox:read` | Descubre templates Ansible curados permitidos en Semaphore UI vía HTTPS REST (opt-in). |

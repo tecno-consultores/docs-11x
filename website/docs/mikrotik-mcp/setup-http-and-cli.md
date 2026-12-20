@@ -30,7 +30,7 @@ Generate a TLS certificate (`mcp-ca` + `mcp-https`), enable `www-ssl`, allow TCP
 
 ## 2. Stateless Streamable HTTP (`POST /mcp`), RBAC, Local JWT & OTLP
 
-Run a hardened shared NOC endpoint (`127.0.0.1:3000` by default) with `GET /healthz`, `POST /mcp`, and RFC 9728 `GET /.well-known/oauth-protected-resource`:
+Run a hardened shared NOC endpoint (`127.0.0.1:3000` by default) with `GET /healthz` (restricted to local/private CIDRs: `127.0.0.1/32`, `::1/128`, RFC 1918, `fc00::/7`), `POST /mcp`, and RFC 9728 `GET /.well-known/oauth-protected-resource` (also served at `GET /.well-known/oauth-protected-resource/mcp`):
 
 | Auth Mechanism | Configuration | Security Invariant |
 | :--- | :--- | :--- |
@@ -40,8 +40,8 @@ Run a hardened shared NOC endpoint (`127.0.0.1:3000` by default) with `GET /heal
 
 ### Key HTTP & Observability Controls
 - **Network & Proxy Guards:** Evaluates `MCP_HTTP_ALLOWED_CIDRS` before route disclosure; non-loopback or proxied binds require `MCP_HTTP_PUBLIC_URL` / `MCP_HTTP_ALLOWED_HOSTS`; `MCP_HTTP_TRUST_PROXY=true` requires `MCP_HTTP_TRUSTED_PROXY_CIDRS` + `MCP_HTTP_TRUSTED_PROXY_HOPS` (`1..10`).
-- **Rate Limits, Body Cap & Audit Log:** Pre-parse `415` on non-JSON `Content-Type`, `1 MiB` body cap (`413`), IPv6 `/64`-normalized atomic rate limits (`60` reads/min, `15` mutations/min), `MCP_HTTP_REQUEST_TIMEOUT_MS` (`504`), and symlink-safe `0600` NDJSON audit logs (`MCP_HTTP_AUDIT_LOG_PATH`) with `principal_id` attribution and `.1` rotation.
-- **Zero-Secret OTLP Tracing:** Opt-in `MCP_OTLP_ENDPOINT` exports **21** sanitized attributes + W3C `traceparent` with zero credentials.
+- **Rate Limits, Body Cap & Audit Log:** Pre-parse `415` on non-JSON `Content-Type`, `1 MiB` body cap (`413`), IPv6 `/64`-normalized atomic rate limits (`60` reads/min, `15` mutations/min), `MCP_HTTP_REQUEST_TIMEOUT_MS` (`504`), and symlink-safe `0600` NDJSON audit logs (`MCP_HTTP_AUDIT_LOG_PATH`, `MCP_HTTP_AUDIT_MAX_BYTES` default `10485760`) with `principal_id` attribution and `.1` rotation.
+- **Zero-Secret OTLP Tracing:** Opt-in `MCP_OTLP_ENDPOINT` (with optional comma-separated `k=v` `MCP_OTLP_HEADERS`, never logged) exports **21** sanitized attributes + W3C `traceparent` with zero credentials.
 - **Local Hardened Container:** Build locally with `docker build -t mcp-mikrotik-rest:local .` (`UID 10001`, `--read-only`, `/healthz` HEALTHCHECK; no public Docker Hub/GHCR image is published).
 
 ---
@@ -56,8 +56,8 @@ Bare interactive TTY invocation prints help instead of hanging; all **13** clear
 | `doctor [--offline] [--strict] [--json]` | Verify `0600` inventory, HTTPS/TOFU, RouterOS `>= 7.13`, TLS `/certificate` expiry, caches & IDE drift. |
 | `init-inventory [--output <file>] [--force]` | Create a `0600` YAML or JSON split-credential fleet inventory template. |
 | `install-skill [--target auto\|...] [--dry-run] [--json]` | Idempotently install bundled `< 20 KB` `SKILL.md` with version stamp & typo guard. |
-| `mcp-config [--client <name\|auto\|all>] [--print\|--install]` | Print or surgically merge JSONC-compatible MCP configs across **21** clients (`.bak` backup, `0600`). |
+| `mcp-config [--client <name\|auto\|all>] [--print\|--install]` *(alias `print-config`)* | Print or surgically merge JSONC-compatible MCP configs across **21** clients (`.bak` backup, `0600`). |
 | `upgrade [--cache-only] [--target auto] [--offline] [--dry-run] [--json]` | Check npmjs, purge stale `~/.npm/_npx` caches, and resync installed skills. |
 | `uninstall [--scope global\|workspace\|all] [--client <name\|all>]` | Cleanly remove IDE MCP entries and skills while preserving router inventories. |
 | `completion <bash\|zsh\|fish>` | Emit subcommand-scoped dynamic shell completion scripts. |
-| `export-compliance --format sarif\|rosgrid-bundle --output <file> [--online-cve] [--fail-on-critical]` | Write local `0600` SARIF 2.1.0 or RoSGrid Federation Bundle v1 report with SHA-256 digest. |
+| `export-compliance --format sarif\|rosgrid-bundle --output <file> [--router <id>] [--profile all\|base\|isp\|corp] [--online-cve] [--fail-on-critical]` | Write local `0600` SARIF 2.1.0 or RoSGrid Federation Bundle v1 report with SHA-256 digest. |

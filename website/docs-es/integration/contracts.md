@@ -34,3 +34,5 @@ Toda evolución `v1.x` obedece estrictamente **SemVer solo aditivo**: cero cambi
 - `schemas/ops-dr-report.schema.json` (`"1.0.0"`)
 - `docker/base-ops-11x/fleet-manifest-entry.json` (`"1.0"`, `17` probes, `15` herramientas incl. `ops-11x==1.1.0`, SHA-256 `6367872b76caadb1f91dc78702c5e404a6754630c9967d5d7ef31db7cfcaefc9`)
 - `architecture/ops-11x.calm.json` (`16` nodos, `16` relaciones, `5` controles)
+- `mcp-server/src/server.ts` (`"1.1.0"`, SHA-256 `1d1d4a07ece8d97a7f52c333cfe1953da6600f80d01209a0c28677c84e9771c1`)
+- `engine/__init__.py` (`"1.1.0"`, SHA-256 `99a07ce6d323149d146a16d2247a10925d1b4c0088532249b8f7a66e6f015920`)

@@ -3,7 +3,7 @@
 Bajo **Soberanía Local (`QA-GIT-GATE-01`)**, Ops-11X (al igual que `qa-11x-fleet-sync` y `qa-11x-compliance-bundle`) distribuye **payloads verificados y contratos `MANIFEST.json`** para firma GPG y publicación estrictamente manual en **Launchpad.net** (`ppa:sinfallas/stuff`). Nunca existen publicadores APT automáticos ni llaves GPG en el repositorio o CI.
 
 !!! warning "Solo Servidores Linux Remotos (No para Estaciones de Desarrollo)"
-    `ops-11x-target-host` y `ops-11x-runner-host` son **paquetes de endurecimiento por rol de servidor** destinados exclusivamente a **hosts destino de producción remotos** y **servidores dedicados de runners GitLab CI**. **No** los instales en tu equipo local ni en la estación del agente IA — en local usa [`ops-11x@1.1.0` en PyPI](quickstart.md) (`uv tool install ops-11x`), [`@sinfallas/mcp-ops-11x@1.1.0`](../mcp/ops-11x-tools.md) o la caja Docker offline `sinfallas/base-ops-11x:1.1.0`.
+    `ops-11x-target-host` y `ops-11x-runner-host` son **paquetes de endurecimiento por rol de servidor** destinados exclusivamente a **hosts destino de producción remotos** y **servidores dedicados de runners GitLab CI**. **No** los instales en tu equipo local ni en la estación del agente IA — en local usa [`ops-11x@1.1.0` en PyPI](quickstart.md) (`uv tool install ops-11x`), [`@sinfallas/mcp-ops-11x@1.1.1`](../mcp/ops-11x-tools.md) o la caja Docker offline `sinfallas/base-ops-11x:1.1.0`.
 
 ---
 
@@ -31,7 +31,7 @@ Ambos payloads de Ops-11X apuntan a **Ubuntu 24.04 LTS (`noble`)** y **Ubuntu 26
 
 ### `ops-11x-target-host` (`1.1.0-1`, receta Git Launchpad `91a1550`)
 - **Máquina Destino:** Únicamente servidores remotos de aplicaciones/bases de datos en producción.
-- **Dependencias:** `bash (>= 5.0)`, `ca-certificates`, `coreutils`, `openssh-server`, `passwd`, `python3`, `ufw | nftables`, **`util-linux`** (`flock`).
+- **Dependencias `debian/control` en Launchpad:** `bash (>= 5.0)`, `ca-certificates`, `coreutils`, `openssh-server`, `passwd`, `python3`, `ufw | nftables`, **`util-linux`** (`flock`) *(el `MANIFEST.json` del repo declara el mínimo `ca-certificates`, `openssh-server`, `ufw | nftables`)*.
 - **Separación Estructural:** Declara **`Conflicts: gitlab-runner`** y **`Breaks: gitlab-runner`**, impidiendo a nivel `dpkg` co-ubicar runners de compilación en servidores de producción.
 - **`postinst.sh` (`1.1.0-1`):** Crea el usuario de sistema bloqueado `ops-deploy`, mantiene `/var/log/ops-11x` con propiedad `root:ops-deploy`, precrea `/var/log/ops-11x/deploy-gate.jsonl` (`0660 root:ops-deploy`), crea directorios `0750`/`0700` e instala `daemon.json` endurecido si no existe.
 - **Archivos Instalados (`4`):**
@@ -42,7 +42,7 @@ Ambos payloads de Ops-11X apuntan a **Ubuntu 24.04 LTS (`noble`)** y **Ubuntu 26
 
 ### `ops-11x-runner-host` (`1.1.0-1`, receta Git Launchpad `2b7dbd9`)
 - **Máquina Destino:** Únicamente servidores remotos dedicados a runners GitLab CI.
-- **Dependencias:** `bash (>= 5.0)`, `ca-certificates`, `coreutils`, `zstd` (`Recommends: docker.io | docker-ce-cli, gitlab-runner`, `Conflicts: []`).
+- **Dependencias `debian/control` en Launchpad:** `bash (>= 5.0)`, `ca-certificates`, `coreutils`, `zstd` (`Recommends: docker.io | docker-ce-cli, gitlab-runner`, `Conflicts: []`) *(el `MANIFEST.json` del repo declara el mínimo `zstd`, `ca-certificates`)*.
 - **Archivo Instalado (`1`):**
   - `/etc/ops-11x/runner/config.toml.template` (`0640`, origen `files/config.toml.template`) — Ejecutor Docker aislado y endurecido (`concurrent = 1`, `sinfallas/base-ops-11x@sha256:c3e143310386beddc7fc923368b740a9dca31f93c7fca9b65788fd432ff9a3e8`, `privileged = false`, `cap_drop = ["ALL"]`, `security_opt = ["no-new-privileges:true"]`, `DOCKER_BUILDKIT=1`, `OPS11X_ARTIFACT_COMPRESS=zstd`, `QA_OFFLINE=1`, cero ejecutor `shell`, cero `docker.sock`).
 

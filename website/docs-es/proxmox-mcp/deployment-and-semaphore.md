@@ -23,13 +23,14 @@ Arrancar `mcp-proxmox-rest serve --http` **falla en cerrado (exit code `6`)** si
 | :--- | :--- | :--- |
 | `PROXMOX_HTTP_TOKEN` | Token bearer estático | Mínimo `32` caracteres, comparación en tiempo constante (`timingSafeEqual`). |
 | `PROXMOX_RBAC_TOKENS_FILE` | YAML RBAC `0600` | `role` por principal (`viewer`, `secops`, `operator`, `admin`), `scopes` y `toolset_profile`. |
-| `PROXMOX_JWT_PUBLIC_KEY_FILE` | PEM local `ES256`/`RS256` | Verificación offline con tolerancia de reloj `<= 30s`; sin llamadas JWKS externas. |
+| `PROXMOX_JWT_PUBLIC_KEY_FILE` (+ `PROXMOX_JWT_ISSUER`, `PROXMOX_JWT_AUDIENCE`, opcional `PROXMOX_JWT_ALG` por defecto `ES256`) | PEM local `ES256`/`RS256` | Verificación offline con tolerancia de reloj `<= 30s`; sin llamadas JWKS externas. |
 | `PROXMOX_OIDC_JWKS_URL`, `PROXMOX_JWT_ISSUER`, `PROXMOX_JWT_AUDIENCE`, `PROXMOX_JWT_ALG` (`RS256`\|`ES256`) | OIDC JWKS Multi-Tenant | Lista blanca SSRF solo HTTPS (`validateTargetUrl`), selección de clave por `kid`, caché acotada en memoria con TTL (`<= 3600s`), tolerancia de reloj `<= 30s`, fail-closed estricto (`OFFLINE_BLOCKED` → HTTP `401`) cuando `PROXMOX_OFFLINE=true`, y publicación `authorization_servers` RFC 9728 en `/.well-known/oauth-protected-resource`. |
 
-Endpoints HTTP expuestos:
+Endpoints HTTP y controles de runtime:
 - `POST /mcp` — Endpoint JSON-RPC Streamable HTTP autenticado (`401` con cabecera `WWW-Authenticate` RFC 9728; `403` ante `Host` o CIDR no permitido; `413` en payloads `> 1 MiB`).
 - `GET /healthz` — Sonda ligera de disponibilidad JSON.
 - `GET /.well-known/oauth-protected-resource` — Metadatos de recurso protegido OAuth RFC 9728.
+- Variables HTTP y de firma adicionales: `PROXMOX_HTTP_HOST`, `PROXMOX_HTTP_PORT`, `PROXMOX_HTTP_ALLOWED_HOSTS`, `PROXMOX_HTTP_ALLOWED_CIDRS` y `PROXMOX_PLAN_SIGNING_SECRET`.
 
 ---
 
@@ -66,7 +67,7 @@ La invocación interactiva sin argumentos muestra ayuda concisa y sale con `0` e
 | Subcomando | Propósito |
 | :--- | :--- |
 | `serve [--stdio \| --http] [--host H] [--port P] [--check]` | Inicia el servidor MCP en vivo o valida la configuración (`--check`). |
-| `doctor [--live]` | Valida versión de Node (`>= 20.19.0`), `PROXMOX_INVENTORY_FILE` (`0600`), variables `token_secret_env` faltantes (código de salida `6` si está degradado) y sondas HTTPS `/api2/json/version` opcionales con `--live` (código `4` si no responde). |
+| `doctor [--live]` | Reporta la versión de Node (`>= 20.19.0` requerida por el paquete), valida `PROXMOX_INVENTORY_FILE` (`0600`) y variables `token_secret_env` faltantes (código `6` si está degradado) y ejecuta sondas HTTPS `/api2/json/version` opcionales con `--live` (código `4` si no responde). |
 | `init-inventory [--output ruta]` | Muestra o escribe directamente en disco una plantilla `0600` `proxmox.yaml` con credenciales separadas. |
 | `install-skill [--dir ruta]` | Copia el archivo completo empaquetado `< 20 KB` `assets/SKILL.md` para agentes IA. |
 | `mcp-config` (`print-config`) | Emite fragmento JSON `mcpServers` listo para copiar. |
@@ -79,4 +80,4 @@ La invocación interactiva sin argumentos muestra ayuda concisa y sale con `0` e
 ## 6. Distribución y Official MCP Registry (`v1.1.0` GA)
 
 - **Official MCP Registry (`server.json`):** Publicado en vivo como [`io.github.tecno-consultores/mcp-proxmox-rest`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.tecno-consultores/mcp-proxmox-rest) (`v1.1.0`) junto a [`@sinfallas/mcp-proxmox-rest`](https://www.npmjs.com/package/@sinfallas/mcp-proxmox-rest) en npmjs.
-- **Pipeline de Lanzamiento Endurecido:** Publicador local Docker Regla Cero `scripts/publicar-mcp.sh` (`pnpm publish` + `mcp-publisher v1.8.16` verificado por SHA-256) y `.github/workflows/release.yml` (GHCR + npmjs con OIDC provenance + Official MCP Registry).
+- **Pipeline de Lanzamiento 100% Local en Docker Regla Cero:** Publicado exclusivamente desde un contenedor Docker local non-root endurecido mediante `scripts/publicar-mcp.sh` (`pnpm publish` dentro de `sinfallas/base-node-ionic:26` + `mcp-publisher v1.8.16` verificado por SHA-256 para el Official MCP Registry), sin pipelines de publicación en CI/CD en la nube (`.github/workflows/release.yml` eliminado; solo QA de PR corre en `.github/workflows/qa-11x-pr.yml`).

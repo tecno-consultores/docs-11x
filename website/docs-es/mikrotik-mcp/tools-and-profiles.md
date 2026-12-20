@@ -2,6 +2,8 @@
 
 `@sinfallas/mcp-mikrotik-rest` expone **29 herramientas NOC y SecOps** (`25` solo lectura por defecto + `4` mutaciones opt-in fail-closed). Cada herramienta declara JSON Schema **`outputSchema`** estricto, **`outputValidator`** en tiempo de ejecución, **`annotations`** MCP explícitas y sobres duales `content` + `structuredContent`.
 
+> **Nota sobre Anotaciones MCP (`v2.0.0`):** Aunque `25` herramientas se exponen por defecto en modo solo lectura, `3` de ellas (`mikrotik_diff_config`, `mikrotik_export_compliance_sarif` y `mikrotik_plan_poe_aware_upgrade`) declaran `readOnlyHint: false` e `idempotentHint: false` (más `openWorldHint: true` en las dos últimas) al admitir parámetros opt-in de escritura local, exportación a flash o consulta de actualizaciones.
+
 ---
 
 ## 1. Cinco Perfiles de Herramientas (`MIKROTIK_TOOLSET_PROFILE`)
@@ -29,10 +31,10 @@ Configurable globalmente (`MIKROTIK_TOOLSET_PROFILE`, por defecto `full`) o por 
 | `mikrotik_check_sfp_optical_ddm` | Potencia óptica Rx/Tx DOM/DDM en SFP/SFP+/QSFP, temperatura, bias, alarmas y umbrales. |
 | `mikrotik_inspect_interfaces_and_l1` | Contadores Ethernet L1/L2 (velocidad degradada, MTU/L2MTU, caídas, errores RX FCS/CRC, drops) y muestra de tráfico acotada. |
 | `mikrotik_get_l2_topology` | Grafo consolidado L2 MNDP/LLDP/PoE (`/interface/ethernet/poe/monitor`) con detección de ciclos. |
-| `mikrotik_plan_poe_aware_upgrade` | Plan de actualización solo lectura en DAG inverso por oleadas (hojas PoE primero, switches PoE/core al final; nunca reinicia). |
+| `mikrotik_plan_poe_aware_upgrade` | Plan pasivo de actualización en DAG inverso por oleadas (hojas PoE primero, switches PoE/core y `unknown_poe_load_parents` al final; `check_for_updates` opt-in; nunca reinicia). |
 | `mikrotik_query_readonly` | Consulta REST `GET` / `POST .../print` con guardia de 5 barreras, `.proplist`, `.query`, `offset`, `compact` y 11 tablas anti-OOM. |
 | `mikrotik_inspect_menu_schema` | Descubrimiento `/rest/console/inspect` (`syntax`\|`child`) cacheado por `(versión, menu_path)` con respaldo offline `7.13..7.25+`. |
-| `mikrotik_inspect_modern_v7` | Inspecciona `6` dominios v7 (`certificates`, `wireguard_vpn`, `ipsec_ikev2`, `containers` excl. `/container/envs`, `netwatch_v7`, `bgp_evpn_rpki`). |
+| `mikrotik_inspect_modern_v7` | Inspecciona `6` dominios v7 (`certificates`, `wireguard_vpn`, auditoría de cifrados débiles `ipsec_ikev2`, `containers` excl. `/container/envs`, `netwatch_v7`, `bgp_evpn_rpki`). |
 | `mikrotik_inspect_routing_bgp_ospf` | Sesiones/conexiones BGP (redactando `tcp-md5-key`) y vecinos/instancias OSPF en paralelo. |
 | `mikrotik_query_bgp_looking_glass` | Búsqueda exacta de prefijos IPv4/IPv6 en `/routing/route` RIB/FIB preservando comunidades BGP. |
 | `mikrotik_inspect_routing_deep` | Sesiones BFD, conexiones BGP, filtros de enrutamiento v7, rutas inactivas, MPLS/LDP/VPLS, RADIUS saneado y caché DNS pasiva. |
