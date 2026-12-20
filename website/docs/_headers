@@ -21,3 +21,12 @@
 
 /es/assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+/favicons/*
+  Cache-Control: public, max-age=86400
+
+/es/favicons/*
+  Cache-Control: public, max-age=86400
+
+/brand/*
+  Cache-Control: public, max-age=86400

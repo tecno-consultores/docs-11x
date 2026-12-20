@@ -9,6 +9,7 @@ import json
 import os
 import shutil
 import stat
+import struct
 import subprocess
 import sys
 import tomllib
@@ -299,13 +300,23 @@ def test_req_004_validate_docs_all_checks_and_json_caps(
         "DOCS-VAL-MISSING",
         "DOCS-VAL-SLUG",
         "DOCS-VAL-CSS",
+        "DOCS-VAL-BRAND",
         "DOCS-VAL-SEC06",
         "DOCS-VAL-LINK",
         "DOCS-VAL-ANCHOR",
         "DOCS-VAL-SITE",
     } <= codes
 
-    # Missing CSS branch + truncation cap + invalid TOML exit 2
+    # Diverged brand SVG branch + missing CSS branch + truncation cap + invalid TOML exit 2
+    (en_docs / "assets").mkdir(parents=True)
+    (es_docs / "assets").mkdir(parents=True)
+    (en_docs / "assets" / "logo.svg").write_text("<svg>en</svg>\n", encoding="utf-8")
+    (es_docs / "assets" / "logo.svg").write_text("<svg>es</svg>\n", encoding="utf-8")
+    diverged = mod._check_mirrored_brand_pair(en_docs, es_docs, "assets/logo.svg")
+    assert diverged is not None
+    assert diverged.code == "DOCS-VAL-BRAND"
+    assert "not byte-identical" in diverged.message
+
     (en_docs / "stylesheets" / "extra.css").unlink()
     assert mod._check_css_parity(en_docs, es_docs)[0].code == "DOCS-VAL-CSS"
 
@@ -592,3 +603,87 @@ def test_req_011_to_req_014_proxmox_mcp_and_mygit_consolidation() -> None:
 
     llms_bytes = (DOCS_ROOT / "llms.txt").stat().st_size
     assert llms_bytes <= 4096
+
+
+def _read_png_dimensions(path: Path) -> tuple[int, int]:
+    raw = path.read_bytes()
+    assert raw[:8] == b"\x89PNG\r\n\x1a\n", f"Invalid PNG signature: {path}"
+    width, height = struct.unpack(">II", raw[16:24])
+    return width, height
+
+
+def test_req_015_direction_c_svg_monogram_and_zensical_config() -> None:
+    """REQ-015: Direction C 11X monogram SVG (<1 KB), EN/ES byte parity, and Zensical logo/favicon."""
+    for cfg_path in (ZENSICAL_TOML, ZENSICAL_ES_TOML):
+        cfg = tomllib.loads(cfg_path.read_text(encoding="utf-8"))["project"]
+        assert cfg["theme"]["logo"] == "assets/logo.svg"
+        assert cfg["theme"]["favicon"] == "favicons/favicon.svg"
+        assert "logo" not in cfg["theme"].get("icon", {})
+
+    for rel in ("assets/logo.svg", "favicons/favicon.svg"):
+        en_svg = (DOCS_ROOT / rel).read_bytes()
+        assert en_svg == (DOCS_ES_ROOT / rel).read_bytes()
+        assert 0 < len(en_svg) < 1024
+        svg_text = en_svg.decode("utf-8")
+        assert all(
+            tok in svg_text
+            for tok in (
+                "#070b12",
+                "#22d3ee",
+                "#46b074",
+                "#f1f5f9",
+                'viewBox="0 0 64 64"',
+            )
+        )
+
+
+def test_req_016_ui11x03_favicons_webmanifest_and_opengraph() -> None:
+    """REQ-016..REQ-017: Multi-frame favicon.ico, exact PNG sizes, UI-11X-03 manifest, and OG card."""
+    ico = (DOCS_ROOT / "favicon.ico").read_bytes()
+    assert struct.unpack("<HHH", ico[:6]) == (0, 1, 3)
+    assert [ico[6 + i * 16] for i in range(3)] == [16, 32, 48]
+
+    expected_pngs = {
+        "favicons/favicon-32x32.png": (32, 32),
+        "favicons/favicon-48x48.png": (48, 48),
+        "favicons/apple-touch-icon.png": (180, 180),
+        "favicons/icon-192.png": (192, 192),
+        "favicons/icon-512.png": (512, 512),
+        "favicons/icon-512-maskable.png": (512, 512),
+    }
+    assert all(
+        _read_png_dimensions(DOCS_ROOT / rel) == dims
+        for rel, dims in expected_pngs.items()
+    )
+
+    icons = json.loads(
+        (DOCS_ROOT / "favicons" / "site.webmanifest").read_text(encoding="utf-8")
+    )["icons"]
+    icon_triples = {(i["sizes"], i["type"], i.get("purpose")) for i in icons}
+    assert ("192x192", "image/png", "any") in icon_triples
+    assert ("512x512", "image/png", "any") in icon_triples
+    assert ("512x512", "image/png", "maskable") in icon_triples
+
+    og = (DOCS_ROOT / "brand" / "og-default.jpg").read_bytes()
+    assert og[:3] == b"\xff\xd8\xff"
+    assert len(og) > 10_000
+
+    main_html = (REPO_ROOT / "website" / "overrides" / "main.html").read_text(
+        encoding="utf-8"
+    )
+    assert all(
+        tok in main_html
+        for tok in (
+            'href="/favicon.ico" sizes="48x48"',
+            'href="/favicons/favicon.svg"',
+            'href="/favicons/apple-touch-icon.png"',
+            'href="/favicons/site.webmanifest"',
+            'property="og:image" content="https://docs-11x.tecnoconsultores.net/brand/og-default.jpg"',
+            'name="twitter:card" content="summary_large_image"',
+        )
+    )
+
+    headers = (DOCS_ROOT / "_headers").read_text(encoding="utf-8")
+    assert all(
+        route in headers for route in ("/favicons/*", "/es/favicons/*", "/brand/*")
+    )

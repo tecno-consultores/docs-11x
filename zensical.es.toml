@@ -106,6 +106,8 @@ nav = [
 
 [project.theme]
 custom_dir = "website/overrides"
+logo = "assets/logo.svg"
+favicon = "favicons/favicon.svg"
 font = false
 language = "es"
 features = [
@@ -129,7 +131,6 @@ features = [
 ]
 
 [project.theme.icon]
-logo = "lucide/shield-check"
 repo = "fontawesome/brands/github"
 
 [[project.theme.palette]]

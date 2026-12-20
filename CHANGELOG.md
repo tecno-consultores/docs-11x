@@ -10,6 +10,10 @@ All notable changes to `tecno-consultores/docs-11x` are documented in this file 
 ## [Unreleased]
 
 ### Added
+- **Unified 11X Monogram Brand Identity (Direction C), `UI-11X-03` Favicons & OpenGraph (`SPEC-DOCS-11X-V120`, `REQ-015..REQ-017`):**
+  - Replaced the generic `lucide/shield-check` header icon with the custom Direction C geometric `11X` monogram SVG (`assets/logo.svg` & `favicons/favicon.svg`, `900 B`, byte-identical across EN and ES, Electric Cyan `#22d3ee` + Tecno Consultores Green `#46b074` + crisp `#f1f5f9` `X` & twin-folio bar) in `zensical.toml`, `zensical.es.toml`, and `stylesheets/extra.css`.
+  - Shipped full `UI-11X-03` favicon & PWA manifest kit (`favicon.ico` multi-frame `16/32/48`, `favicon-32x32.png`, `favicon-48x48.png`, `apple-touch-icon.png` `180x180`, `icon-192.png`, `icon-512.png`, `icon-512-maskable.png`, `site.webmanifest` with separate `any`/`maskable` entries) and deterministic `1200x630` DevTools `brand/og-default.jpg` wired in `website/overrides/main.html` and `website/docs/_headers`.
+  - Extended `scripts/validate-docs.py`, `tests/unit/test_docs_site.unit.py`, and `tests/lab/run_trimodal_lab.py` with fail-closed `DOCS-VAL-BRAND` and compiled `site/` brand artifact verification.
 - **Proxmox MCP (`@sinfallas/mcp-proxmox-rest` `v1.0.0` GA) & `mygit` (`v2.4.0`) Documentation Consolidation (`SPEC-DOCS-11X-V110`, `REQ-011..REQ-014`):**
   - Added 4 EN + 4 ES technical reference pages under `proxmox-mcp/` (`index`, `tools-and-profiles`, `cis-cve-and-migration`, `deployment-and-semaphore`) nested in `MCP & AI Agents` (`55` total cataloged MCP tools across `4` servers).
   - Consolidated all 11 EN + 11 ES `mygit` documentation pages under the new 6th top-level tab `mygit CLI` (`website/docs/mygit/` and `website/docs-es/mygit/`), preserving exact slug structure (`getting-started/`, `guides/`, `reference/`, `ai-agents/`) for `1:1` HTTP `301` redirects from `mygit.sinfallas.org` and replacing legacy `llms*.txt` URLs with canonical `docs-11x` endpoints (`61` EN / `61` ES pages, `llms.txt = 3,890 B <= 4,096 B`).

@@ -57,6 +57,36 @@ REQUIRED_SITE_ARTIFACTS: tuple[str, ...] = (
     "llms-full.txt",
     "sitemap.xml",
     "es/sitemap.xml",
+    "assets/logo.svg",
+    "es/assets/logo.svg",
+    "favicon.ico",
+    "favicons/favicon.svg",
+    "es/favicons/favicon.svg",
+    "favicons/favicon-32x32.png",
+    "favicons/favicon-48x48.png",
+    "favicons/apple-touch-icon.png",
+    "favicons/icon-192.png",
+    "favicons/icon-512.png",
+    "favicons/icon-512-maskable.png",
+    "favicons/site.webmanifest",
+    "brand/og-default.jpg",
+)
+
+REQUIRED_MIRRORED_BRAND_ASSETS: tuple[str, ...] = (
+    "assets/logo.svg",
+    "favicons/favicon.svg",
+)
+
+REQUIRED_EN_BRAND_ASSETS: tuple[str, ...] = (
+    "favicon.ico",
+    "favicons/favicon-32x32.png",
+    "favicons/favicon-48x48.png",
+    "favicons/apple-touch-icon.png",
+    "favicons/icon-192.png",
+    "favicons/icon-512.png",
+    "favicons/icon-512-maskable.png",
+    "favicons/site.webmanifest",
+    "brand/og-default.jpg",
 )
 
 ALLOWED_SPEC_SKILL_PREFIXES: tuple[str, ...] = (
@@ -237,6 +267,47 @@ def _check_css_parity(en_root: Path, es_root: Path) -> list[Finding]:
     return []
 
 
+def _is_nonempty_file(path: Path) -> bool:
+    return path.is_file() and path.stat().st_size > 0
+
+
+def _check_mirrored_brand_pair(
+    en_root: Path, es_root: Path, rel: str
+) -> Finding | None:
+    en_asset = en_root / rel
+    es_asset = es_root / rel
+    if not _is_nonempty_file(en_asset) or not _is_nonempty_file(es_asset):
+        return Finding(
+            "DOCS-VAL-BRAND",
+            rel,
+            "Missing or empty brand SVG in EN or ES docs",
+        )
+    if en_asset.read_bytes() != es_asset.read_bytes():
+        return Finding(
+            "DOCS-VAL-BRAND",
+            rel,
+            f"EN and ES {rel} are not byte-identical",
+        )
+    return None
+
+
+def _check_en_brand_assets(en_root: Path) -> list[Finding]:
+    return [
+        Finding("DOCS-VAL-BRAND", rel, "Missing or empty UI-11X-03/OG brand asset")
+        for rel in REQUIRED_EN_BRAND_ASSETS
+        if not _is_nonempty_file(en_root / rel)
+    ]
+
+
+def _check_brand_assets(en_root: Path, es_root: Path) -> list[Finding]:
+    mirrored = [
+        err
+        for rel in REQUIRED_MIRRORED_BRAND_ASSETS
+        if (err := _check_mirrored_brand_pair(en_root, es_root, rel)) is not None
+    ]
+    return mirrored + _check_en_brand_assets(en_root)
+
+
 def _is_within_root(resolved: Path, docs_root: Path) -> bool:
     return resolved == docs_root or docs_root in resolved.parents
 
@@ -367,6 +438,7 @@ def validate_portal(
     findings.extend(_check_nav_existence(es_root, es_nav, "es"))
     findings.extend(_check_phase2_slugs(en_nav, es_nav))
     findings.extend(_check_css_parity(en_root, es_root))
+    findings.extend(_check_brand_assets(en_root, es_root))
     findings.extend(_check_markdown_tree(en_root, "en"))
     findings.extend(_check_markdown_tree(es_root, "es"))
     if site_dir is not None:

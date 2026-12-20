@@ -63,6 +63,18 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Crisp 28px 11X monogram logo alignment in Zensical header */
+.md-header__button.md-logo {
+  padding: 0.2rem;
+}
+
+.md-header__button.md-logo img,
+.md-header__button.md-logo svg {
+  width: 1.75rem;
+  height: 1.75rem;
+  display: block;
+}
+
 /* Subtle brand top-border accent on header tabs */
 .md-tabs {
   border-bottom: 1px solid var(--tc-green-brand);

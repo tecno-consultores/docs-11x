@@ -64,6 +64,19 @@ def _check_nominal(tmp_dir: Path) -> dict[str, Any]:
         "llms-full.txt",
         "sitemap.xml",
         "es/sitemap.xml",
+        "assets/logo.svg",
+        "es/assets/logo.svg",
+        "favicon.ico",
+        "favicons/favicon.svg",
+        "es/favicons/favicon.svg",
+        "favicons/favicon-32x32.png",
+        "favicons/favicon-48x48.png",
+        "favicons/apple-touch-icon.png",
+        "favicons/icon-192.png",
+        "favicons/icon-512.png",
+        "favicons/icon-512-maskable.png",
+        "favicons/site.webmanifest",
+        "brand/og-default.jpg",
     ):
         target = site_dir / rel
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -132,6 +145,7 @@ def _check_degraded(tmp_dir: Path) -> dict[str, Any]:
         "DOCS-VAL-PARITY",
         "DOCS-VAL-SLUG",
         "DOCS-VAL-CSS",
+        "DOCS-VAL-BRAND",
         "DOCS-VAL-SPEC",
         "DOCS-VAL-SEC06",
         "DOCS-VAL-LINK",

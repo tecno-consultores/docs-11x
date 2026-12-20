@@ -10,6 +10,10 @@ Todos los cambios relevantes de `tecno-consultores/docs-11x` se documentan aquí
 ## [Unreleased]
 
 ### Añadido
+- **Identidad Visual Unificada Monograma `11X` (Dirección C), Favicons `UI-11X-03` y OpenGraph (`SPEC-DOCS-11X-V120`, `REQ-015..REQ-017`):**
+  - Reemplazado el icono genérico `lucide/shield-check` en cabecera por el monograma geométrico `11X` Dirección C en SVG puro (`assets/logo.svg` y `favicons/favicon.svg`, `900 B`, idénticos byte a byte entre EN y ES, puente Electric Cyan `#22d3ee` + Verde Tecno Consultores `#46b074` con `X` y barra de páginas `#f1f5f9`) en `zensical.toml`, `zensical.es.toml` y `stylesheets/extra.css`.
+  - Incorporado kit completo `UI-11X-03` de favicons y manifiesto PWA (`favicon.ico` multiframe `16/32/48`, `favicon-32x32.png`, `favicon-48x48.png`, `apple-touch-icon.png` `180x180`, `icon-192.png`, `icon-512.png`, `icon-512-maskable.png` y `site.webmanifest` con propósitos separados `any`/`maskable`) más tarjeta editorial DevTools `brand/og-default.jpg` (`1200x630`), integrados en `website/overrides/main.html` y `website/docs/_headers`.
+  - Extendidos `scripts/validate-docs.py`, `tests/unit/test_docs_site.unit.py` y `tests/lab/run_trimodal_lab.py` con verificación fail-closed `DOCS-VAL-BRAND` y artefactos compilados de marca en `site/`.
 - **Consolidación de Documentación Proxmox MCP (`@sinfallas/mcp-proxmox-rest` `v1.0.0` GA) y `mygit` (`v2.4.0`) (`SPEC-DOCS-11X-V110`, `REQ-011..REQ-014`):**
   - Añadidas 4 páginas EN + 4 páginas ES bajo `proxmox-mcp/` (`index`, `tools-and-profiles`, `cis-cve-and-migration`, `deployment-and-semaphore`) dentro de `MCP & Agentes IA` (`55` herramientas MCP catalogadas en `4` servidores).
   - Consolidada la documentación completa de `mygit` (`11` páginas EN + `11` páginas ES) bajo la 6.ª pestaña superior `mygit CLI` (`website/docs/mygit/` y `website/docs-es/mygit/`), preservando la estructura exacta de slugs (`getting-started/`, `guides/`, `reference/`, `ai-agents/`) para redirecciones HTTP `301` `1:1` desde `mygit.sinfallas.org` y actualizando las URLs `llms*.txt` a los endpoints canónicos de `docs-11x` (`61` páginas EN / `61` ES, `llms.txt = 3,890 B <= 4,096 B`).
