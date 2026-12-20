@@ -105,8 +105,8 @@ def test_req_002_all_10_repos_13_skills_ops_and_phase2_slugs() -> None:
     val_mod = _load_script_module("validate_docs_req002", VALIDATE_SCRIPT)
     findings, stats = val_mod.validate_portal(ZENSICAL_TOML, ZENSICAL_ES_TOML)
     assert findings == [], f"Unexpected findings: {findings}"
-    assert stats["en_pages"] == 61
-    assert stats["es_pages"] == 61
+    assert stats["en_pages"] == 65
+    assert stats["es_pages"] == 65
     assert stats["phase2_slugs"] == 27
 
     for slug in val_mod.REQUIRED_PHASE2_SLUGS:
@@ -592,6 +592,12 @@ def test_req_011_to_req_014_proxmox_mcp_and_mygit_consolidation() -> None:
         "proxmox-mcp/cis-cve-and-migration.md",
         "proxmox-mcp/deployment-and-semaphore.md",
     )
+    mikrotik_pages = (
+        "mikrotik-mcp/index.md",
+        "mikrotik-mcp/tools-and-profiles.md",
+        "mikrotik-mcp/cis-cve-and-drift.md",
+        "mikrotik-mcp/setup-http-and-cli.md",
+    )
     mygit_pages = (
         "mygit/index.md",
         "mygit/getting-started/installation.md",
@@ -605,18 +611,25 @@ def test_req_011_to_req_014_proxmox_mcp_and_mygit_consolidation() -> None:
         "mygit/reference/testing-security.md",
         "mygit/ai-agents/playbook.md",
     )
-    for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
-        for rel in (*proxmox_pages, *mygit_pages):
+    for docs_root, mikrotik_url in (
+        (DOCS_ROOT, "https://mcp-mikrotik-rest.tecnoconsultores.net/"),
+        (DOCS_ES_ROOT, "https://mcp-mikrotik-rest.tecnoconsultores.net/es/"),
+    ):
+        for rel in (*proxmox_pages, *mikrotik_pages, *mygit_pages):
             page = docs_root / rel
             assert page.is_file(), f"Missing consolidated page: {page}"
             text = page.read_text(encoding="utf-8")
             assert "mygit.sinfallas.org/llms" not in text
         home_text = (docs_root / "index.md").read_text(encoding="utf-8")
         mcp_text = (docs_root / "mcp" / "index.md").read_text(encoding="utf-8")
+        mk_index = (docs_root / "mikrotik-mcp" / "index.md").read_text(encoding="utf-8")
         assert "proxmox-mcp/index.md" in home_text
+        assert "mikrotik-mcp/index.md" in home_text
         assert "mygit/index.md" in home_text
         assert "@sinfallas/mcp-proxmox-rest" in mcp_text
-        assert "55" in mcp_text
+        assert "@sinfallas/mcp-mikrotik-rest" in mcp_text
+        assert "84" in mcp_text
+        assert mikrotik_url in mk_index
 
     llms_bytes = (DOCS_ROOT / "llms.txt").stat().st_size
     assert llms_bytes <= 4096

@@ -1,6 +1,6 @@
 # docs-11x
 
-> Unified bilingual technical docs for the Tecno Consultores 11X Family: QA-11X, Ops-11X, Proxmox MCP, and mygit CLI.
+> Unified bilingual technical docs for the Tecno Consultores 11X Family: QA-11X, Ops-11X, MikroTik MCP, Proxmox MCP, and mygit CLI.
 
 Canonical English links for AI coding agents and documentation tools:
 
@@ -16,7 +16,7 @@ Canonical English links for AI coding agents and documentation tools:
 - [Polyglot Blueprints (15 Stacks)](https://docs-11x.tecnoconsultores.net/qa-11x/blueprints/)
 - [Security, STIG & AI Governance](https://docs-11x.tecnoconsultores.net/qa-11x/security/)
 - [Wave 4–5 Features](https://docs-11x.tecnoconsultores.net/qa-11x/wave4-5-features/)
-- **Repositories (10)** (`https://docs-11x.tecnoconsultores.net/qa-11x/repos/<slug>/`): `qa-11x-ecosystem`, `qa-11x`, `qa-11x-lab`, `qa-11x-website`, `qa-11x-fleet-sync`, `qa-11x-ci-adapters`, `qa-11x-compliance-bundle`, `qa-11x-hub`, `qa-11x-ui`, `qa-11x-bench`
+- **[Repositories](https://docs-11x.tecnoconsultores.net/qa-11x/repos/)** (`<slug>/`): `qa-11x-ecosystem`, `qa-11x`, `qa-11x-lab`, `qa-11x-website`, `qa-11x-fleet-sync`, `qa-11x-ci-adapters`, `qa-11x-compliance-bundle`, `qa-11x-hub`, `qa-11x-ui`, `qa-11x-bench`
 
 ## Ops-11X
 
@@ -40,19 +40,18 @@ Canonical English links for AI coding agents and documentation tools:
 - [Catalog & Token Economy](https://docs-11x.tecnoconsultores.net/mcp/)
 - [QA-11X MCP Tools (20)](https://docs-11x.tecnoconsultores.net/mcp/qa-11x-tools/)
 - [Ops-11X MCP Tools (8)](https://docs-11x.tecnoconsultores.net/mcp/ops-11x-tools/)
-- [Proxmox MCP Overview](https://docs-11x.tecnoconsultores.net/proxmox-mcp/)
 - [AI Agent Playbook](https://docs-11x.tecnoconsultores.net/mcp/agent-playbook/)
-- [Skills Index (13 + Ops)](https://docs-11x.tecnoconsultores.net/mcp/skills/)
-- **Proxmox MCP (26) (3)** (`https://docs-11x.tecnoconsultores.net/proxmox-mcp/<slug>/`): `tools-and-profiles`, `cis-cve-and-migration`, `deployment-and-semaphore`
-- **QA-11X Skills (13)** (`https://docs-11x.tecnoconsultores.net/mcp/skills/<slug>/`): `qa-11x-architect`, `qa-11x-docker-certifier`, `docker-trivy-keydb-hardening`, `graphify-ast-navigator`, `refactoring-ui`, `qa-11x-devsecops-hardener`, `qa-11x-systematic-debugging`, `qa-11x-screenplay-builder`, `qa-11x-llm-evaluator`, `qa-11x-vibe-rescue`, `tactical-patterns-11x`, `qa-11x-reverse-specs`, `qa-11x-spec-driven`
+- **[Proxmox MCP (26)](https://docs-11x.tecnoconsultores.net/proxmox-mcp/)** (`<slug>/`): `tools-and-profiles`, `cis-cve-and-migration`, `deployment-and-semaphore`
+- **[MikroTik MCP (29)](https://docs-11x.tecnoconsultores.net/mikrotik-mcp/)** (`<slug>/`): `tools-and-profiles`, `cis-cve-and-drift`, `setup-http-and-cli`
+- **[QA-11X Skills](https://docs-11x.tecnoconsultores.net/mcp/skills/)** (`<slug>/`): `qa-11x-architect`, `qa-11x-docker-certifier`, `docker-trivy-keydb-hardening`, `graphify-ast-navigator`, `refactoring-ui`, `qa-11x-devsecops-hardener`, `qa-11x-systematic-debugging`, `qa-11x-screenplay-builder`, `qa-11x-llm-evaluator`, `qa-11x-vibe-rescue`, `tactical-patterns-11x`, `qa-11x-reverse-specs`, `qa-11x-spec-driven`
 
 ## mygit CLI
 
 - [Overview](https://docs-11x.tecnoconsultores.net/mygit/)
-- **Getting Started (3)** (`https://docs-11x.tecnoconsultores.net/mygit/getting-started/<slug>/`): `installation`, `quick-start`, `why-mygit`
-- **Guides (3)** (`https://docs-11x.tecnoconsultores.net/mygit/guides/<slug>/`): `configuration`, `mirroring`, `releases-and-worktrees`
-- **Reference (3)** (`https://docs-11x.tecnoconsultores.net/mygit/reference/<slug>/`): `commands`, `exit-codes`, `testing-security`
-- **AI Agents (1)** (`https://docs-11x.tecnoconsultores.net/mygit/ai-agents/<slug>/`): `playbook`
+- **[Getting Started](https://docs-11x.tecnoconsultores.net/mygit/getting-started/)** (`<slug>/`): `installation`, `quick-start`, `why-mygit`
+- **[Guides](https://docs-11x.tecnoconsultores.net/mygit/guides/)** (`<slug>/`): `configuration`, `mirroring`, `releases-and-worktrees`
+- **[Reference](https://docs-11x.tecnoconsultores.net/mygit/reference/)** (`<slug>/`): `commands`, `exit-codes`, `testing-security`
+- **[AI Agents](https://docs-11x.tecnoconsultores.net/mygit/ai-agents/)** (`<slug>/`): `playbook`
 
 ## Full Documentation Corpus
 

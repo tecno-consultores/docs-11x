@@ -139,8 +139,12 @@ def _render_compact_group(
     base = meta.url.rstrip("/")
     parent_dir = str(Path(items[0].rel_path).parent).strip(".")
     prefix = f"{base}/{parent_dir}/" if parent_dir else f"{base}/"
-    slugs = ", ".join(f"`{Path(p.rel_path).stem}`" for p in items)
-    return [f"- **{group_name} ({len(items)})** (`{prefix}<slug>/`): {slugs}"]
+    slugs = ", ".join(
+        f"`{Path(p.rel_path).stem}`"
+        for p in items
+        if not p.rel_path.endswith("/index.md")
+    )
+    return [f"- **[{group_name}]({prefix})** (`<slug>/`): {slugs}"]
 
 
 def _partition_section_pages(
@@ -149,7 +153,7 @@ def _partition_section_pages(
     direct: list[NavPage] = []
     grouped: dict[str, list[NavPage]] = {}
     for page in pages:
-        if page.group and not page.rel_path.endswith("/index.md"):
+        if page.group:
             grouped.setdefault(page.group, []).append(page)
         else:
             direct.append(page)

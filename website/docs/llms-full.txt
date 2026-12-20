@@ -1,6 +1,6 @@
 # docs-11x — Complete Documentation
 
-> Unified bilingual technical docs for the Tecno Consultores 11X Family: QA-11X, Ops-11X, Proxmox MCP, and mygit CLI.
+> Unified bilingual technical docs for the Tecno Consultores 11X Family: QA-11X, Ops-11X, MikroTik MCP, Proxmox MCP, and mygit CLI.
 > Canonical site: https://docs-11x.tecnoconsultores.net/
 
 ---
@@ -11,10 +11,10 @@ Summary: Welcome to the unified bilingual technical reference for the **Tecno Co
 
 # 11X Family Technical Documentation
 
-Welcome to the unified bilingual technical reference for the **Tecno Consultores 11X Family** (`https://docs-11x.tecnoconsultores.net/`), covering **QA-11X**, **Ops-11X**, **Proxmox MCP**, **`mygit` CLI**, frozen cross-repository contracts, and the **MCP & AI Agents** playbook.
+Welcome to the unified bilingual technical reference for the **Tecno Consultores 11X Family** (`https://docs-11x.tecnoconsultores.net/`), covering **QA-11X**, **Ops-11X**, **MikroTik MCP**, **Proxmox MCP**, **`mygit` CLI**, frozen cross-repository contracts, and the **MCP & AI Agents** playbook.
 
 !!! info "Product Portals vs. Technical Manual"
-    - **Product & Observatory Portals:** [qa-11x.tecnoconsultores.net](https://qa-11x.tecnoconsultores.net/) · [ops-11x.tecnoconsultores.net](https://ops-11x.tecnoconsultores.net/) · [mcp-proxmox-rest.tecnoconsultores.net](https://mcp-proxmox-rest.tecnoconsultores.net/)
+    - **Product & Observatory Portals:** [qa-11x.tecnoconsultores.net](https://qa-11x.tecnoconsultores.net/) · [ops-11x.tecnoconsultores.net](https://ops-11x.tecnoconsultores.net/) · [mcp-mikrotik-rest.tecnoconsultores.net](https://mcp-mikrotik-rest.tecnoconsultores.net/) · [mcp-proxmox-rest.tecnoconsultores.net](https://mcp-proxmox-rest.tecnoconsultores.net/)
     - **AI Agent Endpoints:** [`/llms.txt`](https://docs-11x.tecnoconsultores.net/llms.txt) (`<= 4 KB` index) · [`/llms-full.txt`](https://docs-11x.tecnoconsultores.net/llms-full.txt) (complete Markdown corpus)
 
 ---
@@ -28,7 +28,7 @@ The 11X Family strictly separates **what is verified** (`QA-11X`, air-gapped off
 | **QA-11X** | 13-layer verification pyramid, 15 polyglot stacks, 22 STIG/ASVS controls (45 static rules), Wave 4–5, 10 repos | `@sinfallas/mcp-qa-11x` (`v3.23.2`) | [QA-11X Overview](qa-11x/index.md) · [Quick Start](qa-11x/quickstart.md) |
 | **Ops-11X** | 5 Constitutional Laws, Ansible/Semaphore, Zot, Greenmask, Observability-Lite, OpenTofu, K8s Helm, Ollama+Bifrost | `ops-11x@1.1.0` (PyPI) · `@sinfallas/mcp-ops-11x@1.1.0` (npm) · `base-ops-11x:1.1.0` | [Ops-11X Overview](ops-11x/index.md) · [Quick Start](ops-11x/quickstart.md) |
 | **QA↔Ops Integration** | 11 frozen QA contracts + Ops `v1.1.0` ledger, Cosign/HMAC attestation verification, zero `docker.sock` | Frozen Contracts `v1.1.0` + Wave 4–5 | [Decoupled Architecture](integration/index.md) · [Frozen Contracts](integration/contracts.md) |
-| **MCP & AI Agents** | 20 QA MCP tools, 8 Ops MCP tools, 1 UI tool, 26 Proxmox MCP tools, 13 modular skills, token economy | `55` MCP tools + `14` skills | [MCP Catalog](mcp/index.md) · [Proxmox MCP](proxmox-mcp/index.md) · [Agent Playbook](mcp/agent-playbook.md) |
+| **MCP & AI Agents** | 20 QA MCP tools, 8 Ops MCP tools, 1 UI tool, 26 Proxmox MCP tools, 29 MikroTik MCP tools, 13 modular skills, token economy | `84` MCP tools + `15` skills | [MCP Catalog](mcp/index.md) · [MikroTik MCP](mikrotik-mcp/index.md) · [Proxmox MCP](proxmox-mcp/index.md) |
 | **mygit CLI** | Zero-dependency Python 3.11+ Git CLI: multi-forge mirroring, SemVer releases, parallel worktrees, compact `--json` | `mygit-cli@2.5.0` (PyPI / PPA) | [mygit Overview](mygit/index.md) · [AI Playbook](mygit/ai-agents/playbook.md) |
 
 ---
@@ -37,7 +37,7 @@ The 11X Family strictly separates **what is verified** (`QA-11X`, air-gapped off
 
 - **Application Developer:** Run a 15-second zero-LLM audit in [QA-11X Quick Start](qa-11x/quickstart.md) and explore your language stack in [Polyglot Blueprints](qa-11x/blueprints.md).
 - **Platform / DevSecOps Engineer:** Review [Security, STIG & AI Governance](qa-11x/security.md), [Ops-11X Sovereign Blueprints](ops-11x/blueprints.md), and the [End-to-End Signed Delivery Flow](integration/end-to-end-flow.md).
-- **AI Coding Agent & IDE Operator:** Configure MCP servers in [MCP Catalog](mcp/index.md), review [QA-11X MCP Tools](mcp/qa-11x-tools.md), [Ops-11X MCP Tools](mcp/ops-11x-tools.md), [Proxmox MCP](proxmox-mcp/index.md), and [mygit CLI](mygit/index.md), and browse all [13 QA-11X Skills](mcp/skills/index.md).
+- **AI Coding Agent & IDE Operator:** Configure MCP servers in [MCP Catalog](mcp/index.md), review [QA-11X MCP Tools](mcp/qa-11x-tools.md), [Ops-11X MCP Tools](mcp/ops-11x-tools.md), [MikroTik MCP](mikrotik-mcp/index.md), [Proxmox MCP](proxmox-mcp/index.md), and [mygit CLI](mygit/index.md), and browse all [13 QA-11X Skills](mcp/skills/index.md).
 - **Compliance & Security Auditor:** Inspect [Wave 4–5 Features](qa-11x/wave4-5-features.md), [`qa-11x-compliance-bundle`](qa-11x/repos/qa-11x-compliance-bundle.md) (NIST OSCAL 1.1.3 / SLSA / OpenVEX), and [`qa-11x-hub`](qa-11x/repos/qa-11x-hub.md).
 
 ---
@@ -1507,20 +1507,21 @@ Every repository in the 11X Family — QA-11X, Ops-11X, and `docs-11x` — uphol
 
 <!-- Section: MCP & AI Agents | Title: Catalog & Token Economy | URL: https://docs-11x.tecnoconsultores.net/mcp/ -->
 Source: https://docs-11x.tecnoconsultores.net/mcp/
-Summary: The 11X Family provides **4 hardened Model Context Protocol (MCP) servers** engineered for deterministic verification, s
+Summary: The 11X Family provides **5 hardened Model Context Protocol (MCP) servers** engineered for deterministic verification, s
 
 # MCP Catalog & AI Token Economy
 
-The 11X Family provides **4 hardened Model Context Protocol (MCP) servers** engineered for deterministic verification, strict workspace confinement, and minimal context-window overhead (`QA-AI-TOKEN-ECON-01`).
+The 11X Family provides **5 hardened Model Context Protocol (MCP) servers** engineered for deterministic verification, strict workspace confinement, and minimal context-window overhead (`QA-AI-TOKEN-ECON-01`).
 
 ---
 
-## 1. MCP Server Inventory (`55` Total Model-Visible Tools)
+## 1. MCP Server Inventory (`84` Total Model-Visible Tools)
 
 | MCP Server | Package / Version | Model Tools | Resources / App Tools | Purpose |
 | :--- | :--- | :---: | :--- | :--- |
 | **QA-11X Core** | `@sinfallas/mcp-qa-11x` (`v3.23.2`) | **`20`** (`13` core + `7` ext) | `13` resources (`?lang=en\|es`) | Discovery, AST blast radius, bootstrap, Rule Zero Docker QA, STIG/OWASP, CALM, AI evals, certification |
 | **Ops-11X** | [`@sinfallas/mcp-ops-11x`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x) (`v1.1.0` → PyPI [`ops-11x@1.1.0`](https://pypi.org/project/ops-11x/)) | **`8`** *(frozen ceiling)* | `7` RO/plan/gate + `1` opt-in local scaffold | Thin TS adapter delegating topology, hardening SARIF, deploy gate, runbook, blast radius, DR verify, Anti-SSRF drift |
+| **MikroTik MCP** | [`@sinfallas/mcp-mikrotik-rest`](https://www.npmjs.com/package/@sinfallas/mcp-mikrotik-rest) (`v2.0.0`) | **`29`** (`25` RO + `4` Safe Mode 60s) | `5` profiles + `9/10` SOP prompts + `5/6` resources (`2` UI widgets) | Zero-SSH RouterOS v7.13+ fleet NOC/SecOps, `36` CIS rules, NVD CVEs, Ed25519 drift, RBAC/JWT HTTP, SARIF/RoSGrid export |
 | **Proxmox MCP** | `@sinfallas/mcp-proxmox-rest` (`v1.0.0`) | **`26`** (`21` RO/plan/export + `5` Safe Mode) | `5` toolset profiles + bundled `SKILL.md` | Zero-SSH PVE 8/9 + PBS 3/4 fleet diagnostics, `30` CIS rules, CVEs, Ed25519 drift, VMware migration, Semaphore REST, SARIF 2.1.0 |
 | **QA-11X UI** | `@sinfallas/qa-11x-ui` (`v1.1.1`) | **`1`** (`open_qa11x_studio`) | `1` UI resource + `5` app-only tools | Read-only `SEP-1865` visual studio (`< 2 MiB`) for Antigravity / VS Code / MCP Apps |
 
@@ -1534,7 +1535,7 @@ To prevent context-window saturation across multi-repo coding sessions:
 - **Bounded Root Governance:** Every repository enforces `AGENTS.md <= 8 KB` and `llms.txt <= 4 KB`, plus progressive-disclosure skills loaded only on demand (`0` prompt overhead until matched).
 - **AST-First Navigation:** Query `inspect_ast_blast_radius` (`graphify-out/graph.json`) before running `grep` or targeted `40–80L` reads.
 
-Explore: [QA-11X MCP Tools (20)](qa-11x-tools.md) · [Ops-11X MCP Tools (8)](ops-11x-tools.md) · [Proxmox MCP (26)](../proxmox-mcp/index.md) · [mygit CLI](../mygit/index.md) · [AI Agent Playbook](agent-playbook.md) · [13 QA-11X Skills](skills/index.md).
+Explore: [QA-11X MCP Tools (20)](qa-11x-tools.md) · [Ops-11X MCP Tools (8)](ops-11x-tools.md) · [MikroTik MCP (29)](../mikrotik-mcp/index.md) · [Proxmox MCP (26)](../proxmox-mcp/index.md) · [mygit CLI](../mygit/index.md) · [AI Agent Playbook](agent-playbook.md) · [13 QA-11X Skills](skills/index.md).
 
 ---
 
@@ -1710,7 +1711,7 @@ Zero-trust standalone Model Context Protocol (MCP) server and CLI lifecycle mana
 | :--- | :--- | :--- |
 | **Code & SDLC** | `@sinfallas/mcp-qa-11x` (`20` tools) | [`qa-11x-hub`](../qa-11x/repos/qa-11x-hub.md) |
 | **IaC & Delivery Gates** | `@sinfallas/mcp-ops-11x` (`8` tools) | [`ops-11x`](../ops-11x/index.md) (`opentofu` + `ansible-semaphore-compose`) |
-| **Network Fleet (MikroTik)** | `@sinfallas/mcp-mikrotik-rest` (`29` tools, 0 SSH) | `RoSGrid` |
+| **Network Fleet (MikroTik)** | [`@sinfallas/mcp-mikrotik-rest`](../mikrotik-mcp/index.md) (`29` tools, 0 SSH) | `RoSGrid` |
 | **Virtualization Fleet (Proxmox)** | **`@sinfallas/mcp-proxmox-rest` (`26` tools, 0 SSH)** | **`ansible-semaphore-compose` (HTTPS REST) + `HostGrid`** |
 
 ---
@@ -1990,6 +1991,315 @@ Bare interactive TTY invocation prints concise help and exits `0` in `< 50 ms`; 
 | `export-compliance --output-dir <dir> [--target id]` | Write local `0600` SARIF 2.1.0 + Federation Bundle v1 with `.sha256`. |
 | `completion [bash\|zsh\|fish]` | Emit shell completion script. |
 | `upgrade` / `uninstall` | Print deterministic `pnpm` lifecycle instructions. |
+
+---
+
+<!-- Section: MCP & AI Agents | Title: MikroTik MCP Overview | URL: https://docs-11x.tecnoconsultores.net/mikrotik-mcp/ -->
+Source: https://docs-11x.tecnoconsultores.net/mikrotik-mcp/
+Summary: Zero-trust standalone Model Context Protocol (MCP `2025-03-26` + `2026` extensions) server and CLI lifecycle manager for
+
+# MikroTik MCP (`@sinfallas/mcp-mikrotik-rest`)
+
+- **Repository:** [`tecno-consultores/mcp-mikrotik-rest`](https://github.com/tecno-consultores/mcp-mikrotik-rest) · **Product Portal:** [mcp-mikrotik-rest.tecnoconsultores.net](https://mcp-mikrotik-rest.tecnoconsultores.net/) · **Package:** [`@sinfallas/mcp-mikrotik-rest@2.0.0`](https://www.npmjs.com/package/@sinfallas/mcp-mikrotik-rest) (`Node >= 20.19.0`, MIT)
+
+Zero-trust standalone Model Context Protocol (MCP `2025-03-26` + `2026` extensions) server and CLI lifecycle manager for **MikroTik RouterOS v7.13+** fleets over the native HTTPS REST API (`/rest/*`).
+
+- **Zero SSH / Zero Telnet / Zero External DB** — communicates exclusively over authenticated HTTPS REST (`TLS >= 1.2` + optional 64-hex SHA-256 TOFU pinning).
+- **29 NOC & SecOps Tools (`25` read-only by default + `4` opt-in fail-closed Safe Mode 60s mutations)** across **5 scoped toolset profiles**, paired with **9/10 SOP prompts** and **5/6 `mikrotik://` resources** (including 2 WCAG 2.1 AA SHA-256 CSP HTML/SVG widgets).
+- **Multi-Step Safe Mode 60s (`1..10` Ops) & 9 Typed Blueprints** — automatic `/system/scheduler` LIFO rollback anchored to `/rest/system/clock`, pre-flight `/rest/console/inspect`, and **24** permanently blocked destructive menus.
+
+---
+
+## 1. Ecosystem Positioning (Zero Overlap)
+
+| Domain | Standalone Zero-Trust MCP | Control Plane / Heavy Executor |
+| :--- | :--- | :--- |
+| **Code & SDLC** | `@sinfallas/mcp-qa-11x` (`20` tools) | [`qa-11x-hub`](../qa-11x/repos/qa-11x-hub.md) |
+| **IaC & Delivery Gates** | `@sinfallas/mcp-ops-11x` (`8` tools) | [`ops-11x`](../ops-11x/index.md) (`opentofu` + `ansible-semaphore-compose`) |
+| **Network Fleet (MikroTik)** | **`@sinfallas/mcp-mikrotik-rest` (`29` tools, 0 SSH)** | **`RoSGrid`** |
+| **Virtualization Fleet (Proxmox)** | [`@sinfallas/mcp-proxmox-rest`](../proxmox-mcp/index.md) (`26` tools, 0 SSH) | `ansible-semaphore-compose` (HTTPS REST) + `HostGrid` |
+
+---
+
+## 2. Zero-Trust Security Architecture
+
+1. **Split-Credential `0600` Inventory:** `MIKROTIK_INVENTORY_FILE` (YAML/JSON) enforces `0600` permissions, rejects plaintext `password` fields and **13** secret CLI flags (`--password`, `--token`, `--bearer`, `--secret`, `--api-key`, etc.) fail-closed with exit code `2`, resolving credentials solely via `password_env` / `token_env`.
+2. **HTTPS-Only, SSRF Allowlist & TLS TOFU:** Enforces TLS 1.2+ with per-router `tls_fingerprint_sha256` pinning (never `NODE_TLS_REJECT_UNAUTHORIZED=0`), shared IPv4/IPv6 CIDR SSRF validation (`src/security/ipCidr.ts`), and strict air-gap mode (`MIKROTIK_OFFLINE=true`).
+3. **5-Barrier Read-Only Guard (`mikrotik_query_readonly`):** Blocks **35** sensitive REST paths, **35** mutating verbs + **12** prefixes, enforces `.proplist`/`.query`/`offset` pagination across **11** anti-OOM tables, and scrubs **28** sensitive key patterns (`camelCase`, Buffer, PEM, cookies, `tcp-md5-key`).
+4. **Per-Router Circuit Breaker:** `RouterCircuitBreaker` (`CLOSED -> OPEN -> HALF_OPEN`) isolates unreachable routers without stalling fleet triage.
+5. **Double-Lock Safe Mode 60s Default-Off:** Mutations are unregistered by default (`--read-only`); enabling them requires both `MIKROTIK_ENABLE_MUTATIONS=true` and per-router `allow_writes: true`, plus single-use 5-minute proposals and 60s LIFO rollback.
+
+---
+
+## 3. Quick Start (Single Router or Multi-Router Fleet)
+
+=== "MCP Client (`stdio`, Fleet Read-Only)"
+
+    ```json
+    {
+      "mcpServers": {
+        "mikrotik-rest": {
+          "command": "npx",
+          "args": ["-y", "@sinfallas/mcp-mikrotik-rest", "serve", "--read-only"],
+          "env": {
+            "MIKROTIK_INVENTORY_FILE": "~/.config/mcp-mikrotik-rest/routers.yaml",
+            "MIKROTIK_TOOLSET_PROFILE": "full",
+            "MIKROTIK_PASS_R1": "<EXAMPLE_REDACTED>"
+          }
+        }
+      }
+    }
+    ```
+
+=== "CLI Bootstrap & Verification"
+
+    ```bash
+    # Generate a 0600 fleet inventory template
+    npx -y @sinfallas/mcp-mikrotik-rest init-inventory --output ~/.config/mcp-mikrotik-rest/routers.yaml
+
+    # Verify RouterOS >= 7.13, TLS TOFU, and RBAC before connecting an IDE
+    MIKROTIK_INVENTORY_FILE="$HOME/.config/mcp-mikrotik-rest/routers.yaml" \
+      MIKROTIK_PASS_R1="..." npx -y @sinfallas/mcp-mikrotik-rest doctor
+
+    # Auto-install MCP config (21 clients) and bundled NOC skill (< 20 KB)
+    npx -y @sinfallas/mcp-mikrotik-rest mcp-config --client auto --install
+    npx -y @sinfallas/mcp-mikrotik-rest install-skill --target auto
+    ```
+
+---
+
+## Explore MikroTik MCP Documentation
+
+- [Tools, Profiles & Safe Mode](tools-and-profiles.md) — Complete `29`-tool catalog, `5` profiles, `9` typed change blueprints, `9/10` SOP prompts, `5/6` resources, and multi-step Safe Mode 60s.
+- [CIS Audit, CVEs & Drift](cis-cve-and-drift.md) — Canonical `36`-directive RouterOS v7 CIS benchmark, NIST NVD v2.0 CVE intelligence, local `0600` SARIF 2.1.0 / RoSGrid Federation Bundle v1 export, and Ed25519-signed config drift.
+- [RouterOS Setup, HTTP & CLI](setup-http-and-cli.md) — Least-privilege RouterOS v7 setup (`7.13–7.23` vs `>= 7.24`), Stateless Streamable HTTP (`POST /mcp`, RBAC/JWT/RFC 9728/OTLP), local UID `10001` Docker, and `9` CLI subcommands.
+
+---
+
+<!-- Section: MCP & AI Agents | Title: Tools, Profiles & Safe Mode | URL: https://docs-11x.tecnoconsultores.net/mikrotik-mcp/tools-and-profiles/ -->
+Source: https://docs-11x.tecnoconsultores.net/mikrotik-mcp/tools-and-profiles/
+Summary: `@sinfallas/mcp-mikrotik-rest` exposes **29 NOC and SecOps tools** (`25` read-only by default + `4` opt-in fail-closed m
+
+# Tools, Profiles & Safe Mode (`29` MCP Tools)
+
+`@sinfallas/mcp-mikrotik-rest` exposes **29 NOC and SecOps tools** (`25` read-only by default + `4` opt-in fail-closed mutation tools). Every tool declares strict JSON Schema **`outputSchema`**, runtime **`outputValidator`**, explicit MCP **`annotations`**, and dual `content` + `structuredContent` envelopes.
+
+---
+
+## 1. Five Scoped Toolset Profiles (`MIKROTIK_TOOLSET_PROFILE`)
+
+Configure globally (`MIKROTIK_TOOLSET_PROFILE`, default `full`) or per HTTP RBAC principal / JWT claim (`toolset_profile`):
+
+| Profile | Persona | Tool Count & Scope |
+| :--- | :--- | :--- |
+| `full` *(default)* | Senior NOC / NetOps Admin | All **29** tools (`25` read-only + `4` opt-in mutations when double-lock & scopes permit). |
+| `noc-l1` | Tier-1 NOC Triage | **17** strictly read-only tools (inventory, health, SFP DDM, L1/L2, PoE planner, `query_readonly`, live/360° probes, CPU profile, anomalies, logs, triage, schema, `modern_v7`, docs). |
+| `isp-bras` | ISP BRAS / Subscriber Ops | **21** tools: all `17` `noc-l1` tools + `inspect_isp_services` + opt-in `reconnect_pppoe_session`, `plan_network_change`, `apply_planned_change`. |
+| `core-routing` | Core / Backbone Routing | **22** tools: L1/L2/SFP/PoE, `query_readonly`, BGP/OSPF, Looking Glass, deep routing (BFD/MPLS/filters), probes, CPU, logs, triage, `diff_config`, schema, `modern_v7`, docs + opt-in `plan`/`apply`. |
+| `secops-audit` | SecOps & Compliance Audit | **14** tools: inventory, health, `query_readonly`, logs, `run_cis_audit`, `check_fleet_cves`, `diff_config`, `export_compliance_sarif`, schema, `modern_v7`, docs + opt-in `plan_cis_remediation`, `apply_planned_change`. |
+
+---
+
+## 2. Complete 29-Tool Catalog
+
+### Inventory, Health, L1/L2, Schema, Modern v7 & Routing (`15` Read-Only Tools)
+
+| Tool | Purpose |
+| :--- | :--- |
+| `mikrotik_list_routers` | RBAC-visible fleet metadata, optional reachability probe, and per-router circuit-breaker state (0 secrets). |
+| `mikrotik_get_router_health` | CPU, RAM, uptime, board, RouterOS/RouterBOARD versions, sensors, and zero-private-key TLS `/certificate` expiry. |
+| `mikrotik_check_sfp_optical_ddm` | SFP/SFP+/QSFP optical DOM/DDM Rx/Tx power, temperature, bias, alarms, and thresholds. |
+| `mikrotik_inspect_interfaces_and_l1` | Ethernet L1/L2 counters (degraded speed, MTU/L2MTU, link-downs, RX FCS/CRC, drops) and bounded traffic sample. |
+| `mikrotik_get_l2_topology` | Consolidated MNDP/LLDP/PoE (`/interface/ethernet/poe/monitor`) L2 topology graph with cycle detection. |
+| `mikrotik_plan_poe_aware_upgrade` | Read-only reverse-DAG wave upgrade plan (PoE leaves first, PoE switches/core last; never reboots). |
+| `mikrotik_query_readonly` | 5-barrier guarded REST `GET` / `POST .../print` with `.proplist`, `.query`, `offset`, `compact`, and 11 anti-OOM tables. |
+| `mikrotik_inspect_menu_schema` | `/rest/console/inspect` (`syntax`\|`child`) schema discovery cached by `(version, menu_path)` with `7.13..7.25+` offline fallback. |
+| `mikrotik_inspect_modern_v7` | Inspect `6` v7 domains (`certificates`, `wireguard_vpn`, `ipsec_ikev2`, `containers` excl. `/container/envs`, `netwatch_v7`, `bgp_evpn_rpki`). |
+| `mikrotik_inspect_routing_bgp_ospf` | Parallel BGP sessions/connections (redacting `tcp-md5-key`) and OSPF neighbors/instances. |
+| `mikrotik_query_bgp_looking_glass` | Exact IPv4/IPv6 prefix lookup across `/routing/route` RIB/FIB preserving BGP communities. |
+| `mikrotik_inspect_routing_deep` | BFD sessions, BGP connections, v7 routing filters, inactive routes, MPLS/LDP/VPLS, sanitized RADIUS, passive DNS cache. |
+| `mikrotik_run_live_diagnostic` | Bounded `ping` (`1..5` packets) or `traceroute` (`1..30` hops) with RTT/loss summary and `ip_version` validation. |
+| `mikrotik_run_360_diagnostics` | Composite multi-MTU DF pings (`64`/`512`/`1500B`), correlated recent logs, and bounded Torch on egress. |
+| `mikrotik_profile_router_performance` | `/tool/profile` (gated at CPU `>= 95%` unless forced), FastPath/FastTrack/L3HW offload, single-core alerts (`>= 90%`). |
+
+### ISP, Anomalies, Compliance, Drift & Docs Grounding (`10` Read-Only Tools)
+
+| Tool | Purpose |
+| :--- | :--- |
+| `mikrotik_detect_traffic_anomalies` | Conntrack IPv4/IPv6 utilization, top talkers (`threshold_packets`/`threshold_pps`), SYN/UDP flood indicators. |
+| `mikrotik_inspect_isp_services` | Scoped ISP/enterprise subsystems (`ppp_bras`, `ipam_pools`, `qos_queues`, `switching_rogue_dhcp`, `sdwan_tunnels`, `wifi_rf`). |
+| `mikrotik_get_router_logs` | Severity-, topic-, and text-filtered RouterOS logs with recursive secret scrubbing. |
+| `mikrotik_run_cis_audit` | Canonical `36`-directive RouterOS v7 CIS benchmark (`base`, `isp`, `corp`, `all`), strictly `FAIL_CLOSED`. |
+| `mikrotik_check_fleet_cves` | Correlate fleet RouterOS versions against NIST NVD v2.0 + offline seed CVEs (CVSS `v4.0 -> v2.0`). |
+| `mikrotik_export_compliance_sarif` | Export local `0600` **SARIF 2.1.0** or **RoSGrid Federation Bundle v1** with SHA-256 digest (zero outbound push). |
+| `mikrotik_router_triage_snapshot` | Single-call NOC triage snapshot (health, critical logs, L1 drops, routing state, synthesized `alerts[]`). |
+| `mikrotik_diff_config` | Dual-mode declarative REST snapshot & signed golden diff (`SHA-256` + detached **Ed25519** `<baseline>.sig`). |
+| `mikrotik_search_docs` | SSRF-allowlisted search against official MikroTik RouterOS v7 docs (`manual.mikrotik.com`). |
+| `mikrotik_get_doc_topic` | Retrieve and clean a specific official MikroTik documentation topic (`manual.mikrotik.com`). |
+
+### Opt-In Fail-Closed Safe Mode Mutations (`4` Tools — Unregistered by Default)
+
+| Tool | Purpose & Built-In Guardrails |
+| :--- | :--- |
+| `mikrotik_plan_network_change` | Create single-use `TTL 5 min` proposal (`classic`, multi-step `1..10` ops, or `9` typed blueprints) with pre-flight `/rest/console/inspect` and LIFO rollback preview. |
+| `mikrotik_apply_planned_change` | Execute Safe Mode 60s (`dry_run: true`, `/system/clock + 60s` scheduler rollback, LIFO REST `4xx` compensation, `verify_ping_target`, adaptive `MIKROTIK_APPROVAL_MODE` elicitation). |
+| `mikrotik_plan_cis_remediation` | Compile failed CIS controls into version-aware (`7.13–7.23` vs `>= 7.24`) Safe Mode proposals (requires `mikrotik:audit` + `mikrotik:mutate`), separating protected menus as manual. |
+| `mikrotik_reconnect_pppoe_session` | Targeted single-subscriber PPPoE session preview/bounce (`pppoe_username`, `reason`, explicit `confirm: true`). |
+
+---
+
+## 3. Nine Typed Change Blueprints & Multi-Step Safe Mode 60s
+
+`mikrotik_plan_network_change` supports **9 typed blueprints**:
+- `firewall_address_list_entry` (`ip[v6]/firewall/address-list`) · `wireguard_peer_onboard` (`interface/wireguard/peers`) · `vlan_interface_provision` (`interface/vlan` + `ip/address`)
+- `nat_port_forward` (`ip/firewall/nat`) · `bgp_peer_admin_state` (`routing/bgp/connection`) · `dhcp_static_lease` (`ip/dhcp-server/lease`)
+- `dns_static_record` (`ip/dns/static`) · `ntp_client_hardening` (`system/ntp/client`) · `remote_syslog_siem` (`system/logging/action` + `system/logging`, supporting `remote-log-format=syslog` on RouterOS `>= 7.18`)
+
+### Double-Lock & 24 Permanently Blocked Destructive Menus
+Even with `MIKROTIK_ENABLE_MUTATIONS=true` + per-router `allow_writes: true` armed:
+- Every LIFO inverse command is wrapped in `:do { ... } on-error={}` + `/system/scheduler remove`, preserving ordered firewall/routing/queue positions via `place-before=*NEXT_ID` and detecting `SAFE_MODE_ALREADY_REVERTED`.
+- Adaptive approval (`MIKROTIK_APPROVAL_MODE`: `auto` | `elicitation-required` | `code-only`) prompts interactive UI `elicitation` on `stdio` clients while falling back cleanly to `confirmation_code` on Stateless HTTP.
+- **24 destructive menus** (`system/reset-configuration`, `system/license`, `disk/format-drive`, `user`, `certificate`, `system/reboot`, `system/shutdown`, `system/backup`, `system/package`, `system/console`, `system/clock`, `system/routerboard/settings`, `file`, `console`, `import`, `system/script`, `system/scheduler`, `snmp/community`, `container`, `container/envs`, `ip/ipsec/key`, `tool/fetch`, `tool/e-mail`, `tool/sms`) and all `on-*` / `*-script` attributes are **unconditionally rejected**.
+
+---
+
+## 4. SOP Prompts (`9` RO / `10` RW) & `mikrotik://` Resources (`5` RO / `6` RW)
+
+- **Prompts (`sop_*`):** `sop_router_health_and_triage`, `sop_wan_routing_bgp_ospf_instability`, `sop_security_cis_audit_and_drift`, `sop_topology_l2_and_poe_upgrade_plan`, `sop_cve_and_log_incident_response`, `sop_mikrotik_docs_grounding`, `sop_cpu_saturation_triage`, `sop_cgnat_conntrack_exhaustion`, `sop_radius_pppoe_and_mpls_diagnostics`, plus opt-in RW `sop_safe_change_plan_and_safemode`.
+- **Resources (`mikrotik://`):** `mikrotik://skill/noc-operator` (`< 20 KB`), `mikrotik://fleet/inventory`, `mikrotik://fleet/topology/l2`, `mikrotik://ui/topology-l2` (WCAG 2.1 AA SHA-256 CSP HTML/SVG widget), `mikrotik://ui/cis-scorecard` (WCAG 2.1 AA SHA-256 CSP scorecard widget), plus opt-in RW `mikrotik://mutation/blueprints`.
+
+---
+
+<!-- Section: MCP & AI Agents | Title: CIS Audit, CVEs & Drift | URL: https://docs-11x.tecnoconsultores.net/mikrotik-mcp/cis-cve-and-drift/ -->
+Source: https://docs-11x.tecnoconsultores.net/mikrotik-mcp/cis-cve-and-drift/
+Summary: `@sinfallas/mcp-mikrotik-rest` pairs a canonical 36-directive RouterOS v7 CIS benchmark with air-gap-safe CVE correlatio
+
+# CIS Audit (`36` Directives), NIST NVD CVEs & Signed Drift
+
+`@sinfallas/mcp-mikrotik-rest` pairs a canonical 36-directive RouterOS v7 CIS benchmark with air-gap-safe CVE correlation, local `0600` compliance exports, and Ed25519-signed configuration drift detection.
+
+---
+
+## 1. Canonical 36-Directive RouterOS v7 CIS Benchmark
+
+`mikrotik_run_cis_audit` evaluates **36 canonical directives** across 3 selectable profiles (`profile: "all" | "base" | "isp" | "corp"`):
+
+| Profile | Directives | Coverage Highlights |
+| :--- | :---: | :--- |
+| **`base`** | `16` (`CIS-1.01..1.16`) | Cleartext services disabled (`telnet`, `ftp`, `www`, binary `api`), `www-ssl` TLS 1.2+ + `address`/`available-from` ACLs, SSH/WinBox restriction, strong users/no default `admin`, NTP sync, DNS open-resolver protection, RouterBOOT/CHR exemption on `CIS-1.13`, TLS `/certificate` expiry monitoring. |
+| **`isp`** | `10` (`CIS-2.01..2.10`) | BGP peer authentication/filters & RPKI/bogons hygiene, OSPF auth, anti-spoofing/uRPF, CGNAT & PPPoE/BRAS isolation, L2/PoE control-plane protection, remote SIEM syslog forwarding. |
+| **`corp`** | `10` (`CIS-3.01..3.10`) | Default-deny input/forward firewall chains, WireGuard/IPsec IKEv2 strong cipher hygiene (flagging `des`, `3des`, `md5`, `sha1`, `modp768`, `modp1024`), VLAN/bridge segmentation, rogue DHCP guard, SNMP/UPnP/MAC-server hardening. |
+
+!!! warning "Strict `FAIL_CLOSED` on HTTP `403` & Auto-Remediation"
+    - If a RouterOS account lacks `policy` or endpoint permissions (HTTP `403`), affected directives report **`FAIL_CLOSED`** — never `PASS` or `SKIPPED`.
+    - `mikrotik_plan_cis_remediation` (requires `mikrotik:audit` + `mikrotik:mutate`) compiles eligible failures into version-aware (`7.13–7.23` `address=` vs `>= 7.24` `available-from=`) Safe Mode 60s proposals (including `remote_syslog_siem`), while isolating protected menus (`user`, `certificate`, `system/package`) as manual runbook items.
+
+---
+
+## 2. NIST NVD v2.0 CVE Fleet Intelligence
+
+`mikrotik_check_fleet_cves` correlates RouterOS v7 versions across the fleet against:
+
+- **Offline Verified Seed Catalog (Always Available):** `5` NVD-verified RouterOS v7 CVEs work with zero internet egress (`MIKROTIK_OFFLINE=true`).
+- **Opt-In Live NIST NVD v2.0 API:** Paginated `cpeName` queries with CVSS precedence (`v4.0 -> v3.1 -> v3.0 -> v2.0`), optional `NVD_API_KEY` via environment variable only, and fail-closed blocking under `MIKROTIK_OFFLINE=true`.
+
+---
+
+## 3. Local `0600` SARIF 2.1.0 & RoSGrid Federation Bundle v1 Export
+
+Both `mikrotik_export_compliance_sarif` and the CLI subcommand `mcp-mikrotik-rest export-compliance` generate auditable local compliance artifacts with **zero outbound push**:
+
+```bash
+# Export SARIF 2.1.0 for QA-11X Hub / GitLab / GitHub Code Scanning
+mcp-mikrotik-rest export-compliance --format sarif --output ./reports/mikrotik.sarif --fail-on-critical
+
+# Export RoSGrid Federation Bundle v1 (CIS + NVD CVEs + TLS /certificate inventory + SHA-256)
+mcp-mikrotik-rest export-compliance --format rosgrid-bundle --output ./reports/rosgrid-bundle.json --online-cve
+```
+
+- Writes files strictly with POSIX **`0600`** permissions and returns a SHA-256 integrity digest.
+- Under `--fail-on-critical`, exits with code **`2`** if any router has a critical finding, is `offline`, errored, or returned `FAIL_CLOSED`.
+- All exported findings apply the **28-pattern recursive secret redactor** (scrubbing `camelCase`, PEM blocks, cookies, and `tcp-md5-key`).
+
+---
+
+## 4. Dual-Mode Ed25519-Signed Configuration Drift (`mikrotik_diff_config`)
+
+`mikrotik_diff_config` detects unauthorized router changes without noisy false positives:
+
+1. **Declarative REST Snapshot (Default, Pure Read-Only):** Queries key RouterOS configuration menus, preserves ordered firewall/routing rule indices, and strips volatile counters (`bytes`, `packets`, `uptime`, dynamic timestamps).
+2. **Cryptographic Baseline Verification:** Persists local `0600` golden baselines (`save_golden_snapshot`) with `.sha256` checksums (`expected_baseline_sha256`) and verifies optional detached **Ed25519** `<baseline>.sig` signatures via `MIKROTIK_BASELINE_PUBKEY_PATH`.
+3. **Optional Export File Mode:** `source="export_file"` is gated behind the double-lock policy to avoid unintended `/export` writes on read-only devices.
+
+---
+
+<!-- Section: MCP & AI Agents | Title: RouterOS Setup, HTTP & CLI | URL: https://docs-11x.tecnoconsultores.net/mikrotik-mcp/setup-http-and-cli/ -->
+Source: https://docs-11x.tecnoconsultores.net/mikrotik-mcp/setup-http-and-cli/
+Summary: `@sinfallas/mcp-mikrotik-rest` connects over native RouterOS v7.13+ HTTPS REST (`/rest/*`), ships a hardened Stateless S
+
+# RouterOS v7 Setup, Stateless HTTP & CLI Reference
+
+`@sinfallas/mcp-mikrotik-rest` connects over native RouterOS v7.13+ HTTPS REST (`/rest/*`), ships a hardened Stateless Streamable HTTP transport for shared NOC teams, provides a local `UID 10001` Dockerfile, and includes a `9`-subcommand CLI lifecycle manager.
+
+---
+
+## 1. Least-Privilege RouterOS v7.13+ Preparation
+
+Generate a TLS certificate (`mcp-ca` + `mcp-https`), enable `www-ssl`, allow TCP `443` from your NOC IP, disable cleartext services (`telnet`, `ftp`, `www`, legacy binary `api`), and create segregated groups:
+
+```routeros
+# RouterOS 7.13 – 7.23 (uses address=); on RouterOS >= 7.24 replace address= with available-from=
+/ip/service/set www-ssl disabled=no certificate=mcp-https tls-version=only-1.2 address=10.255.0.10/32
+/ip/service/disable telnet,ftp,www,api
+/ip/firewall/filter/add chain=input protocol=tcp dst-port=443 src-address=10.255.0.10/32 action=accept place-before=0 comment="Allow MCP HTTPS REST"
+
+# Option A — Read-Only + Full 36-Directive CIS Audit (recommended default)
+/user/group/add name=mcp-cis policy=rest-api,api,read,test,policy,!write,!sensitive,!reboot,!ftp,!ssh,!telnet,!winbox,!romon,!sniff,!local,!web,!password
+/user/add name=mcp_cis group=mcp-cis address=10.255.0.10/32 password="<EXAMPLE_REDACTED>"
+
+# Option B — Opt-In Safe Mode 60s Writes (never grant sensitive or reboot)
+/user/group/add name=mcp-rw policy=rest-api,api,read,write,policy,test,!sensitive,!reboot,!ftp,!ssh,!telnet,!winbox,!romon,!sniff,!local,!web,!password
+/user/add name=mcp_rw group=mcp-rw address=10.255.0.10/32 password="<EXAMPLE_REDACTED>"
+```
+
+!!! info "Why `rest-api,api,...`?"
+    RouterOS v7 REST internally delegates to the API permission layer; omitting `api` returns `HTTP 500 std failure: not allowed (9)`. Because `/ip/service/disable api` is applied, legacy binary TCP port `8728` stays closed. For self-signed certificates, pin the 64-hex SHA-256 fingerprint via `tls_fingerprint_sha256` (TOFU) instead of disabling TLS validation.
+
+---
+
+## 2. Stateless Streamable HTTP (`POST /mcp`), RBAC, Local JWT & OTLP
+
+Run a hardened shared NOC endpoint (`127.0.0.1:3000` by default) with `GET /healthz`, `POST /mcp`, and RFC 9728 `GET /.well-known/oauth-protected-resource`:
+
+| Auth Mechanism | Configuration | Security Invariant |
+| :--- | :--- | :--- |
+| **Static Bearer** | `MCP_HTTP_BEARER_TOKEN` | `>= 32` characters, constant-time comparison. |
+| **Multi-Operator RBAC** | `MCP_HTTP_SCOPED_TOKENS_FILE` (`0600` YAML/JSON) | Split `token_env` references only; roles (`viewer`\|`operator`\|`secops`\|`admin`), `allowed_tags`, `allowed_roles`, `toolset_profile`. |
+| **Local Asymmetric JWT** | `MCP_HTTP_JWT_PUBKEY_PATH` (`ES256`/`RS256` PEM) | Offline verification requiring `MCP_HTTP_JWT_ISSUER`, `MCP_HTTP_JWT_AUDIENCE`, explicit `mikrotik:*` scopes & `mcp_role`/`mikrotik_role`; rejects `alg: "none"` and `HS*`. |
+
+### Key HTTP & Observability Controls
+- **Network & Proxy Guards:** Evaluates `MCP_HTTP_ALLOWED_CIDRS` before route disclosure; non-loopback or proxied binds require `MCP_HTTP_PUBLIC_URL` / `MCP_HTTP_ALLOWED_HOSTS`; `MCP_HTTP_TRUST_PROXY=true` requires `MCP_HTTP_TRUSTED_PROXY_CIDRS` + `MCP_HTTP_TRUSTED_PROXY_HOPS` (`1..10`).
+- **Rate Limits, Body Cap & Audit Log:** Pre-parse `415` on non-JSON `Content-Type`, `1 MiB` body cap (`413`), IPv6 `/64`-normalized atomic rate limits (`60` reads/min, `15` mutations/min), `MCP_HTTP_REQUEST_TIMEOUT_MS` (`504`), and symlink-safe `0600` NDJSON audit logs (`MCP_HTTP_AUDIT_LOG_PATH`) with `principal_id` attribution and `.1` rotation.
+- **Zero-Secret OTLP Tracing:** Opt-in `MCP_OTLP_ENDPOINT` exports **21** sanitized attributes + W3C `traceparent` with zero credentials.
+- **Local Hardened Container:** Build locally with `docker build -t mcp-mikrotik-rest:local .` (`UID 10001`, `--read-only`, `/healthz` HEALTHCHECK; no public Docker Hub/GHCR image is published).
+
+---
+
+## 3. CLI Lifecycle Manager (`9` Subcommands)
+
+Bare interactive TTY invocation prints help instead of hanging; all **13** cleartext secret flags fail closed with exit code `2`.
+
+| Subcommand | Purpose |
+| :--- | :--- |
+| `serve [--transport stdio\|http] [--port 3000] [--read-only] [--stdio]` | Launch MCP server over `stdio` or Stateless Streamable HTTP. |
+| `doctor [--offline] [--strict] [--json]` | Verify `0600` inventory, HTTPS/TOFU, RouterOS `>= 7.13`, TLS `/certificate` expiry, caches & IDE drift. |
+| `init-inventory [--output <file>] [--force]` | Create a `0600` YAML or JSON split-credential fleet inventory template. |
+| `install-skill [--target auto\|...] [--dry-run] [--json]` | Idempotently install bundled `< 20 KB` `SKILL.md` with version stamp & typo guard. |
+| `mcp-config [--client <name\|auto\|all>] [--print\|--install]` | Print or surgically merge JSONC-compatible MCP configs across **21** clients (`.bak` backup, `0600`). |
+| `upgrade [--cache-only] [--target auto] [--offline] [--dry-run] [--json]` | Check npmjs, purge stale `~/.npm/_npx` caches, and resync installed skills. |
+| `uninstall [--scope global\|workspace\|all] [--client <name\|all>]` | Cleanly remove IDE MCP entries and skills while preserving router inventories. |
+| `completion <bash\|zsh\|fish>` | Emit subcommand-scoped dynamic shell completion scripts. |
+| `export-compliance --format sarif\|rosgrid-bundle --output <file> [--online-cve] [--fail-on-critical]` | Write local `0600` SARIF 2.1.0 or RoSGrid Federation Bundle v1 report with SHA-256 digest. |
 
 ---
 

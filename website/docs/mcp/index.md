@@ -1,15 +1,16 @@
 # MCP Catalog & AI Token Economy
 
-The 11X Family provides **4 hardened Model Context Protocol (MCP) servers** engineered for deterministic verification, strict workspace confinement, and minimal context-window overhead (`QA-AI-TOKEN-ECON-01`).
+The 11X Family provides **5 hardened Model Context Protocol (MCP) servers** engineered for deterministic verification, strict workspace confinement, and minimal context-window overhead (`QA-AI-TOKEN-ECON-01`).
 
 ---
 
-## 1. MCP Server Inventory (`55` Total Model-Visible Tools)
+## 1. MCP Server Inventory (`84` Total Model-Visible Tools)
 
 | MCP Server | Package / Version | Model Tools | Resources / App Tools | Purpose |
 | :--- | :--- | :---: | :--- | :--- |
 | **QA-11X Core** | `@sinfallas/mcp-qa-11x` (`v3.23.2`) | **`20`** (`13` core + `7` ext) | `13` resources (`?lang=en\|es`) | Discovery, AST blast radius, bootstrap, Rule Zero Docker QA, STIG/OWASP, CALM, AI evals, certification |
 | **Ops-11X** | [`@sinfallas/mcp-ops-11x`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x) (`v1.1.0` → PyPI [`ops-11x@1.1.0`](https://pypi.org/project/ops-11x/)) | **`8`** *(frozen ceiling)* | `7` RO/plan/gate + `1` opt-in local scaffold | Thin TS adapter delegating topology, hardening SARIF, deploy gate, runbook, blast radius, DR verify, Anti-SSRF drift |
+| **MikroTik MCP** | [`@sinfallas/mcp-mikrotik-rest`](https://www.npmjs.com/package/@sinfallas/mcp-mikrotik-rest) (`v2.0.0`) | **`29`** (`25` RO + `4` Safe Mode 60s) | `5` profiles + `9/10` SOP prompts + `5/6` resources (`2` UI widgets) | Zero-SSH RouterOS v7.13+ fleet NOC/SecOps, `36` CIS rules, NVD CVEs, Ed25519 drift, RBAC/JWT HTTP, SARIF/RoSGrid export |
 | **Proxmox MCP** | `@sinfallas/mcp-proxmox-rest` (`v1.0.0`) | **`26`** (`21` RO/plan/export + `5` Safe Mode) | `5` toolset profiles + bundled `SKILL.md` | Zero-SSH PVE 8/9 + PBS 3/4 fleet diagnostics, `30` CIS rules, CVEs, Ed25519 drift, VMware migration, Semaphore REST, SARIF 2.1.0 |
 | **QA-11X UI** | `@sinfallas/qa-11x-ui` (`v1.1.1`) | **`1`** (`open_qa11x_studio`) | `1` UI resource + `5` app-only tools | Read-only `SEP-1865` visual studio (`< 2 MiB`) for Antigravity / VS Code / MCP Apps |
 
@@ -23,4 +24,4 @@ To prevent context-window saturation across multi-repo coding sessions:
 - **Bounded Root Governance:** Every repository enforces `AGENTS.md <= 8 KB` and `llms.txt <= 4 KB`, plus progressive-disclosure skills loaded only on demand (`0` prompt overhead until matched).
 - **AST-First Navigation:** Query `inspect_ast_blast_radius` (`graphify-out/graph.json`) before running `grep` or targeted `40–80L` reads.
 
-Explore: [QA-11X MCP Tools (20)](qa-11x-tools.md) · [Ops-11X MCP Tools (8)](ops-11x-tools.md) · [Proxmox MCP (26)](../proxmox-mcp/index.md) · [mygit CLI](../mygit/index.md) · [AI Agent Playbook](agent-playbook.md) · [13 QA-11X Skills](skills/index.md).
+Explore: [QA-11X MCP Tools (20)](qa-11x-tools.md) · [Ops-11X MCP Tools (8)](ops-11x-tools.md) · [MikroTik MCP (29)](../mikrotik-mcp/index.md) · [Proxmox MCP (26)](../proxmox-mcp/index.md) · [mygit CLI](../mygit/index.md) · [AI Agent Playbook](agent-playbook.md) · [13 QA-11X Skills](skills/index.md).

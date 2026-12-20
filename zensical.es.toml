@@ -3,7 +3,7 @@
 
 [project]
 site_name = "docs-11x"
-site_description = "Documentación técnica bilingüe de la Familia 11X de Tecno Consultores: QA-11X, Ops-11X, Proxmox MCP y mygit CLI."
+site_description = "Documentación técnica bilingüe de la Familia 11X de Tecno Consultores: QA-11X, Ops-11X, MikroTik MCP, Proxmox MCP y mygit CLI."
 site_author = "Tecno Consultores"
 site_url = "https://docs-11x.tecnoconsultores.net/es/"
 copyright = "Copyright &copy; 2026 Tecno Consultores — Licencia MIT"
@@ -62,6 +62,12 @@ nav = [
       { "Tools, Perfiles y Safe Mode" = "proxmox-mcp/tools-and-profiles.md" },
       { "CIS, CVEs y Migración VMware" = "proxmox-mcp/cis-cve-and-migration.md" },
       { "Despliegue, Semaphore y SARIF" = "proxmox-mcp/deployment-and-semaphore.md" },
+    ] },
+    { "MikroTik MCP (29)" = [
+      { "Visión General MikroTik MCP" = "mikrotik-mcp/index.md" },
+      { "Tools, Perfiles y Safe Mode" = "mikrotik-mcp/tools-and-profiles.md" },
+      { "Auditoría CIS, CVEs y Drift" = "mikrotik-mcp/cis-cve-and-drift.md" },
+      { "RouterOS, HTTP y CLI" = "mikrotik-mcp/setup-http-and-cli.md" },
     ] },
     { "Playbook para Agentes IA" = "mcp/agent-playbook.md" },
     { "Skills QA-11X" = [

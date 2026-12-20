@@ -10,6 +10,9 @@ All notable changes to `tecno-consultores/docs-11x` are documented in this file 
 ## [Unreleased]
 
 ### Added
+- **MikroTik MCP (`@sinfallas/mcp-mikrotik-rest` `v2.0.0`) Documentation Consolidation (EN + ES):**
+  - Added 4 EN + 4 ES technical reference pages under `mikrotik-mcp/` (`index`, `tools-and-profiles`, `cis-cve-and-drift`, `setup-http-and-cli`) nested in `MCP & AI Agents` covering all `29` tools (`25` RO + `4` Safe Mode 60s), `5` profiles, `9` typed blueprints, `9/10` SOP prompts, `5/6` `mikrotik://` resources, `36`-directive RouterOS v7 CIS benchmark, NIST NVD v2.0 CVEs, local `0600` SARIF 2.1.0 / RoSGrid Federation Bundle v1 export, Ed25519 config drift, Stateless Streamable HTTP (RBAC/JWT/RFC 9728/OTLP), and `9` CLI subcommands (`65` EN / `65` ES pages, `5` MCP servers / `84` cataloged tools).
+  - Compacted grouped nav rendering in `scripts/generate-llms-txt.py` so `website/docs/llms.txt` stays deterministically under the `4,096 B` budget while preserving clickable links to all sections.
 - **Single-Writer Proposals Inbox Protocol (`propuestas/`):**
   - Added `/propuestas/` to `.gitignore` and `**/propuestas` to `.trivy.yaml`, and documented the single-writer sibling-repo intake workflow (`propuestas/YYYY-MM-DD-<project>-<slug>.md` -> archive in `propuestas/implementados-no-tocar/`) in `AGENTS.md`, `CONTRIBUTING.md`, and `CONTRIBUTING.es.md`.
   - Extended `scripts/validate-docs.py` and `tests/unit/test_docs_site.unit.py` with fail-closed `DOCS-VAL-PROPOSALS` guards verifying `/propuestas/` in `.gitignore` and zero proposal leakage into `website/docs*/`, `site/`, `llms.txt`, or `llms-full.txt`.

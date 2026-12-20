@@ -10,6 +10,9 @@ Todos los cambios relevantes de `tecno-consultores/docs-11x` se documentan aquí
 ## [Unreleased]
 
 ### Añadido
+- **Consolidación de Documentación MikroTik MCP (`@sinfallas/mcp-mikrotik-rest` `v2.0.0`) (EN + ES):**
+  - Añadidas 4 páginas EN + 4 páginas ES bajo `mikrotik-mcp/` (`index`, `tools-and-profiles`, `cis-cve-and-drift`, `setup-http-and-cli`) dentro de `MCP & Agentes IA` cubriendo las `29` herramientas (`25` RO + `4` Safe Mode 60s), `5` perfiles, `9` blueprints tipados, `9/10` prompts SOP, `5/6` recursos `mikrotik://`, benchmark CIS RouterOS v7 de `36` directivas, CVEs NIST NVD v2.0, exportación local `0600` SARIF 2.1.0 / RoSGrid Federation Bundle v1, drift Ed25519, Stateless Streamable HTTP (RBAC/JWT/RFC 9728/OTLP) y `9` subcomandos CLI (`65` páginas EN / `65` ES, `5` servidores MCP / `84` herramientas catalogadas).
+  - Compactado el renderizado de grupos de navegación en `scripts/generate-llms-txt.py` para mantener `website/docs/llms.txt` de forma determinista bajo el límite de `4,096 B` conservando enlaces clicables a todas las secciones.
 - **Protocolo de Bandeja de Escritor Único (`propuestas/`):**
   - Añadidos `/propuestas/` a `.gitignore` y `**/propuestas` a `.trivy.yaml`, documentando el flujo de propuestas de repositorios hermanos (`propuestas/YYYY-MM-DD-<proyecto>-<resumen>.md` -> archivo en `propuestas/implementados-no-tocar/`) en `AGENTS.md`, `CONTRIBUTING.md` y `CONTRIBUTING.es.md`.
   - Extendidos `scripts/validate-docs.py` y `tests/unit/test_docs_site.unit.py` con guardias fail-closed `DOCS-VAL-PROPOSALS` que verifican `/propuestas/` en `.gitignore` y cero fugas hacia `website/docs*/`, `site/`, `llms.txt` o `llms-full.txt`.
