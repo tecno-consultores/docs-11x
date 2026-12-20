@@ -1,7 +1,7 @@
 # `qa-11x-bench` — Validador Estadístico A/B `$0` Offline y Leaderboard
 
 - **Repositorio:** [`tecno-consultores/qa-11x-bench`](https://github.com/tecno-consultores/qa-11x-bench)
-- **Paquete:** `@sinfallas/qa-11x-bench` **`v1.0.1`** · **Stack:** TypeScript 5.8 puro modular (`src/{renderer,validator,stats,registry}/*`, cero dependencias npm en runtime, CALM `v3.23`) + wrapper Bash (`scripts/bench.sh`) · Licencia MIT
+- **Paquete / Distribución:** `@sinfallas/qa-11x-bench` **`v1.0.1`** (**solo clon Git local + Docker Regla Cero** — no publicado en npmjs; se ejecuta en `sinfallas/base-node-ionic:26` con `Node.js >= 26.0.0` y alimenta `qa-11x-website`) · **Stack:** TypeScript 5.8 puro modular (`src/{renderer,validator,stats,registry}/*`, `<= 438L`/archivo, cero dependencias npm en runtime, CALM `v3.23`) + wrapper Bash (`scripts/bench.sh`) · Licencia MIT
 
 ---
 
@@ -27,8 +27,12 @@
 # Verificar paridad criptográfica de dist/leaderboard.json contra index_sha256
 ./scripts/bench.sh verify-leaderboard dist/leaderboard.json --json
 
+# Imprimir resumen Markdown o JSON acotado (soporta --limit N [por defecto 20] y --full bajo QA-AI-TOKEN-ECON-01)
+./scripts/bench.sh summary --results-dir ./results --markdown
+./scripts/bench.sh summary --results-dir ./results --json --limit 20
+
 # Simular ($0) o ejecutar opt-in el benchmark A/B en lab (corre --selftest primero)
 ./scripts/bench.sh run-lab-ab
 ```
 
-Códigos de salida: `0` PASS, `1` fallo de validación/ingesta/integridad, `2` error CLI. Esquemas congelados: `schemas/results-index.v1.schema.json` y `schemas/leaderboard.v1.schema.json`.
+Códigos de salida: `0` PASS, `1` fallo de validación/ingesta/integridad, `2` error CLI. Esquemas congelados: `schemas/results-index.v1.schema.json` y `schemas/leaderboard.v1.schema.json`. Línea base certificada Wave 5.5: Stryker L08 **`MSI=84.28%`**, `32/32` Vitest (`99.26%` stmts / `95.67%` ramas), `11/11` BATS (`100%` kcov), `4/4` Playwright WCAG 2.1 AA (`0` violaciones), Graphify AST `634` nodos / `0` violaciones.

@@ -23,7 +23,7 @@ QA-11X replaces ad-hoc test suites with a **13-layer verification pyramid** plus
 | **L13** | Trimodal & 3-Phase Clock | Virgin / Nominal / Degraded fixtures + Pending / Active / Expired clock phases | `0` state-blindness defects + 11 UAT Anti-Silo rules |
 
 ### 4 Transversal Meta-Gates
-1. **Graphify AST + FINOS CALM + 12-Check Certification Gate:** Pre-edit impact analysis, topological boundaries (`.agents/boundaries.json`), FINOS CALM `7` mandatory controls, and signed `pr_verdict_attestation.json`.
+1. **Graphify AST + FINOS CALM + 13+1-Check Certification Gate:** Pre-edit impact analysis, topological boundaries (`.agents/boundaries.json`), FINOS CALM `7` mandatory controls, and signed `pr_verdict_attestation.json` (`generate_pr_verdict.py`).
 2. **Dual-Mode AI Evals & `promptGuard`:** Mode 1 `$0` offline CI contracts + Mode 2 live DeepEval (`Hallucination <= 0.05`, `Faithfulness >= 0.90`) & Promptfoo OWASP LLM Top 10.
 3. **5-Stage Vibe-Rescue:** Prototype-to-enterprise hardening (`VIBE-SEC-001`..`VIBE-QA-005`) without breaking existing UX.
 4. **Enterprise TMS & Release Gate:** Zero-infra Jira/Zephyr/Xray/GitHub traceability sync and `GO`/`NO_GO` release evaluation (`exit 30` on `NO_GO`).

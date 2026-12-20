@@ -1,7 +1,7 @@
 # `qa-11x-ci-adapters` — Adaptadores CI Multi-Forja Solo Verificación
 
 - **Repositorio:** [`tecno-consultores/qa-11x-ci-adapters`](https://github.com/tecno-consultores/qa-11x-ci-adapters)
-- **Versión:** `v1.1.1` (runner pineado a `@sinfallas/mcp-qa-11x@3.24.0`, `46` reglas estáticas incl. `QA-IGNORE-FORBIDDEN`) · **Stack:** Python stdlib puro (`dependencies = []`) + Bash (`core/qa-11x-ci-runner.sh`) + Plantillas YAML · Licencia MIT
+- **Versión:** `v1.1.1` (`@sinfallas/mcp-qa-11x@3.23.2`; `main` pinea `@3.24.0`, `46` reglas estáticas incl. `QA-IGNORE-FORBIDDEN`) · **Stack:** Python stdlib puro (`dependencies = []`) + Bash (`core/qa-11x-ci-runner.sh`) + Plantillas YAML · Licencia MIT
 
 ---
 
@@ -18,19 +18,30 @@
 
 ```bash
 # Ejecutar compuerta proporcional offline emitiendo ci_gate_result.json (1.0.0)
+# Opcionales: --cosign-bundle <ruta> y --hub-ingest-script <ruta>
 ./core/qa-11x-ci-runner.sh --tier auto --base-ref main --export-format gitlab --json
 
-# Convertir SARIF 2.1.0 saneado + OpenVEX + cobertura + mutación a reporte CI
+# 1) Convertir SARIF 2.1.0 saneado con filtrado OpenVEX (modo mutuamente excluyente)
 python3 core/sarif_to_ci.py \
   --input .agents/.cache/sarif/audit.sarif \
   --format gitlab-sast \
   --openvex .openvex.json \
-  --mutation-summary .agents/.cache/mutation_summary.json \
+  --output gl-sast-report.json
+
+# 2) Verificar sidecar Cosign Wave 5 desacoplado en modo offline
+python3 core/sarif_to_ci.py \
   --verify-cosign-bundle .agents/artifacts/pr_verdict_attestation.json.cosign.bundle \
+  --cosign-artifact .agents/artifacts/pr_verdict_attestation.json \
+  --json
+
+# 3) Emitir ci_gate_result.json congelado (esquema 1.0.0) con telemetría de mutación
+python3 core/sarif_to_ci.py \
+  --mutation-summary .agents/.cache/mutation_summary.json \
   --emit-ci-result .agents/artifacts/ci_gate_result.json
 
 # Validar plantillas YAML contra zizmor, reglas verification-only y paridad fleet.lock
-python3 core/validate_adapters.py --fleet-lock ../qa-11x-fleet-sync/dist/fleet.lock.json --json
+# Soporta --limit <N> (por defecto 20) y --full (QA-AI-TOKEN-ECON-01)
+python3 core/validate_adapters.py --fleet-lock ../qa-11x-fleet-sync/dist/fleet.lock.json --json --limit 20
 ```
 
 - **Códigos de salida:** `0` PASS, `1` fallo de compuerta / entrada inválida / violación de seguridad.

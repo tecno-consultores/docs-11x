@@ -67,6 +67,8 @@ Use this routing table (for both human engineers and AI agent dispatch):
 | Diagnose Proxmox VE 8/9 & PBS 3/4 clusters, Ceph/ZFS, `30` CIS rules, CVEs, VMware→Proxmox migration, or trigger Semaphore templates | **[`Proxmox MCP`](../proxmox-mcp/index.md)** | `@sinfallas/mcp-proxmox-rest` (`26` tools, `5` profiles) |
 | Diagnose MikroTik RouterOS v7.13+ fleets, BGP/OSPF, L2/PoE upgrades, `36` CIS rules, NVD CVEs, or apply Safe Mode 60s changes | **[`MikroTik MCP`](../mikrotik-mcp/index.md)** | `@sinfallas/mcp-mikrotik-rest` (`29` tools, `5` profiles) |
 | Harden remote Ubuntu 24.04/26.04 LTS production target hosts or isolated GitLab CI runner hosts | **[`Ops-11X Launchpad PPA`](../ops-11x/packaging-launchpad.md)** | `ppa:sinfallas/stuff` (`ops-11x-target-host` / `ops-11x-runner-host`) |
+| Inspect QA gates, Graphify AST, session forensics, and SARIF visually inside your IDE (`SEP-1865`, RO) | **[`QA-11X UI`](../qa-11x/repos/qa-11x-ui.md)** | `@sinfallas/qa-11x-ui` (`1` model tool + `5` app-only tools) |
+| Consolidate multi-repo QA/security/compliance posture in a self-hosted dashboard | **[`QA-11X Hub`](../qa-11x/repos/qa-11x-hub.md)** | `docker compose -f docker-compose.prod.yml up -d` (`sinfallas/qa-11x-hub-{api,web}:1.2.1`) |
 
 ---
 
@@ -80,6 +82,7 @@ You **do not** need to install every package on the same machine. Pick the profi
 | :--- | :--- | :--- |
 | `mygit` | Python `>= 3.11` + `git` (or Ubuntu PPA `.deb`) | Developer / AI workstation |
 | `@sinfallas/mcp-qa-11x` | Node.js `>= 24.0.0` + active **Docker Engine** | Developer / AI workstation |
+| `@sinfallas/qa-11x-ui` | Node.js `>= 24.0.0` (zero Docker required; strictly read-only) | Developer / AI workstation |
 | `ops-11x` + `@sinfallas/mcp-ops-11x` | Python `>= 3.12` (PyPI) + Node.js `>= 22.0.0` | Developer / DevSecOps workstation |
 | `@sinfallas/mcp-proxmox-rest` | Node.js `>= 20.19.0` (or local Docker Compose) | SRE / AI workstation or NOC host |
 | `@sinfallas/mcp-mikrotik-rest` | Node.js `>= 20.19.0` (or local Dockerfile) | NOC / SecOps / AI workstation |
@@ -197,6 +200,10 @@ Drop only the blocks you need into your IDE's MCP configuration (`~/.gemini/conf
         "MIKROTIK_INVENTORY_FILE": "~/.config/mcp-mikrotik-rest/routers.yaml",
         "MIKROTIK_TOOLSET_PROFILE": "noc-l1"
       }
+    },
+    "qa-11x-ui": {
+      "command": "npx",
+      "args": ["-y", "@sinfallas/qa-11x-ui@1.1.1", "--stdio", "--workspace", "/path/to/repo"]
     }
   }
 }

@@ -23,7 +23,7 @@ QA-11X reemplaza las suites ad-hoc por una **pirámide de verificación de 13 ca
 | **L13** | Fixtures Trimodales y Reloj 3 Fases | Estados Virgin / Nominal / Degraded + fases Pending / Active / Expired | `0` defectos de ceguera de estado + 11 reglas Anti-Silo |
 
 ### 4 Meta-Compuertas Transversales
-1. **Graphify AST + FINOS CALM + Compuerta de Certificación 12 Checks:** Análisis de impacto previo a editar, fronteras topológicas (`.agents/boundaries.json`), `7` controles obligatorios FINOS CALM y `pr_verdict_attestation.json` firmado.
+1. **Graphify AST + FINOS CALM + Compuerta de Certificación 13+1 Checks:** Análisis de impacto previo a editar, fronteras topológicas (`.agents/boundaries.json`), `7` controles obligatorios FINOS CALM y `pr_verdict_attestation.json` firmado (`generate_pr_verdict.py`).
 2. **Evaluaciones IA Dual-Mode y `promptGuard`:** Modo 1 contratos CI offline `$0` + Modo 2 vivo DeepEval (`Hallucination <= 0.05`, `Faithfulness >= 0.90`) y Promptfoo OWASP LLM Top 10.
 3. **Vibe-Rescue en 5 Etapas:** Endurecimiento de prototipos IA a estándar empresarial (`VIBE-SEC-001`..`VIBE-QA-005`) sin romper su UX.
 4. **TMS Empresarial y Release Gate:** Sincronización sin infraestructura con Jira/Zephyr/Xray/GitHub y compuerta `GO`/`NO_GO` (`exit 30` en `NO_GO`).

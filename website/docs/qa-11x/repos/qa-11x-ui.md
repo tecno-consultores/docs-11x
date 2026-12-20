@@ -1,7 +1,7 @@
 # `qa-11x-ui` — Read-Only `SEP-1865` MCP Visual Studio
 
 - **Repository:** [`tecno-consultores/qa-11x-ui`](https://github.com/tecno-consultores/qa-11x-ui)
-- **Package:** `@sinfallas/qa-11x-ui` **`v1.1.1`** · MCP Registry: `io.github.tecno-consultores/qa-11x-ui` · MIT License
+- **Package:** `@sinfallas/qa-11x-ui` **`v1.1.1`** · MCP Registry: `io.github.tecno-consultores/qa-11x-ui` · Node.js `>= 24.0.0` (`pnpm >= 12.0.0` for contributors) · MIT License
 
 ---
 
@@ -22,9 +22,13 @@
 ## Security & CLI
 
 - **Zero Writes & `O_NOFOLLOW`:** Enforces `QA11X_WORKSPACE_ROOTS` containment (`SEC-PATH-01`), `O_RDONLY | O_NOFOLLOW`, `<= 10 MiB` file read cap, strict duplicate JSON key rejection, prototype-pollution filtering, and `SEC-06`/`SEC-17` redaction.
-- **UI Hygiene Gate:** `0` `v-html`/`.innerHTML`, `0` external `<script>`/`<link>`/`<img>`/`fetch(`, `connect-src 'none'`.
+- **UI Hygiene Gate & Wave 5.5 Hardening:** `0` `v-html`/`.innerHTML`, `0` external `<script>`/`<link>`/`<img>`/`fetch(`, `connect-src 'none'`, real SHA-256 verification on detached `.cosign.bundle` sidecars (`C-02`), non-baselinable secret rules & `R6` precedence (`C-03`), `NFKC`/invisible-char sanitization (`SEC-17`), single-file bundle **`593.10 kB < 2 MiB`**, and Stryker L08 **`MSI=84.45%`**.
 
 ```bash
-# Run as MCP stdio server (bare TTY prints help and exits 0 under QA-CLI-TTY-01)
+# Run as MCP stdio server (supports --workspace, --roots, --app-html <file>, -v|--version; bare TTY exits 0 under QA-CLI-TTY-01)
 npx -y @sinfallas/qa-11x-ui@latest --stdio --workspace /path/to/repo --roots /path/to/workspaces
+
+# Preview compiled dist/app/studio.html locally on 127.0.0.1:4173 inside non-root Docker (< 2 MiB guard)
+./scripts/preview-ui.sh --check --json
+PREVIEW_PORT=4173 ./scripts/preview-ui.sh
 ```

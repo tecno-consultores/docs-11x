@@ -8,7 +8,7 @@ This walkthrough traces a release from local QA-11X verification through cryptog
 
 1. **Local QA-11X Certification (`qa-11x`):**
    - Developer runs Rule Zero offline checks (`make qa-ci` + `certify`).
-   - `certify` emits `.agents/artifacts/pr_verdict_attestation.json` (`verdict: "APTO PARA MERGE"`, `worktree_clean: true`, `attestation_sha256`) plus optional `.hmac` and offline Wave 5 `.cosign.bundle` (`I1`), alongside `SEC-06` redacted `*.sarif`.
+   - `certify` validates the `13+1`-check gate and `.agents/scripts/generate_pr_verdict.py` (`make pr-verdict`) emits `.agents/artifacts/pr_verdict_attestation.json` (`verdict: "APTO PARA MERGE"`, `worktree_clean: true`, `attestation_sha256`) plus optional `.hmac` and offline Wave 5 `.cosign.bundle` (`I1`), alongside `SEC-06` redacted `*.sarif`.
 2. **Fleet Digest Certification (`qa-11x-fleet-sync`):**
    - Platform operator verifies runtime contracts and exports `dist/fleet.lock.json` (`certified: true`, `.sha256`, `.hmac`, `.cosign.bundle`).
 3. **Isolated Build on `ops-11x-runner-host` (GitLab 3-Layer Trust Boundary):**

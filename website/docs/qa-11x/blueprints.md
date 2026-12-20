@@ -45,6 +45,7 @@ All images are audited and locked via [`qa-11x-fleet-sync`](repos/qa-11x-fleet-s
 | Image | Verified `@sha256:` Digest | Embedded Tooling Highlights |
 | :--- | :--- | :--- |
 | `sinfallas/base-python-uv:3.15` | `sha256:b7b2fe03853e3e26229d3f61bb0a92ccfae3251b450eb402cd5f9c57e0e530f7` | `uv`, `ruff`, `mypy`, `pytest`, `bandit`, `radon`, `mutmut`, `deepeval`, `pact-python`, `squawk v2.75.0`, `cosign v3.1.6`, `zizmor v1.33.1` |
+| `sinfallas/base-python-poetry:3.15` | `sha256:322b2cfad64ac8ce3f71cd8287f83f8fdc5f531b9bc7d2593e7e7a62181dd504` | Python 3.15 + Poetry toolchain (`stackRegistry.ts` pin; aligned via `qa-11x-fleet-sync` digest rotation) |
 | `sinfallas/base-node-ionic:26` | `sha256:3349056a95914ff0d8ea2373ef21f9519d2350c5fbf14cbc99b5b87b1904ccf9` | Node 26, `pnpm`, `tsc`, `eslint`, `vitest`, `stryker`, UID `10001` |
 | `sinfallas/base-bash-qa:latest` | `sha256:9aa9aff39303b33268917378585f1706cfec079a02aaabc6bf29c8df2cd5059d` | `shellcheck`, `shfmt`, `bats`, rootless `kcov`, `python3` |
 | `sinfallas/remote-graphify:latest` | `sha256:25519c837d7a772de97928565ea9765ad3b87230a7c2d5160dc3f87e6065692c` | Polyglot Graphify AST graph generator (`graphify-out/`) |
@@ -57,4 +58,4 @@ All images are audited and locked via [`qa-11x-fleet-sync`](repos/qa-11x-fleet-s
 | `sinfallas/base-flutter:3.50` | `sha256:5372025650d3328ecc34e8fe6390244411fe30c63e5db8a681513ebff90e7785` | Flutter 3.50 / Dart SDK, `mutation_test` |
 | `sinfallas/base-rust:stable` | `sha256:fae4cb147fb81f50b771a59489153ca40ed5fd9c389ab44a51c70e100a1389a9` | Rust stable, `clippy`, `cargo-llvm-cov`, `cargo-mutants`, `cargo-deny` |
 | `sinfallas/base-mobile-appium:26` | `sha256:f1ec0210c73ce52feac9c9f86efdcf24f1ff148ebdd5e0dd9e7867ad87469adc` | Node 26, Appium 3, WebdriverIO Screenplay |
-| `eqalpha/keydb:v6.3.4` | `sha256:6537505c42355ca1f571276bddf83f5b750f760f07b2a185a676481791e388ac` | Multi-threaded KeyDB cache, idempotency, ACLs & WS PubSub |
+| `eqalpha/keydb` (`v6.3.4` multi-arch, digest-only pin) | `sha256:6537505c42355ca1f571276bddf83f5b750f760f07b2a185a676481791e388ac` | Multi-threaded KeyDB cache, idempotency, ACLs & WS PubSub |

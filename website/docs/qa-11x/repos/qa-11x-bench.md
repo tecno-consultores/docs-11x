@@ -1,7 +1,7 @@
 # `qa-11x-bench` — `$0` Offline A/B Statistical Validator & Leaderboard
 
 - **Repository:** [`tecno-consultores/qa-11x-bench`](https://github.com/tecno-consultores/qa-11x-bench)
-- **Package:** `@sinfallas/qa-11x-bench` **`v1.0.1`** · **Stack:** Modular Pure TypeScript 5.8 (`src/{renderer,validator,stats,registry}/*`, zero runtime npm dependencies, CALM `v3.23`) + Bash wrapper (`scripts/bench.sh`) · MIT License
+- **Package / Distribution:** `@sinfallas/qa-11x-bench` **`v1.0.1`** (**local Git clone + Rule Zero Docker only** — not published on npmjs; runs inside `sinfallas/base-node-ionic:26` with `Node.js >= 26.0.0` and feeds `qa-11x-website`) · **Stack:** Modular Pure TypeScript 5.8 (`src/{renderer,validator,stats,registry}/*`, `<= 438L`/file, zero runtime npm dependencies, CALM `v3.23`) + Bash wrapper (`scripts/bench.sh`) · MIT License
 
 ---
 
@@ -27,8 +27,12 @@
 # Verify dist/leaderboard.json cryptographic parity against index_sha256
 ./scripts/bench.sh verify-leaderboard dist/leaderboard.json --json
 
+# Print Markdown or bounded JSON summary (supports --limit N [default 20] & --full under QA-AI-TOKEN-ECON-01)
+./scripts/bench.sh summary --results-dir ./results --markdown
+./scripts/bench.sh summary --results-dir ./results --json --limit 20
+
 # Dry-run ($0) or opt-in execute lab A/B benchmark (--selftest runs first)
 ./scripts/bench.sh run-lab-ab
 ```
 
-Exit codes: `0` PASS, `1` validation/ingest/integrity FAIL, `2` CLI argument error. Frozen schemas: `schemas/results-index.v1.schema.json` and `schemas/leaderboard.v1.schema.json`.
+Exit codes: `0` PASS, `1` validation/ingest/integrity FAIL, `2` CLI argument error. Frozen schemas: `schemas/results-index.v1.schema.json` and `schemas/leaderboard.v1.schema.json`. Wave 5.5 certified baseline: Stryker L08 **`MSI=84.28%`**, `32/32` Vitest (`99.26%` stmts / `95.67%` branches), `11/11` BATS (`100%` kcov), `4/4` Playwright WCAG 2.1 AA (`0` violations), Graphify AST `634` nodes / `0` violations.

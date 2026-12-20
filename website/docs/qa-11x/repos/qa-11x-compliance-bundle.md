@@ -18,7 +18,7 @@
 2. **`traceability-matrix.json` & `.csv`:** EARS `REQ-NNN` requirements linked to implementation and test pointers (`schema_version: 1`).
 3. **`provenance.intoto.jsonl`:** Two-line **in-toto v1** JSONL combining `slsa.dev/provenance/v1` and `slsa.dev/verification_summary/v1` (`slsaVersion: "1.1"`, `verifiedLevels: ["QA_11X_VERIFIED"]`).
 4. **`EXECUTIVE_AUDIT_REPORT.md`:** Executive summary rendered in `--lang en|es`.
-5. **`bundle-manifest.json`:** SHA-256 integrity manifest (`schema_version: 1`, optional `hmac_sha256` via `QA11X_ATTESTATION_KEY` / `COMPLIANCE_SIGNING_KEY`, plus optional detached `bundle-manifest.json.cosign.bundle` & `provenance.intoto.jsonl.cosign.bundle` under `I1`).
+5. **`bundle-manifest.json`:** SHA-256 integrity manifest (`schema_version: 1`, optional `hmac_sha256` signed/verified strictly via **`COMPLIANCE_SIGNING_KEY`** in `provenance.py`, while **`QA11X_ATTESTATION_KEY`** in `collectors.py` verifies exclusively the input `pr_verdict_attestation.json`, plus optional detached `bundle-manifest.json.cosign.bundle` & `provenance.intoto.jsonl.cosign.bundle` under `I1`).
 
 ## CLI Commands & Exit Codes
 
@@ -27,17 +27,19 @@
 sudo add-apt-repository ppa:sinfallas/stuff
 sudo apt update && sudo apt install qa-11x-compliance-bundle
 
-# Build deterministic multi-framework bundle + archive + offline Cosign v3 sidecars
+# Build deterministic multi-framework bundle + archive + offline Cosign v3 sidecars (optional --timestamp ISO-8601)
 ./scripts/compliance-bundle.sh build \
   --repo /path/to/repo --output ./dist/bundle \
-  --frameworks all --lang en --archive --cosign-key /outside/cosign.key --json
+  --frameworks all --lang en --archive --timestamp 2026-12-20T00:00:00Z \
+  --cosign-key /outside/cosign.key --json
 
-# Verify archive/directory integrity, zero-source hygiene, HMAC & Cosign offline
+# Verify archive/directory integrity, zero-source hygiene, HMAC & Cosign offline (supports --limit N / --full)
 ./scripts/compliance-bundle.sh verify \
-  --bundle ./dist/bundle --cosign-pub /outside/cosign.pub --require-cosign --json
+  --bundle ./dist/bundle --require-signature \
+  --cosign-pub /outside/cosign.pub --require-cosign --json --limit 20
 
 # Inspect bundle summary counts
 ./scripts/compliance-bundle.sh inspect --bundle ./dist/bundle --json
 ```
 
-Exit codes: `0` PASS, `1` tamper / verification / missing evidence error, `2` CLI usage error.
+Exit codes: `0` PASS, `1` tamper / verification / missing evidence / `QA-COSIGN-KEY-IN-REPO` error, `2` CLI usage error.

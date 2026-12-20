@@ -15,7 +15,7 @@ Toda evolución `v1.x` obedece estrictamente **SemVer solo aditivo**: cero cambi
 | 5 | `session_checkpoint.json` / `certify_state.json` / `graph.json` | `qa-11x` | `"1.0"` / `2` | Flight recorder atómico `0600`, estado `BREAKER-42`, AST Graphify |
 | 6 | `diagnose-session` (`case.json`) | `qa-11x` | `"1.0.0"` | `R3` `.agents/.cache/forensics/` + envoltorio `{report}` |
 | 7 | EARS `*.spec.md`, CALM, SBOM CycloneDX | `qa-11x` | EARS / 1.2 / CDX | `R5` descubre `{calm.json, *.calm.json}` y `{sbom.cyclonedx.json, *.cdx.json}` |
-| 8 | `dist/fleet.lock.json` | `qa-11x-fleet-sync` | `"1.0"` | `R2` `45` imágenes certificadas (`37` QA + `8` Ops), `.sha256`/`.hmac`/`.cosign.bundle` |
+| 8 | `dist/fleet.lock.json` | `qa-11x-fleet-sync` | `"1.0"` | `R2` `45` imágenes certificadas (`21` `qa-11x` + `16` `third-party` = `37` suite QA + `8` `ops-11x`), `.sha256`/`.hmac`/`.cosign.bundle` |
 | 9 | `ci_gate_result.json` | `qa-11x-ci-adapters` | `"1.0.0"` | Campos aditivos `mutation_msi_pct` y `mutation_mode` + 3 esquemas de forja |
 | 10 | `bundle-manifest.json` / OSCAL / `provenance.intoto.jsonl` | `qa-11x-compliance-bundle` | `1` / `1.1.3` / v1 | Determinista `mtime=0`, cero código fuente, `--frameworks` multi-marco, `.cosign.bundle` |
 | 11 | `results.json` -> `index.json` -> `dist/leaderboard.json` | `qa-11x-lab` -> `bench` | `"1.2.0"` -> `"1.0.0"` | `R4` `arm_fingerprints` 64-hex, `selftest_passed`, `claude\|codex\|custom` |

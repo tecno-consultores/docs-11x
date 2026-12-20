@@ -143,7 +143,7 @@ npx -y @sinfallas/mcp-qa-11x@latest doctor
 
 ### CI / Headless Pipeline (Offline Rule Zero)
 
-Use a Pure Thin-Repo wrapper (`scripts/run-qa11x-cli.sh`) invoking pinned `@sinfallas/mcp-qa-11x@3.24.0` inside `sinfallas/base-node-ionic:26@sha256:3349056a...` with `--network none`:
+Use a consumer-repository Pure Thin-Repo CI wrapper pattern (`scripts/run-qa11x-cli.sh` — maintained per consumer repo, not bundled inside `qa-testing-blueprints`; multi-forge CI uses `qa-11x-ci-adapters/core/qa-11x-ci-runner.sh`) invoking pinned `@sinfallas/mcp-qa-11x@3.24.0` inside `sinfallas/base-node-ionic:26@sha256:3349056a...` with `--network none`:
 
 ```bash
 # Pre-fetch CLI once into ephemeral cache in CI
@@ -211,7 +211,7 @@ QA-11X replaces ad-hoc test suites with a **13-layer verification pyramid** plus
 | **L13** | Trimodal & 3-Phase Clock | Virgin / Nominal / Degraded fixtures + Pending / Active / Expired clock phases | `0` state-blindness defects + 11 UAT Anti-Silo rules |
 
 ### 4 Transversal Meta-Gates
-1. **Graphify AST + FINOS CALM + 12-Check Certification Gate:** Pre-edit impact analysis, topological boundaries (`.agents/boundaries.json`), FINOS CALM `7` mandatory controls, and signed `pr_verdict_attestation.json`.
+1. **Graphify AST + FINOS CALM + 13+1-Check Certification Gate:** Pre-edit impact analysis, topological boundaries (`.agents/boundaries.json`), FINOS CALM `7` mandatory controls, and signed `pr_verdict_attestation.json` (`generate_pr_verdict.py`).
 2. **Dual-Mode AI Evals & `promptGuard`:** Mode 1 `$0` offline CI contracts + Mode 2 live DeepEval (`Hallucination <= 0.05`, `Faithfulness >= 0.90`) & Promptfoo OWASP LLM Top 10.
 3. **5-Stage Vibe-Rescue:** Prototype-to-enterprise hardening (`VIBE-SEC-001`..`VIBE-QA-005`) without breaking existing UX.
 4. **Enterprise TMS & Release Gate:** Zero-infra Jira/Zephyr/Xray/GitHub traceability sync and `GO`/`NO_GO` release evaluation (`exit 30` on `NO_GO`).
@@ -297,6 +297,7 @@ All images are audited and locked via [`qa-11x-fleet-sync`](repos/qa-11x-fleet-s
 | Image | Verified `@sha256:` Digest | Embedded Tooling Highlights |
 | :--- | :--- | :--- |
 | `sinfallas/base-python-uv:3.15` | `sha256:b7b2fe03853e3e26229d3f61bb0a92ccfae3251b450eb402cd5f9c57e0e530f7` | `uv`, `ruff`, `mypy`, `pytest`, `bandit`, `radon`, `mutmut`, `deepeval`, `pact-python`, `squawk v2.75.0`, `cosign v3.1.6`, `zizmor v1.33.1` |
+| `sinfallas/base-python-poetry:3.15` | `sha256:322b2cfad64ac8ce3f71cd8287f83f8fdc5f531b9bc7d2593e7e7a62181dd504` | Python 3.15 + Poetry toolchain (`stackRegistry.ts` pin; aligned via `qa-11x-fleet-sync` digest rotation) |
 | `sinfallas/base-node-ionic:26` | `sha256:3349056a95914ff0d8ea2373ef21f9519d2350c5fbf14cbc99b5b87b1904ccf9` | Node 26, `pnpm`, `tsc`, `eslint`, `vitest`, `stryker`, UID `10001` |
 | `sinfallas/base-bash-qa:latest` | `sha256:9aa9aff39303b33268917378585f1706cfec079a02aaabc6bf29c8df2cd5059d` | `shellcheck`, `shfmt`, `bats`, rootless `kcov`, `python3` |
 | `sinfallas/remote-graphify:latest` | `sha256:25519c837d7a772de97928565ea9765ad3b87230a7c2d5160dc3f87e6065692c` | Polyglot Graphify AST graph generator (`graphify-out/`) |
@@ -309,7 +310,7 @@ All images are audited and locked via [`qa-11x-fleet-sync`](repos/qa-11x-fleet-s
 | `sinfallas/base-flutter:3.50` | `sha256:5372025650d3328ecc34e8fe6390244411fe30c63e5db8a681513ebff90e7785` | Flutter 3.50 / Dart SDK, `mutation_test` |
 | `sinfallas/base-rust:stable` | `sha256:fae4cb147fb81f50b771a59489153ca40ed5fd9c389ab44a51c70e100a1389a9` | Rust stable, `clippy`, `cargo-llvm-cov`, `cargo-mutants`, `cargo-deny` |
 | `sinfallas/base-mobile-appium:26` | `sha256:f1ec0210c73ce52feac9c9f86efdcf24f1ff148ebdd5e0dd9e7867ad87469adc` | Node 26, Appium 3, WebdriverIO Screenplay |
-| `eqalpha/keydb:v6.3.4` | `sha256:6537505c42355ca1f571276bddf83f5b750f760f07b2a185a676481791e388ac` | Multi-threaded KeyDB cache, idempotency, ACLs & WS PubSub |
+| `eqalpha/keydb` (`v6.3.4` multi-arch, digest-only pin) | `sha256:6537505c42355ca1f571276bddf83f5b750f760f07b2a185a676481791e388ac` | Multi-threaded KeyDB cache, idempotency, ACLs & WS PubSub |
 
 ---
 
@@ -438,7 +439,7 @@ Waves 4 and 5 extend the frozen `v1.0.0` ecosystem with zero-breaking additive c
 
 - **Binary:** `cosign v3.1.6` embedded in `sinfallas/base-python-uv:3.15` (`--tlog-upload=false`, zero Fulcio/Rekor network dependency).
 - **Immutability Invariant (`I1`):** Root contract artifacts (`pr_verdict_attestation.json`, `fleet.lock.json`, `bundle-manifest.json`, `provenance.intoto.jsonl`) remain **byte-identical**; signatures live exclusively in detached `<artifact>.cosign.bundle` sidecars.
-- **Key Hygiene:** `cosign_sidecar.py` and `qa-11x-fleet-sync` reject private keys located inside any Git worktree or symlink (`QA-COSIGN-KEY-IN-REPO`, `exit 2`).
+- **Key Hygiene:** Both `cosign_sidecar.py` (`exit 2`) and `qa-11x-fleet-sync` / `qa-11x-compliance-bundle` (`exit 1`) reject private keys located inside any Git worktree or symlink (`QA-COSIGN-KEY-IN-REPO`).
 - **Direct Hub Verification:** [`qa-11x-hub`](repos/qa-11x-hub.md) verifies ECDSA/Ed25519 `.cosign.bundle` headers (`X-QA11X-Cosign-Bundle`) offline in pure Python (`domain/cosign.py`) with zero subprocess calls.
 
 ---
@@ -446,7 +447,7 @@ Waves 4 and 5 extend the frozen `v1.0.0` ecosystem with zero-breaking additive c
 ## 6. OpenVEX & Multi-Framework OSCAL (EU CRA / ISO 27001 / SOC 2 / DORA)
 
 - **OpenVEX (`v0.2.0`):** Store justified `not_affected` statements in `.openvex.json` instead of broad `.trivyignore` lines. `scripts/auditar-infra.sh` hashes `.openvex.json` into its SHA-256 cache key and passes `--vex .openvex.json` to Trivy.
-- **Multi-Framework OSCAL (`qa-11x-compliance-bundle v1.2.0`):**
+- **Multi-Framework OSCAL (`qa-11x-compliance-bundle v1.1.0+`, live `v1.2.1`):**
   - Default `--frameworks stig,asvs` remains bit-for-bit identical to `v1.0.0`.
   - Opt-in `--frameworks iso27001,soc2,eu-cra,dora` (or `--frameworks all`) enriches NIST OSCAL `1.1.3` assessment results and links OpenVEX `v0.2.0` documents directly to **EU Cyber Resilience Act (EU-CRA)** and **ISO/IEC 27001:2022 A.8.8** controls.
 
@@ -480,7 +481,7 @@ Summary: `qa-11x-ecosystem` is the zero-code global coordination plane for the *
 | 7 | [`qa-11x-compliance-bundle`](qa-11x-compliance-bundle.md) | Deterministic OSCAL `1.1.3` & SLSA bundler (`v1.2.1`) | Git + Launchpad `.deb` |
 | 8 | [`qa-11x-hub`](qa-11x-hub.md) | Self-hosted PG17 RLS + WORM governance portal (`v1.2.1`) | Docker Hub (`amd64`/`arm64`) |
 | 9 | [`qa-11x-ui`](qa-11x-ui.md) | Read-only `SEP-1865` MCP App studio (`v1.1.1`) | npmjs + MCP Registry |
-| 10 | [`qa-11x-bench`](qa-11x-bench.md) | `$0` offline statistical validator & leaderboard (`v1.0.1`) | Git / npm (`@sinfallas/qa-11x-bench`) |
+| 10 | [`qa-11x-bench`](qa-11x-bench.md) | `$0` offline statistical validator & leaderboard (`v1.0.1`) | Git (local clone, feeds `qa-11x-website`) |
 
 ---
 
@@ -518,7 +519,7 @@ Think of **QA-11X** as a software quality factory where [`qa-11x`](qa-11x.md) (`
 | **[`qa-11x-fleet-sync`](qa-11x-fleet-sync.md)** | **Multi-repo maintainer** (`apt install` via `ppa:sinfallas/stuff` or Git clone). | On the **admin PC or management host** with Docker. | **The human operator** running explicit commands (`check`, `verify-contracts`, `rotate`). |
 | **[`qa-11x-compliance-bundle`](qa-11x-compliance-bundle.md)** | **Security/QA lead or developer** (`apt install` via `ppa:sinfallas/stuff` or Git clone). | On the **local workstation or CI host** with project reports (offline Docker). | **The human operator** running `build` and `verify` when preparing audit evidence. |
 | **[`qa-11x-website`](qa-11x-website.md)** | **Nobody** (public website; no local install needed). | On the web (**Cloudflare Pages**: `qa-11x.tecnoconsultores.net`). | **QA-11X maintainers** (Tecno Consultores). |
-| **[`qa-11x-lab`](qa-11x-lab.md)** & **[`qa-11x-bench`](qa-11x-bench.md)** | **QA-11X maintainers** (or anyone auditing QA-11X itself). | On a **local test machine with Docker** (Git clone / npm package). | **The maintainer** executing `make verify-*` or `./scripts/bench.sh`. |
+| **[`qa-11x-lab`](qa-11x-lab.md)** & **[`qa-11x-bench`](qa-11x-bench.md)** | **QA-11X maintainers** (or anyone auditing QA-11X itself). | On a **local test machine with Docker** (local Git clone). | **The maintainer** executing `make verify-*` or `./scripts/bench.sh`. |
 | **`qa-11x-ecosystem`** | **Not installed** (documentation-only repository). | On **GitHub** (and mirrored in `docs-11x`). | **QA-11X maintainers** via reviewed commits. |
 
 ### Which Pieces Do You Actually Need?
@@ -532,14 +533,14 @@ Think of **QA-11X** as a software quality factory where [`qa-11x`](qa-11x.md) (`
 ## Evolution Waves (`23 / 24` Steps Completed)
 
 - **Wave 1–2 (`v0.2.0`):** Froze core JSON schemas, closed producer contracts `R1`–`R6`, and upgraded all satellites to `tier: "enterprise"` with embedded offline labs.
-- **Wave 3 (`v1.0.0`):** Unified product portal (`ADR-001`), chained 9-stage offline ecosystem E2E (`scenarios/23-ecosystem-e2e-golden`), and `v1.0.0` contract freeze.
+- **Wave 3 (`v1.0.0`):** Unified product portal (`ADR-001`), chained 8-stage offline ecosystem E2E (`scenarios/23-ecosystem-e2e-golden`), and `v1.0.0` contract freeze.
 - **Wave 4 (`v1.1.0`, 3/4 done):** Completed M45 Day-1 SARIF Baseline, M46 Graphify AST incremental mutation, and Multi-Framework OSCAL (`iso27001`, `soc2`, `eu-cra`, `dora`); Step 13 opt-in public live A/B study (`N=12`, `runs=5`) remains operator opt-in.
 - **Wave 5 (`v1.2.0`):** Embedded `squawk v2.75.0`, `cosign v3.1.6`, `zizmor v1.33.1`, new `sinfallas/base-sast-opengrep:2.2.0` (`39` OWASP rules), offline `.cosign.bundle` sidecars (`I1`), Hub SVG trends, and `ci-adapters`/`ui` `v1.1.0`.
 - **Wave 5.5 (`v1.2.1` + `ops-11x v1.0.1`):** Closed all `23` consensus hardening items (`C-01..C-03`, `H-01..H-09`, `M-01..M-09`, `L-01..L-02`), Pure Thin-Repo across 10/10 repos, direct Hub Cosign verification, Stage 9 `ops-11x` bridge, and `QA-AI-TOKEN-ECON-01`.
 
 ## Verification
 
-`.github/workflows/ci.yml` runs strictly read-only inside `sinfallas/base-python-uv:3.15` validating `.qa-11x.json` v3, `AGENTS.md <= 8 KB`, `llms.txt <= 4 KB`, 8 EN/ES document mirrors, and living roadmap conformance (`verify_roadmap_consistency.py --require-living-roadmap`).
+`.github/workflows/ci.yml` runs strictly read-only inside `sinfallas/base-python-uv:3.15` validating `.qa-11x.json` v3 (`architecture/calm.json: "declined"`), `AGENTS.md <= 8 KB`, `llms.txt <= 4 KB`, 8 EN/ES document mirrors, and inline living-roadmap graduation rules (while local Rule Zero runs also execute `verify_roadmap_consistency.py --require-living-roadmap` from `qa-testing-blueprints`).
 
 ---
 
@@ -564,7 +565,7 @@ Summary: `qa-11x` is the authoritative core engine bundling:
 
 ## Core Capabilities
 
-- **Headless Certification (`certify`):** Executes the `13+1`-check gate (incl. opt-in cryptographic `RED -> GREEN` TDD check) producing signed `pr_verdict_attestation.json` (`"APTO PARA MERGE"` or `"BLOQUEADO"`), `attestation_sha256`, optional `.hmac`, and detached Wave 5 `.cosign.bundle` sidecar (`I1`).
+- **Headless Certification (`certify`) & Signed Attestation (`generate_pr_verdict.py`):** `mcp-qa-11x certify` executes the `13+1`-check gate (incl. opt-in cryptographic `RED -> GREEN` TDD check) and optional Release Gate; `.agents/scripts/generate_pr_verdict.py` (`make pr-verdict`) emits signed `.agents/artifacts/pr_verdict_attestation.json` (`"APTO PARA MERGE"` or `"BLOQUEADO"`), `attestation_sha256`, optional `.hmac`, and detached Wave 5 `.cosign.bundle` sidecar (`I1`).
 - **Static Security Auditor (`audit`):** Runs **46** deterministic rules (`+QA-IGNORE-FORBIDDEN`) mapped to 22 DISA ASD STIG V6R5 & OWASP ASVS 5.0 controls with SARIF 2.1.0 output (`SEC-06` redacted), Day-1 SARIF Baseline (`M45`), and FINOS CALM validation (`7` mandatory controls).
 - **v3.24 Hardening & Native Antigravity Packager:** Includes `scripts/package-antigravity-plugin.sh` (native `.antigravity-plugin/` bundle with `OUT_DIR` canonicalization + SemVer validation), `grep`-free fail-closed `scripts/install-skill.sh`, 2-step DNS rebinding guards in TMS HTTP clients, and Wave 4–5 modules (`verify_pg_migration_safety.py` `squawk v2.75.0`, `auditar-sast.sh` `base-sast-opengrep:2.2.0`, `select_tests_by_blast_radius.py` `M46`, `cosign_sidecar.py` `cosign v3.1.6`, and `diagnose-session`).
 
@@ -592,7 +593,7 @@ Summary: `qa-11x-lab` validates `@sinfallas/mcp-qa-11x` and the full 10-repo eco
 # `qa-11x-lab` — Ground-Truth Testbed & 9-Stage Ecosystem E2E
 
 - **Repository:** [`tecno-consultores/qa-11x-lab`](https://github.com/tecno-consultores/qa-11x-lab)
-- **Version:** **`v1.3.1`** · **Role:** Empirical local ground-truth testbed, 9-stage cross-repo E2E harness, `15`-image contract verifier, and opt-in agentic A/B benchmark runner · MIT License
+- **Version:** **`v1.3.1`** · **Role:** Empirical local ground-truth testbed, 9-stage cross-repo E2E harness, `16`-image contract verifier, and opt-in agentic A/B benchmark runner · MIT License
 
 ---
 
@@ -600,13 +601,13 @@ Summary: `qa-11x-lab` validates `@sinfallas/mcp-qa-11x` and the full 10-repo eco
 
 `qa-11x-lab` validates `@sinfallas/mcp-qa-11x` and the full 10-repo ecosystem (+ `ops-11x`) empirically without modifying any source repository:
 - Strictly enforces **Rule Zero**: zero `/var/run/docker.sock` mounts, `QA_MAX_CONCURRENT_CONTAINERS=1`, all sibling repos and `scenarios/` mounted `:ro`, disposable sandboxes under `/tmp/qa-11x-sandbox`, and `@sha256:`-pinned runtime images.
-- **23 Ground-Truth Scenarios (`scenarios/01`..`23`), `15` Image Contracts & Mandate #5 (`QA-AI-TOKEN-ECON-01`):** Includes 4 runtime-executable suites (`01`, `04`, `07`, `23-ecosystem-e2e-golden`), 19 static fixtures, **7 zero-false-positive gold benchmarks**, `15` offline OCI image contracts (incl. `sinfallas/base-sast-opengrep:2.2.0` with `39` OWASP rules and `squawk`/`cosign`/`zizmor` in `base-python-uv`), plus `44` MCP + `16` CLI token-economy budget checks.
+- **23 Ground-Truth Scenarios (`scenarios/01`..`23`), `16` Image Contracts & Mandate #5 (`QA-AI-TOKEN-ECON-01`):** Includes 4 runtime-executable suites (`01`, `04`, `07`, `23-ecosystem-e2e-golden`), 19 static fixtures, **7 zero-false-positive gold benchmarks**, `16` offline OCI image contracts (`15` `sinfallas/*` incl. `base-sast-opengrep:2.2.0` with `39` OWASP rules, `base-ops-11x`, and `squawk`/`cosign`/`zizmor` in `base-python-uv`, plus Playwright), plus `44` total MCP checks and `17` CLI checks (including Wave 4–5 M45/M46 and Mandate #5 token-economy / `--json` contract gates).
 
 ## Chained Cross-Repo E2E (`harness/ecosystem/run-ecosystem.sh`)
 
 | Suite | Coverage | Execution Profile |
 | :--- | :--- | :--- |
-| **E2E-01 (9 Stages)** | `stage1_core` -> `stage2_fleet_sync` -> `stage3_ci_adapters` -> `stage4_compliance_bundle` -> `stage5_hub_offline` -> `stage6_ui_stdio` -> `stage7_bench_leaderboard` -> `stage8_website_ssg` -> `stage9_ops_deploy_gate` | `< 90s`, `$0`, offline `:ro` across all 11 repos |
+| **E2E-01 (9 Stages)** | `stage1_core` -> `stage2_fleet_sync` -> `stage3_ci_adapters` -> `stage4_compliance_bundle` -> `stage5_hub_offline` -> `stage6_ui_stdio` -> `stage7_bench_leaderboard` -> `stage8_website_ssg` -> `stage9_ops_deploy_gate` | `< 90s`, `$0`, offline `:ro` across `10` functional repos (`10/10` Zero-Footprint) |
 | **E2E-02 (Adversarial)** | Fail-closed tampering tests for `R1`–`R6`, `C-01..C-03`, and `SEC-06` redaction across Python & Node consumers | Offline fail-closed assertions |
 | **Opt-In `--with-live-hub`** | `live_hub_verify.py` against ephemeral `qa-11x-hub` Compose (`internal: true`, `QA_OFFLINE=1`) | Live PG17 RLS + WORM + KeyDB |
 
@@ -634,7 +635,7 @@ Summary: `qa-11x-website` is the bilingual (EN/ES) **Vue 3.5 + Vue Router 4.6 + 
 # `qa-11x-website` — Product Portal & Observatory
 
 - **Repository:** [`tecno-consultores/qa-11x-website`](https://github.com/tecno-consultores/qa-11x-website)
-- **Live URL:** [`https://qa-11x.tecnoconsultores.net/`](https://qa-11x.tecnoconsultores.net/) · **Version:** `v2.0.0` · **License:** MIT
+- **Live URL:** [`https://qa-11x.tecnoconsultores.net/`](https://qa-11x.tecnoconsultores.net/) · **Version:** `v2.0.0` (`ADR-002` `10`-route release; `main` `Unreleased` carries Direction C `11X` monogram + `@3.24.0` sync) · **License:** MIT
 
 ---
 
@@ -645,7 +646,7 @@ Summary: `qa-11x-website` is the bilingual (EN/ES) **Vue 3.5 + Vue Router 4.6 + 
 - **Zero-Runtime-Risk Guarantees:** `0` external web fonts, `0` `<form>` elements, `0` `v-html`, and `0` browser runtime `fetch()` calls.
 - **Markdown-for-Agents (`_worker.js`):** Pre-renders HTML with inlined CSS alongside `.md` twins for every route, serving `text/markdown` automatically when AI clients send `Accept: text/markdown`.
 - **Edge Security & Syndication (`scripts/edge-policy.mjs`):** Ships OWASP OSHP `public/_headers`, CSP anti-FOUC theme init hash, preview `X-Robots-Tag: noindex, nofollow`, allowlisted `301` redirects, RSS 2.0 (`/rss.xml`, `/es/rss.xml`), JSON Feed 1.1 (`/feed.json`, `/es/feed.json`), and `/.well-known/security.txt`.
-- **Build-Time Data Sync & Unified Brand (`v2.0.0`):** Consumes verified metrics offline from `qa-testing-blueprints/manifest.json` (`@sinfallas/mcp-qa-11x@3.24.0`, `46` static rules incl. `QA-IGNORE-FORBIDDEN`, `321` SHA-256 artifacts via `sync-upstream-metadata.mjs`) and `qa-11x-bench/dist/leaderboard.json` (`sync-leaderboard.mjs`), ships the Direction C `11X` geometric monogram + `UI-11X-03` favicons/OpenGraph, and documents live `ppa:sinfallas/stuff` packages.
+- **Build-Time Data Sync & Unified Brand (`v2.0.0` / `main`):** Offline builds (`--offline-fallback`) consume `src/data/upstream-snapshot.json` via `scripts/sync-upstream-metadata.mjs` to emit `src/data/metrics.generated.json` (`@sinfallas/mcp-qa-11x@3.24.0`, `46` static rules incl. `QA-IGNORE-FORBIDDEN`, `321` SHA-256 artifacts); online `--fetch` syncs directly from GitHub raw (`package.json`, `manifest.json`, `server.json`) and the npm downloads API alongside `qa-11x-bench/dist/leaderboard.json` (`sync-leaderboard.mjs`). Ships Direction C `11X` geometric monogram + `UI-11X-03` favicons/OpenGraph, operator-only local Docker deploy scripts (`scripts/deploy.sh`, alias `scripts/publicar-cloudflare.sh`, `scripts/purge-cloudflare-cache.sh`, `scripts/smoke-prod.sh`), and certified QA baseline (`Node >= 22`, `pnpm@12.18.0`, `16` `.vue` components, `35` Vitest suites, `84.90%` Stryker MSI, `17/17` Playwright+Axe, `18/18` LHCI, `4/4` Karate BDD).
 
 ## Relationship with `docs-11x` (`ADR-002` Active)
 
@@ -657,6 +658,7 @@ Under the 11X web architecture (`ADR-002`), `qa-11x.tecnoconsultores.net` serves
 | `/blueprints/` · `/es/blueprints/` | `/qa-11x/blueprints/` · `/es/qa-11x/blueprints/` |
 | `/security/` · `/es/security/` | `/qa-11x/security/` · `/es/qa-11x/security/` |
 | `/mcp/` · `/es/mcp/` | `/mcp/` · `/es/mcp/` |
+| `/mcp/skills/` · `/es/mcp/skills/` | `/mcp/skills/` · `/es/mcp/skills/` |
 | `/mcp/skills/<slug>/` · `/es/mcp/skills/<slug>/` | `/mcp/skills/<slug>/` · `/es/mcp/skills/<slug>/` |
 | `/ecosystem/<slug>/` · `/es/ecosystem/<slug>/` | `/qa-11x/repos/<slug>/` · `/es/qa-11x/repos/<slug>/` |
 
@@ -686,8 +688,9 @@ Summary: `qa-11x-fleet-sync` verifies live multi-architecture OCI digests, execu
 sudo add-apt-repository ppa:sinfallas/stuff
 sudo apt update && sudo apt install qa-11x-fleet-sync
 
-# Check live registry digests against fleet-manifest.json (Anti-SSRF hardened)
+# Check live registry digests against fleet-manifest.json (Anti-SSRF hardened; supports --limit N / --full)
 ./scripts/fleet-sync.sh check --group qa-11x --json
+./scripts/fleet-sync.sh check --group ops-11x --json --limit 20
 
 # Run serialized host runtime probes + Trivy certification (QA_MAX_CONCURRENT_CONTAINERS=1)
 ./scripts/fleet-sync.sh verify-contracts --group qa-11x --all
@@ -701,6 +704,9 @@ sudo apt update && sudo apt install qa-11x-fleet-sync
 
 # Verify lockfile integrity and detached Cosign v3 sidecar offline (--network none)
 ./scripts/fleet-sync.sh verify-lock --lockfile dist/fleet.lock.json --cosign-pub /path/to/pub.pem --require-cosign --json
+
+# Verify Cosign OCI image signatures by manifest group (qa-11x | third-party | ops-11x)
+./scripts/fleet-sync.sh verify-cosign --pub /etc/qa11x/cosign.pub --group qa-11x --json
 ```
 
 | Exit Code | Meaning |
@@ -714,7 +720,7 @@ sudo apt update && sudo apt install qa-11x-fleet-sync
 
 - **Anti-SSRF (`SEC-SSRF-01`):** HTTPS-only, blocks credentials in URL, localhost, metadata IPs, RFC1918, CGNAT `100.64.0.0/10`, and IPv6-mapped IPv4; pins TCP connections to validated IP with TLS SNI, caps redirects (`<= 5`), strips cross-origin `Authorization`, and caps responses (`<= 8 MiB`).
 - **Fail-Closed Rotation (`R2`):** Certification cache (`0700` dir / `0600` file, 24h TTL) binds `manifest_sha256` and optional `FLEET_SIGNING_KEY` HMAC. `rotate --apply` skips historical paths (`CHANGELOG*.md`, `manifest.json`, `graphify-out/**`) and re-anchors `manifest_sha256` atomically.
-- **Offline Cosign (`I1`):** Rejects private keys inside Git worktrees or symlinks (`QA-COSIGN-KEY-IN-REPO`) and writes detached `.cosign.bundle` sidecars without mutating `fleet.lock.json`.
+- **Offline Cosign (`I1`):** Rejects private keys inside Git worktrees or symlinks (`QA-COSIGN-KEY-IN-REPO`, `exit 1`) and writes detached `.cosign.bundle` sidecars without mutating `fleet.lock.json`. All `fleet_sync.cli` commands support `--limit <N>` (default `20`) and `--full` (`QA-AI-TOKEN-ECON-01`).
 
 ---
 
@@ -725,7 +731,7 @@ Summary: `qa-11x-ci-adapters` mirrors QA-11X proportional AST gates (`docs-only`
 # `qa-11x-ci-adapters` — Verification-Only Multi-Forge CI Adapters
 
 - **Repository:** [`tecno-consultores/qa-11x-ci-adapters`](https://github.com/tecno-consultores/qa-11x-ci-adapters)
-- **Version:** `v1.1.1` (runner pinned to `@sinfallas/mcp-qa-11x@3.24.0`, `46` static rules incl. `QA-IGNORE-FORBIDDEN`) · **Stack:** Pure Python stdlib (`dependencies = []`) + Bash (`core/qa-11x-ci-runner.sh`) + YAML Templates · MIT License
+- **Version:** `v1.1.1` (`@sinfallas/mcp-qa-11x@3.23.2`; `main` pins `@3.24.0`, `46` static rules incl. `QA-IGNORE-FORBIDDEN`) · **Stack:** Pure Python stdlib (`dependencies = []`) + Bash (`core/qa-11x-ci-runner.sh`) + YAML Templates · MIT License
 
 ---
 
@@ -742,19 +748,30 @@ Summary: `qa-11x-ci-adapters` mirrors QA-11X proportional AST gates (`docs-only`
 
 ```bash
 # Run proportional offline verification gate emitting ci_gate_result.json (1.0.0)
+# Optional: --cosign-bundle <path> and --hub-ingest-script <path>
 ./core/qa-11x-ci-runner.sh --tier auto --base-ref main --export-format gitlab --json
 
-# Convert sanitized SARIF 2.1.0 + OpenVEX + coverage + mutation summary to CI report
+# 1) Convert sanitized SARIF 2.1.0 with OpenVEX filtering (mutually exclusive mode)
 python3 core/sarif_to_ci.py \
   --input .agents/.cache/sarif/audit.sarif \
   --format gitlab-sast \
   --openvex .openvex.json \
-  --mutation-summary .agents/.cache/mutation_summary.json \
+  --output gl-sast-report.json
+
+# 2) Verify detached Wave 5 Cosign sidecar offline
+python3 core/sarif_to_ci.py \
   --verify-cosign-bundle .agents/artifacts/pr_verdict_attestation.json.cosign.bundle \
+  --cosign-artifact .agents/artifacts/pr_verdict_attestation.json \
+  --json
+
+# 3) Emit frozen ci_gate_result.json (schema 1.0.0) with mutation telemetry
+python3 core/sarif_to_ci.py \
+  --mutation-summary .agents/.cache/mutation_summary.json \
   --emit-ci-result .agents/artifacts/ci_gate_result.json
 
 # Validate adapter YAML templates against zizmor, verification-only, and fleet.lock parity rules
-python3 core/validate_adapters.py --fleet-lock ../qa-11x-fleet-sync/dist/fleet.lock.json --json
+# Supports --limit <N> (default 20) and --full (QA-AI-TOKEN-ECON-01)
+python3 core/validate_adapters.py --fleet-lock ../qa-11x-fleet-sync/dist/fleet.lock.json --json --limit 20
 ```
 
 - **Exit Codes:** `0` PASS, `1` gate failure / invalid input / security rule violation.
@@ -787,7 +804,7 @@ Summary: `qa-11x-compliance-bundle` compiles local read-only QA-11X artifacts in
 2. **`traceability-matrix.json` & `.csv`:** EARS `REQ-NNN` requirements linked to implementation and test pointers (`schema_version: 1`).
 3. **`provenance.intoto.jsonl`:** Two-line **in-toto v1** JSONL combining `slsa.dev/provenance/v1` and `slsa.dev/verification_summary/v1` (`slsaVersion: "1.1"`, `verifiedLevels: ["QA_11X_VERIFIED"]`).
 4. **`EXECUTIVE_AUDIT_REPORT.md`:** Executive summary rendered in `--lang en|es`.
-5. **`bundle-manifest.json`:** SHA-256 integrity manifest (`schema_version: 1`, optional `hmac_sha256` via `QA11X_ATTESTATION_KEY` / `COMPLIANCE_SIGNING_KEY`, plus optional detached `bundle-manifest.json.cosign.bundle` & `provenance.intoto.jsonl.cosign.bundle` under `I1`).
+5. **`bundle-manifest.json`:** SHA-256 integrity manifest (`schema_version: 1`, optional `hmac_sha256` signed/verified strictly via **`COMPLIANCE_SIGNING_KEY`** in `provenance.py`, while **`QA11X_ATTESTATION_KEY`** in `collectors.py` verifies exclusively the input `pr_verdict_attestation.json`, plus optional detached `bundle-manifest.json.cosign.bundle` & `provenance.intoto.jsonl.cosign.bundle` under `I1`).
 
 ## CLI Commands & Exit Codes
 
@@ -796,20 +813,22 @@ Summary: `qa-11x-compliance-bundle` compiles local read-only QA-11X artifacts in
 sudo add-apt-repository ppa:sinfallas/stuff
 sudo apt update && sudo apt install qa-11x-compliance-bundle
 
-# Build deterministic multi-framework bundle + archive + offline Cosign v3 sidecars
+# Build deterministic multi-framework bundle + archive + offline Cosign v3 sidecars (optional --timestamp ISO-8601)
 ./scripts/compliance-bundle.sh build \
   --repo /path/to/repo --output ./dist/bundle \
-  --frameworks all --lang en --archive --cosign-key /outside/cosign.key --json
+  --frameworks all --lang en --archive --timestamp 2026-12-20T00:00:00Z \
+  --cosign-key /outside/cosign.key --json
 
-# Verify archive/directory integrity, zero-source hygiene, HMAC & Cosign offline
+# Verify archive/directory integrity, zero-source hygiene, HMAC & Cosign offline (supports --limit N / --full)
 ./scripts/compliance-bundle.sh verify \
-  --bundle ./dist/bundle --cosign-pub /outside/cosign.pub --require-cosign --json
+  --bundle ./dist/bundle --require-signature \
+  --cosign-pub /outside/cosign.pub --require-cosign --json --limit 20
 
 # Inspect bundle summary counts
 ./scripts/compliance-bundle.sh inspect --bundle ./dist/bundle --json
 ```
 
-Exit codes: `0` PASS, `1` tamper / verification / missing evidence error, `2` CLI usage error.
+Exit codes: `0` PASS, `1` tamper / verification / missing evidence / `QA-COSIGN-KEY-IN-REPO` error, `2` CLI usage error.
 
 ---
 
@@ -830,9 +849,9 @@ Summary: `qa-11x-hub` is a self-hosted DevSecOps governance and trend analytics 
 
 - **PostgreSQL 17 Multi-Tenant `FORCE RLS`:** All **11 tables** (`tenants`, `api_tokens`, `repositories`, `attestations`, `sarif_reports`, `idempotency_records`, `audit_log_worm`, `sarif_findings`, `compliance_manifests`, `ci_gate_runs`, `fleet_snapshots`) enforce `ENABLE ROW LEVEL SECURITY` + `FORCE ROW LEVEL SECURITY`. View `v_tenant_repository_posture` uses `security_invoker = true`. Runtime role `app_runtime_user` has `NOBYPASSRLS`, and SQLAlchemy's `after_begin` listener injects `set_config('app.current_tenant_id', :tid, true)` on every transaction.
 - **RBAC, AES-256-GCM Vault & Direct Offline Cosign:** 3 roles (`OWNER`, `AUDITOR`, `INGESTOR`); AES-256-GCM Vault with tenant-bound AAD, keyring rotation (`HUB_VAULT_PREVIOUS_KEYS`), and bytearray zeroization; pure-Python offline Cosign v2/v3 verification (`domain/cosign.py`, ECDSA/Ed25519 `messageSignature` & `dsseEnvelope`, zero subprocess/Rekor); KeyDB ACL (`user default off`) rate limits (`20/60s` auth fail, `120/60s` ingest) and 24h idempotency.
-- **Hardened Runtime Containers:** `qa-11x-hub-api` (`USER 10001`, `127.0.0.1:8000`), `qa-11x-hub-web` (`USER 101`, `127.0.0.1:8080`, zero `v-html`, `/metrics -> 404`, strict CSP), and `postgres:17-alpine` + `eqalpha/keydb` isolated on internal `datastore` network.
+- **Hardened Runtime Containers (`docker-compose.prod.yml`):** Multi-arch `@sha256:`-pinned `sinfallas/qa-11x-hub-api:1.2.1` (`USER 10001`, `127.0.0.1:8000`) and `sinfallas/qa-11x-hub-web:1.2.1` (`USER 101`, `127.0.0.1:8080`, zero `v-html`, `/metrics -> 404`, strict CSP), plus `postgres:17-alpine` + `eqalpha/keydb` isolated on internal `datastore` network. Wave 5.5 adds `.hmac` verification on `fleet.lock.json`, retires `LegacyFleetLockSchema`, and certifies `mutmut` L08 **`MSI=92.32%`**.
 
-## REST API v1 (`OpenAPI 3.1.0` — 21 Endpoints)
+## REST API v1 (`OpenAPI 3.1.0` — 21 Paths / 22 Operations + OWNER-only `/metrics`)
 
 - **Health & Repos:** `GET /health`, `GET|POST /api/v1/repositories`, `GET /api/v1/repositories/{repo_id}`, `POST .../hmac-key`, `POST .../cosign-key` (rejects `PRIVATE KEY` with HTTP `422`).
 - **Idempotent Ingestion:** `POST /api/v1/ingest/{attestation,sarif,fleet-lock,metadata,compliance-manifest,ci-gate}` (max SARIF `2 MiB`, `Idempotency-Key: hub-<48-hex>`).
@@ -841,13 +860,13 @@ Summary: `qa-11x-hub` is a self-hosted DevSecOps governance and trend analytics 
 ## Ingestion Client (`scripts/hub-ingest.sh`)
 
 ```bash
-# Dry-run offline validation (--network none)
+# Dry-run offline validation (--network none; supports --limit N [default 20] and --full under QA-AI-TOKEN-ECON-01)
 ./scripts/hub-ingest.sh \
   --hub-url https://hub.internal --repo-slug org/app \
   --attestation .agents/artifacts/pr_verdict_attestation.json \
   --cosign-bundle .agents/artifacts/pr_verdict_attestation.json.cosign.bundle \
   --sarif .agents/.cache/sarif/audit.sarif --strip-snippets \
-  --token-file ~/.config/qa11x-hub.token --dry-run --json
+  --token-file ~/.config/qa11x-hub.token --dry-run --json --limit 20
 ```
 
 Tokens passed on CLI argv (`--token`/`--api-token`) fail closed with exit code `2`; `--token-file` enforces mode `0600`/`0400`.
@@ -861,7 +880,7 @@ Summary: `qa-11x-ui` is a strictly read-only **SEP-1865 MCP App** bundled as a *
 # `qa-11x-ui` — Read-Only `SEP-1865` MCP Visual Studio
 
 - **Repository:** [`tecno-consultores/qa-11x-ui`](https://github.com/tecno-consultores/qa-11x-ui)
-- **Package:** `@sinfallas/qa-11x-ui` **`v1.1.1`** · MCP Registry: `io.github.tecno-consultores/qa-11x-ui` · MIT License
+- **Package:** `@sinfallas/qa-11x-ui` **`v1.1.1`** · MCP Registry: `io.github.tecno-consultores/qa-11x-ui` · Node.js `>= 24.0.0` (`pnpm >= 12.0.0` for contributors) · MIT License
 
 ---
 
@@ -882,11 +901,15 @@ Summary: `qa-11x-ui` is a strictly read-only **SEP-1865 MCP App** bundled as a *
 ## Security & CLI
 
 - **Zero Writes & `O_NOFOLLOW`:** Enforces `QA11X_WORKSPACE_ROOTS` containment (`SEC-PATH-01`), `O_RDONLY | O_NOFOLLOW`, `<= 10 MiB` file read cap, strict duplicate JSON key rejection, prototype-pollution filtering, and `SEC-06`/`SEC-17` redaction.
-- **UI Hygiene Gate:** `0` `v-html`/`.innerHTML`, `0` external `<script>`/`<link>`/`<img>`/`fetch(`, `connect-src 'none'`.
+- **UI Hygiene Gate & Wave 5.5 Hardening:** `0` `v-html`/`.innerHTML`, `0` external `<script>`/`<link>`/`<img>`/`fetch(`, `connect-src 'none'`, real SHA-256 verification on detached `.cosign.bundle` sidecars (`C-02`), non-baselinable secret rules & `R6` precedence (`C-03`), `NFKC`/invisible-char sanitization (`SEC-17`), single-file bundle **`593.10 kB < 2 MiB`**, and Stryker L08 **`MSI=84.45%`**.
 
 ```bash
-# Run as MCP stdio server (bare TTY prints help and exits 0 under QA-CLI-TTY-01)
+# Run as MCP stdio server (supports --workspace, --roots, --app-html <file>, -v|--version; bare TTY exits 0 under QA-CLI-TTY-01)
 npx -y @sinfallas/qa-11x-ui@latest --stdio --workspace /path/to/repo --roots /path/to/workspaces
+
+# Preview compiled dist/app/studio.html locally on 127.0.0.1:4173 inside non-root Docker (< 2 MiB guard)
+./scripts/preview-ui.sh --check --json
+PREVIEW_PORT=4173 ./scripts/preview-ui.sh
 ```
 
 ---
@@ -898,7 +921,7 @@ Summary: `qa-11x-bench` validates empirical A/B benchmark runs (`results.json` `
 # `qa-11x-bench` — `$0` Offline A/B Statistical Validator & Leaderboard
 
 - **Repository:** [`tecno-consultores/qa-11x-bench`](https://github.com/tecno-consultores/qa-11x-bench)
-- **Package:** `@sinfallas/qa-11x-bench` **`v1.0.1`** · **Stack:** Modular Pure TypeScript 5.8 (`src/{renderer,validator,stats,registry}/*`, zero runtime npm dependencies, CALM `v3.23`) + Bash wrapper (`scripts/bench.sh`) · MIT License
+- **Package / Distribution:** `@sinfallas/qa-11x-bench` **`v1.0.1`** (**local Git clone + Rule Zero Docker only** — not published on npmjs; runs inside `sinfallas/base-node-ionic:26` with `Node.js >= 26.0.0` and feeds `qa-11x-website`) · **Stack:** Modular Pure TypeScript 5.8 (`src/{renderer,validator,stats,registry}/*`, `<= 438L`/file, zero runtime npm dependencies, CALM `v3.23`) + Bash wrapper (`scripts/bench.sh`) · MIT License
 
 ---
 
@@ -924,11 +947,15 @@ Summary: `qa-11x-bench` validates empirical A/B benchmark runs (`results.json` `
 # Verify dist/leaderboard.json cryptographic parity against index_sha256
 ./scripts/bench.sh verify-leaderboard dist/leaderboard.json --json
 
+# Print Markdown or bounded JSON summary (supports --limit N [default 20] & --full under QA-AI-TOKEN-ECON-01)
+./scripts/bench.sh summary --results-dir ./results --markdown
+./scripts/bench.sh summary --results-dir ./results --json --limit 20
+
 # Dry-run ($0) or opt-in execute lab A/B benchmark (--selftest runs first)
 ./scripts/bench.sh run-lab-ab
 ```
 
-Exit codes: `0` PASS, `1` validation/ingest/integrity FAIL, `2` CLI argument error. Frozen schemas: `schemas/results-index.v1.schema.json` and `schemas/leaderboard.v1.schema.json`.
+Exit codes: `0` PASS, `1` validation/ingest/integrity FAIL, `2` CLI argument error. Frozen schemas: `schemas/results-index.v1.schema.json` and `schemas/leaderboard.v1.schema.json`. Wave 5.5 certified baseline: Stryker L08 **`MSI=84.28%`**, `32/32` Vitest (`99.26%` stmts / `95.67%` branches), `11/11` BATS (`100%` kcov), `4/4` Playwright WCAG 2.1 AA (`0` violations), Graphify AST `634` nodes / `0` violations.
 
 ---
 
@@ -1509,6 +1536,8 @@ Use this routing table (for both human engineers and AI agent dispatch):
 | Diagnose Proxmox VE 8/9 & PBS 3/4 clusters, Ceph/ZFS, `30` CIS rules, CVEs, VMware→Proxmox migration, or trigger Semaphore templates | **[`Proxmox MCP`](../proxmox-mcp/index.md)** | `@sinfallas/mcp-proxmox-rest` (`26` tools, `5` profiles) |
 | Diagnose MikroTik RouterOS v7.13+ fleets, BGP/OSPF, L2/PoE upgrades, `36` CIS rules, NVD CVEs, or apply Safe Mode 60s changes | **[`MikroTik MCP`](../mikrotik-mcp/index.md)** | `@sinfallas/mcp-mikrotik-rest` (`29` tools, `5` profiles) |
 | Harden remote Ubuntu 24.04/26.04 LTS production target hosts or isolated GitLab CI runner hosts | **[`Ops-11X Launchpad PPA`](../ops-11x/packaging-launchpad.md)** | `ppa:sinfallas/stuff` (`ops-11x-target-host` / `ops-11x-runner-host`) |
+| Inspect QA gates, Graphify AST, session forensics, and SARIF visually inside your IDE (`SEP-1865`, RO) | **[`QA-11X UI`](../qa-11x/repos/qa-11x-ui.md)** | `@sinfallas/qa-11x-ui` (`1` model tool + `5` app-only tools) |
+| Consolidate multi-repo QA/security/compliance posture in a self-hosted dashboard | **[`QA-11X Hub`](../qa-11x/repos/qa-11x-hub.md)** | `docker compose -f docker-compose.prod.yml up -d` (`sinfallas/qa-11x-hub-{api,web}:1.2.1`) |
 
 ---
 
@@ -1522,6 +1551,7 @@ You **do not** need to install every package on the same machine. Pick the profi
 | :--- | :--- | :--- |
 | `mygit` | Python `>= 3.11` + `git` (or Ubuntu PPA `.deb`) | Developer / AI workstation |
 | `@sinfallas/mcp-qa-11x` | Node.js `>= 24.0.0` + active **Docker Engine** | Developer / AI workstation |
+| `@sinfallas/qa-11x-ui` | Node.js `>= 24.0.0` (zero Docker required; strictly read-only) | Developer / AI workstation |
 | `ops-11x` + `@sinfallas/mcp-ops-11x` | Python `>= 3.12` (PyPI) + Node.js `>= 22.0.0` | Developer / DevSecOps workstation |
 | `@sinfallas/mcp-proxmox-rest` | Node.js `>= 20.19.0` (or local Docker Compose) | SRE / AI workstation or NOC host |
 | `@sinfallas/mcp-mikrotik-rest` | Node.js `>= 20.19.0` (or local Dockerfile) | NOC / SecOps / AI workstation |
@@ -1639,6 +1669,10 @@ Drop only the blocks you need into your IDE's MCP configuration (`~/.gemini/conf
         "MIKROTIK_INVENTORY_FILE": "~/.config/mcp-mikrotik-rest/routers.yaml",
         "MIKROTIK_TOOLSET_PROFILE": "noc-l1"
       }
+    },
+    "qa-11x-ui": {
+      "command": "npx",
+      "args": ["-y", "@sinfallas/qa-11x-ui@1.1.1", "--stdio", "--workspace", "/path/to/repo"]
     }
   }
 }
@@ -1719,7 +1753,7 @@ All `v1.x` evolution strictly obeys **additive-only SemVer**: zero breaking chan
 | 5 | `session_checkpoint.json` / `certify_state.json` / `graph.json` | `qa-11x` | `"1.0"` / `2` | Atomic `0600` flight recorder, `BREAKER-42` state, Graphify AST |
 | 6 | `diagnose-session` (`case.json`) | `qa-11x` | `"1.0.0"` | `R3` `.agents/.cache/forensics/` + `{report}` wrapper |
 | 7 | EARS `*.spec.md`, CALM, CycloneDX SBOM | `qa-11x` | EARS / 1.2 / CDX | `R5` discovers `{calm.json, *.calm.json}` & `{sbom.cyclonedx.json, *.cdx.json}` |
-| 8 | `dist/fleet.lock.json` | `qa-11x-fleet-sync` | `"1.0"` | `R2` `45` certified images (`37` QA + `8` Ops), `.sha256`/`.hmac`/`.cosign.bundle` |
+| 8 | `dist/fleet.lock.json` | `qa-11x-fleet-sync` | `"1.0"` | `R2` `45` certified images (`21` `qa-11x` + `16` `third-party` = `37` QA suite + `8` `ops-11x`), `.sha256`/`.hmac`/`.cosign.bundle` |
 | 9 | `ci_gate_result.json` | `qa-11x-ci-adapters` | `"1.0.0"` | Additive `mutation_msi_pct` & `mutation_mode` + 3 forge report schemas |
 | 10 | `bundle-manifest.json` / OSCAL / `provenance.intoto.jsonl` | `qa-11x-compliance-bundle` | `1` / `1.1.3` / v1 | Deterministic `mtime=0`, zero source, multi-framework `--frameworks`, `.cosign.bundle` |
 | 11 | `results.json` -> `index.json` -> `dist/leaderboard.json` | `qa-11x-lab` -> `bench` | `"1.2.0"` -> `"1.0.0"` | `R4` 64-hex `arm_fingerprints`, `selftest_passed`, `claude\|codex\|custom` |
@@ -1755,7 +1789,7 @@ This walkthrough traces a release from local QA-11X verification through cryptog
 
 1. **Local QA-11X Certification (`qa-11x`):**
    - Developer runs Rule Zero offline checks (`make qa-ci` + `certify`).
-   - `certify` emits `.agents/artifacts/pr_verdict_attestation.json` (`verdict: "APTO PARA MERGE"`, `worktree_clean: true`, `attestation_sha256`) plus optional `.hmac` and offline Wave 5 `.cosign.bundle` (`I1`), alongside `SEC-06` redacted `*.sarif`.
+   - `certify` validates the `13+1`-check gate and `.agents/scripts/generate_pr_verdict.py` (`make pr-verdict`) emits `.agents/artifacts/pr_verdict_attestation.json` (`verdict: "APTO PARA MERGE"`, `worktree_clean: true`, `attestation_sha256`) plus optional `.hmac` and offline Wave 5 `.cosign.bundle` (`I1`), alongside `SEC-06` redacted `*.sarif`.
 2. **Fleet Digest Certification (`qa-11x-fleet-sync`):**
    - Platform operator verifies runtime contracts and exports `dist/fleet.lock.json` (`certified: true`, `.sha256`, `.hmac`, `.cosign.bundle`).
 3. **Isolated Build on `ops-11x-runner-host` (GitLab 3-Layer Trust Boundary):**
@@ -1791,7 +1825,7 @@ Every repository in the 11X Family — QA-11X, Ops-11X, and `docs-11x` — uphol
 
 - **AI Agents & Scripts:** Always stop at a certified, clean **local `git commit`**. Never execute `git push`, `npm publish`, `wrangler deploy`, or APT uploads autonomously without an explicit human command.
 - **GitHub Actions (`.github/workflows/ci.yml`):** Strictly **verification-only** (`permissions: contents: read`, `persist-credentials: false`, SHA-40 pinned actions). Remote CI never stores Cloudflare tokens, npm tokens, Docker Hub passwords, or GPG signing keys.
-- **Cloudflare Pages Local Deploy (`docs-11x`, `mygit`):** Credentials live strictly in a local `.env.cloudflare` file (`chmod 600`, ignored in `.gitignore`), executed locally by the operator inside a pinned `read_only: true` Wrangler container mounting `site/:ro`.
+- **Cloudflare Pages Local Deploy (`docs-11x`, `qa-11x-website`, `ops-11x-website`):** Credentials live strictly in a local `.env.cloudflare` file (`chmod 600`, ignored in `.gitignore`), executed locally by the operator inside a pinned `read_only: true` Wrangler container mounting `site/:ro`.
 
 ---
 
@@ -1808,7 +1842,7 @@ Every repository in the 11X Family — QA-11X, Ops-11X, and `docs-11x` — uphol
 - **Launchpad.net `.deb` Payloads & Live PPA (`ppa:sinfallas/stuff`):** `ops-11x`, `qa-11x-fleet-sync`, and `qa-11x-compliance-bundle` maintain verified `MANIFEST.json` payloads tested via BATS + rootless `kcov >= 95%`. Operators perform GPG signing and uploads manually to [`ppa:sinfallas/stuff`](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff), where signed packages (`ops-11x-target-host`, `ops-11x-runner-host`, `qa-11x-fleet-sync`, `qa-11x-compliance-bundle`) are live for Ubuntu 24.04 LTS (`noble`) and 26.04 LTS (`resolute`).
 - **100% Air-Gapped Ready:**
   - `QA_OFFLINE=1` and `--network none` defaults across all verification containers.
-  - Pre-fetched CLI caches (`scripts/run-qa11x-cli.sh --prefetch-dir`) and offline-bundled FINOS CALM `1.2` meta-schemas.
+  - Pre-fetched CLI caches (consumer-repo pattern `scripts/run-qa11x-cli.sh --prefetch-dir`, or `qa-11x-ci-adapters/core/qa-11x-ci-runner.sh` across multi-forge CI) and offline-bundled FINOS CALM `1.2` meta-schemas.
   - Air-gapped OpenGrep SAST (`base-sast-opengrep:2.2.0`), offline Cosign v3 (`--tlog-upload=false`), Zot OCI registry (Profile B) or `zstd` bundles (Profile C), and local Ollama + Bifrost AI Gateway.
 
 ---
@@ -1831,14 +1865,14 @@ The 11X Family provides **5 hardened Model Context Protocol (MCP) servers** engi
 | **Ops-11X** | [`@sinfallas/mcp-ops-11x`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x) (`v1.1.0` → PyPI [`ops-11x@1.1.0`](https://pypi.org/project/ops-11x/)) | **`8`** *(frozen ceiling)* | `7` RO/plan/gate + `1` opt-in local scaffold | Thin TS adapter delegating topology, hardening SARIF, deploy gate, runbook, blast radius, DR verify, Anti-SSRF drift |
 | **MikroTik MCP** | [`@sinfallas/mcp-mikrotik-rest`](https://www.npmjs.com/package/@sinfallas/mcp-mikrotik-rest) (`v2.0.0`) | **`29`** (`25` RO + `4` Safe Mode 60s) | `5` profiles + `9/10` SOP prompts + `5/6` resources (`2` UI widgets) | Zero-SSH RouterOS v7.13+ fleet NOC/SecOps, `36` CIS rules, NVD CVEs, Ed25519 drift, RBAC/JWT HTTP, SARIF/RoSGrid export |
 | **Proxmox MCP** | [`@sinfallas/mcp-proxmox-rest`](https://www.npmjs.com/package/@sinfallas/mcp-proxmox-rest) (`v1.1.0`, Official MCP Registry `io.github.tecno-consultores/mcp-proxmox-rest`) | **`26`** (`21` RO/plan/export + `5` Safe Mode) | `5` toolset profiles + bundled `SKILL.md` | Zero-SSH PVE 8/9 + PBS 3/4 + **PDM RO (`:8443`)** fleet diagnostics, `30` live CIS rules, multi-component CVEs, Ed25519 drift, VMware migration, **OIDC JWKS**, **default live Safe Mode**, **4 curated Semaphore playbooks**, SARIF 2.1.0 |
-| **QA-11X UI** | `@sinfallas/qa-11x-ui` (`v1.1.1`) | **`1`** (`open_qa11x_studio`) | `1` UI resource + `5` app-only tools | Read-only `SEP-1865` visual studio (`< 2 MiB`) for Antigravity / VS Code / MCP Apps |
+| **QA-11X UI** | [`@sinfallas/qa-11x-ui`](https://www.npmjs.com/package/@sinfallas/qa-11x-ui) (`v1.1.1`, Official MCP Registry `io.github.tecno-consultores/qa-11x-ui`) | **`1`** (`open_qa11x_studio`) | `1` UI resource + `5` app-only tools | Read-only `SEP-1865` visual studio (`< 2 MiB`) for Antigravity / VS Code / MCP Apps |
 
 ---
 
 ## 2. AI Token Economy (`QA-AI-TOKEN-ECON-01` & `OPS-AI-TOKEN-ECON-01`)
 
 To prevent context-window saturation across multi-repo coding sessions:
-- **Lean MCP Tool Lists:** `--toolset=core` exposes `13` QA tools (`<= 14.3 KB`); `--toolset=auto` dynamically activates extension tools from workspace markers; `--toolset=full` stays `<= 22.5 KB`; `@sinfallas/mcp-ops-11x` stays `<= 5 KB`.
+- **Lean MCP Tool Lists:** `--toolset=core` exposes `13` QA tools (`<= 14.3 KB`); `--toolset=auto` dynamically activates extension tools from workspace markers; `--toolset=full` stays `<= 22.5 KB`; `@sinfallas/mcp-ops-11x` stays `<= 5 KB`; `@sinfallas/qa-11x-ui` stays `<= 4,096 B` (`1` model-visible tool + `5` `app`-only tools, `<= 160` chars/tool, `<= 80` chars/param).
 - **Dual-UX Compact JSON (`QA-CLI-DUAL-UX-01`):** Every CLI supports `--json` with `NO_COLOR=1`, zero ANSI escapes, minified keys, **`PASS <= 2 KB`**, and **`FAIL <= 8 KB`** (truncated with `truncated: true` + `report_path` to `.agents/.cache/`).
 - **Bounded Root Governance:** Every repository enforces `AGENTS.md <= 8 KB` and `llms.txt <= 4 KB`, plus progressive-disclosure skills loaded only on demand (`0` prompt overhead until matched).
 - **AST-First Navigation:** Query `inspect_ast_blast_radius` (`graphify-out/graph.json`) before running `grep` or targeted `40–80L` reads.
@@ -2752,7 +2786,7 @@ Load whenever authoring or auditing Dockerfiles, `docker-compose*.yml` manifests
 ## Key Invariants Enforced
 - **Non-Root & Multi-Stage Lockfile Determinism (`QA-DOCKER-LOCK-01`):** Enforces unprivileged UID `10001` (`appuser`), frozen lockfile installs (`uv sync --frozen --no-dev`, `pnpm install --frozen-lockfile`, `npm ci`), `read_only: true`, `cap_drop: [ALL]`, `no-new-privileges:true`, `tmpfs` (`noexec,nosuid,nodev`), and offline post-build smoke tests (`id -u != 0`).
 - **Trivy, CycloneDX SBOM & OpenVEX:** Targets `0` HIGH/CRITICAL findings in `scripts/auditar-infra.sh` (`aquasec/trivy:0.76.2`), preferring `.openvex.json` (`not_affected` with justification) over broad `.trivyignore` rules.
-- **Hardened KeyDB (`eqalpha/keydb:v6.3.4@sha256:6537505c...`):** Caps `--maxmemory` at `75–80%` of container `mem_limit`, disables `FLUSHALL`/`FLUSHDB`/`CONFIG`/`DEBUG`, enforces `user default off` ACLs (pre-hashed `#<sha256>` or runtime `envsubst` to `0400` tmpfs — never literal `${ENV}` in mounted ACL files).
+- **Hardened KeyDB (`eqalpha/keydb@sha256:6537505c...`, `v6.3.4`):** Caps `--maxmemory` at `75–80%` of container `mem_limit`, disables `FLUSHALL`/`FLUSHDB`/`CONFIG`/`DEBUG` in production (ephemeral QA `docker-compose.qa.yml` retains `EVAL`/`EVALSHA`/`FLUSHDB` for test isolation), and enforces `user default off` ACLs (pre-hashed `#<sha256>` or runtime `envsubst` to `0400` tmpfs — never literal `${ENV}` in mounted ACL files).
 
 ---
 

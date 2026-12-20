@@ -1,7 +1,7 @@
 # `qa-11x-ui` — Estudio Visual MCP `SEP-1865` Solo Lectura
 
 - **Repositorio:** [`tecno-consultores/qa-11x-ui`](https://github.com/tecno-consultores/qa-11x-ui)
-- **Paquete:** `@sinfallas/qa-11x-ui` **`v1.1.1`** · MCP Registry: `io.github.tecno-consultores/qa-11x-ui` · Licencia MIT
+- **Paquete:** `@sinfallas/qa-11x-ui` **`v1.1.1`** · MCP Registry: `io.github.tecno-consultores/qa-11x-ui` · Node.js `>= 24.0.0` (`pnpm >= 12.0.0` para contribuidores) · Licencia MIT
 
 ---
 
@@ -22,9 +22,13 @@
 ## Seguridad y CLI
 
 - **Cero Escrituras y `O_NOFOLLOW`:** Impone confinamiento `QA11X_WORKSPACE_ROOTS` (`SEC-PATH-01`), `O_RDONLY | O_NOFOLLOW`, tope de lectura `<= 10 MiB`, rechazo estricto de claves JSON duplicadas, filtrado anti-prototype-pollution y redacción `SEC-06`/`SEC-17`.
-- **Compuerta de Higiene UI:** `0` `v-html`/`.innerHTML`, `0` recursos externos (`<script>`/`<link>`/`<img>`/`fetch(`), `connect-src 'none'`.
+- **Compuerta de Higiene UI y Endurecimiento Wave 5.5:** `0` `v-html`/`.innerHTML`, `0` recursos externos (`<script>`/`<link>`/`<img>`/`fetch(`), `connect-src 'none'`, verificación SHA-256 real sobre sidecars `.cosign.bundle` desacoplados (`C-02`), reglas de secretos no-baselinables y precedencia `R6` (`C-03`), saneamiento `NFKC`/caracteres invisibles (`SEC-17`), bundle de archivo único **`593.10 kB < 2 MiB`** y Stryker L08 **`MSI=84.45%`**.
 
 ```bash
-# Ejecutar como servidor MCP stdio (en TTY sin --stdio imprime ayuda y sale 0 bajo QA-CLI-TTY-01)
+# Ejecutar como servidor MCP stdio (soporta --workspace, --roots, --app-html <archivo>, -v|--version; en TTY sale 0 bajo QA-CLI-TTY-01)
 npx -y @sinfallas/qa-11x-ui@latest --stdio --workspace /ruta/repo --roots /ruta/workspaces
+
+# Previsualizar dist/app/studio.html compilado localmente en 127.0.0.1:4173 dentro de Docker no-root (guardia < 2 MiB)
+./scripts/preview-ui.sh --check --json
+PREVIEW_PORT=4173 ./scripts/preview-ui.sh
 ```

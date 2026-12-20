@@ -45,7 +45,7 @@ Waves 4 and 5 extend the frozen `v1.0.0` ecosystem with zero-breaking additive c
 
 - **Binary:** `cosign v3.1.6` embedded in `sinfallas/base-python-uv:3.15` (`--tlog-upload=false`, zero Fulcio/Rekor network dependency).
 - **Immutability Invariant (`I1`):** Root contract artifacts (`pr_verdict_attestation.json`, `fleet.lock.json`, `bundle-manifest.json`, `provenance.intoto.jsonl`) remain **byte-identical**; signatures live exclusively in detached `<artifact>.cosign.bundle` sidecars.
-- **Key Hygiene:** `cosign_sidecar.py` and `qa-11x-fleet-sync` reject private keys located inside any Git worktree or symlink (`QA-COSIGN-KEY-IN-REPO`, `exit 2`).
+- **Key Hygiene:** Both `cosign_sidecar.py` (`exit 2`) and `qa-11x-fleet-sync` / `qa-11x-compliance-bundle` (`exit 1`) reject private keys located inside any Git worktree or symlink (`QA-COSIGN-KEY-IN-REPO`).
 - **Direct Hub Verification:** [`qa-11x-hub`](repos/qa-11x-hub.md) verifies ECDSA/Ed25519 `.cosign.bundle` headers (`X-QA11X-Cosign-Bundle`) offline in pure Python (`domain/cosign.py`) with zero subprocess calls.
 
 ---
@@ -53,6 +53,6 @@ Waves 4 and 5 extend the frozen `v1.0.0` ecosystem with zero-breaking additive c
 ## 6. OpenVEX & Multi-Framework OSCAL (EU CRA / ISO 27001 / SOC 2 / DORA)
 
 - **OpenVEX (`v0.2.0`):** Store justified `not_affected` statements in `.openvex.json` instead of broad `.trivyignore` lines. `scripts/auditar-infra.sh` hashes `.openvex.json` into its SHA-256 cache key and passes `--vex .openvex.json` to Trivy.
-- **Multi-Framework OSCAL (`qa-11x-compliance-bundle v1.2.0`):**
+- **Multi-Framework OSCAL (`qa-11x-compliance-bundle v1.1.0+`, live `v1.2.1`):**
   - Default `--frameworks stig,asvs` remains bit-for-bit identical to `v1.0.0`.
   - Opt-in `--frameworks iso27001,soc2,eu-cra,dora` (or `--frameworks all`) enriches NIST OSCAL `1.1.3` assessment results and links OpenVEX `v0.2.0` documents directly to **EU Cyber Resilience Act (EU-CRA)** and **ISO/IEC 27001:2022 A.8.8** controls.

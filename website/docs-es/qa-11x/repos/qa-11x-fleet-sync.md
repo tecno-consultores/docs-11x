@@ -18,8 +18,9 @@
 sudo add-apt-repository ppa:sinfallas/stuff
 sudo apt update && sudo apt install qa-11x-fleet-sync
 
-# Comprobar digests en registro vivo contra fleet-manifest.json (Anti-SSRF endurecido)
+# Comprobar digests en registro vivo contra fleet-manifest.json (Anti-SSRF endurecido; soporta --limit N / --full)
 ./scripts/fleet-sync.sh check --group qa-11x --json
+./scripts/fleet-sync.sh check --group ops-11x --json --limit 20
 
 # Ejecutar probes de contrato serializados y certificación Trivy (QA_MAX_CONCURRENT_CONTAINERS=1)
 ./scripts/fleet-sync.sh verify-contracts --group qa-11x --all
@@ -33,6 +34,9 @@ sudo apt update && sudo apt install qa-11x-fleet-sync
 
 # Verificar integridad del lockfile y sidecar Cosign v3 offline (--network none)
 ./scripts/fleet-sync.sh verify-lock --lockfile dist/fleet.lock.json --cosign-pub /ruta/pub.pem --require-cosign --json
+
+# Verificar firmas Cosign de imágenes OCI por grupo de manifiesto (qa-11x | third-party | ops-11x)
+./scripts/fleet-sync.sh verify-cosign --pub /etc/qa11x/cosign.pub --group qa-11x --json
 ```
 
 | Código | Significado |
@@ -46,4 +50,4 @@ sudo apt update && sudo apt install qa-11x-fleet-sync
 
 - **Anti-SSRF (`SEC-SSRF-01`):** Solo HTTPS, bloquea credenciales en URL, localhost, IPs de metadatos, RFC1918, CGNAT `100.64.0.0/10` e IPv4 embebido en IPv6; fija la conexión TCP a la IP validada con SNI TLS, limita redirecciones (`<= 5`), elimina `Authorization` cross-origin y limita respuestas (`<= 8 MiB`).
 - **Rotación Fail-Closed (`R2`):** La caché de certificación (directorio `0700` / archivo `0600`, TTL 24h) enlaza `manifest_sha256` y firma HMAC opcional (`FLEET_SIGNING_KEY`). `rotate --apply` omite archivos históricos (`CHANGELOG*.md`, `manifest.json`, `graphify-out/**`) y reancla `manifest_sha256` atómicamente.
-- **Cosign Offline (`I1`):** Rechaza llaves privadas dentro de árboles Git o symlinks (`QA-COSIGN-KEY-IN-REPO`) y escribe sidecars `.cosign.bundle` sin mutar `fleet.lock.json`.
+- **Cosign Offline (`I1`):** Rechaza llaves privadas dentro de árboles Git o symlinks (`QA-COSIGN-KEY-IN-REPO`, `exit 1`) y escribe sidecars `.cosign.bundle` sin mutar `fleet.lock.json`. Todos los comandos `fleet_sync.cli` soportan `--limit <N>` (por defecto `20`) y `--full` (`QA-AI-TOKEN-ECON-01`).

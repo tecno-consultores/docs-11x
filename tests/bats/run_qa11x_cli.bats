@@ -26,7 +26,7 @@ teardown() {
 
   run bash "${QA_CLI}" --help
   [ "${status}" -eq 0 ]
-  [[ "${output}" == *"@sinfallas/mcp-qa-11x@3.23.1"* ]]
+  [[ "${output}" == *"@sinfallas/mcp-qa-11x@3.24.0"* ]]
 
   run bash "${QA_CLI}"
   [ "${status}" -eq 2 ]
@@ -72,7 +72,7 @@ teardown() {
   local prefetch_dir="${TMP_DIR}/prefetch"
   DOCS11X_DOCKER_BIN="${STUB_DOCKER}" run bash "${QA_CLI}" --prefetch-dir "${prefetch_dir}"
   [ "${status}" -eq 0 ]
-  [[ "${output}" == *"pnpm add --dir /qa11x-cli --ignore-scripts @sinfallas/mcp-qa-11x@3.23.1"* ]]
+  [[ "${output}" == *"pnpm add --dir /qa11x-cli --ignore-scripts @sinfallas/mcp-qa-11x@3.24.0"* ]]
   [[ "${output}" == *"pnpm_config_store_dir=/tmp/.pnpm-store"* ]]
   [[ "${output}" == *"pnpm_config_ignore_scripts=true"* ]]
   [[ "${output}" != *" npm "* ]]
@@ -81,7 +81,7 @@ teardown() {
   QA11X_UPSTREAM_DIR="${TMP_DIR}/absent" QA11X_CLI_CACHE_DIR="" QA_OFFLINE=0 \
     DOCS11X_DOCKER_BIN="${STUB_DOCKER}" run bash "${QA_CLI}" doctor
   [ "${status}" -eq 0 ]
-  [[ "${output}" == *"pnpm dlx --yes @sinfallas/mcp-qa-11x@3.23.1 doctor"* ]]
+  [[ "${output}" == *"pnpm dlx --yes @sinfallas/mcp-qa-11x@3.24.0 doctor"* ]]
   [[ "${output}" != *" npm "* ]]
   [[ "${output}" != *" npx "* ]]
 

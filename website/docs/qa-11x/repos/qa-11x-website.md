@@ -1,7 +1,7 @@
 # `qa-11x-website` — Product Portal & Observatory
 
 - **Repository:** [`tecno-consultores/qa-11x-website`](https://github.com/tecno-consultores/qa-11x-website)
-- **Live URL:** [`https://qa-11x.tecnoconsultores.net/`](https://qa-11x.tecnoconsultores.net/) · **Version:** `v2.0.0` · **License:** MIT
+- **Live URL:** [`https://qa-11x.tecnoconsultores.net/`](https://qa-11x.tecnoconsultores.net/) · **Version:** `v2.0.0` (`ADR-002` `10`-route release; `main` `Unreleased` carries Direction C `11X` monogram + `@3.24.0` sync) · **License:** MIT
 
 ---
 
@@ -12,7 +12,7 @@
 - **Zero-Runtime-Risk Guarantees:** `0` external web fonts, `0` `<form>` elements, `0` `v-html`, and `0` browser runtime `fetch()` calls.
 - **Markdown-for-Agents (`_worker.js`):** Pre-renders HTML with inlined CSS alongside `.md` twins for every route, serving `text/markdown` automatically when AI clients send `Accept: text/markdown`.
 - **Edge Security & Syndication (`scripts/edge-policy.mjs`):** Ships OWASP OSHP `public/_headers`, CSP anti-FOUC theme init hash, preview `X-Robots-Tag: noindex, nofollow`, allowlisted `301` redirects, RSS 2.0 (`/rss.xml`, `/es/rss.xml`), JSON Feed 1.1 (`/feed.json`, `/es/feed.json`), and `/.well-known/security.txt`.
-- **Build-Time Data Sync & Unified Brand (`v2.0.0`):** Consumes verified metrics offline from `qa-testing-blueprints/manifest.json` (`@sinfallas/mcp-qa-11x@3.24.0`, `46` static rules incl. `QA-IGNORE-FORBIDDEN`, `321` SHA-256 artifacts via `sync-upstream-metadata.mjs`) and `qa-11x-bench/dist/leaderboard.json` (`sync-leaderboard.mjs`), ships the Direction C `11X` geometric monogram + `UI-11X-03` favicons/OpenGraph, and documents live `ppa:sinfallas/stuff` packages.
+- **Build-Time Data Sync & Unified Brand (`v2.0.0` / `main`):** Offline builds (`--offline-fallback`) consume `src/data/upstream-snapshot.json` via `scripts/sync-upstream-metadata.mjs` to emit `src/data/metrics.generated.json` (`@sinfallas/mcp-qa-11x@3.24.0`, `46` static rules incl. `QA-IGNORE-FORBIDDEN`, `321` SHA-256 artifacts); online `--fetch` syncs directly from GitHub raw (`package.json`, `manifest.json`, `server.json`) and the npm downloads API alongside `qa-11x-bench/dist/leaderboard.json` (`sync-leaderboard.mjs`). Ships Direction C `11X` geometric monogram + `UI-11X-03` favicons/OpenGraph, operator-only local Docker deploy scripts (`scripts/deploy.sh`, alias `scripts/publicar-cloudflare.sh`, `scripts/purge-cloudflare-cache.sh`, `scripts/smoke-prod.sh`), and certified QA baseline (`Node >= 22`, `pnpm@12.18.0`, `16` `.vue` components, `35` Vitest suites, `84.90%` Stryker MSI, `17/17` Playwright+Axe, `18/18` LHCI, `4/4` Karate BDD).
 
 ## Relationship with `docs-11x` (`ADR-002` Active)
 
@@ -24,5 +24,6 @@ Under the 11X web architecture (`ADR-002`), `qa-11x.tecnoconsultores.net` serves
 | `/blueprints/` · `/es/blueprints/` | `/qa-11x/blueprints/` · `/es/qa-11x/blueprints/` |
 | `/security/` · `/es/security/` | `/qa-11x/security/` · `/es/qa-11x/security/` |
 | `/mcp/` · `/es/mcp/` | `/mcp/` · `/es/mcp/` |
+| `/mcp/skills/` · `/es/mcp/skills/` | `/mcp/skills/` · `/es/mcp/skills/` |
 | `/mcp/skills/<slug>/` · `/es/mcp/skills/<slug>/` | `/mcp/skills/<slug>/` · `/es/mcp/skills/<slug>/` |
 | `/ecosystem/<slug>/` · `/es/ecosystem/<slug>/` | `/qa-11x/repos/<slug>/` · `/es/qa-11x/repos/<slug>/` |

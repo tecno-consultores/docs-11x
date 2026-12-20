@@ -1,7 +1,7 @@
 # `qa-11x-ci-adapters` — Verification-Only Multi-Forge CI Adapters
 
 - **Repository:** [`tecno-consultores/qa-11x-ci-adapters`](https://github.com/tecno-consultores/qa-11x-ci-adapters)
-- **Version:** `v1.1.1` (runner pinned to `@sinfallas/mcp-qa-11x@3.24.0`, `46` static rules incl. `QA-IGNORE-FORBIDDEN`) · **Stack:** Pure Python stdlib (`dependencies = []`) + Bash (`core/qa-11x-ci-runner.sh`) + YAML Templates · MIT License
+- **Version:** `v1.1.1` (`@sinfallas/mcp-qa-11x@3.23.2`; `main` pins `@3.24.0`, `46` static rules incl. `QA-IGNORE-FORBIDDEN`) · **Stack:** Pure Python stdlib (`dependencies = []`) + Bash (`core/qa-11x-ci-runner.sh`) + YAML Templates · MIT License
 
 ---
 
@@ -18,19 +18,30 @@
 
 ```bash
 # Run proportional offline verification gate emitting ci_gate_result.json (1.0.0)
+# Optional: --cosign-bundle <path> and --hub-ingest-script <path>
 ./core/qa-11x-ci-runner.sh --tier auto --base-ref main --export-format gitlab --json
 
-# Convert sanitized SARIF 2.1.0 + OpenVEX + coverage + mutation summary to CI report
+# 1) Convert sanitized SARIF 2.1.0 with OpenVEX filtering (mutually exclusive mode)
 python3 core/sarif_to_ci.py \
   --input .agents/.cache/sarif/audit.sarif \
   --format gitlab-sast \
   --openvex .openvex.json \
-  --mutation-summary .agents/.cache/mutation_summary.json \
+  --output gl-sast-report.json
+
+# 2) Verify detached Wave 5 Cosign sidecar offline
+python3 core/sarif_to_ci.py \
   --verify-cosign-bundle .agents/artifacts/pr_verdict_attestation.json.cosign.bundle \
+  --cosign-artifact .agents/artifacts/pr_verdict_attestation.json \
+  --json
+
+# 3) Emit frozen ci_gate_result.json (schema 1.0.0) with mutation telemetry
+python3 core/sarif_to_ci.py \
+  --mutation-summary .agents/.cache/mutation_summary.json \
   --emit-ci-result .agents/artifacts/ci_gate_result.json
 
 # Validate adapter YAML templates against zizmor, verification-only, and fleet.lock parity rules
-python3 core/validate_adapters.py --fleet-lock ../qa-11x-fleet-sync/dist/fleet.lock.json --json
+# Supports --limit <N> (default 20) and --full (QA-AI-TOKEN-ECON-01)
+python3 core/validate_adapters.py --fleet-lock ../qa-11x-fleet-sync/dist/fleet.lock.json --json --limit 20
 ```
 
 - **Exit Codes:** `0` PASS, `1` gate failure / invalid input / security rule violation.

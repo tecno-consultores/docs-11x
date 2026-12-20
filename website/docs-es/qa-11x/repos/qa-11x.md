@@ -15,7 +15,7 @@
 
 ## Capacidades Principales
 
-- **Certificación Headless (`certify`):** Ejecuta la compuerta de `13+1` chequeos (incl. chequeo opt-in criptográfico TDD `RED -> GREEN`) emitiendo `pr_verdict_attestation.json` firmado (`"APTO PARA MERGE"` o `"BLOQUEADO"`), `attestation_sha256`, `.hmac` opcional y sidecar desacoplado `.cosign.bundle` Wave 5 (`I1`).
+- **Certificación Headless (`certify`) y Atestación Firmada (`generate_pr_verdict.py`):** `mcp-qa-11x certify` ejecuta la compuerta de `13+1` chequeos (incl. chequeo opt-in criptográfico TDD `RED -> GREEN`) y Release Gate opcional; `.agents/scripts/generate_pr_verdict.py` (`make pr-verdict`) emite `.agents/artifacts/pr_verdict_attestation.json` firmado (`"APTO PARA MERGE"` o `"BLOQUEADO"`), `attestation_sha256`, `.hmac` opcional y sidecar desacoplado `.cosign.bundle` Wave 5 (`I1`).
 - **Auditor Estático de Seguridad (`audit`):** Evalúa **46** reglas deterministas (`+QA-IGNORE-FORBIDDEN`) mapeadas a 22 controles DISA ASD STIG V6R5 y OWASP ASVS 5.0 con salida SARIF 2.1.0 (redactada bajo `SEC-06`), Línea Base SARIF Día 1 (`M45`) y validación FINOS CALM (`7` controles obligatorios).
 - **Endurecimiento v3.24 y Empaquetador Antigravity Nativo:** Incluye `scripts/package-antigravity-plugin.sh` (bundle nativo `.antigravity-plugin/` con canonicalización `OUT_DIR` y validación SemVer), `scripts/install-skill.sh` fail-closed sin `grep`, guardia DNS rebinding en 2 pasos para clientes HTTP TMS y módulos Wave 4–5 (`verify_pg_migration_safety.py` `squawk v2.75.0`, `auditar-sast.sh` `base-sast-opengrep:2.2.0`, `select_tests_by_blast_radius.py` `M46`, `cosign_sidecar.py` `cosign v3.1.6` y `diagnose-session`).
 

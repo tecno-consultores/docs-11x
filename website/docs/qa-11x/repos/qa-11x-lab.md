@@ -1,7 +1,7 @@
 # `qa-11x-lab` — Ground-Truth Testbed & 9-Stage Ecosystem E2E
 
 - **Repository:** [`tecno-consultores/qa-11x-lab`](https://github.com/tecno-consultores/qa-11x-lab)
-- **Version:** **`v1.3.1`** · **Role:** Empirical local ground-truth testbed, 9-stage cross-repo E2E harness, `15`-image contract verifier, and opt-in agentic A/B benchmark runner · MIT License
+- **Version:** **`v1.3.1`** · **Role:** Empirical local ground-truth testbed, 9-stage cross-repo E2E harness, `16`-image contract verifier, and opt-in agentic A/B benchmark runner · MIT License
 
 ---
 
@@ -9,13 +9,13 @@
 
 `qa-11x-lab` validates `@sinfallas/mcp-qa-11x` and the full 10-repo ecosystem (+ `ops-11x`) empirically without modifying any source repository:
 - Strictly enforces **Rule Zero**: zero `/var/run/docker.sock` mounts, `QA_MAX_CONCURRENT_CONTAINERS=1`, all sibling repos and `scenarios/` mounted `:ro`, disposable sandboxes under `/tmp/qa-11x-sandbox`, and `@sha256:`-pinned runtime images.
-- **23 Ground-Truth Scenarios (`scenarios/01`..`23`), `15` Image Contracts & Mandate #5 (`QA-AI-TOKEN-ECON-01`):** Includes 4 runtime-executable suites (`01`, `04`, `07`, `23-ecosystem-e2e-golden`), 19 static fixtures, **7 zero-false-positive gold benchmarks**, `15` offline OCI image contracts (incl. `sinfallas/base-sast-opengrep:2.2.0` with `39` OWASP rules and `squawk`/`cosign`/`zizmor` in `base-python-uv`), plus `44` MCP + `16` CLI token-economy budget checks.
+- **23 Ground-Truth Scenarios (`scenarios/01`..`23`), `16` Image Contracts & Mandate #5 (`QA-AI-TOKEN-ECON-01`):** Includes 4 runtime-executable suites (`01`, `04`, `07`, `23-ecosystem-e2e-golden`), 19 static fixtures, **7 zero-false-positive gold benchmarks**, `16` offline OCI image contracts (`15` `sinfallas/*` incl. `base-sast-opengrep:2.2.0` with `39` OWASP rules, `base-ops-11x`, and `squawk`/`cosign`/`zizmor` in `base-python-uv`, plus Playwright), plus `44` total MCP checks and `17` CLI checks (including Wave 4–5 M45/M46 and Mandate #5 token-economy / `--json` contract gates).
 
 ## Chained Cross-Repo E2E (`harness/ecosystem/run-ecosystem.sh`)
 
 | Suite | Coverage | Execution Profile |
 | :--- | :--- | :--- |
-| **E2E-01 (9 Stages)** | `stage1_core` -> `stage2_fleet_sync` -> `stage3_ci_adapters` -> `stage4_compliance_bundle` -> `stage5_hub_offline` -> `stage6_ui_stdio` -> `stage7_bench_leaderboard` -> `stage8_website_ssg` -> `stage9_ops_deploy_gate` | `< 90s`, `$0`, offline `:ro` across all 11 repos |
+| **E2E-01 (9 Stages)** | `stage1_core` -> `stage2_fleet_sync` -> `stage3_ci_adapters` -> `stage4_compliance_bundle` -> `stage5_hub_offline` -> `stage6_ui_stdio` -> `stage7_bench_leaderboard` -> `stage8_website_ssg` -> `stage9_ops_deploy_gate` | `< 90s`, `$0`, offline `:ro` across `10` functional repos (`10/10` Zero-Footprint) |
 | **E2E-02 (Adversarial)** | Fail-closed tampering tests for `R1`–`R6`, `C-01..C-03`, and `SEC-06` redaction across Python & Node consumers | Offline fail-closed assertions |
 | **Opt-In `--with-live-hub`** | `live_hub_verify.py` against ephemeral `qa-11x-hub` Compose (`internal: true`, `QA_OFFLINE=1`) | Live PG17 RLS + WORM + KeyDB |
 

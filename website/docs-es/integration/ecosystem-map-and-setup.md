@@ -67,6 +67,8 @@ Usa esta tabla de enrutamiento (tanto para ingenieros como para agentes IA):
 | Diagnosticar clústeres Proxmox VE 8/9 y PBS 3/4, Ceph/ZFS, `30` reglas CIS, CVEs, migración VMware→Proxmox o lanzar plantillas Semaphore | **[`Proxmox MCP`](../proxmox-mcp/index.md)** | `@sinfallas/mcp-proxmox-rest` (`26` tools, `5` perfiles) |
 | Diagnosticar flotas MikroTik RouterOS v7.13+, BGP/OSPF, upgrades L2/PoE, `36` reglas CIS, CVEs NVD o aplicar cambios Safe Mode 60s | **[`MikroTik MCP`](../mikrotik-mcp/index.md)** | `@sinfallas/mcp-mikrotik-rest` (`29` tools, `5` perfiles) |
 | Endurecer hosts destino Ubuntu 24.04/26.04 LTS o servidores dedicados de runners GitLab CI | **[`PPA Launchpad Ops-11X`](../ops-11x/packaging-launchpad.md)** | `ppa:sinfallas/stuff` (`ops-11x-target-host` / `ops-11x-runner-host`) |
+| Inspeccionar compuertas QA, grafo AST, forense de sesiones y SARIF visualmente en tu IDE (`SEP-1865`, RO) | **[`QA-11X UI`](../qa-11x/repos/qa-11x-ui.md)** | `@sinfallas/qa-11x-ui` (`1` tool modelo + `5` solo-app) |
+| Consolidar postura QA/seguridad/cumplimiento multi-repo en un panel autoalojado | **[`QA-11X Hub`](../qa-11x/repos/qa-11x-hub.md)** | `docker compose -f docker-compose.prod.yml up -d` (`sinfallas/qa-11x-hub-{api,web}:1.2.1`) |
 
 ---
 
@@ -80,6 +82,7 @@ Usa esta tabla de enrutamiento (tanto para ingenieros como para agentes IA):
 | :--- | :--- | :--- |
 | `mygit` | Python `>= 3.11` + `git` (o `.deb` desde PPA Ubuntu) | Estación de desarrollo / agente IA |
 | `@sinfallas/mcp-qa-11x` | Node.js `>= 24.0.0` + **Docker Engine** activo | Estación de desarrollo / agente IA |
+| `@sinfallas/qa-11x-ui` | Node.js `>= 24.0.0` (no requiere Docker; solo lectura) | Estación de desarrollo / agente IA |
 | `ops-11x` + `@sinfallas/mcp-ops-11x` | Python `>= 3.12` (PyPI) + Node.js `>= 22.0.0` | Estación de desarrollo / DevSecOps |
 | `@sinfallas/mcp-proxmox-rest` | Node.js `>= 20.19.0` (o Docker Compose local) | Estación SRE / agente IA o host NOC |
 | `@sinfallas/mcp-mikrotik-rest` | Node.js `>= 20.19.0` (o Dockerfile local) | Estación NOC / SecOps / agente IA |
@@ -197,6 +200,10 @@ Incluye únicamente los bloques que necesites en la configuración MCP de tu IDE
         "MIKROTIK_INVENTORY_FILE": "~/.config/mcp-mikrotik-rest/routers.yaml",
         "MIKROTIK_TOOLSET_PROFILE": "noc-l1"
       }
+    },
+    "qa-11x-ui": {
+      "command": "npx",
+      "args": ["-y", "@sinfallas/qa-11x-ui@1.1.1", "--stdio", "--workspace", "/ruta/al/repo"]
     }
   }
 }

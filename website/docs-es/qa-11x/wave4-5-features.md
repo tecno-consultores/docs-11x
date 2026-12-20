@@ -45,7 +45,7 @@ Las Olas 4 y 5 amplían el ecosistema `v1.0.0` congelado mediante contratos adit
 
 - **Binario:** `cosign v3.1.6` embebido en `sinfallas/base-python-uv:3.15` (`--tlog-upload=false`, cero dependencia de red Fulcio/Rekor).
 - **Invariante de Inmutabilidad (`I1`):** Los artefactos raíz (`pr_verdict_attestation.json`, `fleet.lock.json`, `bundle-manifest.json`, `provenance.intoto.jsonl`) permanecen **idénticos byte a byte**; las firmas viven exclusivamente en sidecars `<artefacto>.cosign.bundle`.
-- **Higiene de Claves:** `cosign_sidecar.py` y `qa-11x-fleet-sync` rechazan claves privadas dentro de cualquier árbol Git o enlace simbólico (`QA-COSIGN-KEY-IN-REPO`, `exit 2`).
+- **Higiene de Claves:** Tanto `cosign_sidecar.py` (`exit 2`) como `qa-11x-fleet-sync` / `qa-11x-compliance-bundle` (`exit 1`) rechazan claves privadas ubicadas dentro de cualquier worktree Git o symlink (`QA-COSIGN-KEY-IN-REPO`).
 - **Verificación Directa en Hub:** [`qa-11x-hub`](repos/qa-11x-hub.md) verifica cabeceras `.cosign.bundle` ECDSA/Ed25519 (`X-QA11X-Cosign-Bundle`) offline en Python puro (`domain/cosign.py`) sin subprocesos.
 
 ---
@@ -53,6 +53,6 @@ Las Olas 4 y 5 amplían el ecosistema `v1.0.0` congelado mediante contratos adit
 ## 6. OpenVEX y OSCAL Multi-Marco (EU CRA / ISO 27001 / SOC 2 / DORA)
 
 - **OpenVEX (`v0.2.0`):** Registra justificaciones `not_affected` en `.openvex.json` en lugar de líneas amplias en `.trivyignore`. `scripts/auditar-infra.sh` incluye `.openvex.json` en su clave SHA-256 de caché y pasa `--vex .openvex.json` a Trivy.
-- **OSCAL Multi-Marco (`qa-11x-compliance-bundle v1.2.0`):**
+- **OSCAL Multi-Marco (`qa-11x-compliance-bundle v1.1.0+`, vigente `v1.2.1`):**
   - El valor predeterminado `--frameworks stig,asvs` se mantiene idéntico bit a bit a `v1.0.0`.
   - La opción `--frameworks iso27001,soc2,eu-cra,dora` (o `--frameworks all`) enriquece los resultados NIST OSCAL `1.1.3` y enlaza documentos OpenVEX `v0.2.0` directamente con controles **EU Cyber Resilience Act (EU-CRA)** e **ISO/IEC 27001:2022 A.8.8**.

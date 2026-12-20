@@ -8,7 +8,7 @@ Este recorrido traza un lanzamiento desde la verificación local QA-11X y la com
 
 1. **Certificación Local QA-11X (`qa-11x`):**
    - El desarrollador ejecuta verificaciones offline Rule Zero (`make qa-ci` + `certify`).
-   - `certify` emite `.agents/artifacts/pr_verdict_attestation.json` (`verdict: "APTO PARA MERGE"`, `worktree_clean: true`, `attestation_sha256`), más `.hmac` opcional y sidecar `.cosign.bundle` offline Wave 5 (`I1`), junto a `*.sarif` redactado bajo `SEC-06`.
+   - `certify` valida la compuerta de `13+1` chequeos y `.agents/scripts/generate_pr_verdict.py` (`make pr-verdict`) emite `.agents/artifacts/pr_verdict_attestation.json` (`verdict: "APTO PARA MERGE"`, `worktree_clean: true`, `attestation_sha256`), más `.hmac` opcional y sidecar `.cosign.bundle` offline Wave 5 (`I1`), junto a `*.sarif` redactado bajo `SEC-06`.
 2. **Certificación de Flota (`qa-11x-fleet-sync`):**
    - El operador de plataforma valida contratos de runtime y exporta `dist/fleet.lock.json` (`certified: true`, `.sha256`, `.hmac`, `.cosign.bundle`).
 3. **Compilación Aislada en `ops-11x-runner-host` (Frontera GitLab de 3 Capas):**

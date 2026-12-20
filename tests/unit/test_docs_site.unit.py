@@ -1004,3 +1004,56 @@ def test_req_026_proxmox_mcp_v110_ga_parity() -> None:
         assert "@sinfallas/mcp-proxmox-rest@1.1.0" in eco
         assert "@sinfallas/mcp-proxmox-rest@1.0.0" not in eco
         assert "init-inventory --output ~/.config/mcp-proxmox-rest/proxmox.yaml" in eco
+
+
+def test_req_027_qa11x_10_repo_audit_sync_parity() -> None:
+    """All 10 QA-11X repository audit-sync corrections stay aligned EN/ES."""
+    for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
+        eco = (docs_root / "qa-11x" / "repos" / "qa-11x-ecosystem.md").read_text(
+            encoding="utf-8"
+        )
+        bench = (docs_root / "qa-11x" / "repos" / "qa-11x-bench.md").read_text(
+            encoding="utf-8"
+        )
+        ci_ad = (docs_root / "qa-11x" / "repos" / "qa-11x-ci-adapters.md").read_text(
+            encoding="utf-8"
+        )
+        comp = (
+            docs_root / "qa-11x" / "repos" / "qa-11x-compliance-bundle.md"
+        ).read_text(encoding="utf-8")
+        lab = (docs_root / "qa-11x" / "repos" / "qa-11x-lab.md").read_text(
+            encoding="utf-8"
+        )
+        web = (docs_root / "qa-11x" / "repos" / "qa-11x-website.md").read_text(
+            encoding="utf-8"
+        )
+        fleet = (docs_root / "qa-11x" / "repos" / "qa-11x-fleet-sync.md").read_text(
+            encoding="utf-8"
+        )
+        hub = (docs_root / "qa-11x" / "repos" / "qa-11x-hub.md").read_text(
+            encoding="utf-8"
+        )
+        ui = (docs_root / "qa-11x" / "repos" / "qa-11x-ui.md").read_text(
+            encoding="utf-8"
+        )
+        sov = (docs_root / "integration" / "local-sovereignty.md").read_text(
+            encoding="utf-8"
+        )
+        map_doc = (docs_root / "integration" / "ecosystem-map-and-setup.md").read_text(
+            encoding="utf-8"
+        )
+
+        assert "Git / npm (`@sinfallas/qa-11x-bench`)" not in eco
+        assert "summary --results-dir" in bench
+        assert "84.28%" in bench
+        assert "--cosign-artifact" in ci_ad
+        assert "COMPLIANCE_SIGNING_KEY" in comp
+        assert "--require-signature" in comp
+        assert "`16`" in lab
+        assert "/mcp/skills/" in web
+        assert "upstream-snapshot.json" in web
+        assert "verify-cosign" in fleet
+        assert "92.32%" in hub
+        assert "preview-ui.sh" in ui
+        assert "qa-11x-website`, `ops-11x-website`" in sov
+        assert '"qa-11x-ui"' in map_doc

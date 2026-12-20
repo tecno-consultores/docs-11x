@@ -38,7 +38,7 @@ npx -y @sinfallas/mcp-qa-11x@latest doctor
 
 ### Pipeline CI / Headless (Regla Cero Offline)
 
-Utiliza el wrapper Pure Thin-Repo (`scripts/run-qa11x-cli.sh`) invocando `@sinfallas/mcp-qa-11x@3.24.0` pineado dentro de `sinfallas/base-node-ionic:26@sha256:3349056a...` con `--network none`:
+Utiliza el patrón de wrapper CI Pure Thin-Repo por repositorio consumidor (`scripts/run-qa11x-cli.sh` — mantenido en cada repo consumidor, no empaquetado dentro de `qa-testing-blueprints`; en CI multi-forja usa `qa-11x-ci-adapters/core/qa-11x-ci-runner.sh`) invocando `@sinfallas/mcp-qa-11x@3.24.0` pineado dentro de `sinfallas/base-node-ionic:26@sha256:3349056a...` con `--network none`:
 
 ```bash
 # Precargar CLI una sola vez en caché efímera en CI
