@@ -60,6 +60,32 @@
 
 ---
 
+## Guía Sencilla: Qué Hace Cada Pieza y Quién la Controla
+
+Si **QA-11X** es el *inspector de fábrica que revisa que tu software esté bien construido* (el código), **Ops-11X** es el **jefe de seguridad y logística de tus servidores**: gobierna *dónde y cómo* ese software se despliega, protege, respalda y revierte en servidores Linux reales.
+
+1. **`ops-11x` (PyPI) — El "cerebro" inspector de infraestructura:** Lee tus archivos de Docker Compose, GitLab CI, OpenTofu/Terraform, Kubernetes, migraciones SQL y respaldos, avisa si dejaste bases de datos expuestas o faltan backups, emite un semáforo **GO / NO-GO** y redacta guías paso a paso (runbooks).
+2. **`@sinfallas/mcp-ops-11x` (npmjs) — El "enchufe" para tu agente IA:** Puente ligero que permite a Antigravity, VS Code o Claude Code consultar el motor `ops-11x` con seguridad. **Nunca** abre SSH vivo ni toca servidores reales — solo analiza y prepara planes.
+3. **`sinfallas/base-ops-11x` (Docker Hub) — La "caja de herramientas portátil":** Contenedor Docker cerrado y sin internet con **15 herramientas de seguridad/IaC verificadas + `ops-11x`**, para auditar infraestructura sin instalar 15 programas en tu portátil.
+4. **Paquetes `.deb` en Ubuntu (`ppa:sinfallas/stuff`) — Los "candados" para servidores reales:** Dos paquetes por rol exclusivos para **servidores Linux remotos** (nunca portátiles ni ambos en el mismo servidor):
+   - `ops-11x-target-host`: endurece el **servidor de producción** donde corre tu app y bloquea instalar runners de pruebas ahí mismo.
+   - `ops-11x-runner-host`: aísla un **servidor dedicado de CI/pruebas** con cero acceso a `docker.sock` ni a producción.
+5. **`ops-11x-website` — El escaparate público:** Web informativa pública ([ops-11x.tecnoconsultores.net/es/](https://ops-11x.tecnoconsultores.net/es/)) — nadie tiene que instalarla localmente.
+
+!!! info "Regla de Oro de Propiedad y Control"
+    Igual que en QA-11X, **no hay ningún servicio externo ni una IA autónoma gobernando tus servidores**. Siempre decide e instala un humano según su necesidad, y ni los agentes IA ni las comprobaciones automáticas pueden ejecutar SSH vivo ni desplegar en producción sin aprobación humana explícita (`OPS-DEPLOY-GATE-01`).
+
+| Pieza | ¿Quién la instala? | ¿Dónde se instala / vive? | ¿Quién la controla? |
+| :--- | :--- | :--- | :--- |
+| **`ops-11x`** *(PyPI · cerebro CLI)* | **Tú** (dev/DevOps) con `uv tool install ops-11x`. | En **tu propia PC** o en tu servidor de CI. | **Tú**, ejecutando comandos explícitos (`audit`, `gate`, `runbook`, `dr-verify`, `drift`). |
+| **`@sinfallas/mcp-ops-11x`** *(npmjs · puente IA)* | **Tú**, añadiendo una entrada MCP en tu editor/IA (requiere `ops-11x` de PyPI). | En **tu propia PC**, dentro de tu cliente IA. | **Tú** (la IA solo audita y propone planes; SSH vivo y despliegues están prohibidos). |
+| **`sinfallas/base-ops-11x`** *(Docker Hub · caja 15 tools)* | **Sin instalación en host** — Docker la descarga al invocarla. | En **cualquier PC o runner CI con Docker** (`--network none`). | **Tú** o tu pipeline de verificación al lanzar una auditoría. |
+| **`ops-11x-target-host`** *(PPA Ubuntu `.deb`)* | **Administrador del servidor** (`apt install ops-11x-target-host`). | **Solo servidores Linux remotos de producción** (donde corren las apps). | **Administrador de sistemas** (el despliegue final exige aprobación manual o Semaphore). |
+| **`ops-11x-runner-host`** *(PPA Ubuntu `.deb`)* | **Administrador del servidor** (`apt install ops-11x-runner-host`). | **Solo servidores dedicados de runners CI** (separados de producción). | **Administrador de sistemas** y GitLab CI (aislado de producción y sin `docker.sock`). |
+| **`ops-11x-website`** *(web pública)* | **Nadie** (web informativa pública). | En internet (`ops-11x.tecnoconsultores.net/es/`). | Los **mantenedores de Ops-11X** (Tecno Consultores). |
+
+---
+
 ## Las 5 Leyes Constitucionales (Vetos Duros)
 
 Cada blueprint, regla del motor, herramienta MCP y runbook impone estas 5 invariantes innegociables:

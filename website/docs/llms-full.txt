@@ -996,6 +996,32 @@ Summary: **Ops-11X** is the independent sibling product to **QA-11X**: while `qa
 
 ---
 
+## Plain-Language Guide: What Each Piece Does & Who Controls It
+
+If **QA-11X** is the *factory inspector checking that software is well built* (the code), **Ops-11X** is the **safety and logistics chief for your servers** — governing *where and how* that software is deployed, hardened, backed up, and rolled back on real Linux hosts.
+
+1. **`ops-11x` (PyPI) — The Infrastructure Inspector ("Brain"):** Reads your Docker Compose, GitLab CI, OpenTofu/Terraform, Kubernetes, SQL migration, and backup definitions, warns if databases are exposed or backups are missing, gives a **GO / NO-GO** deploy verdict, and generates step-by-step operator runbooks.
+2. **`@sinfallas/mcp-ops-11x` (npmjs) — The AI Agent Plug-in:** Thin bridge letting Antigravity, VS Code, or Claude Code query the `ops-11x` brain safely. It **never** opens live SSH or touches production servers — it only analyzes files and prepares plans.
+3. **`sinfallas/base-ops-11x` (Docker Hub) — The Portable Toolbox:** Offline, non-root Docker container bundling **15 verified security/IaC tools + `ops-11x`** so you can run full infrastructure audits without installing 15 packages on your laptop.
+4. **Ubuntu `.deb` Packages (`ppa:sinfallas/stuff`) — Real Server Locks:** Two role-specific packages strictly for **remote Linux servers** (never laptops, never both on the same host):
+   - `ops-11x-target-host`: hardens the **production server** running your app and blocks installing CI runners on it.
+   - `ops-11x-runner-host`: isolates a dedicated **CI build/test server** with zero `docker.sock` access to production.
+5. **`ops-11x-website` — Public Product Showcase:** Public landing page ([ops-11x.tecnoconsultores.net](https://ops-11x.tecnoconsultores.net/)) — nobody installs it locally.
+
+!!! info "Golden Rule of Ownership"
+    Just like QA-11X, **no third-party cloud service or autonomous AI controls your servers**. A human chooses which piece to install and where, and neither AI agents nor automated checks can run live SSH or deploy to production without explicit human approval (`OPS-DEPLOY-GATE-01`).
+
+| Piece | Who Installs It? | Where Does It Live / Run? | Who Controls It? |
+| :--- | :--- | :--- | :--- |
+| **`ops-11x`** *(PyPI · CLI brain)* | **You** (developer/DevOps) via `uv tool install ops-11x`. | On **your workstation** or CI host. | **You**, running explicit commands (`audit`, `gate`, `runbook`, `dr-verify`, `drift`). |
+| **`@sinfallas/mcp-ops-11x`** *(npmjs · AI bridge)* | **You**, adding one MCP entry in your IDE/AI client (requires PyPI `ops-11x`). | On **your workstation**, inside your AI client. | **You** (AI only audits and drafts plans; live SSH and deploys are forbidden). |
+| **`sinfallas/base-ops-11x`** *(Docker Hub · 15-tool box)* | **No host install** — Docker pulls it on demand. | On **any host or CI runner with Docker** (`--network none`). | **You** or your verification CI job when running an audit. |
+| **`ops-11x-target-host`** *(Ubuntu PPA `.deb`)* | **Server sysadmin** (`apt install ops-11x-target-host`). | **Remote production Linux servers only** (where apps run). | **Sysadmin** (actual rollouts require manual human approval or Semaphore). |
+| **`ops-11x-runner-host`** *(Ubuntu PPA `.deb`)* | **Server sysadmin** (`apt install ops-11x-runner-host`). | **Dedicated CI runner Linux servers only** (separate from prod). | **Sysadmin** & GitLab CI (strictly isolated from production and `docker.sock`). |
+| **`ops-11x-website`** *(public website)* | **Nobody** (informational showcase). | On the web (`ops-11x.tecnoconsultores.net`). | **Ops-11X maintainers** (Tecno Consultores). |
+
+---
+
 ## The 5 Constitutional Laws (Hard Vetoes)
 
 Every blueprint, engine rule, MCP tool, and operator runbook enforces these 5 non-negotiable invariants:
@@ -1636,7 +1662,7 @@ When an AI agent opens any workspace in this ecosystem, execute this exact 4-ste
    - **Code (`QA-GIT-GATE-01`):** Certify in serialized Rule Zero Docker (`QA_MAX_CONCURRENT_CONTAINERS=1`), clean L1 caches, create a local Conventional Commit, and **stop** (never run `mygit up`/`push` or cloud deploys without explicit user approval).
    - **Infrastructure (`OPS-DEPLOY-GATE-01` & Safe Mode):** Emit signed verdicts, runbooks, or single-use Safe Mode proposals; never bypass double/triple locks.
 
-Next: [QA-11X 9 Satellites (Plain-Language & Ownership Guide)](../qa-11x/repos/qa-11x-ecosystem.md) · [Decoupled QA↔Ops Architecture](index.md) · [Frozen Contracts](contracts.md) · [MCP Catalog (`84` Tools)](../mcp/index.md) · [AI Agent Playbook](../mcp/agent-playbook.md).
+Next: [QA-11X 9 Satellites (Plain-Language & Ownership Guide)](../qa-11x/repos/qa-11x-ecosystem.md) · [Ops-11X Pieces & Ownership Guide](../ops-11x/index.md) · [Decoupled QA↔Ops Architecture](index.md) · [Frozen Contracts](contracts.md) · [MCP Catalog (`84` Tools)](../mcp/index.md) · [AI Agent Playbook](../mcp/agent-playbook.md).
 
 ---
 

@@ -899,6 +899,7 @@ def test_req_021_ecosystem_map_and_easy_install_guide() -> None:
         assert "integration/ecosystem-map-and-setup.md" in home
         assert "../integration/ecosystem-map-and-setup.md" in mcp_home
         assert "../qa-11x/repos/qa-11x-ecosystem.md" in guide
+        assert "../ops-11x/index.md" in guide
 
         eco = (docs_root / "qa-11x" / "repos" / "qa-11x-ecosystem.md").read_text(
             encoding="utf-8"
@@ -917,3 +918,14 @@ def test_req_021_ecosystem_map_and_easy_install_guide() -> None:
             "ppa:sinfallas/stuff",
         ):
             assert satellite in eco, f"Missing {satellite!r} in {docs_root}"
+
+        ops = (docs_root / "ops-11x" / "index.md").read_text(encoding="utf-8")
+        for ops_piece in (
+            "ops-11x-website",
+            "ops-11x-target-host",
+            "ops-11x-runner-host",
+            "sinfallas/base-ops-11x",
+            "@sinfallas/mcp-ops-11x",
+            "OPS-DEPLOY-GATE-01",
+        ):
+            assert ops_piece in ops, f"Missing {ops_piece!r} in {docs_root}"
