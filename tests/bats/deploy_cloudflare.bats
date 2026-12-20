@@ -108,15 +108,23 @@ teardown() {
   [ "${status}" -eq 2 ]
   [[ "${output}" == *"CLOUDFLARE_ACCOUNT_ID"* ]]
 
-  # Full deploy via auto-loaded 0600 .env.cloudflare + --build + missing image rebuild
+  # Full deploy via auto-loaded 0600 .env.cloudflare + --build + --with-exports + missing image rebuild
   local good_env="${FAKE_ROOT}/.env.cloudflare"
   printf 'CLOUDFLARE_API_TOKEN="fake-token-live-test"\nCLOUDFLARE_ACCOUNT_ID='\''fake-acc-live-test'\''\n' >"${good_env}"
   chmod 0600 "${good_env}"
   rm -f "${FAKE_ROOT}/site/_headers"
+  mkdir -p "${FAKE_ROOT}/scripts" "${FAKE_ROOT}/site/downloads"
+  printf 'ok\n' >"${FAKE_ROOT}/site/downloads/SHA256SUMS.txt"
+  printf '{}\n' >"${FAKE_ROOT}/site/downloads/manifest.json"
+  cat >"${FAKE_ROOT}/scripts/build-exports.sh" <<'EOF'
+#!/usr/bin/env bash
+exit 0
+EOF
+  chmod 0755 "${FAKE_ROOT}/scripts/build-exports.sh"
 
   DOCS11X_REPO_ROOT="${FAKE_ROOT}" DOCS11X_DOCKER_BIN="${STUB_DOCKER}" FAKE_IMAGE_MISSING=1 \
     CLOUDFLARE_API_TOKEN="" CLOUDFLARE_ACCOUNT_ID="" \
-    run bash "${DEPLOY_SH}" --production --build --json
+    run bash "${DEPLOY_SH}" --production --build --with-exports --json
   [ "${status}" -eq 0 ]
   [[ "${output}" == *'"dry_run":false'* ]]
   [[ "${output}" == *":/site:ro"* ]]

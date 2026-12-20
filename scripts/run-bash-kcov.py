@@ -65,7 +65,8 @@ def main() -> int:
     include_paths = (
         "/app/scripts/deploy-cloudflare.sh,"
         "/app/scripts/run-qa11x-cli.sh,"
-        "/app/scripts/run-docs-lab.sh"
+        "/app/scripts/run-docs-lab.sh,"
+        "/app/scripts/build-exports.sh"
     )
     proc = subprocess.run(
         [

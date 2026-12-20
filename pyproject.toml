@@ -61,6 +61,7 @@ max-returns = 4
 [tool.ruff.lint.per-file-ignores]
 "tests/**/*.py" = ["PLR0913", "S101", "S105", "S106", "S603", "S607"]
 "scripts/run-bash-kcov.py" = ["S108", "S603", "S607"]
+"scripts/export-docs.py" = ["S603"]
 
 [tool.mypy]
 strict = true

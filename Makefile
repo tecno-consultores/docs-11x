@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Tecno Consultores
 
 .PHONY: qa-lint qa-unit qa-security qa-lab qa-ci validate-calm certify qa-all clean-cache clean qa-clean \
-	docs-llms docs-validate docs-build docs-serve docs-serve-es docs-check docs-deploy docs-clean
+	docs-llms docs-validate docs-build docs-exports docs-serve docs-serve-es docs-check docs-deploy docs-clean
 
 COMPOSE_FILE ?= docker-compose.qa.yml
 DOCS_COMPOSE_FILE ?= docker-compose.docs.yml
@@ -20,13 +20,13 @@ qa-lint:
 	@docker compose --project-directory "$(PROJECT_DIR)" -f "$(COMPOSE_FILE)" run --rm -T -u "$(QA_UID):$(QA_GID)" qa-python bash -euo pipefail -c '\
 		ruff check scripts/ tests/ && \
 		ruff format --check scripts/ tests/ && \
-		mypy --strict --cache-dir=/tmp/mypy-cache scripts/brand_rules.py scripts/generate-llms-txt.py scripts/validate-docs.py scripts/run-bash-kcov.py && \
-		cc_out="$$(radon cc --min B -s scripts/brand_rules.py scripts/generate-llms-txt.py scripts/validate-docs.py)" && if [ -n "$$cc_out" ]; then echo "$$cc_out" >&2; exit 1; fi && \
-		mi_out="$$(radon mi --min B -s scripts/brand_rules.py scripts/generate-llms-txt.py scripts/validate-docs.py)" && if [ -n "$$mi_out" ]; then echo "$$mi_out" >&2; exit 1; fi && \
-		bandit -c pyproject.toml -q -r scripts/brand_rules.py scripts/generate-llms-txt.py scripts/validate-docs.py'
+		mypy --strict --cache-dir=/tmp/mypy-cache scripts/brand_rules.py scripts/generate-llms-txt.py scripts/validate-docs.py scripts/run-bash-kcov.py scripts/export_renderer.py scripts/export-docs.py && \
+		cc_out="$$(radon cc --min B -s scripts/brand_rules.py scripts/generate-llms-txt.py scripts/validate-docs.py scripts/export_renderer.py scripts/export-docs.py)" && if [ -n "$$cc_out" ]; then echo "$$cc_out" >&2; exit 1; fi && \
+		mi_out="$$(radon mi --min B -s scripts/brand_rules.py scripts/generate-llms-txt.py scripts/validate-docs.py scripts/export_renderer.py scripts/export-docs.py)" && if [ -n "$$mi_out" ]; then echo "$$mi_out" >&2; exit 1; fi && \
+		bandit -c pyproject.toml -q -r scripts/brand_rules.py scripts/generate-llms-txt.py scripts/validate-docs.py scripts/export_renderer.py'
 	@docker compose --project-directory "$(PROJECT_DIR)" -f "$(COMPOSE_FILE)" run --rm -T -u "$(QA_UID):$(QA_GID)" qa-bash bash -euo pipefail -c '\
-		shellcheck -x scripts/deploy-cloudflare.sh scripts/run-qa11x-cli.sh scripts/run-docs-lab.sh && \
-		shfmt -i 2 -ci -d scripts/deploy-cloudflare.sh scripts/run-qa11x-cli.sh scripts/run-docs-lab.sh'
+		shellcheck -x scripts/deploy-cloudflare.sh scripts/run-qa11x-cli.sh scripts/run-docs-lab.sh scripts/build-exports.sh && \
+		shfmt -i 2 -ci -d scripts/deploy-cloudflare.sh scripts/run-qa11x-cli.sh scripts/run-docs-lab.sh scripts/build-exports.sh'
 
 qa-unit:
 	@echo "🧪 [docs-11x | 11X] Running serialized Rule Zero Python (>=95% branch) and Bash BATS/kcov (>=95%) suites..."
@@ -84,8 +84,12 @@ docs-check:
 		fi'
 	@./scripts/deploy-cloudflare.sh --dry-run
 
+docs-exports:
+	@echo "📖 [docs-11x] Building 24 deterministic offline PDF & ePUB 3 books into site/downloads/..."
+	@./scripts/build-exports.sh --lang all --volumes all
+
 docs-deploy:
-	@./scripts/deploy-cloudflare.sh --production --build
+	@./scripts/deploy-cloudflare.sh --production --build --with-exports
 
 docs-clean:
 	@rm -rf site .cache

@@ -10,6 +10,10 @@ Todos los cambios relevantes de `tecno-consultores/docs-11x` se documentan aquí
 ## [Unreleased]
 
 ### Añadido
+- **Exportación Offline en PDF y ePUB 3 (`SPEC-DOCS-11X-V130`, `REQ-022..REQ-025`, EN + ES):**
+  - Añadida imagen Docker exportadora endurecida no-root (`website/exporter/Dockerfile` con WeasyPrint, Pandoc y fuentes open-source locales), tema editorial claro `print.css` (portada monograma `11X`, índice clicable y encabezados/pies `@page`) y `epub.css` adaptable.
+  - Añadido motor Python stdlib puro (`scripts/export_renderer.py`, `scripts/export-docs.py`, `CC <= 5`, `mypy --strict`, cobertura ramas `>= 95%`) y wrapper Bash Regla Cero (`scripts/build-exports.sh`, `shellcheck`/`shfmt`/`kcov >= 95%`) que generan `24` libros deterministas (`6` volúmenes: `complete`, `qa-11x`, `ops-11x`, `integration`, `mcp`, `mygit` × EN/ES × PDF/ePUB 3) más `SHA256SUMS.txt` y `manifest.json` en `site/downloads/` (`0` binarios en Git, límite Cloudflare `< 25 MiB/archivo`, `SEC-06` fail-closed).
+  - Añadidas páginas bilingües `1:1` de descargas (`website/docs/downloads.md` y `website/docs-es/downloads.md`, `67` EN / `67` ES páginas, `llms.txt <= 4,096 B`), cabeceras `/downloads/*` en `_headers`, estilos `@media print` en `stylesheets/extra.css` idénticos byte a byte e integración `--with-exports` en `scripts/deploy-cloudflare.sh` y `Makefile`.
 - **Guía Unificada de Mapa del Ecosistema e Instalación Fácil (`integration/ecosystem-map-and-setup.md`, EN + ES):**
   - Añadida la guía bilingüe canónica (`66` páginas EN / `66` ES) que explica tanto a humanos como a agentes de IA cómo se interconectan los 5 pilares del ecosistema 11X (`mygit`, `QA-11X`, `Ops-11X`, `Proxmox MCP`, `MikroTik MCP`) mediante contratos JSON/SARIF deterministas sin compartir credenciales ni mezclar dominios de privilegios.
   - Incluye matriz de decisión de herramientas, 4 recetas listas para copiar según perfil (`Perfil A` Estación de desarrollador, `Perfil B` Operador Infra/DevOps, `Perfil C` SRE de Hipervisor/Red, `Perfil D` Host remoto Ubuntu), plantilla unificada `mcp_config.json` solo lectura y protocolo de arranque en 4 pasos para agentes de IA.

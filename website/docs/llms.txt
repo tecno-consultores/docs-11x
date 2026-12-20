@@ -4,9 +4,10 @@
 
 Canonical English links for AI coding agents and documentation tools:
 
-## Overview
+## Home
 
-- [Home](https://docs-11x.tecnoconsultores.net/)
+- [Overview](https://docs-11x.tecnoconsultores.net/)
+- [Downloads](https://docs-11x.tecnoconsultores.net/downloads/)
 
 ## QA-11X
 

@@ -10,6 +10,10 @@ All notable changes to `tecno-consultores/docs-11x` are documented in this file 
 ## [Unreleased]
 
 ### Added
+- **Offline PDF & ePUB 3 Documentation Exports (`SPEC-DOCS-11X-V130`, `REQ-022..REQ-025`, EN + ES):**
+  - Added hardened non-root offline exporter image (`website/exporter/Dockerfile` with WeasyPrint, Pandoc, and local open-source fonts), editorial light `print.css` (Direction C `11X` cover page, clickable TOC, `@page` headers/footers) and adaptive `epub.css`.
+  - Added pure-stdlib Python export engine (`scripts/export_renderer.py`, `scripts/export-docs.py`, `CC <= 5`, `mypy --strict`, `>= 95%` branch coverage) and Rule Zero Bash wrapper (`scripts/build-exports.sh`, `shellcheck`/`shfmt`/`kcov >= 95%`) generating `24` deterministic books (`6` volumes: `complete`, `qa-11x`, `ops-11x`, `integration`, `mcp`, `mygit` × EN/ES × PDF/ePUB 3) plus `SHA256SUMS.txt` and `manifest.json` directly into `site/downloads/` (`0` binaries in Git, `< 25 MiB/file` Cloudflare limit, `SEC-06` fail-closed).
+  - Added 1:1 bilingual download pages (`website/docs/downloads.md` & `website/docs-es/downloads.md`, `67` EN / `67` ES pages, `llms.txt <= 4,096 B`), `/downloads/*` Cloudflare `_headers`, `@media print` styling in byte-identical `stylesheets/extra.css`, and `--with-exports` integration in `scripts/deploy-cloudflare.sh` and `Makefile`.
 - **Unified Ecosystem Interconnection Map & Easy-Install Guide (`integration/ecosystem-map-and-setup.md`, EN + ES):**
   - Added the canonical bilingual guide (`66` EN / `66` ES pages) explaining to both humans and AI coding agents how all 5 pillars of the 11X ecosystem (`mygit`, `QA-11X`, `Ops-11X`, `Proxmox MCP`, `MikroTik MCP`) interconnect via deterministic JSON/SARIF/contract boundaries without sharing credentials or mutating across privilege domains.
   - Included a quick tool decision matrix, 4 copy-paste role-based installation profiles (`Profile A` Developer workstation, `Profile B` Infra/DevOps operator, `Profile C` Hypervisor/Network SRE, `Profile D` Remote Ubuntu target host), a unified read-only `mcp_config.json` template, and a 4-step AI agent session bootstrap protocol.

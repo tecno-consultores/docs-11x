@@ -6,6 +6,7 @@ Bienvenido al manual técnico bilingüe unificado de la **Familia 11X de Tecno C
     - **¿Empiezas aquí?** Lee el [Mapa del Ecosistema e Instalación Fácil (Humanos y Agentes IA)](integration/ecosystem-map-and-setup.md) — diagrama de interconexión, matriz de decisión, recetas por perfil y `mcp_config.json` unificado.
     - **Portales de Producto y Observatorio:** [qa-11x.tecnoconsultores.net/es/](https://qa-11x.tecnoconsultores.net/es/) · [ops-11x.tecnoconsultores.net/es/](https://ops-11x.tecnoconsultores.net/es/) · [mcp-mikrotik-rest.tecnoconsultores.net/es/](https://mcp-mikrotik-rest.tecnoconsultores.net/es/) · [mcp-proxmox-rest.tecnoconsultores.net/es/](https://mcp-proxmox-rest.tecnoconsultores.net/es/)
     - **Endpoints para Agentes IA:** [`/llms.txt`](https://docs-11x.tecnoconsultores.net/llms.txt) (índice `<= 4 KB`) · [`/llms-full.txt`](https://docs-11x.tecnoconsultores.net/llms-full.txt) (corpus Markdown completo)
+    - **Lectura Offline:** [Descargas (PDF y ePUB 3)](downloads.md) — manual completo + 5 guías por pilar en EN y ES con sumas SHA-256.
 
 ---
 
@@ -30,3 +31,4 @@ La Familia 11X separa estrictamente **qué se verifica** (`QA-11X`, certificaci�
 - **Ingeniero de Plataforma / DevSecOps:** Consulta [Seguridad, STIG y Gobernanza IA](qa-11x/security.md), [Blueprints Soberanos de Ops-11X](ops-11x/blueprints.md) y el [Flujo Firmado de Extremo a Extremo](integration/end-to-end-flow.md).
 - **Operador de Agentes IA e IDE:** Configura servidores MCP en [Catálogo MCP](mcp/index.md), revisa [Herramientas MCP QA-11X](mcp/qa-11x-tools.md), [Herramientas MCP Ops-11X](mcp/ops-11x-tools.md), [MikroTik MCP](mikrotik-mcp/index.md), [Proxmox MCP](proxmox-mcp/index.md) y [mygit CLI](mygit/index.md), y navega las [13 Skills QA-11X](mcp/skills/index.md).
 - **Auditor de Cumplimiento y Seguridad:** Revisa [Capacidades Wave 4–5](qa-11x/wave4-5-features.md), [`qa-11x-compliance-bundle`](qa-11x/repos/qa-11x-compliance-bundle.md) (NIST OSCAL 1.1.3 / SLSA / OpenVEX) y [`qa-11x-hub`](qa-11x/repos/qa-11x-hub.md).
+- **Lectura Offline / Impresión:** Descarga el manual completo o libros individuales por pilar en [Descargas (PDF y ePUB 3)](downloads.md).

@@ -14,6 +14,7 @@ BRANCH="main"
 MODE="production"
 DRY_RUN=0
 DO_BUILD=0
+WITH_EXPORTS=0
 BUILD_IMAGE_ONLY=0
 JSON_MODE=0
 ENV_FILE=""
@@ -33,6 +34,7 @@ Options:
   --branch NAME         Override target Cloudflare Pages branch name
   --project-name NAME   Override Cloudflare Pages project name (default: docs-11x)
   --build               Run offline Zensical build before deploying
+  --with-exports        Generate offline PDF & ePUB 3 books into site/downloads/ before deploying
   --build-image         Build local deployer image and run offline smoke test
   --dry-run             Validate site/ artifacts and permissions without contacting Cloudflare
   --env-file PATH       Load CLOUDFLARE_API_TOKEN & CLOUDFLARE_ACCOUNT_ID from a 0600 file
@@ -83,6 +85,7 @@ parse_args() {
         PROJECT_NAME="$1"
         ;;
       --build) DO_BUILD=1 ;;
+      --with-exports) WITH_EXPORTS=1 ;;
       --build-image) BUILD_IMAGE_ONLY=1 ;;
       --dry-run) DRY_RUN=1 ;;
       --json) JSON_MODE=1 ;;
@@ -146,6 +149,9 @@ load_cf_env_file() {
 
 validate_site_artifacts() {
   local required=("${ROOT_DIR}/wrangler.toml" "${SITE_DIR}/index.html" "${SITE_DIR}/es/index.html" "${SITE_DIR}/_headers" "${SITE_DIR}/llms.txt" "${SITE_DIR}/llms-full.txt" "${SITE_DIR}/sitemap.xml" "${SITE_DIR}/es/sitemap.xml")
+  if [ "${WITH_EXPORTS}" -eq 1 ]; then
+    required+=("${SITE_DIR}/downloads/SHA256SUMS.txt" "${SITE_DIR}/downloads/manifest.json")
+  fi
   local path=""
   for path in "${required[@]}"; do
     if [ ! -s "${path}" ]; then
@@ -192,6 +198,9 @@ main() {
   resolve_env
   if [ "${DO_BUILD}" -eq 1 ]; then
     run_offline_build
+  fi
+  if [ "${WITH_EXPORTS}" -eq 1 ]; then
+    DOCS11X_REPO_ROOT="${ROOT_DIR}" DOCS11X_DOCKER_BIN="${DOCKER_BIN}" "${ROOT_DIR}/scripts/build-exports.sh" --lang all --volumes all
   fi
   validate_site_artifacts
 

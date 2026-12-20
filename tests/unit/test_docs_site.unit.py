@@ -105,8 +105,8 @@ def test_req_002_all_10_repos_13_skills_ops_and_phase2_slugs() -> None:
     val_mod = _load_script_module("validate_docs_req002", VALIDATE_SCRIPT)
     findings, stats = val_mod.validate_portal(ZENSICAL_TOML, ZENSICAL_ES_TOML)
     assert findings == [], f"Unexpected findings: {findings}"
-    assert stats["en_pages"] == 66
-    assert stats["es_pages"] == 66
+    assert stats["en_pages"] == 67
+    assert stats["es_pages"] == 67
     assert stats["phase2_slugs"] == 27
 
     for slug in val_mod.REQUIRED_PHASE2_SLUGS:
@@ -929,3 +929,24 @@ def test_req_021_ecosystem_map_and_easy_install_guide() -> None:
             "OPS-DEPLOY-GATE-01",
         ):
             assert ops_piece in ops, f"Missing {ops_piece!r} in {docs_root}"
+
+
+def test_req_024_downloads_pages_headers_and_print_css() -> None:
+    """REQ-024: Bilingual Downloads pages, /downloads/* headers, and @media print CSS."""
+    headers = (DOCS_ROOT / "_headers").read_text(encoding="utf-8")
+    assert "/downloads/*" in headers
+    assert "/downloads/SHA256SUMS.txt" in headers
+    assert "/downloads/manifest.json" in headers
+
+    for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
+        dl = (docs_root / "downloads.md").read_text(encoding="utf-8")
+        home = (docs_root / "index.md").read_text(encoding="utf-8")
+        css = (docs_root / "stylesheets" / "extra.css").read_text(encoding="utf-8")
+        assert "downloads.md" in home
+        assert "@media print" in css
+        assert "SHA256SUMS.txt" in dl
+        for slug in ("complete", "qa-11x", "ops-11x", "integration", "mcp", "mygit"):
+            assert f"docs-11x-{slug}-en.pdf" in dl
+            assert f"docs-11x-{slug}-en.epub" in dl
+            assert f"docs-11x-{slug}-es.pdf" in dl
+            assert f"docs-11x-{slug}-es.epub" in dl
