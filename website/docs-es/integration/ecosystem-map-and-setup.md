@@ -81,7 +81,7 @@ Usa esta tabla de enrutamiento (tanto para ingenieros como para agentes IA):
 | `mygit` | Python `>= 3.11` + `git` (o `.deb` desde PPA Ubuntu) | Estación de desarrollo / agente IA |
 | `@sinfallas/mcp-qa-11x` | Node.js `>= 24.0.0` + **Docker Engine** activo | Estación de desarrollo / agente IA |
 | `ops-11x` + `@sinfallas/mcp-ops-11x` | Python `>= 3.12` (PyPI) + Node.js `>= 22.0.0` | Estación de desarrollo / DevSecOps |
-| `@sinfallas/mcp-proxmox-rest` | Node.js `>= 22.0.0` (o Docker Compose local) | Estación SRE / agente IA o host NOC |
+| `@sinfallas/mcp-proxmox-rest` | Node.js `>= 20.19.0` (o Docker Compose local) | Estación SRE / agente IA o host NOC |
 | `@sinfallas/mcp-mikrotik-rest` | Node.js `>= 20.19.0` (o Dockerfile local) | Estación NOC / SecOps / agente IA |
 | `ops-11x-target-host` / `runner-host` | Ubuntu 24.04 (`noble`) o 26.04 (`resolute`) | **Solo servidores Linux remotos** (nunca portátiles) |
 
@@ -131,16 +131,15 @@ Usa esta tabla de enrutamiento (tanto para ingenieros como para agentes IA):
     ```bash
     # 1. Crear inventarios de flota 0600 (credenciales separadas: los secretos viven solo en variables de entorno)
     mkdir -p -m 700 ~/.config/mcp-proxmox-rest ~/.config/mcp-mikrotik-rest
-    npx -y @sinfallas/mcp-proxmox-rest init-inventory > ~/.config/mcp-proxmox-rest/proxmox.yaml
-    chmod 600 ~/.config/mcp-proxmox-rest/proxmox.yaml
+    npx -y @sinfallas/mcp-proxmox-rest init-inventory --output ~/.config/mcp-proxmox-rest/proxmox.yaml
     npx -y @sinfallas/mcp-mikrotik-rest init-inventory --output ~/.config/mcp-mikrotik-rest/routers.yaml
 
     # 2. Instalar skills SRE y NOC empaquetadas (< 20 KB)
-    npx -y @sinfallas/mcp-proxmox-rest install-skill
+    npx -y @sinfallas/mcp-proxmox-rest install-skill [--dir <ruta>]
     npx -y @sinfallas/mcp-mikrotik-rest install-skill --target auto
 
     # 3. Verificar conectividad, huellas TLS TOFU y permisos antes de abrir el IDE
-    npx -y @sinfallas/mcp-proxmox-rest doctor
+    npx -y @sinfallas/mcp-proxmox-rest doctor --live
     npx -y @sinfallas/mcp-mikrotik-rest doctor
     ```
 
@@ -184,7 +183,7 @@ Incluye únicamente los bloques que necesites en la configuración MCP de tu IDE
     },
     "proxmox-rest": {
       "command": "npx",
-      "args": ["-y", "@sinfallas/mcp-proxmox-rest@1.0.0", "serve", "--stdio"],
+      "args": ["-y", "@sinfallas/mcp-proxmox-rest@1.1.0", "serve", "--stdio"],
       "env": {
         "PROXMOX_INVENTORY_FILE": "$HOME/.config/mcp-proxmox-rest/proxmox.yaml",
         "PROXMOX_TOOLSET_PROFILE": "sre-ro",

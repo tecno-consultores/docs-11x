@@ -22,16 +22,16 @@
 
 | Tool | Scope | Purpose |
 | :--- | :--- | :--- |
-| `proxmox_list_targets` | `proxmox:read` | List configured PVE/PBS targets with live circuit-breaker state (`CLOSED`/`OPEN`/`HALF_OPEN`). |
+| `proxmox_list_targets` | `proxmox:read` | List configured PVE, PBS, and read-only **PDM** (`kind: 'pdm'`) targets with live circuit-breaker state (`CLOSED`/`OPEN`/`HALF_OPEN`). |
 | `proxmox_get_cluster_health` | `proxmox:read` | Corosync quorum, online/pressured nodes, failed tasks, and TLS certificate expiry (`<= 30d`). |
 | `proxmox_inspect_storage_and_ceph` | `proxmox:read` | ZFS pools, Ceph health/OSDs, LVM/NFS high-usage pools (`>= 85%`), SMART failures, and orphan disks. |
 | `proxmox_inspect_workloads` | `proxmox:read` | Paginated (`<= 100`) QEMU/LXC inventory flagging privileged LXCs, missing guest-agent, locked VMs, and IaC tags. |
 | `proxmox_inspect_network_and_firewall` | `proxmox:read` | Datacenter/node firewall posture and broad `0.0.0.0/0` exposure on admin ports (`22`, `8006`, `8007`). |
 | `proxmox_inspect_ha_and_replication` | `proxmox:read` | Quorum survival and deterministic `N+1` RAM failover headroom calculation. |
-| `proxmox_run_360_diagnostics` | `proxmox:read` | One-shot correlated SRE triage combining cluster, storage, workloads, firewall, PBS, and snapshots. |
+| `proxmox_run_360_diagnostics` | `proxmox:read` | One-shot correlated SRE triage combining cluster, storage, physical disks/SMART, Ceph status, workloads, firewall, VM/LXC snapshots, and automatic **cross-target PVE ↔ PBS correlation**. |
 | `proxmox_query_readonly` | `proxmox:read` | 5-barrier denylisted read-only `GET /api2/json/*` with strict pagination clamp (`limit <= 100`). |
 | `proxmox_inspect_pbs_datastores` | `proxmox:read` | PBS datastore capacity, dedup factor, GC age, verify age, and prune policy posture. |
-| `proxmox_audit_backup_coverage` | `proxmox:read` | Cross-correlate PVE guests against PBS backups for unprotected guests and RPO violations. |
+| `proxmox_audit_backup_coverage` | `proxmox:read` | Automatic **cross-target PVE ↔ PBS correlation** (plus live disks/SMART, Ceph status, and VM/LXC snapshots) to flag unprotected guests and RPO violations. |
 | `proxmox_inspect_snapshots_and_orphans` | `proxmox:read` | Identify stale snapshots (`> threshold`), locked guests, and orphan disks. |
 | `proxmox_get_task_logs` | `proxmox:read` | Fetch paginated UPID task history and redacted log tails for PVE nodes or PBS `localhost`. |
 | `proxmox_semaphore_list_templates` | `proxmox:read` | Discover allowlisted curated Ansible templates on Semaphore UI over HTTPS REST (opt-in). |
@@ -47,13 +47,13 @@
 | `proxmox_audit_vmware_migration` | `proxmox:read` | Verify pre/post VMware→Proxmox checklist (VirtIO/SCSI/EFI, VLAN/SDN, storage headroom, guest-agent, PBS backup). |
 | `proxmox_export_compliance_sarif` | `proxmox:audit` | Write local `0600` SARIF 2.1.0 (`SEC-06` redacted) + Ops/HostGrid Federation Bundle v1 + `.sha256` sidecars. |
 | `proxmox_plan_remediation` | `proxmox:read` | Build HMAC-SHA256 signed remediation plan (`TTL <= 300s`), approval code, and `bpg/proxmox` HCL snippet for IaC guests. |
-| `proxmox_export_remediation_bundle` | `proxmox:audit` | Generate dynamic Ansible inventory, curated hardening playbook, and OpenTofu `bpg/proxmox` HCL bundle. |
+| `proxmox_export_remediation_bundle` | `proxmox:audit` | Generate dynamic Ansible inventory, **`4` curated Semaphore playbooks** (`CURATED_SEMAPHORE_PLAYBOOKS`) auto-filtered by CIS domain (`PVE-SEC`, `PVE-HA`, `PVE-STOR`, `PBS-BAK`), and OpenTofu `bpg/proxmox` HCL bundle. |
 
 ### Opt-In Fail-Closed Safe Mode Mutations (`5` Tools)
 
 | Tool | Scope | Default Guardrails |
 | :--- | :--- | :--- |
-| `proxmox_apply_planned_change` | `proxmox:mutate` | Verifies HMAC signature & `TTL <= 300s`, `PROXMOX_APPROVAL_MODE` (`code-only` / `elicitation-required` / `auto`), protected tags, pre-snapshot, post-fix verify, and auto-rollback. |
+| `proxmox_apply_planned_change` | `proxmox:mutate` | Default live Safe Mode callbacks (`src/proxmox/liveSafeMode.ts` + `ProxmoxRestClient.putJson`) wired automatically in `serve`: HMAC & `TTL <= 300s`, `PROXMOX_APPROVAL_MODE`, protected tags, pre-mutation VM/LXC snapshot or config backup, `POST`/`PUT` + UPID polling, `GET` post-fix verify, automatic rollback, denylist guard, and permanent write rejection on `kind: 'pdm'`. |
 | `proxmox_manage_snapshot` | `proxmox:mutate` | `dry_run=true` default; `create` / `rollback` / `delete` gated by protected-tag lock and bounded UPID polling. |
 | `proxmox_trigger_backup_or_verify` | `proxmox:mutate` | `dry_run=true` default; triggers PVE `vzdump` or PBS `verify` with bounded UPID polling. |
 | `proxmox_live_migrate_workload` | `proxmox:mutate` | `dry_run=true` default; blocks protected tags and `DESTRUCTIVE` blast-radius assessments before live migration. |

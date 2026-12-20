@@ -1,12 +1,13 @@
 # Proxmox MCP (`@sinfallas/mcp-proxmox-rest`)
 
-- **Repositorio:** [`tecno-consultores/mcp-proxmox-rest`](https://github.com/tecno-consultores/mcp-proxmox-rest) · **Portal de Producto:** [mcp-proxmox-rest.tecnoconsultores.net/es/](https://mcp-proxmox-rest.tecnoconsultores.net/es/)
+- **Repositorio:** [`tecno-consultores/mcp-proxmox-rest`](https://github.com/tecno-consultores/mcp-proxmox-rest) · **Portal de Producto:** [mcp-proxmox-rest.tecnoconsultores.net/es/](https://mcp-proxmox-rest.tecnoconsultores.net/es/) · **npmjs:** [`@sinfallas/mcp-proxmox-rest@1.1.0`](https://www.npmjs.com/package/@sinfallas/mcp-proxmox-rest) · **Official MCP Registry:** [`io.github.tecno-consultores/mcp-proxmox-rest`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.tecno-consultores/mcp-proxmox-rest)
 
-Servidor Model Context Protocol (MCP) standalone *zero-trust* y gestor CLI de ciclo de vida para flotas **Proxmox VE 8.x/9.x** (`:8006`) y **Proxmox Backup Server (PBS) 3.x/4.x** (`:8007`) sobre sus APIs HTTPS REST nativas (`/api2/json`).
+Servidor Model Context Protocol (MCP) standalone *zero-trust* y gestor CLI de ciclo de vida para flotas **Proxmox VE 8.x/9.x** (`:8006`), **Proxmox Backup Server (PBS) 3.x/4.x** (`:8007`) y **Proxmox Datacenter Manager (PDM)** solo lectura (`kind: 'pdm'`, puerto HTTPS por defecto `:8443`, `PDMAPIToken`) sobre sus APIs HTTPS REST nativas (`/api2/json`).
 
 - **Cero SSH / Cero Telnet / Cero WinRM** — se comunica exclusivamente por HTTPS REST autenticado (`TLS >= 1.2` + *pinning* SHA-256 TOFU opcional).
+- **Descubrimiento PDM Solo Lectura (`kind: 'pdm'`):** Soporta destinos Proxmox Datacenter Manager en `:8443` mediante `PDMAPIToken`, estrictamente de solo lectura (falla en cerrado si se configura `allow_writes: true` sobre un destino PDM).
 - **Cero Base de Datos Externa / Cero Ansible Embebido** — proceso *stateless* con inventario YAML/JSON `0600` que referencia secretos exclusivamente mediante variables de entorno (`token_secret_env`).
-- **26 Tools SRE orientadas a intención (`21` solo lectura/plan/export + `5` mutaciones Safe Mode *opt-in fail-closed*)** organizadas en **5 perfiles de herramientas**.
+- **26 Tools SRE orientadas a intención (`21` solo lectura/plan/export + `5` mutaciones Safe Mode *opt-in fail-closed*)** organizadas en **5 perfiles de herramientas**, con callbacks Safe Mode vivos por defecto, autenticación multi-tenant OIDC JWKS y 4 playbooks curados de Semaphore.
 
 ---
 
@@ -64,10 +65,11 @@ Servidor Model Context Protocol (MCP) standalone *zero-trust* y gestor CLI de ci
     }
     ```
 
-Verifica la preparación del entorno sin bloquear:
+Verifica la preparación del entorno y genera un inventario `0600` sin bloquear:
 
 ```bash
-mcp-proxmox-rest doctor
+mcp-proxmox-rest init-inventory --output ~/.config/mcp-proxmox-rest/proxmox.yaml
+mcp-proxmox-rest doctor --live
 mcp-proxmox-rest serve --stdio --check
 ```
 

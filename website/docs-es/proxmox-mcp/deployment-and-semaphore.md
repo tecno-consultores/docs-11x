@@ -24,6 +24,7 @@ Arrancar `mcp-proxmox-rest serve --http` **falla en cerrado (exit code `6`)** si
 | `PROXMOX_HTTP_TOKEN` | Token bearer estático | Mínimo `32` caracteres, comparación en tiempo constante (`timingSafeEqual`). |
 | `PROXMOX_RBAC_TOKENS_FILE` | YAML RBAC `0600` | `role` por principal (`viewer`, `secops`, `operator`, `admin`), `scopes` y `toolset_profile`. |
 | `PROXMOX_JWT_PUBLIC_KEY_FILE` | PEM local `ES256`/`RS256` | Verificación offline con tolerancia de reloj `<= 30s`; sin llamadas JWKS externas. |
+| `PROXMOX_OIDC_JWKS_URL`, `PROXMOX_JWT_ISSUER`, `PROXMOX_JWT_AUDIENCE`, `PROXMOX_JWT_ALG` (`RS256`\|`ES256`) | OIDC JWKS Multi-Tenant | Lista blanca SSRF solo HTTPS (`validateTargetUrl`), selección de clave por `kid`, caché acotada en memoria con TTL (`<= 3600s`), tolerancia de reloj `<= 30s`, fail-closed estricto (`OFFLINE_BLOCKED` → HTTP `401`) cuando `PROXMOX_OFFLINE=true`, y publicación `authorization_servers` RFC 9728 en `/.well-known/oauth-protected-resource`. |
 
 Endpoints HTTP expuestos:
 - `POST /mcp` — Endpoint JSON-RPC Streamable HTTP autenticado (`401` con cabecera `WWW-Authenticate` RFC 9728; `403` ante `Host` o CIDR no permitido; `413` en payloads `> 1 MiB`).
@@ -45,6 +46,7 @@ SEMAPHORE_ALLOWED_TEMPLATE_IDS=10,12
 
 - `proxmox_semaphore_list_templates` devuelve **únicamente** los templates presentes en `SEMAPHORE_ALLOWED_TEMPLATE_IDS`.
 - `proxmox_semaphore_run_template` rechaza cualquier template fuera de la lista blanca y **exige un recibo previo `--check` (`dry_run: true`, `dry_run_task_id`)** antes de disparar un `apply` real.
+- `proxmox_export_remediation_bundle` emite automáticamente **`4` playbooks curados de Semaphore mapeados por dominio** (`PVE-SEC`, `PVE-HA`, `PVE-STOR`, `PBS-BAK`) alineados con los hallazgos CIS detectados.
 
 ---
 
@@ -64,10 +66,17 @@ La invocación interactiva sin argumentos muestra ayuda concisa y sale con `0` e
 | Subcomando | Propósito |
 | :--- | :--- |
 | `serve [--stdio \| --http] [--host H] [--port P] [--check]` | Inicia el servidor MCP en vivo o valida la configuración (`--check`). |
-| `doctor` | Imprime estado JSON del runtime (`zero_ssh: true`, `zero_external_db: true`, versión de Node). |
-| `init-inventory [--output ruta]` | Muestra o crea plantilla `0600` `proxmox.yaml` con credenciales separadas. |
-| `install-skill [--dir ruta]` | Instala el skill empaquetado `< 20 KB` `assets/SKILL.md` para agentes IA. |
+| `doctor [--live]` | Valida versión de Node (`>= 20.19.0`), `PROXMOX_INVENTORY_FILE` (`0600`), variables `token_secret_env` faltantes (código de salida `6` si está degradado) y sondas HTTPS `/api2/json/version` opcionales con `--live` (código `4` si no responde). |
+| `init-inventory [--output ruta]` | Muestra o escribe directamente en disco una plantilla `0600` `proxmox.yaml` con credenciales separadas. |
+| `install-skill [--dir ruta]` | Copia el archivo completo empaquetado `< 20 KB` `assets/SKILL.md` para agentes IA. |
 | `mcp-config` (`print-config`) | Emite fragmento JSON `mcpServers` listo para copiar. |
-| `export-compliance --output-dir <dir> [--target id]` | Escribe SARIF 2.1.0 `0600` + Bundle de Federación v1 con `.sha256`. |
-| `completion [bash\|zsh\|fish]` | Emite script de autocompletado para shell. |
+| `export-compliance --output-dir <dir> [--target id] [--offline-baseline]` | Ejecuta auditoría CIS viva del inventario por defecto (o línea base offline con `--offline-baseline` / sin inventario), escribiendo SARIF 2.1.0 `0600` + Bundle de Federación v1 + `.sha256`. |
+| `completion [bash\|zsh\|fish]` | Emite scripts ejecutables de autocompletado (`complete`, `#compdef`, `complete -c`). |
 | `upgrade` / `uninstall` | Muestra instrucciones deterministas de ciclo de vida con `pnpm`. |
+
+---
+
+## 6. Distribución y Official MCP Registry (`v1.1.0` GA)
+
+- **Official MCP Registry (`server.json`):** Publicado en vivo como [`io.github.tecno-consultores/mcp-proxmox-rest`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.tecno-consultores/mcp-proxmox-rest) (`v1.1.0`) junto a [`@sinfallas/mcp-proxmox-rest`](https://www.npmjs.com/package/@sinfallas/mcp-proxmox-rest) en npmjs.
+- **Pipeline de Lanzamiento Endurecido:** Publicador local Docker Regla Cero `scripts/publicar-mcp.sh` (`pnpm publish` + `mcp-publisher v1.8.16` verificado por SHA-256) y `.github/workflows/release.yml` (GHCR + npmjs con OIDC provenance + Official MCP Registry).

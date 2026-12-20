@@ -24,6 +24,7 @@ Launching `mcp-proxmox-rest serve --http` **fails closed (exit code `6`)** unles
 | `PROXMOX_HTTP_TOKEN` | Static bearer token | Minimum `32` characters, constant-time comparison (`timingSafeEqual`). |
 | `PROXMOX_RBAC_TOKENS_FILE` | `0600` scoped RBAC YAML | Per-principal `role` (`viewer`, `secops`, `operator`, `admin`), `scopes`, and `toolset_profile`. |
 | `PROXMOX_JWT_PUBLIC_KEY_FILE` | Local `ES256`/`RS256` PEM | Offline verification with `<= 30s` clock skew; no external JWKS call required. |
+| `PROXMOX_OIDC_JWKS_URL`, `PROXMOX_JWT_ISSUER`, `PROXMOX_JWT_AUDIENCE`, `PROXMOX_JWT_ALG` (`RS256`\|`ES256`) | Multi-Tenant OIDC JWKS | HTTPS-only SSRF allowlist (`validateTargetUrl`), `kid`-based key selection, bounded in-memory cache TTL (`<= 3600s`), `<= 30s` clock skew, strict fail-closed (`OFFLINE_BLOCKED` → HTTP `401`) when `PROXMOX_OFFLINE=true`, and RFC 9728 `authorization_servers` advertisement on `/.well-known/oauth-protected-resource`. |
 
 HTTP endpoints exposed:
 - `POST /mcp` — Authenticated stateless Streamable HTTP JSON-RPC endpoint (`401` with RFC 9728 `WWW-Authenticate` header on missing/bad auth; `403` on disallowed `Host` or client CIDR; `413` on payloads `> 1 MiB`).
@@ -45,6 +46,7 @@ SEMAPHORE_ALLOWED_TEMPLATE_IDS=10,12
 
 - `proxmox_semaphore_list_templates` returns **only** templates matching `SEMAPHORE_ALLOWED_TEMPLATE_IDS`.
 - `proxmox_semaphore_run_template` rejects any non-allowlisted template ID fail-closed and **requires a prior `--check` (`dry_run: true`) `dry_run_task_id` receipt** before dispatching a live `apply` task.
+- `proxmox_export_remediation_bundle` automatically emits **`4` curated domain-mapped Semaphore playbooks** (`PVE-SEC`, `PVE-HA`, `PVE-STOR`, `PBS-BAK`) aligned with detected CIS findings.
 
 ---
 
@@ -64,10 +66,17 @@ Bare interactive TTY invocation prints concise help and exits `0` in `< 50 ms`; 
 | Subcommand | Purpose |
 | :--- | :--- |
 | `serve [--stdio \| --http] [--host H] [--port P] [--check]` | Start live MCP server or validate config (`--check`). |
-| `doctor` | Print JSON runtime health (`zero_ssh: true`, `zero_external_db: true`, Node version). |
-| `init-inventory [--output path]` | Emit or write a `0600` split-credential `proxmox.yaml` template. |
-| `install-skill [--dir path]` | Install the bundled `< 20 KB` `assets/SKILL.md` for AI agents. |
+| `doctor [--live]` | Validates Node version (`>= 20.19.0`), `PROXMOX_INVENTORY_FILE` (`0600`), missing `token_secret_env` vars (exit code `6` if degraded), and optional `--live` HTTPS `/api2/json/version` probes (exit code `4` if unreachable). |
+| `init-inventory [--output path]` | Emit or write a `0600` split-credential `proxmox.yaml` template directly to disk. |
+| `install-skill [--dir path]` | Copies the complete bundled `< 20 KB` `assets/SKILL.md` for AI agents. |
 | `mcp-config` (`print-config`) | Output ready-to-paste `mcpServers` JSON snippet. |
-| `export-compliance --output-dir <dir> [--target id]` | Write local `0600` SARIF 2.1.0 + Federation Bundle v1 with `.sha256`. |
-| `completion [bash\|zsh\|fish]` | Emit shell completion script. |
+| `export-compliance --output-dir <dir> [--target id] [--offline-baseline]` | Runs live inventory CIS audit by default (or offline baseline with `--offline-baseline` / no inventory), writing `0600` SARIF 2.1.0 + Federation Bundle v1 + `.sha256`. |
+| `completion [bash\|zsh\|fish]` | Emits executable shell completion scripts (`complete`, `#compdef`, `complete -c`). |
 | `upgrade` / `uninstall` | Print deterministic `pnpm` lifecycle instructions. |
+
+---
+
+## 6. Distribution & Official MCP Registry (`v1.1.0` GA)
+
+- **Official MCP Registry (`server.json`):** Published live as [`io.github.tecno-consultores/mcp-proxmox-rest`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.tecno-consultores/mcp-proxmox-rest) (`v1.1.0`) alongside [`@sinfallas/mcp-proxmox-rest`](https://www.npmjs.com/package/@sinfallas/mcp-proxmox-rest) on npmjs.
+- **Hardened Release Pipeline:** Local Rule-Zero Docker publisher `scripts/publicar-mcp.sh` (`pnpm publish` + SHA-256 verified `mcp-publisher v1.8.16`) and `.github/workflows/release.yml` (GHCR + npmjs OIDC provenance + Official MCP Registry).

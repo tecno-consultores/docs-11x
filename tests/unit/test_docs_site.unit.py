@@ -970,3 +970,37 @@ def test_req_024_downloads_pages_headers_and_print_css() -> None:
         assert (DOCS_ROOT / f"{slug}.md").is_file() or (
             DOCS_ROOT / slug / "index.md"
         ).is_file(), f"Clickable 404 URL in llms.txt: {url}"
+
+
+def test_req_026_proxmox_mcp_v110_ga_parity() -> None:
+    """Proxmox MCP v1.1.0 GA (PDM RO, OIDC JWKS, live Safe Mode, Node >=20.19.0) synced EN/ES."""
+    for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
+        mcp_idx = (docs_root / "mcp" / "index.md").read_text(encoding="utf-8")
+        p_idx = (docs_root / "proxmox-mcp" / "index.md").read_text(encoding="utf-8")
+        p_tools = (docs_root / "proxmox-mcp" / "tools-and-profiles.md").read_text(
+            encoding="utf-8"
+        )
+        p_cis = (docs_root / "proxmox-mcp" / "cis-cve-and-migration.md").read_text(
+            encoding="utf-8"
+        )
+        p_dep = (docs_root / "proxmox-mcp" / "deployment-and-semaphore.md").read_text(
+            encoding="utf-8"
+        )
+        eco = (docs_root / "integration" / "ecosystem-map-and-setup.md").read_text(
+            encoding="utf-8"
+        )
+
+        assert "v1.1.0" in mcp_idx
+        assert "io.github.tecno-consultores/mcp-proxmox-rest" in mcp_idx
+        assert "PDMAPIToken" in p_idx
+        assert "doctor --live" in p_idx
+        assert "liveSafeMode.ts" in p_tools
+        assert "CURATED_SEMAPHORE_PLAYBOOKS" in p_tools
+        assert "liveCisCollector.ts" in p_cis
+        assert "/apt/versions" in p_cis
+        assert "PROXMOX_OIDC_JWKS_URL" in p_dep
+        assert "--offline-baseline" in p_dep
+        assert "scripts/publicar-mcp.sh" in p_dep
+        assert "@sinfallas/mcp-proxmox-rest@1.1.0" in eco
+        assert "@sinfallas/mcp-proxmox-rest@1.0.0" not in eco
+        assert "init-inventory --output ~/.config/mcp-proxmox-rest/proxmox.yaml" in eco

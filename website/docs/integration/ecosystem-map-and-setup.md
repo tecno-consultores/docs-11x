@@ -81,7 +81,7 @@ You **do not** need to install every package on the same machine. Pick the profi
 | `mygit` | Python `>= 3.11` + `git` (or Ubuntu PPA `.deb`) | Developer / AI workstation |
 | `@sinfallas/mcp-qa-11x` | Node.js `>= 24.0.0` + active **Docker Engine** | Developer / AI workstation |
 | `ops-11x` + `@sinfallas/mcp-ops-11x` | Python `>= 3.12` (PyPI) + Node.js `>= 22.0.0` | Developer / DevSecOps workstation |
-| `@sinfallas/mcp-proxmox-rest` | Node.js `>= 22.0.0` (or local Docker Compose) | SRE / AI workstation or NOC host |
+| `@sinfallas/mcp-proxmox-rest` | Node.js `>= 20.19.0` (or local Docker Compose) | SRE / AI workstation or NOC host |
 | `@sinfallas/mcp-mikrotik-rest` | Node.js `>= 20.19.0` (or local Dockerfile) | NOC / SecOps / AI workstation |
 | `ops-11x-target-host` / `runner-host` | Ubuntu 24.04 (`noble`) or 26.04 (`resolute`) | **Remote Linux servers only** (never laptops) |
 
@@ -131,16 +131,15 @@ You **do not** need to install every package on the same machine. Pick the profi
     ```bash
     # 1. Create 0600 fleet inventories (split credentials: secrets live only in env vars)
     mkdir -p -m 700 ~/.config/mcp-proxmox-rest ~/.config/mcp-mikrotik-rest
-    npx -y @sinfallas/mcp-proxmox-rest init-inventory > ~/.config/mcp-proxmox-rest/proxmox.yaml
-    chmod 600 ~/.config/mcp-proxmox-rest/proxmox.yaml
+    npx -y @sinfallas/mcp-proxmox-rest init-inventory --output ~/.config/mcp-proxmox-rest/proxmox.yaml
     npx -y @sinfallas/mcp-mikrotik-rest init-inventory --output ~/.config/mcp-mikrotik-rest/routers.yaml
 
     # 2. Install bundled < 20 KB SRE & NOC skills
-    npx -y @sinfallas/mcp-proxmox-rest install-skill
+    npx -y @sinfallas/mcp-proxmox-rest install-skill [--dir <path>]
     npx -y @sinfallas/mcp-mikrotik-rest install-skill --target auto
 
     # 3. Verify connectivity, TLS TOFU pins, and permissions before opening your IDE
-    npx -y @sinfallas/mcp-proxmox-rest doctor
+    npx -y @sinfallas/mcp-proxmox-rest doctor --live
     npx -y @sinfallas/mcp-mikrotik-rest doctor
     ```
 
@@ -184,7 +183,7 @@ Drop only the blocks you need into your IDE's MCP configuration (`~/.gemini/conf
     },
     "proxmox-rest": {
       "command": "npx",
-      "args": ["-y", "@sinfallas/mcp-proxmox-rest@1.0.0", "serve", "--stdio"],
+      "args": ["-y", "@sinfallas/mcp-proxmox-rest@1.1.0", "serve", "--stdio"],
       "env": {
         "PROXMOX_INVENTORY_FILE": "$HOME/.config/mcp-proxmox-rest/proxmox.yaml",
         "PROXMOX_TOOLSET_PROFILE": "sre-ro",

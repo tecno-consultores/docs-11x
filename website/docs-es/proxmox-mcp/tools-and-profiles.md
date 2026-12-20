@@ -22,16 +22,16 @@
 
 | Tool | Alcance | Propósito |
 | :--- | :--- | :--- |
-| `proxmox_list_targets` | `proxmox:read` | Lista destinos PVE/PBS configurados con el estado en vivo del *circuit breaker* (`CLOSED`/`OPEN`/`HALF_OPEN`). |
+| `proxmox_list_targets` | `proxmox:read` | Lista destinos PVE, PBS y **PDM** solo lectura (`kind: 'pdm'`) configurados con el estado en vivo del *circuit breaker* (`CLOSED`/`OPEN`/`HALF_OPEN`). |
 | `proxmox_get_cluster_health` | `proxmox:read` | Quorum Corosync, nodos en línea o bajo presión, tareas fallidas y expiración de certificados TLS (`<= 30d`). |
 | `proxmox_inspect_storage_and_ceph` | `proxmox:read` | Pools ZFS, salud/OSDs de Ceph, pools LVM/NFS con alta ocupación (`>= 85%`), fallos SMART y discos huérfanos. |
 | `proxmox_inspect_workloads` | `proxmox:read` | Inventario paginado (`<= 100`) de VMs QEMU y LXC detectando LXC privilegiados, falta de guest-agent, bloqueos y tags IaC. |
 | `proxmox_inspect_network_and_firewall` | `proxmox:read` | Postura del firewall de datacenter/nodo y exposición abierta `0.0.0.0/0` en puertos administrativos (`22`, `8006`, `8007`). |
 | `proxmox_inspect_ha_and_replication` | `proxmox:read` | Supervivencia de quorum y cálculo determinista de margen de falla `N+1` en RAM. |
-| `proxmox_run_360_diagnostics` | `proxmox:read` | Triaje SRE correlacionado en una sola llamada combinando clúster, almacenamiento, cargas, firewall, PBS y snapshots. |
+| `proxmox_run_360_diagnostics` | `proxmox:read` | Triaje SRE correlacionado en una sola llamada combinando clúster, almacenamiento, discos físicos/SMART, estado de Ceph, cargas, firewall, snapshots VM/LXC y **correlación cruzada automática PVE ↔ PBS**. |
 | `proxmox_query_readonly` | `proxmox:read` | Consulta `GET /api2/json/*` protegida por 5 barreras y denylist con límite estricto de paginación (`limit <= 100`). |
 | `proxmox_inspect_pbs_datastores` | `proxmox:read` | Capacidad de datastores PBS, factor de deduplicación, antigüedad de GC/verify y política de *prune*. |
-| `proxmox_audit_backup_coverage` | `proxmox:read` | Correlaciona huéspedes PVE contra respaldos PBS verificados para detectar máquinas desprotegidas o fuera de RPO. |
+| `proxmox_audit_backup_coverage` | `proxmox:read` | **Correlación cruzada automática PVE ↔ PBS** (más recolección viva de discos/SMART, Ceph y snapshots VM/LXC) para detectar máquinas desprotegidas o fuera de RPO. |
 | `proxmox_inspect_snapshots_and_orphans` | `proxmox:read` | Identifica snapshots antiguos (`> umbral`), invitados bloqueados y discos huérfanos. |
 | `proxmox_get_task_logs` | `proxmox:read` | Obtiene historial paginado de tareas UPID y colas de logs redactadas en nodos PVE o PBS `localhost`. |
 | `proxmox_semaphore_list_templates` | `proxmox:read` | Descubre templates Ansible curados permitidos en Semaphore UI vía HTTPS REST (opt-in). |
@@ -47,13 +47,13 @@
 | `proxmox_audit_vmware_migration` | `proxmox:read` | Verifica lista de chequeo pre/post migración VMware→Proxmox (VirtIO/SCSI/EFI, VLAN/SDN, almacenamiento, guest-agent, respaldo PBS). |
 | `proxmox_export_compliance_sarif` | `proxmox:audit` | Escribe archivo local `0600` SARIF 2.1.0 (redactado `SEC-06`) + Bundle de Federación Ops/HostGrid v1 + sidecars `.sha256`. |
 | `proxmox_plan_remediation` | `proxmox:read` | Genera plan firmado HMAC-SHA256 (`TTL <= 300s`), código de aprobación y snippet HCL `bpg/proxmox` para recursos gestionados por IaC. |
-| `proxmox_export_remediation_bundle` | `proxmox:audit` | Genera inventario dinámico Ansible, playbook curado de endurecimiento y bundle HCL OpenTofu `bpg/proxmox`. |
+| `proxmox_export_remediation_bundle` | `proxmox:audit` | Genera inventario dinámico Ansible, **`4` playbooks curados de Semaphore** (`CURATED_SEMAPHORE_PLAYBOOKS`) filtrados automáticamente por dominio CIS (`PVE-SEC`, `PVE-HA`, `PVE-STOR`, `PBS-BAK`) y bundle HCL OpenTofu `bpg/proxmox`. |
 
 ### Mutaciones Safe Mode Opt-In Fail-Closed (`5` Tools)
 
 | Tool | Alcance | Barreras por Defecto |
 | :--- | :--- | :--- |
-| `proxmox_apply_planned_change` | `proxmox:mutate` | Verifica firma HMAC y `TTL <= 300s`, `PROXMOX_APPROVAL_MODE` (`code-only` / `elicitation-required` / `auto`), tags protegidos, snapshot previo, verificación post-fix y rollback automático. |
+| `proxmox_apply_planned_change` | `proxmox:mutate` | Callbacks Safe Mode vivos por defecto (`src/proxmox/liveSafeMode.ts` + `ProxmoxRestClient.putJson`) cableados automáticamente en `serve`: HMAC y `TTL <= 300s`, `PROXMOX_APPROVAL_MODE`, tags protegidos, snapshot VM/LXC o respaldo de configuración previo, `POST`/`PUT` + polling UPID, verificación `GET` post-fix, rollback automático, guardia denylist y rechazo permanente de escritura sobre `kind: 'pdm'`. |
 | `proxmox_manage_snapshot` | `proxmox:mutate` | `dry_run=true` por defecto; `create` / `rollback` / `delete` protegidos por tags y polling UPID acotado. |
 | `proxmox_trigger_backup_or_verify` | `proxmox:mutate` | `dry_run=true` por defecto; dispara `vzdump` en PVE o `verify` en PBS con polling UPID acotado. |
 | `proxmox_live_migrate_workload` | `proxmox:mutate` | `dry_run=true` por defecto; bloquea tags protegidos y evaluaciones de blast-radius `DESTRUCTIVE` antes de migrar en vivo. |

@@ -1523,7 +1523,7 @@ You **do not** need to install every package on the same machine. Pick the profi
 | `mygit` | Python `>= 3.11` + `git` (or Ubuntu PPA `.deb`) | Developer / AI workstation |
 | `@sinfallas/mcp-qa-11x` | Node.js `>= 24.0.0` + active **Docker Engine** | Developer / AI workstation |
 | `ops-11x` + `@sinfallas/mcp-ops-11x` | Python `>= 3.12` (PyPI) + Node.js `>= 22.0.0` | Developer / DevSecOps workstation |
-| `@sinfallas/mcp-proxmox-rest` | Node.js `>= 22.0.0` (or local Docker Compose) | SRE / AI workstation or NOC host |
+| `@sinfallas/mcp-proxmox-rest` | Node.js `>= 20.19.0` (or local Docker Compose) | SRE / AI workstation or NOC host |
 | `@sinfallas/mcp-mikrotik-rest` | Node.js `>= 20.19.0` (or local Dockerfile) | NOC / SecOps / AI workstation |
 | `ops-11x-target-host` / `runner-host` | Ubuntu 24.04 (`noble`) or 26.04 (`resolute`) | **Remote Linux servers only** (never laptops) |
 
@@ -1573,16 +1573,15 @@ You **do not** need to install every package on the same machine. Pick the profi
     ```bash
     # 1. Create 0600 fleet inventories (split credentials: secrets live only in env vars)
     mkdir -p -m 700 ~/.config/mcp-proxmox-rest ~/.config/mcp-mikrotik-rest
-    npx -y @sinfallas/mcp-proxmox-rest init-inventory > ~/.config/mcp-proxmox-rest/proxmox.yaml
-    chmod 600 ~/.config/mcp-proxmox-rest/proxmox.yaml
+    npx -y @sinfallas/mcp-proxmox-rest init-inventory --output ~/.config/mcp-proxmox-rest/proxmox.yaml
     npx -y @sinfallas/mcp-mikrotik-rest init-inventory --output ~/.config/mcp-mikrotik-rest/routers.yaml
 
     # 2. Install bundled < 20 KB SRE & NOC skills
-    npx -y @sinfallas/mcp-proxmox-rest install-skill
+    npx -y @sinfallas/mcp-proxmox-rest install-skill [--dir <path>]
     npx -y @sinfallas/mcp-mikrotik-rest install-skill --target auto
 
     # 3. Verify connectivity, TLS TOFU pins, and permissions before opening your IDE
-    npx -y @sinfallas/mcp-proxmox-rest doctor
+    npx -y @sinfallas/mcp-proxmox-rest doctor --live
     npx -y @sinfallas/mcp-mikrotik-rest doctor
     ```
 
@@ -1626,7 +1625,7 @@ Drop only the blocks you need into your IDE's MCP configuration (`~/.gemini/conf
     },
     "proxmox-rest": {
       "command": "npx",
-      "args": ["-y", "@sinfallas/mcp-proxmox-rest@1.0.0", "serve", "--stdio"],
+      "args": ["-y", "@sinfallas/mcp-proxmox-rest@1.1.0", "serve", "--stdio"],
       "env": {
         "PROXMOX_INVENTORY_FILE": "$HOME/.config/mcp-proxmox-rest/proxmox.yaml",
         "PROXMOX_TOOLSET_PROFILE": "sre-ro",
@@ -1831,7 +1830,7 @@ The 11X Family provides **5 hardened Model Context Protocol (MCP) servers** engi
 | **QA-11X Core** | `@sinfallas/mcp-qa-11x` (`v3.24.0`) | **`20`** (`13` core + `7` ext) | `13` resources (`?lang=en\|es`) | Discovery, AST blast radius, bootstrap, Rule Zero Docker QA, STIG/OWASP (46 rules), CALM, AI evals, certification |
 | **Ops-11X** | [`@sinfallas/mcp-ops-11x`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x) (`v1.1.0` → PyPI [`ops-11x@1.1.0`](https://pypi.org/project/ops-11x/)) | **`8`** *(frozen ceiling)* | `7` RO/plan/gate + `1` opt-in local scaffold | Thin TS adapter delegating topology, hardening SARIF, deploy gate, runbook, blast radius, DR verify, Anti-SSRF drift |
 | **MikroTik MCP** | [`@sinfallas/mcp-mikrotik-rest`](https://www.npmjs.com/package/@sinfallas/mcp-mikrotik-rest) (`v2.0.0`) | **`29`** (`25` RO + `4` Safe Mode 60s) | `5` profiles + `9/10` SOP prompts + `5/6` resources (`2` UI widgets) | Zero-SSH RouterOS v7.13+ fleet NOC/SecOps, `36` CIS rules, NVD CVEs, Ed25519 drift, RBAC/JWT HTTP, SARIF/RoSGrid export |
-| **Proxmox MCP** | `@sinfallas/mcp-proxmox-rest` (`v1.0.0`) | **`26`** (`21` RO/plan/export + `5` Safe Mode) | `5` toolset profiles + bundled `SKILL.md` | Zero-SSH PVE 8/9 + PBS 3/4 fleet diagnostics, `30` CIS rules, CVEs, Ed25519 drift, VMware migration, Semaphore REST, SARIF 2.1.0 |
+| **Proxmox MCP** | [`@sinfallas/mcp-proxmox-rest`](https://www.npmjs.com/package/@sinfallas/mcp-proxmox-rest) (`v1.1.0`, Official MCP Registry `io.github.tecno-consultores/mcp-proxmox-rest`) | **`26`** (`21` RO/plan/export + `5` Safe Mode) | `5` toolset profiles + bundled `SKILL.md` | Zero-SSH PVE 8/9 + PBS 3/4 + **PDM RO (`:8443`)** fleet diagnostics, `30` live CIS rules, multi-component CVEs, Ed25519 drift, VMware migration, **OIDC JWKS**, **default live Safe Mode**, **4 curated Semaphore playbooks**, SARIF 2.1.0 |
 | **QA-11X UI** | `@sinfallas/qa-11x-ui` (`v1.1.1`) | **`1`** (`open_qa11x_studio`) | `1` UI resource + `5` app-only tools | Read-only `SEP-1865` visual studio (`< 2 MiB`) for Antigravity / VS Code / MCP Apps |
 
 ---
@@ -2004,13 +2003,14 @@ Summary: Zero-trust standalone Model Context Protocol (MCP) server and CLI lifec
 
 # Proxmox MCP (`@sinfallas/mcp-proxmox-rest`)
 
-- **Repository:** [`tecno-consultores/mcp-proxmox-rest`](https://github.com/tecno-consultores/mcp-proxmox-rest) · **Product Portal:** [mcp-proxmox-rest.tecnoconsultores.net](https://mcp-proxmox-rest.tecnoconsultores.net/)
+- **Repository:** [`tecno-consultores/mcp-proxmox-rest`](https://github.com/tecno-consultores/mcp-proxmox-rest) · **Product Portal:** [mcp-proxmox-rest.tecnoconsultores.net](https://mcp-proxmox-rest.tecnoconsultores.net/) · **npmjs:** [`@sinfallas/mcp-proxmox-rest@1.1.0`](https://www.npmjs.com/package/@sinfallas/mcp-proxmox-rest) · **Official MCP Registry:** [`io.github.tecno-consultores/mcp-proxmox-rest`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.tecno-consultores/mcp-proxmox-rest)
 
-Zero-trust standalone Model Context Protocol (MCP) server and CLI lifecycle manager for **Proxmox VE 8.x/9.x** (`:8006`) and **Proxmox Backup Server (PBS) 3.x/4.x** (`:8007`) fleets over native HTTPS REST APIs (`/api2/json`).
+Zero-trust standalone Model Context Protocol (MCP) server and CLI lifecycle manager for **Proxmox VE 8.x/9.x** (`:8006`), **Proxmox Backup Server (PBS) 3.x/4.x** (`:8007`), and read-only **Proxmox Datacenter Manager (PDM)** (`kind: 'pdm'`, default HTTPS `:8443`, `PDMAPIToken`) fleets over native HTTPS REST APIs (`/api2/json`).
 
 - **Zero SSH / Zero Telnet / Zero WinRM** — communicates exclusively over authenticated HTTPS REST (`TLS >= 1.2` + optional SHA-256 TOFU pinning).
+- **Read-Only PDM Discovery (`kind: 'pdm'`):** Supports Proxmox Datacenter Manager targets on `:8443` via `PDMAPIToken`, strictly read-only (fails closed if `allow_writes: true` is configured on a PDM target).
 - **Zero External Database / Zero Embedded Ansible** — stateless process with `0600` YAML/JSON fleet inventory referencing secrets strictly via environment variables (`token_secret_env`).
-- **26 Intention-Oriented SRE Tools (`21` read-only/plan/export + `5` opt-in fail-closed Safe Mode mutations)** across **5 scoped toolset profiles**.
+- **26 Intention-Oriented SRE Tools (`21` read-only/plan/export + `5` opt-in fail-closed Safe Mode mutations)** across **5 scoped toolset profiles** with default live Safe Mode callbacks, multi-tenant OIDC JWKS auth, and 4 curated Semaphore playbooks.
 
 ---
 
@@ -2068,10 +2068,11 @@ Zero-trust standalone Model Context Protocol (MCP) server and CLI lifecycle mana
     }
     ```
 
-Verify runtime readiness without blocking:
+Verify runtime readiness and generate a `0600` inventory without blocking:
 
 ```bash
-mcp-proxmox-rest doctor
+mcp-proxmox-rest init-inventory --output ~/.config/mcp-proxmox-rest/proxmox.yaml
+mcp-proxmox-rest doctor --live
 mcp-proxmox-rest serve --stdio --check
 ```
 
@@ -2113,16 +2114,16 @@ Summary: `@sinfallas/mcp-proxmox-rest` exposes **26 intention-oriented SRE tools
 
 | Tool | Scope | Purpose |
 | :--- | :--- | :--- |
-| `proxmox_list_targets` | `proxmox:read` | List configured PVE/PBS targets with live circuit-breaker state (`CLOSED`/`OPEN`/`HALF_OPEN`). |
+| `proxmox_list_targets` | `proxmox:read` | List configured PVE, PBS, and read-only **PDM** (`kind: 'pdm'`) targets with live circuit-breaker state (`CLOSED`/`OPEN`/`HALF_OPEN`). |
 | `proxmox_get_cluster_health` | `proxmox:read` | Corosync quorum, online/pressured nodes, failed tasks, and TLS certificate expiry (`<= 30d`). |
 | `proxmox_inspect_storage_and_ceph` | `proxmox:read` | ZFS pools, Ceph health/OSDs, LVM/NFS high-usage pools (`>= 85%`), SMART failures, and orphan disks. |
 | `proxmox_inspect_workloads` | `proxmox:read` | Paginated (`<= 100`) QEMU/LXC inventory flagging privileged LXCs, missing guest-agent, locked VMs, and IaC tags. |
 | `proxmox_inspect_network_and_firewall` | `proxmox:read` | Datacenter/node firewall posture and broad `0.0.0.0/0` exposure on admin ports (`22`, `8006`, `8007`). |
 | `proxmox_inspect_ha_and_replication` | `proxmox:read` | Quorum survival and deterministic `N+1` RAM failover headroom calculation. |
-| `proxmox_run_360_diagnostics` | `proxmox:read` | One-shot correlated SRE triage combining cluster, storage, workloads, firewall, PBS, and snapshots. |
+| `proxmox_run_360_diagnostics` | `proxmox:read` | One-shot correlated SRE triage combining cluster, storage, physical disks/SMART, Ceph status, workloads, firewall, VM/LXC snapshots, and automatic **cross-target PVE ↔ PBS correlation**. |
 | `proxmox_query_readonly` | `proxmox:read` | 5-barrier denylisted read-only `GET /api2/json/*` with strict pagination clamp (`limit <= 100`). |
 | `proxmox_inspect_pbs_datastores` | `proxmox:read` | PBS datastore capacity, dedup factor, GC age, verify age, and prune policy posture. |
-| `proxmox_audit_backup_coverage` | `proxmox:read` | Cross-correlate PVE guests against PBS backups for unprotected guests and RPO violations. |
+| `proxmox_audit_backup_coverage` | `proxmox:read` | Automatic **cross-target PVE ↔ PBS correlation** (plus live disks/SMART, Ceph status, and VM/LXC snapshots) to flag unprotected guests and RPO violations. |
 | `proxmox_inspect_snapshots_and_orphans` | `proxmox:read` | Identify stale snapshots (`> threshold`), locked guests, and orphan disks. |
 | `proxmox_get_task_logs` | `proxmox:read` | Fetch paginated UPID task history and redacted log tails for PVE nodes or PBS `localhost`. |
 | `proxmox_semaphore_list_templates` | `proxmox:read` | Discover allowlisted curated Ansible templates on Semaphore UI over HTTPS REST (opt-in). |
@@ -2138,13 +2139,13 @@ Summary: `@sinfallas/mcp-proxmox-rest` exposes **26 intention-oriented SRE tools
 | `proxmox_audit_vmware_migration` | `proxmox:read` | Verify pre/post VMware→Proxmox checklist (VirtIO/SCSI/EFI, VLAN/SDN, storage headroom, guest-agent, PBS backup). |
 | `proxmox_export_compliance_sarif` | `proxmox:audit` | Write local `0600` SARIF 2.1.0 (`SEC-06` redacted) + Ops/HostGrid Federation Bundle v1 + `.sha256` sidecars. |
 | `proxmox_plan_remediation` | `proxmox:read` | Build HMAC-SHA256 signed remediation plan (`TTL <= 300s`), approval code, and `bpg/proxmox` HCL snippet for IaC guests. |
-| `proxmox_export_remediation_bundle` | `proxmox:audit` | Generate dynamic Ansible inventory, curated hardening playbook, and OpenTofu `bpg/proxmox` HCL bundle. |
+| `proxmox_export_remediation_bundle` | `proxmox:audit` | Generate dynamic Ansible inventory, **`4` curated Semaphore playbooks** (`CURATED_SEMAPHORE_PLAYBOOKS`) auto-filtered by CIS domain (`PVE-SEC`, `PVE-HA`, `PVE-STOR`, `PBS-BAK`), and OpenTofu `bpg/proxmox` HCL bundle. |
 
 ### Opt-In Fail-Closed Safe Mode Mutations (`5` Tools)
 
 | Tool | Scope | Default Guardrails |
 | :--- | :--- | :--- |
-| `proxmox_apply_planned_change` | `proxmox:mutate` | Verifies HMAC signature & `TTL <= 300s`, `PROXMOX_APPROVAL_MODE` (`code-only` / `elicitation-required` / `auto`), protected tags, pre-snapshot, post-fix verify, and auto-rollback. |
+| `proxmox_apply_planned_change` | `proxmox:mutate` | Default live Safe Mode callbacks (`src/proxmox/liveSafeMode.ts` + `ProxmoxRestClient.putJson`) wired automatically in `serve`: HMAC & `TTL <= 300s`, `PROXMOX_APPROVAL_MODE`, protected tags, pre-mutation VM/LXC snapshot or config backup, `POST`/`PUT` + UPID polling, `GET` post-fix verify, automatic rollback, denylist guard, and permanent write rejection on `kind: 'pdm'`. |
 | `proxmox_manage_snapshot` | `proxmox:mutate` | `dry_run=true` default; `create` / `rollback` / `delete` gated by protected-tag lock and bounded UPID polling. |
 | `proxmox_trigger_backup_or_verify` | `proxmox:mutate` | `dry_run=true` default; triggers PVE `vzdump` or PBS `verify` with bounded UPID polling. |
 | `proxmox_live_migrate_workload` | `proxmox:mutate` | `dry_run=true` default; blocks protected tags and `DESTRUCTIVE` blast-radius assessments before live migration. |
@@ -2183,14 +2184,14 @@ Summary: `@sinfallas/mcp-proxmox-rest` combines deterministic compliance evaluat
 - **Cluster HA & Storage (`PVE-HA-*`, `PVE-STOR-*`):** Verifies Corosync quorum, odd voting node counts, `N+1` RAM headroom, ZFS/Ceph health, SMART status, and orphan disk hygiene.
 - **Proxmox Backup Server (`PBS-BAK-*`):** Verifies active datastores, automated verify/prune/GC schedules, RPO compliance, and datastore capacity thresholds.
 
-!!! warning "Strict `FAIL_CLOSED` on HTTP `403`"
-    If an audit token lacks permission on an endpoint (HTTP `403`, e.g., `/api2/json/access/tfa` or `/api2/json/admin/datastore`), the live collector records the endpoint in `forbiddenEndpoints` and `evaluateCisAudit` marks every affected directive **`FAIL_CLOSED`** — never `PASS` or `SKIPPED`.
+!!! warning "Live 30-Directive Collector & Strict `FAIL_CLOSED` on HTTP `403`"
+    `src/proxmox/liveCisCollector.ts` evaluates all **30 canonical PVE + PBS directives live**. Whenever an audit token lacks permission on an endpoint (HTTP `403`, e.g., `/api2/json/access/tfa` or `/api2/json/admin/datastore`), the collector maps the forbidden endpoint to its exact directive key (including `pbs_coverage`, `pbs_verify`, `pbs_prune`, `pbs_encryption`, and `pbs_sync`) and `evaluateCisAudit` marks every affected directive **`FAIL_CLOSED`** — never `PASS` or `SKIPPED`.
 
 ---
 
 ## 2. Offline + Opt-In NVD v2.0 CVE Intelligence
 
-`proxmox_check_fleet_cves` inspects `/api2/json/version` across PVE and PBS targets (or caller-supplied component inventories) and matches `pve-manager`, `proxmox-backup-server`, `qemu`, and `ceph` versions:
+`proxmox_check_fleet_cves` performs multi-component version extraction (`pve-manager`, `qemu`, `ceph`) from `/api2/json/nodes/{node}/apt/versions` on PVE (falling back to `/api2/json/version`, plus `proxmox-backup-server` on PBS, or caller-supplied inventories):
 
 - **Offline Catalog (Always Available):** Works with zero internet egress (`PROXMOX_OFFLINE=true`).
 - **Opt-In NIST NVD v2.0 Feed:** Enforces HTTPS-only SSRF validation and fails closed (`OFFLINE_BLOCKED`) whenever `PROXMOX_OFFLINE=true`.
@@ -2253,6 +2254,7 @@ Launching `mcp-proxmox-rest serve --http` **fails closed (exit code `6`)** unles
 | `PROXMOX_HTTP_TOKEN` | Static bearer token | Minimum `32` characters, constant-time comparison (`timingSafeEqual`). |
 | `PROXMOX_RBAC_TOKENS_FILE` | `0600` scoped RBAC YAML | Per-principal `role` (`viewer`, `secops`, `operator`, `admin`), `scopes`, and `toolset_profile`. |
 | `PROXMOX_JWT_PUBLIC_KEY_FILE` | Local `ES256`/`RS256` PEM | Offline verification with `<= 30s` clock skew; no external JWKS call required. |
+| `PROXMOX_OIDC_JWKS_URL`, `PROXMOX_JWT_ISSUER`, `PROXMOX_JWT_AUDIENCE`, `PROXMOX_JWT_ALG` (`RS256`\|`ES256`) | Multi-Tenant OIDC JWKS | HTTPS-only SSRF allowlist (`validateTargetUrl`), `kid`-based key selection, bounded in-memory cache TTL (`<= 3600s`), `<= 30s` clock skew, strict fail-closed (`OFFLINE_BLOCKED` → HTTP `401`) when `PROXMOX_OFFLINE=true`, and RFC 9728 `authorization_servers` advertisement on `/.well-known/oauth-protected-resource`. |
 
 HTTP endpoints exposed:
 - `POST /mcp` — Authenticated stateless Streamable HTTP JSON-RPC endpoint (`401` with RFC 9728 `WWW-Authenticate` header on missing/bad auth; `403` on disallowed `Host` or client CIDR; `413` on payloads `> 1 MiB`).
@@ -2274,6 +2276,7 @@ SEMAPHORE_ALLOWED_TEMPLATE_IDS=10,12
 
 - `proxmox_semaphore_list_templates` returns **only** templates matching `SEMAPHORE_ALLOWED_TEMPLATE_IDS`.
 - `proxmox_semaphore_run_template` rejects any non-allowlisted template ID fail-closed and **requires a prior `--check` (`dry_run: true`) `dry_run_task_id` receipt** before dispatching a live `apply` task.
+- `proxmox_export_remediation_bundle` automatically emits **`4` curated domain-mapped Semaphore playbooks** (`PVE-SEC`, `PVE-HA`, `PVE-STOR`, `PBS-BAK`) aligned with detected CIS findings.
 
 ---
 
@@ -2293,13 +2296,20 @@ Bare interactive TTY invocation prints concise help and exits `0` in `< 50 ms`; 
 | Subcommand | Purpose |
 | :--- | :--- |
 | `serve [--stdio \| --http] [--host H] [--port P] [--check]` | Start live MCP server or validate config (`--check`). |
-| `doctor` | Print JSON runtime health (`zero_ssh: true`, `zero_external_db: true`, Node version). |
-| `init-inventory [--output path]` | Emit or write a `0600` split-credential `proxmox.yaml` template. |
-| `install-skill [--dir path]` | Install the bundled `< 20 KB` `assets/SKILL.md` for AI agents. |
+| `doctor [--live]` | Validates Node version (`>= 20.19.0`), `PROXMOX_INVENTORY_FILE` (`0600`), missing `token_secret_env` vars (exit code `6` if degraded), and optional `--live` HTTPS `/api2/json/version` probes (exit code `4` if unreachable). |
+| `init-inventory [--output path]` | Emit or write a `0600` split-credential `proxmox.yaml` template directly to disk. |
+| `install-skill [--dir path]` | Copies the complete bundled `< 20 KB` `assets/SKILL.md` for AI agents. |
 | `mcp-config` (`print-config`) | Output ready-to-paste `mcpServers` JSON snippet. |
-| `export-compliance --output-dir <dir> [--target id]` | Write local `0600` SARIF 2.1.0 + Federation Bundle v1 with `.sha256`. |
-| `completion [bash\|zsh\|fish]` | Emit shell completion script. |
+| `export-compliance --output-dir <dir> [--target id] [--offline-baseline]` | Runs live inventory CIS audit by default (or offline baseline with `--offline-baseline` / no inventory), writing `0600` SARIF 2.1.0 + Federation Bundle v1 + `.sha256`. |
+| `completion [bash\|zsh\|fish]` | Emits executable shell completion scripts (`complete`, `#compdef`, `complete -c`). |
 | `upgrade` / `uninstall` | Print deterministic `pnpm` lifecycle instructions. |
+
+---
+
+## 6. Distribution & Official MCP Registry (`v1.1.0` GA)
+
+- **Official MCP Registry (`server.json`):** Published live as [`io.github.tecno-consultores/mcp-proxmox-rest`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.tecno-consultores/mcp-proxmox-rest) (`v1.1.0`) alongside [`@sinfallas/mcp-proxmox-rest`](https://www.npmjs.com/package/@sinfallas/mcp-proxmox-rest) on npmjs.
+- **Hardened Release Pipeline:** Local Rule-Zero Docker publisher `scripts/publicar-mcp.sh` (`pnpm publish` + SHA-256 verified `mcp-publisher v1.8.16`) and `.github/workflows/release.yml` (GHCR + npmjs OIDC provenance + Official MCP Registry).
 
 ---
 
