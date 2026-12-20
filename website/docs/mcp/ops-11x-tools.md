@@ -1,17 +1,17 @@
 # Ops-11X MCP Tools (8 Frozen Ceiling)
 
-- **Package:** [`@sinfallas/mcp-ops-11x`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x) **`v1.0.4`** live on npmjs (`npx -y @sinfallas/mcp-ops-11x --stdio`, `bin: mcp-ops-11x`, Node `>= 22.0.0`, `tools/list <= 5 KB`)
-- **Core Engine Prerequisite:** [`ops-11x@1.0.3`](https://pypi.org/project/ops-11x/) on PyPI (`Python >= 3.12` pure stdlib, `0` external deps)
+- **Package:** [`@sinfallas/mcp-ops-11x`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x) **`v1.1.0`** live on npmjs (`npx -y @sinfallas/mcp-ops-11x --stdio`, `bin: mcp-ops-11x`, Node `>= 22.0.0`, `tools/list <= 5 KB`, `--test-coverage-branches=95`)
+- **Core Engine Prerequisite:** [`ops-11x@1.1.0`](https://pypi.org/project/ops-11x/) on PyPI (`Python >= 3.12` pure stdlib, `0` external deps)
 - **Constitutional Ceiling (`OPS-DEPLOY-GATE-01`):** Strictly frozen at **`8/8` tools** (`7` read-only/plan/gate + `1` opt-in local template scaffold with `dry_run=true` default). Zero live SSH, zero `ansible-playbook`, zero `tofu apply`, zero remote `docker compose up`.
 
 ---
 
 ## 1. Thin TypeScript Adapter & PyPI Prerequisite
 
-`@sinfallas/mcp-ops-11x@1.0.4` is a **thin Node/TypeScript MCP adapter** (`@modelcontextprotocol/sdk` + `zod`). It **does NOT reimplement any infrastructure rules**: it validates Zod schemas, enforces `OPS11X_WORKSPACE_ROOTS` (`SEC-PATH-01`), and delegates every call to the PyPI Python engine [`ops-11x@1.0.3`](../ops-11x/engine-and-rules.md) via `engineBridge.ts`:
+`@sinfallas/mcp-ops-11x@1.1.0` is a **thin Node/TypeScript MCP adapter** (`@modelcontextprotocol/sdk` + `zod`). It **does NOT reimplement any infrastructure rules**: it validates Zod schemas, enforces `OPS11X_WORKSPACE_ROOTS` (`SEC-PATH-01`), and delegates every call to the PyPI Python engine [`ops-11x@1.1.0`](../ops-11x/engine-and-rules.md) via async `engineBridge.ts`:
 
 ```text
-AI Agent (stdio) ─▶ @sinfallas/mcp-ops-11x@1.0.4 (Node/TS) ─▶ engineBridge.ts ─▶ ops-11x@1.0.3 (PyPI Python) ─▶ JSON <= 8 KB + SARIF 2.1.0 offline
+AI Agent (stdio) ─▶ @sinfallas/mcp-ops-11x@1.1.0 (Node/TS) ─▶ engineBridge.ts ─▶ ops-11x@1.1.0 (PyPI Python) ─▶ JSON <= 8 KB + SARIF 2.1.0 offline
 ```
 
 ### Mandatory Prerequisite Before Running `npx -y @sinfallas/mcp-ops-11x`
@@ -30,7 +30,7 @@ When executing an allowlisted module, `engineBridge.ts` resolves the Python inte
 
 1. **`OPS11X_PYTHON_BIN` environment variable** — explicit interpreter override (highest priority).
 2. **Local monorepo checkout (`engine/__init__.py`)** — if running from a source checkout alongside `mcp-server/`, runs `python3` with `PYTHONPATH` scoped to the repo root.
-3. **`ops-11x` executable on `PATH`** — reads its `#!` shebang to resolve isolated `uv tool` / `pipx` virtualenvs automatically without overriding `PYTHONPATH`.
+3. **`ops-11x` executable on `PATH`** — verifies `isAbsolute` + `X_OK` and safely reads up to `1024 B` of its `#!` shebang to resolve isolated `uv tool` / `pipx` virtualenvs automatically without leaking `PYTHONPATH`.
 4. **System `python3` fallback** — for global/venv `pip install ops-11x` installations.
 
 ### MCP Client Configuration Example
@@ -60,7 +60,7 @@ When executing an allowlisted module, `engineBridge.ts` resolves the Python inte
 | :-: | :--- | :--- | :--- |
 | 1 | `inspect_infra_topology` | Offline RO (`readOnlyHint: true`) | `workspace_path`, `topology_path?` |
 | 2 | `audit_infra_hardening` | Offline RO (`readOnlyHint: true`) | `workspace_path`, `external_sarif_paths?`, `detail?: "summary"\|"full"`, `limit? (1..50)`, `offset?` |
-| 3 | `evaluate_deploy_gate` | Offline RO (`readOnlyHint: true`) | `workspace_path`, `topology_path`, `target_app`, `image_digest`, `rollback_digest?`, `attestation_path?`, `fleet_lock_path?`, `backup_verified?` |
+| 3 | `evaluate_deploy_gate` | Offline RO (`readOnlyHint: true`) | `workspace_path`, `topology_path`, `target_app`, `image_digest`, `rollback_digest?`, `attestation_path?`, `fleet_lock_path?`, `backup_verified?` (`false` default, fail-closed) |
 | 4 | `generate_release_runbook` | Offline RO (`readOnlyHint: true`) | `workspace_path`, `topology_path`, `verdict_path`, `format?: "json"\|"markdown"` |
 | 5 | `bootstrap_or_merge_ops` | Local Scaffold (`destructiveHint: false`) | `workspace_path`, `client`, `provider?`, `profile?`, `dry_run?` (`true` default), **`confirm_local_write?`**, `write_examples_on_conflict?` |
 | 6 | `analyze_plan_blast_radius` | Offline RO (`readOnlyHint: true`) | `workspace_path`, `plan_path`, `backup_override_verified?` |
@@ -73,5 +73,5 @@ When executing an allowlisted module, `engineBridge.ts` resolves the Python inte
 
 - **`OPS11X_WORKSPACE_ROOTS` (`pathGuard.ts`):** Colon-separated env allowlist defaulting to `[process.cwd()]`. Enforces `SEC-PATH-01`: rejects NUL bytes, `..` segments, symlink chains (`> 16`), dangling symlinks, and any `realpathSync` escape outside allowed roots.
 - **`confirm_local_write` Guard:** Calling `bootstrap_or_merge_ops` with `dry_run: false` without `confirm_local_write: true` fails closed with `OPS-DEPLOY-GATE-01` before writing anything. Existing production files are never overwritten (`status: "skipped_existing"`, optional `.ops-11x.example` sidecar).
-- **Allowlisted Python Bridge (`engineBridge.ts`):** Executes `execFileSync(pythonBin, ["-m", moduleName, ...])` using the 4-step resolver strictly against `8` allowlisted modules with zero shell interpolation, `PYTHONDONTWRITEBYTECODE=1`, `QA_OFFLINE=1`, `NO_COLOR=1`, 30s timeout, and 8 MiB max buffer.
+- **Allowlisted Async Python Bridge (`engineBridge.ts`):** Executes async `execFile(pythonBin, ["-m", moduleName, ...])` using the 4-step resolver (`isAbsolute`+`X_OK` PATH guard, safe `1024 B` shebang read) strictly against `8` allowlisted modules with zero shell interpolation, minimal env allowlist (never leaking `PYTHONPATH`), `PYTHONDONTWRITEBYTECODE=1`, `QA_OFFLINE=1`, `NO_COLOR=1`, `stderr` secret redaction, 30s timeout, and 8 MiB max buffer.
 - **Dual CLI/MCP Anti-Hang (`QA-CLI-TTY-01`):** `npx -y @sinfallas/mcp-ops-11x --stdio` launches MCP transport; `npx -y @sinfallas/mcp-ops-11x --json` prints the 8-tool catalog; bare TTY invocation prints help and exits `0`.

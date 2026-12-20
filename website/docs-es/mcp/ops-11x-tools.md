@@ -1,17 +1,17 @@
 # Herramientas MCP Ops-11X (Techo Congelado de 8)
 
-- **Paquete:** [`@sinfallas/mcp-ops-11x`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x) **`v1.0.4`** en vivo en npmjs (`npx -y @sinfallas/mcp-ops-11x --stdio`, `bin: mcp-ops-11x`, Node `>= 22.0.0`, `tools/list <= 5 KB`)
-- **Prerrequisito del Motor Central:** [`ops-11x@1.0.3`](https://pypi.org/project/ops-11x/) en PyPI (`Python >= 3.12` stdlib puro, `0` deps externas)
+- **Paquete:** [`@sinfallas/mcp-ops-11x`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x) **`v1.1.0`** en vivo en npmjs (`npx -y @sinfallas/mcp-ops-11x --stdio`, `bin: mcp-ops-11x`, Node `>= 22.0.0`, `tools/list <= 5 KB`, `--test-coverage-branches=95`)
+- **Prerrequisito del Motor Central:** [`ops-11x@1.1.0`](https://pypi.org/project/ops-11x/) en PyPI (`Python >= 3.12` stdlib puro, `0` deps externas)
 - **Techo Constitucional (`OPS-DEPLOY-GATE-01`):** Congelado estrictamente en **`8/8` herramientas** (`7` solo lectura/plan/gate + `1` scaffold local opt-in con `dry_run=true` por defecto). Cero SSH vivo, cero `ansible-playbook`, cero `tofu apply`, cero `docker compose up` remoto.
 
 ---
 
 ## 1. Adaptador TypeScript Fino y Prerrequisito PyPI
 
-`@sinfallas/mcp-ops-11x@1.0.4` es un **adaptador MCP ligero en Node/TypeScript** (`@modelcontextprotocol/sdk` + `zod`). **No reimplementa reglas de infraestructura**: valida esquemas Zod, hace cumplir `OPS11X_WORKSPACE_ROOTS` (`SEC-PATH-01`) y delega cada llamada al motor Python de PyPI [`ops-11x@1.0.3`](../ops-11x/engine-and-rules.md) mediante `engineBridge.ts`:
+`@sinfallas/mcp-ops-11x@1.1.0` es un **adaptador MCP ligero en Node/TypeScript** (`@modelcontextprotocol/sdk` + `zod`). **No reimplementa reglas de infraestructura**: valida esquemas Zod, hace cumplir `OPS11X_WORKSPACE_ROOTS` (`SEC-PATH-01`) y delega cada llamada al motor Python de PyPI [`ops-11x@1.1.0`](../ops-11x/engine-and-rules.md) mediante `engineBridge.ts` asíncrono:
 
 ```text
-Agente IA (stdio) ─▶ @sinfallas/mcp-ops-11x@1.0.4 (Node/TS) ─▶ engineBridge.ts ─▶ ops-11x@1.0.3 (PyPI Python) ─▶ JSON <= 8 KB + SARIF 2.1.0 offline
+Agente IA (stdio) ─▶ @sinfallas/mcp-ops-11x@1.1.0 (Node/TS) ─▶ engineBridge.ts ─▶ ops-11x@1.1.0 (PyPI Python) ─▶ JSON <= 8 KB + SARIF 2.1.0 offline
 ```
 
 ### Prerrequisito Obligatorio Antes de Ejecutar `npx -y @sinfallas/mcp-ops-11x`
@@ -30,7 +30,7 @@ Al invocar un módulo autorizado, `engineBridge.ts` resuelve el intérprete Pyth
 
 1. **Variable de entorno `OPS11X_PYTHON_BIN`** — override explícito del intérprete (máxima prioridad).
 2. **Monorepo local (`engine/__init__.py`)** — si corre desde un checkout fuente junto a `mcp-server/`, ejecuta `python3` fijando `PYTHONPATH` a la raíz del repositorio.
-3. **Ejecutable `ops-11x` en `PATH`** — lee su shebang `#!` para resolver entornos aislados de `uv tool` / `pipx` automáticamente sin sobrescribir `PYTHONPATH`.
+3. **Ejecutable `ops-11x` en `PATH`** — aplica guardia `isAbsolute` + `X_OK` y lee de forma segura hasta `1024 B` de su shebang `#!` para resolver entornos aislados de `uv tool` / `pipx` automáticamente sin filtrar `PYTHONPATH`.
 4. **`python3` del sistema** — respaldo para instalaciones vía `pip install ops-11x`.
 
 ### Ejemplo de Configuración JSON para Clientes MCP
@@ -60,7 +60,7 @@ Al invocar un módulo autorizado, `engineBridge.ts` resuelve el intérprete Pyth
 | :-: | :--- | :--- | :--- |
 | 1 | `inspect_infra_topology` | Offline RO (`readOnlyHint: true`) | `workspace_path`, `topology_path?` |
 | 2 | `audit_infra_hardening` | Offline RO (`readOnlyHint: true`) | `workspace_path`, `external_sarif_paths?`, `detail?: "summary"\|"full"`, `limit? (1..50)`, `offset?` |
-| 3 | `evaluate_deploy_gate` | Offline RO (`readOnlyHint: true`) | `workspace_path`, `topology_path`, `target_app`, `image_digest`, `rollback_digest?`, `attestation_path?`, `fleet_lock_path?`, `backup_verified?` |
+| 3 | `evaluate_deploy_gate` | Offline RO (`readOnlyHint: true`) | `workspace_path`, `topology_path`, `target_app`, `image_digest`, `rollback_digest?`, `attestation_path?`, `fleet_lock_path?`, `backup_verified?` (`false` por defecto, fail-closed) |
 | 4 | `generate_release_runbook` | Offline RO (`readOnlyHint: true`) | `workspace_path`, `topology_path`, `verdict_path`, `format?: "json"\|"markdown"` |
 | 5 | `bootstrap_or_merge_ops` | Scaffold Local (`destructiveHint: false`) | `workspace_path`, `client`, `provider?`, `profile?`, `dry_run?` (`true` por defecto), **`confirm_local_write?`**, `write_examples_on_conflict?` |
 | 6 | `analyze_plan_blast_radius` | Offline RO (`readOnlyHint: true`) | `workspace_path`, `plan_path`, `backup_override_verified?` |
@@ -73,5 +73,5 @@ Al invocar un módulo autorizado, `engineBridge.ts` resuelve el intérprete Pyth
 
 - **`OPS11X_WORKSPACE_ROOTS` (`pathGuard.ts`):** Lista de directorios separados por `:` (por defecto `[process.cwd()]`). Aplica `SEC-PATH-01`: rechaza bytes NUL, segmentos `..`, cadenas de symlinks (`> 16`), symlinks rotos y cualquier escape por `realpathSync`.
 - **Guardia `confirm_local_write`:** Invocar `bootstrap_or_merge_ops` con `dry_run: false` sin `confirm_local_write: true` falla cerrado con `OPS-DEPLOY-GATE-01` antes de escribir. Nunca sobreescribe archivos productivos existentes (`status: "skipped_existing"`, sidecar `.ops-11x.example` opcional).
-- **Puente Python con Lista Blanca (`engineBridge.ts`):** Invoca `execFileSync(pythonBin, ["-m", moduleName, ...])` mediante el resolvedor de 4 pasos únicamente contra `8` módulos autorizados sin interpolación shell, con `PYTHONDONTWRITEBYTECODE=1`, `QA_OFFLINE=1`, `NO_COLOR=1`, timeout 30s y buffer máx. 8 MiB.
+- **Puente Python Asíncrono con Lista Blanca (`engineBridge.ts`):** Invoca `execFile(pythonBin, ["-m", moduleName, ...])` asíncrono mediante el resolvedor de 4 pasos (guardia `isAbsolute`+`X_OK` en `PATH`, lectura segura de shebang de `1024 B`) únicamente contra `8` módulos autorizados sin interpolación shell, con allowlist mínima de entorno (sin filtrar `PYTHONPATH`), `PYTHONDONTWRITEBYTECODE=1`, `QA_OFFLINE=1`, `NO_COLOR=1`, redacción de `stderr`, timeout 30s y buffer máx. 8 MiB.
 - **Anti-Bloqueo CLI/MCP (`QA-CLI-TTY-01`):** `npx -y @sinfallas/mcp-ops-11x --stdio` inicia el transporte MCP; `npx -y @sinfallas/mcp-ops-11x --json` imprime el catálogo de 8 herramientas; en TTY sin argumentos imprime ayuda y sale `0`.

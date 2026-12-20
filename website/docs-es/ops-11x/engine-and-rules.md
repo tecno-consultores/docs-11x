@@ -1,11 +1,11 @@
 # Motor Python Stdlib, Catálogo de Reglas y Esquemas Congelados
 
-Publicado en **PyPI** como [`ops-11x@1.0.3`](https://pypi.org/project/ops-11x/) (`Python >= 3.12` stdlib puro, `dependencies = []`, verificado hasta Python 3.15 en Docker Regla Cero), `ops-11x/engine/` es la **fuente única de verdad** de toda la lógica de verificación de infraestructura (`28` módulos, `32` reglas integradas, `CC <= 5`, `mypy --strict`, Radon Grado A, Bandit `0`, `pytest >= 95%` ramas, `mutmut MSI >= 80%`) con un parser fail-closed de subconjunto JSON/YAML-1.2 (`_yaml_lite.py` que rechaza tabs, claves duplicadas, anclas, alias y etiquetas personalizadas).
+Publicado en **PyPI** como [`ops-11x@1.1.0`](https://pypi.org/project/ops-11x/) (`Python >= 3.12` stdlib puro, `dependencies = []`, CI verificado en Python `3.12` + `3.15` en Docker Regla Cero), `ops-11x/engine/` es la **fuente única de verdad** de toda la lógica de verificación de infraestructura (`28` módulos, `32` reglas integradas, `CC <= 5`, `mypy --strict`, Radon Grado A, Bandit `0`, `pytest >= 95%` ramas, mutación escalonada `mutmut` `10/27` PR + `27/27` nightly) con un parser fail-closed de subconjunto JSON/YAML-1.2 (`_yaml_lite.py` que rechaza tabs, claves duplicadas, anclas, alias y etiquetas personalizadas).
 
 ### Un Solo Motor, Tres Formas de Consumo (Cero Reglas Duplicadas)
 1. **CLI Directo para Humanos / CI:** Instalado con `uv tool install ops-11x` (o `pip install ops-11x`) exponiendo `inspect`, `audit`, `blast-radius`, `gate`, `runbook`, `bootstrap`, `dr-verify`, `drift` y `version`.
-2. **Servidor MCP para Agentes IA:** Consumido directamente por debajo desde el adaptador fino en TypeScript [`@sinfallas/mcp-ops-11x@1.0.4`](../mcp/ops-11x-tools.md) mediante `engineBridge.ts` (`execFileSync` contra 8 módulos Python en lista blanca — cero reimplementación de reglas en Node).
-3. **Caja Docker Offline:** Preinstalado dentro de [`sinfallas/base-ops-11x:1.0.2`](quickstart.md) (`UID 10001`, `--network none`, `15` herramientas) para ejecutar auditorías en CI air-gapped sin instalar nada en el host.
+2. **Servidor MCP para Agentes IA:** Consumido directamente por debajo desde el adaptador fino en TypeScript [`@sinfallas/mcp-ops-11x@1.1.0`](../mcp/ops-11x-tools.md) mediante `engineBridge.ts` asíncrono (`execFile` contra 8 módulos Python en lista blanca con allowlist mínima de entorno — cero reimplementación de reglas en Node).
+3. **Caja Docker Offline:** Preinstalado dentro de [`sinfallas/base-ops-11x:1.1.0`](quickstart.md) (`linux/amd64`, `UID 10001`, `--network none`, `15/15` herramientas verificadas, `0` CVEs Python, `0` secretos) para ejecutar auditorías en CI air-gapped sin instalar nada en el host.
 
 ---
 
@@ -13,8 +13,8 @@ Publicado en **PyPI** como [`ops-11x@1.0.3`](https://pypi.org/project/ops-11x/) 
 
 - `engine/cli.py` — CLI unificado Dual-UX `ops-11x` (`8` comandos funcionales + `version` y presupuestos de tokens en `_token_econ.py`).
 - `engine/inspect_topology.py` — Analiza y valida `client-topology.yaml` (`_topology_schema.py`, `_topology_m3.py`, `_topology_m4.py`).
-- `engine/audit_hardening.py` — Auditor estático SARIF 2.1.0 (`_sarif_rules.py`, `_gitlab_rules.py`, `_pii_guard.py`, `_obs_rules.py`, `_k8s_rules.py`, `_ai_rules.py`, `_external_scanners.py`).
-- `engine/deploy_gate.py` — Evalúa `GO`/`NO_GO` combinando topología, `pr_verdict_attestation.json`, `fleet.lock.json`, `.sha256`/`.hmac`/`.cosign.bundle`, Restic y digest `N-1` (`_deploy_crypto.py`, `_deploy_sidecars.py`).
+- `engine/audit_hardening.py` — Auditor estático SARIF 2.1.0 (`_sarif_rules.py` con SOPS por valor, sin bypass `unix://`, `status: "underReview"` activo; `_gitlab_rules.py` con precedencia semántica de `rules[]`; `_pii_guard.py`; `_obs_rules.py`; `_k8s_rules.py` con PSA y ArgoCD `spec.sources[]` fail-closed; `_ai_rules.py`; `_external_scanners.py`).
+- `engine/deploy_gate.py` — Evalúa `GO`/`NO_GO` fail-closed (`backup_verified=False` por defecto; `--hmac-key-file`/`--fleet-hmac-key-file` `0600` y `--backup-verified` sustituyendo flags CLI de secretos eliminados; `OPS11X_REQUIRE_HMAC=1`; `--output` confinado con `O_NOFOLLOW` `0o600`; delegación opcional a `cosign verify-blob` cuando hay clave/identidad en env) combinando topología, `pr_verdict_attestation.json`, `fleet.lock.json`, `.sha256`/`.hmac`/`.cosign.bundle`, Restic y digest `N-1` (`_deploy_crypto.py`, `_deploy_sidecars.py`).
 - `engine/runbook_gen.py` — Generador determinista de runbooks de despliegue y rollback `< 15s` (bloquea en `NO_GO`).
 - `engine/bootstrap_ops.py` — Generador local no destructivo de plantillas.
 - `engine/analyze_plan.py` — Clasificador de blast radius (`LOW`/`MEDIUM`/`HIGH`/`DESTRUCTIVE`) para planes OpenTofu JSON, diffs Ansible, Compose y **migraciones Squawk PG17**.

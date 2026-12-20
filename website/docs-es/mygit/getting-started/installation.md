@@ -64,7 +64,7 @@ pip install --no-build-isolation .
 PYTHONPATH=src python3 -m mygit --help
 
 # Instalar una etiqueta fijada de GitHub con pipx
-pipx install git+https://github.com/sinfallas/mygit.git@v2.4.0
+pipx install git+https://github.com/sinfallas/mygit.git@v2.5.0
 ```
 
 ## Mantener `mygit` actualizado

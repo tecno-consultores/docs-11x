@@ -9,7 +9,7 @@ La Familia 11X ofrece **4 servidores Model Context Protocol (MCP) endurecidos**,
 | Servidor MCP | Paquete / Versión | Herramientas Modelo | Recursos / Solo-App | Propósito |
 | :--- | :--- | :---: | :--- | :--- |
 | **QA-11X Core** | `@sinfallas/mcp-qa-11x` (`v3.23.2`) | **`20`** (`13` core + `7` ext) | `13` recursos (`?lang=en\|es`) | Descubrimiento, blast radius AST, bootstrap, Docker QA Rule Zero, STIG/OWASP, CALM, AI evals, certificación |
-| **Ops-11X** | [`@sinfallas/mcp-ops-11x`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x) (`v1.0.4` → PyPI [`ops-11x@1.0.3`](https://pypi.org/project/ops-11x/)) | **`8`** *(techo congelado)* | `7` RO/plan/gate + `1` scaffold local opt-in | Adaptador TS fino delegando topología, SARIF hardening, deploy gate, runbook, blast radius, verificación DR, drift Anti-SSRF |
+| **Ops-11X** | [`@sinfallas/mcp-ops-11x`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x) (`v1.1.0` → PyPI [`ops-11x@1.1.0`](https://pypi.org/project/ops-11x/)) | **`8`** *(techo congelado)* | `7` RO/plan/gate + `1` scaffold local opt-in | Adaptador TS fino delegando topología, SARIF hardening, deploy gate, runbook, blast radius, verificación DR, drift Anti-SSRF |
 | **Proxmox MCP** | `@sinfallas/mcp-proxmox-rest` (`v1.0.0`) | **`26`** (`21` RO/plan/export + `5` Safe Mode) | `5` perfiles + `SKILL.md` empaquetado | Diagnóstico cero-SSH PVE 8/9 + PBS 3/4, `30` directivas CIS, CVEs, drift Ed25519, migración VMware, Semaphore REST, SARIF 2.1.0 |
 | **QA-11X UI** | `@sinfallas/qa-11x-ui` (`v1.1.1`) | **`1`** (`open_qa11x_studio`) | `1` recurso UI + `5` solo-app | Estudio visual `SEP-1865` solo lectura (`< 2 MiB`) para Antigravity / VS Code / MCP Apps |
 

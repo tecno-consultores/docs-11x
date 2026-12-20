@@ -1,5 +1,7 @@
 # Proxmox MCP (`@sinfallas/mcp-proxmox-rest`)
 
+- **Repositorio:** [`tecno-consultores/mcp-proxmox-rest`](https://github.com/tecno-consultores/mcp-proxmox-rest) · **Portal de Producto:** [mcp-proxmox-rest.tecnoconsultores.net/es/](https://mcp-proxmox-rest.tecnoconsultores.net/es/)
+
 Servidor Model Context Protocol (MCP) standalone *zero-trust* y gestor CLI de ciclo de vida para flotas **Proxmox VE 8.x/9.x** (`:8006`) y **Proxmox Backup Server (PBS) 3.x/4.x** (`:8007`) sobre sus APIs HTTPS REST nativas (`/api2/json`).
 
 - **Cero SSH / Cero Telnet / Cero WinRM** — se comunica exclusivamente por HTTPS REST autenticado (`TLS >= 1.2` + *pinning* SHA-256 TOFU opcional).

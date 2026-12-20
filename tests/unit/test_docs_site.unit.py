@@ -459,9 +459,11 @@ def test_req_007_pure_thin_repo_enterprise_governance() -> None:
         assert (REPO_ROOT / f"{base}.es.md").is_file()
 
     gitignore = (REPO_ROOT / ".gitignore").read_text(encoding="utf-8")
-    for entry in ("/site/", ".cache/", ".env.cloudflare"):
+    for entry in ("/site/", ".cache/", ".env.cloudflare", "/propuestas/"):
         assert entry in gitignore
-    assert "**/site" in (REPO_ROOT / ".trivy.yaml").read_text(encoding="utf-8")
+    trivy_cfg = (REPO_ROOT / ".trivy.yaml").read_text(encoding="utf-8")
+    assert "**/site" in trivy_cfg
+    assert "**/propuestas" in trivy_cfg
     assert (REPO_ROOT / "lefthook.yml").is_file()
 
 
@@ -533,9 +535,9 @@ def test_req_007_run_qa11x_cli_uses_pnpm_not_npm() -> None:
 
 
 def test_req_002_ops11x_four_piece_distribution_parity() -> None:
-    """REQ-002: Ops-11X EN/ES docs stay synced on PyPI 1.0.3, npm 1.0.4, Docker 1.0.2, and PPA."""
+    """REQ-002: Ops-11X EN/ES docs stay synced on v1.1.0 (PyPI, npm, Docker, PPA 1.1.0-1)."""
     pinned_digest = (
-        "sha256:0a3ca53f4d3c371195ce002e504e7619558ca041c9c12fc8c712d091f3e43349"
+        "sha256:c3e143310386beddc7fc923368b740a9dca31f93c7fca9b65788fd432ff9a3e8"
     )
     for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
         ops_index = (docs_root / "ops-11x" / "index.md").read_text(encoding="utf-8")
@@ -549,24 +551,37 @@ def test_req_002_ops11x_four_piece_distribution_parity() -> None:
             encoding="utf-8"
         )
         mcp_ops = (docs_root / "mcp" / "ops-11x-tools.md").read_text(encoding="utf-8")
+        contracts = (docs_root / "integration" / "contracts.md").read_text(
+            encoding="utf-8"
+        )
 
         for token in (
-            "ops-11x@1.0.3",
-            "@sinfallas/mcp-ops-11x@1.0.4",
-            "sinfallas/base-ops-11x:1.0.2",
+            "ops-11x@1.1.0",
+            "@sinfallas/mcp-ops-11x@1.1.0",
+            "sinfallas/base-ops-11x:1.1.0",
             "ppa:sinfallas/stuff",
+            "contracts/v1.1.0-freeze.json",
         ):
             assert token in ops_index
         assert "uv tool install ops-11x" in ops_quick
         assert pinned_digest in ops_quick
-        assert "base-ops-11x:1.0.1" not in ops_quick
-        assert "fbaad34a" not in ops_pkg
+        assert "base-ops-11x:1.0.2" not in ops_quick
+        assert "0a3ca53f" not in ops_pkg
         assert pinned_digest in ops_pkg
-        assert "ops-11x@1.0.3" in ops_engine
+        assert "1.1.0-1" in ops_pkg
+        assert "ops-11x@1.1.0" in ops_engine
+        assert "execFileSync" not in ops_engine
         assert "OPS11X_PYTHON_BIN" in mcp_ops
         assert "engineBridge.ts" in mcp_ops
-        assert "v1.0.4" in mcp_ops
+        assert "v1.1.0" in mcp_ops
+        assert "execFileSync" not in mcp_ops
         assert '"mcpServers"' in mcp_ops
+        assert "contracts/v1.0.0-freeze.json" in contracts
+        assert "contracts/v1.1.0-freeze.json" in contracts
+        assert (
+            "2e3544c2a7e87dcfb41138ca75fa44861c5f999d944971fa24f852f5609420a2"
+            in contracts
+        )
 
 
 def test_req_011_to_req_014_proxmox_mcp_and_mygit_consolidation() -> None:
@@ -748,3 +763,60 @@ def test_req_018_validate_docs_blocks_legacy_or_missing_social_brand_icons(
     assert all(f.code == "DOCS-VAL-BRAND" for f in findings)
     assert any("brand/qa-11x" in f.message for f in findings)
     assert any("Missing custom social brand SVG" in f.message for f in findings)
+
+
+def test_req_019_proposals_inbox_isolation_and_v250_proxmox_sync(
+    tmp_path: Path,
+) -> None:
+    """REQ-019: Single-writer propuestas/ isolation plus mygit v2.5.0 and Proxmox web links."""
+    val_mod = _load_script_module("validate_docs_req019", VALIDATE_SCRIPT)
+
+    # Missing /propuestas/ in .gitignore fails closed; adding it passes
+    (tmp_path / ".gitignore").write_text("/site/\n", encoding="utf-8")
+    missing = val_mod._check_gitignore_proposals(tmp_path)
+    assert len(missing) == 1
+    assert missing[0].code == "DOCS-VAL-PROPOSALS"
+    (tmp_path / ".gitignore").write_text("/site/\n/propuestas/\n", encoding="utf-8")
+    assert val_mod._check_gitignore_proposals(tmp_path) == []
+
+    # Proposals files leaked into docs_dir, site/, or llms*.txt fail closed
+    en_docs = tmp_path / "en"
+    (en_docs / "propuestas").mkdir(parents=True)
+    (en_docs / "propuestas" / "draft.md").write_text("# Draft\n", encoding="utf-8")
+    (en_docs / "llms.txt").write_text("see propuestas/draft.md\n", encoding="utf-8")
+    site_dir = tmp_path / "site"
+    (site_dir / "propuestas").mkdir(parents=True)
+    (site_dir / "propuestas" / "draft.html").write_text("leak\n", encoding="utf-8")
+
+    assert any(
+        f.code == "DOCS-VAL-PROPOSALS"
+        for f in val_mod._check_dir_proposals_leak(en_docs, "en")
+    )
+    assert any(
+        f.code == "DOCS-VAL-PROPOSALS"
+        for f in val_mod._check_llms_proposals_leak(en_docs)
+    )
+    assert any(
+        f.code == "DOCS-VAL-PROPOSALS"
+        for f in val_mod._check_dir_proposals_leak(site_dir, "site")
+    )
+
+    # mygit v2.5.0 & Proxmox MCP product website links synced across EN & ES
+    for docs_root, proxmox_url in (
+        (DOCS_ROOT, "https://mcp-proxmox-rest.tecnoconsultores.net/"),
+        (DOCS_ES_ROOT, "https://mcp-proxmox-rest.tecnoconsultores.net/es/"),
+    ):
+        home = (docs_root / "index.md").read_text(encoding="utf-8")
+        install = (
+            docs_root / "mygit" / "getting-started" / "installation.md"
+        ).read_text(encoding="utf-8")
+        sec = (docs_root / "mygit" / "reference" / "testing-security.md").read_text(
+            encoding="utf-8"
+        )
+        proxmox = (docs_root / "proxmox-mcp" / "index.md").read_text(encoding="utf-8")
+        assert "mygit-cli@2.5.0" in home
+        assert "mygit.git@v2.5.0" in install
+        assert "`2.5.x`" in sec
+        assert "make qa-bats" in sec
+        assert "make docs-serve" not in sec
+        assert proxmox_url in proxmox

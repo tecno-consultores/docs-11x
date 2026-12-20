@@ -14,8 +14,8 @@
 
 Instalada mediante `packaging/deb-payloads/ops-11x-target-host/` (`/etc/ssh/sshd_config.d/90-ops-11x-deploy-gate.conf`):
 - Confina `Match User ops-deploy` a `ForceCommand /usr/local/lib/ops-11x/deploy-gate`, deshabilitando TTY, entorno de usuario, reenvío TCP/socket/agente/X11 y autenticación por contraseña (`AuthenticationMethods publickey`).
-- **Gramática Estricta:** Acepta **únicamente** `^(deploy|rollback) ([a-z0-9][a-z0-9-]{0,62}) (sha256:[a-f0-9]{64})$`.
-- Rechaza metacaracteres shell, `..`, symlinks, aplicaciones no registradas (`/etc/ops-11x/apps.d/<app>.conf`) o entradas `fleet.lock.json` sin certificar con **`exit 126`**, registrando cada decisión en `/var/log/ops-11x/deploy-gate.jsonl`.
+- **Gramática Estricta y Confinamiento (`v1.1.0`):** Acepta **únicamente** `^(deploy|rollback) ([a-z0-9][a-z0-9-]{0,62}) (sha256:[a-f0-9]{64})$`, serializa conmutaciones con `flock` (`util-linux`), impone una allowlist de `compose-root` (`/srv:/opt:/etc/ops-11x`) y mantiene `--remove-orphans` estrictamente opt-in (`OPS11X_REMOVE_ORPHANS=1`).
+- Rechaza metacaracteres shell, `..`, ancestros symlink, aplicaciones no registradas (`/etc/ops-11x/apps.d/<app>.conf`) o entradas `fleet.lock.json` sin certificar con **`exit 126`**, registrando cada decisión en `/var/log/ops-11x/deploy-gate.jsonl` (`0660 root:ops-deploy` dentro de `/var/log/ops-11x` propiedad `root:ops-deploy`).
 
 ---
 
@@ -25,18 +25,14 @@ Instalada mediante `packaging/deb-payloads/ops-11x-target-host/` (`/etc/ssh/sshd
 - **Verificación DR Desechable PG17 (`scripts/run-dr-restore-drill.sh` + `engine/dr_restore.py`):**
   - Levanta PostgreSQL 17 no-root (`999:999`) serializado en red Docker `--internal` (0 `docker.sock`), vuelca, destruye origen, restaura en instancia limpia y verifica paridad SHA-256 de tablas y filas.
   - `engine/dr_restore.py` valida `ops-dr-report.schema.json` (`1.0.0`): `checksum_match == true`, `row_count_source == row_count_restored >= 1`, `container_destroyed == true`, `max_age_hours <= 168`, `max_rto_seconds <= 300` e higiene `SEC-06`.
-- **Rollback `< 15s`:** `evaluate_deploy_gate` exige un digest `N-1` `sha256:<64-hex>` distinto retenido en topologías stateful; `runbook_gen.py` emite comandos `rollback <app> <n-1-digest>` escapados con `shlex.quote`.
+- **Rollback `< 15s` y Compuerta Fail-Closed (`v1.1.0`):** `engine/deploy_gate.py` fija `backup_verified` en `False` por defecto (fail-closed) y elimina los flags CLI con secretos en argv (`--hmac-key`, `--fleet-hmac-key`, `--backup-unverified`) en favor de `--hmac-key-file` / `--fleet-hmac-key-file` (`0600`), `--backup-verified`, `OPS11X_REQUIRE_HMAC=1`, `--output` confinado (`O_NOFOLLOW`, `0o600`) y delegación opcional a `cosign verify-blob` cuando hay clave/identidad en variables de entorno. En topologías stateful exige un digest `N-1` `sha256:<64-hex>` distinto retenido y `runbook_gen.py` emite comandos `rollback <app> <n-1-digest>` escapados con `shlex.quote`.
 
 ---
 
-## 4. Detección de Deriva Anti-SSRF y Auditoría de Caché Edge
+## 4. Detección de Deriva Anti-SSRF (`engine/audit_drift.py` + `engine/_drift_ssrf.py`)
 
-### Deriva Offline y Viva (`engine/audit_drift.py` + `engine/_drift_ssrf.py`)
 - Evalúa instantáneas `observed-state` offline por defecto (`allow_live_ro: false`).
 - Las sondas HTTPS `HEAD` vivas opt-in (`timeout <= 5s`) fijan el socket TCP a una IP prevalidada (`_PinnedHTTPSConnection`), evitando TOCTOU por DNS rebinding:
-  - Solo HTTPS; rechaza credenciales en URL, loopback (`127.0.0.0/8`, `::1`), link-local/metadatos cloud (`169.254.0.0/16`, `100.100.100.200/32`, `metadata.google.internal`), ULA (`fc00::/7`), multicast e IPv4 embebido en IPv6.
+  - Solo HTTPS con allowlist estricta de puertos; rechaza credenciales en URL, loopback (`127.0.0.0/8`, `::1`), link-local/metadatos cloud (`169.254.0.0/16`, `100.100.100.200/32`, `metadata.google.internal`), ULA (`fc00::/7`), multicast, IPv4 embebido en IPv6 y prefijos NAT64 / `::/96`.
   - Deniega por defecto RFC1918 y CGNAT `100.64.0.0/10` salvo lista explícita en `OPS11X_DRIFT_ALLOW_CIDRS` (bloquea `/0`) o IPs `/32`/`/128` declaradas en `client-topology.yaml`.
-- Emite SARIF 2.1.0 redactado (`SEC-06`) en **10 reglas de drift:** `OPS-DRIFT-TLS` (TLS < 1.2 o cert `< 14d`), `HSTS`, `XCTO`, `XFO`, `REFERRER`, `PERMS`, `CSP`, `SERVER`, `TOFU` y `ANSIBLE`.
-
-### Auditoría Edge/CDN Post-Despliegue (`scripts/audit-edge.sh`, `UI-11X-03`)
-Verifica `GET /` HTTP `200` sin `max-age` público obsoleto, cabeceras OSHP, scripts módulo retornando HTTP `200` + MIME JS (nunca `text/html`), sonda de recurso inexistente devolviendo estrictamente HTTP `404` (anti-envenenamiento SPA) y purga opt-in `--purge-cloudflare-cache` leyendo `CLOUDFLARE_API_TOKEN` solo desde entorno (`curl -K -`, nunca en argv).
+- Emite SARIF 2.1.0 redactado (`SEC-06`) en **10 reglas de drift:** `OPS-DRIFT-TLS` (TLS < 1.2 o cert `< 14d`), `HSTS`, `XCTO`, `XFO`, `REFERRER`, `PERMS`, `CSP`, `SERVER`, `TOFU` y `ANSIBLE`. *(Nota: el script huérfano `scripts/audit-edge.sh` fue eliminado en `v1.1.0`; la verificación de cabeceras TLS/OSHP queda consolidada en `ops-11x drift`.)*

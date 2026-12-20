@@ -99,6 +99,7 @@ _SECRET_RE = re.compile(
     r"BEGIN [A-Z ]*PRIVATE KEY)"
 )
 _SPEC_LEAK_RE = re.compile(r"(?:docs/specs/|SPEC-DOCS-11X)")
+_PROPOSALS_LEAK_RE = re.compile(r"(?:^|[/\s`\"'(])propuestas/", re.IGNORECASE)
 
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -360,8 +361,62 @@ def _check_site_spec_leaks(site_dir: Path) -> list[Finding]:
     return findings
 
 
+def _check_gitignore_proposals(repo_root: Path) -> list[Finding]:
+    gitignore = repo_root / ".gitignore"
+    if not gitignore.is_file():
+        return []
+    entries = {
+        line.strip() for line in gitignore.read_text(encoding="utf-8").splitlines()
+    }
+    if "/propuestas/" in entries:
+        return []
+    return [
+        Finding(
+            "DOCS-VAL-PROPOSALS",
+            ".gitignore",
+            "Missing '/propuestas/' entry in .gitignore",
+        )
+    ]
+
+
+def _check_dir_proposals_leak(root: Path, label: str) -> list[Finding]:
+    findings: list[Finding] = []
+    for item in sorted(root.rglob("*")):
+        rel = item.relative_to(root)
+        if "propuestas" in (part.lower() for part in rel.parts):
+            findings.append(
+                Finding(
+                    "DOCS-VAL-PROPOSALS",
+                    f"{label}/{rel}",
+                    "Proposals artifact leaked into published tree",
+                )
+            )
+    return findings
+
+
+def _check_llms_proposals_leak(en_root: Path) -> list[Finding]:
+    findings: list[Finding] = []
+    for name in ("llms.txt", "llms-full.txt"):
+        target = en_root / name
+        if target.is_file() and _PROPOSALS_LEAK_RE.search(
+            target.read_text(encoding="utf-8")
+        ):
+            findings.append(
+                Finding(
+                    "DOCS-VAL-PROPOSALS",
+                    f"en/{name}",
+                    "Proposals reference leaked into LLM endpoint",
+                )
+            )
+    return findings
+
+
 def _check_site_dir(site_dir: Path) -> list[Finding]:
-    return _check_required_artifacts(site_dir) + _check_site_spec_leaks(site_dir)
+    return (
+        _check_required_artifacts(site_dir)
+        + _check_site_spec_leaks(site_dir)
+        + _check_dir_proposals_leak(site_dir, "site")
+    )
 
 
 def validate_portal(
@@ -381,6 +436,10 @@ def validate_portal(
     findings.extend(_check_social_brand_icons(es_config))
     findings.extend(_check_markdown_tree(en_root, "en"))
     findings.extend(_check_markdown_tree(es_root, "es"))
+    findings.extend(_check_gitignore_proposals(en_config.parent))
+    findings.extend(_check_dir_proposals_leak(en_root, "en"))
+    findings.extend(_check_dir_proposals_leak(es_root, "es"))
+    findings.extend(_check_llms_proposals_leak(en_root))
     if site_dir is not None:
         findings.extend(_check_site_dir(site_dir))
     stats = {

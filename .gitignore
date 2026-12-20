@@ -6,6 +6,7 @@
 .agents/.cache/
 .agents/backups/
 .agents/proposals/
+/propuestas/
 .agents/artifacts/
 .agents/tmp/
 .agents/mcp_config.json

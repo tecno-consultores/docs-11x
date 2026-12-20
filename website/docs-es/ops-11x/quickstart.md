@@ -4,9 +4,9 @@ Instala únicamente la pieza de distribución que requiere tu máquina — consu
 
 ---
 
-## 1. CLI Unificado (`ops-11x@1.0.3` en PyPI) y Servidor MCP (`@sinfallas/mcp-ops-11x@1.0.4` en npmjs)
+## 1. CLI Unificado (`ops-11x@1.1.0` en PyPI) y Servidor MCP (`@sinfallas/mcp-ops-11x@1.1.0` en npmjs)
 
-Instala primero el motor en Python `>= 3.12` stdlib puro (`0` dependencias externas) desde [PyPI](https://pypi.org/project/ops-11x/). Es tanto el CLI independiente como el **prerrequisito obligatorio en tiempo de ejecución** para el adaptador MCP fino en TypeScript [`@sinfallas/mcp-ops-11x@1.0.4`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x):
+Instala primero el motor en Python `>= 3.12` stdlib puro (`0` dependencias externas, CI verificado en Python `3.12` + `3.15`) desde [PyPI](https://pypi.org/project/ops-11x/). Es tanto el CLI independiente como el **prerrequisito obligatorio en tiempo de ejecución** para el adaptador MCP fino en TypeScript [`@sinfallas/mcp-ops-11x@1.1.0`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x):
 
 ```bash
 # 1. Instalar el motor central y CLI Python desde PyPI (recomendado)
@@ -20,7 +20,7 @@ OPS11X_WORKSPACE_ROOTS="/ruta/a/client-ops" \
 ```
 
 !!! note "Resolución Automática del Intérprete Python (`engineBridge.ts`)"
-    `@sinfallas/mcp-ops-11x@1.0.4` detecta automáticamente entornos aislados de `uv tool` / `pipx` leyendo el shebang `#!` del ejecutable `ops-11x` en `PATH` (o acepta un override explícito con `OPS11X_PYTHON_BIN`). Consulta [Herramientas MCP Ops-11X (8)](../mcp/ops-11x-tools.md) para ver el orden de 4 pasos y el JSON de configuración para clientes MCP.
+    `@sinfallas/mcp-ops-11x@1.1.0` detecta automáticamente entornos aislados de `uv tool` / `pipx` leyendo de forma segura hasta `1024 B` del shebang `#!` de `ops-11x` en `PATH` (con guardia `isAbsolute`+`X_OK` y allowlist mínima de entorno, o un override explícito con `OPS11X_PYTHON_BIN`). Consulta [Herramientas MCP Ops-11X (8)](../mcp/ops-11x-tools.md) para ver el orden de 4 pasos y el JSON de configuración para clientes MCP.
 
 Los 9 subcomandos imponen `NO_COLOR=1`, cero códigos ANSI y JSON minificado (`PASS <= 2 KB`, `FAIL <= 8 KB` limitado a `--limit 15`, persistiendo SARIF completo `0600` en `.agents/.cache/sarif/`):
 
@@ -31,10 +31,11 @@ ops-11x inspect --workspace /ruta/client-ops --json
 # Auditoría offline de Compose, GitLab CI, Greenmask, Obs, K8s y AI Gateway
 ops-11x audit --workspace /ruta/client-ops --summary --limit 15 --json
 
-# Evaluar compuerta GO / NO_GO (attestation, fleet.lock, Restic y digest N-1)
+# Evaluar compuerta GO / NO_GO (backup_verified=False por defecto; usa --backup-verified y ficheros de clave 0600)
 ops-11x gate --topology client-topology.yaml --target-app api \
   --image-digest sha256:<64-hex> --rollback-digest sha256:<64-hex> \
-  --attestation pr_verdict_attestation.json --fleet-lock fleet.lock.json --json
+  --attestation pr_verdict_attestation.json --fleet-lock fleet.lock.json \
+  --hmac-key-file /run/secrets/qa.hmac.key --backup-verified --json
 
 # Generar runbook determinista de liberación y rollback <15s (bloquea si NO_GO)
 ops-11x runbook --topology client-topology.yaml --verdict verdict.json --json
@@ -67,20 +68,20 @@ ops-11x version --json
 
 ---
 
-## 2. Imagen Autocontenida: `sinfallas/base-ops-11x:1.0.2` (Docker Hub)
+## 2. Imagen Autocontenida: `sinfallas/base-ops-11x:1.1.0` (Docker Hub)
 
-Ejecuta todas las auditorías IaC, de seguridad y de `ops-11x` sin instalar nada en el host mediante [`sinfallas/base-ops-11x:1.0.2`](https://hub.docker.com/r/sinfallas/base-ops-11x):
+Ejecuta todas las auditorías IaC, de seguridad y de `ops-11x` sin instalar nada en el host mediante [`sinfallas/base-ops-11x:1.1.0`](https://hub.docker.com/r/sinfallas/base-ops-11x) (`linux/amd64`; `linux/arm64` pendiente de QEMU o builder nativo):
 
-- **Digest Fijado:** `sinfallas/base-ops-11x@sha256:0a3ca53f4d3c371195ce002e504e7619558ca041c9c12fc8c712d091f3e43349`
-- **Endurecimiento:** `USER 10001:10001`, `HOME=/tmp`, `QA_OFFLINE=1`, `--network none`, `0` Trivy HIGH/CRITICAL, cero `curl | sh`, `uv sync --frozen`.
+- **Digest Fijado:** `sinfallas/base-ops-11x@sha256:c3e143310386beddc7fc923368b740a9dca31f93c7fca9b65788fd432ff9a3e8`
+- **Endurecimiento y Transparencia:** `USER 10001:10001`, `HOME=/tmp`, `QA_OFFLINE=1`, `--network none`, `15/15` binarios verificados, `0` CVEs Python, `0` secretos, cero `curl | sh`, `uv sync --frozen`. Nota: `148` CVEs de Debian `13.8` (heredados de `sinfallas/base-python-uv`) y `171` CVEs en binarios Go están rastreados de forma transparente para remediación en `v1.1.1` (`ROADMAP.md`).
 - **15 Herramientas Verificadas por SHA-256:**
   - **Binarios Estáticos (`12`):** `tofu` (`opentofu 1.13.11`), `tflint 0.66.0`, `sops 3.13.3`, `age 1.4.0`, `conftest 0.71.1`, `trivy 0.77.0`, `restic 0.20.0`, `zstd`, `cosign 3.1.6`, `squawk 2.75.0`, `gitleaks 8.30.1` (MIT) y `greenmask 0.3.2` (Apache-2.0).
-  - **Entorno Python (`3` CLIs + Colecciones):** `ansible-core 2.22.1`, `ansible-lint 26.11.1`, CLI **`ops-11x` embebida**, `community.general 14.1.0` y `community.docker 5.4.2`.
+  - **Entorno Python (`3` CLIs + Colecciones):** `ansible-core 2.22.1`, `ansible-lint 26.11.1`, CLI **`ops-11x==1.1.0` embebida**, `community.general 14.1.0` y `community.docker 5.4.2`.
 
 Verifica el contenedor offline directamente (como la imagen define `ENTRYPOINT ["/bin/bash"]`, pasa `-c '...'` directamente):
 
 ```bash
-docker run --rm --network none --cap-drop=ALL sinfallas/base-ops-11x:1.0.2 \
+docker run --rm --network none --cap-drop=ALL sinfallas/base-ops-11x:1.1.0 \
   -c 'tofu version && sops --version && gitleaks version && ops-11x version --json'
 ```
 
@@ -109,4 +110,4 @@ Consulta [Empaquetado Launchpad `.deb`](packaging-launchpad.md) para ver el cont
 
 - **`./scripts/run-ops-lab.sh [--json]` (`make qa-lab`):** Ejecuta **8 escenarios** en red Docker `--internal` (`:ro`, 0 `docker.sock`): `virgin`, `nominal`, `degraded` (23 reglas + mutantes adversariales `C-01` de attestation/HMAC/Cosign), `dogfood-qa-11x-hub`, Proxmox+Zot/OpenTofu/Squawk/Drift/DR, Greenmask+`observability-lite`, `k8s-helm`+`ai-gateway` y presupuestos `OPS-AI-TOKEN-ECON-01`.
 - **`./scripts/run-dr-restore-drill.sh [--dry-run] [--json]` (`make qa-dr`):** Simulacro serializado no-root (`999:999`) en PostgreSQL 17 desechable verificando paridad SHA-256 de tablas y filas, emitiendo `dr_restore_report.json` (`1.0.0`).
-- **`./scripts/run-image-lab.sh [--image <ref>] [--json]` (`make qa-lab-image`):** Audita el Dockerfile de `base-ops-11x:1.0.2`, Trivy `config` (`0` HIGH/CRITICAL) y **17 probes de runtime** (`UID != 0`, sin `docker.sock`, `/opt/ops11x/tool-versions.json` y los **15 binarios embebidos** incluida `ops-11x`).
+- **`./scripts/run-image-lab.sh [--image <ref>] [--json]` (`make qa-lab-image`):** Audita el Dockerfile de `base-ops-11x:1.1.0`, Trivy `config` (`0` HIGH/CRITICAL) y **17 probes de runtime** (`UID != 0`, sin `docker.sock`, `/opt/ops11x/tool-versions.json` y los **15/15 binarios embebidos** incluida `ops-11x==1.1.0`).
