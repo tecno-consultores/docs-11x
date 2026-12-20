@@ -48,6 +48,7 @@ nav = [
     { "Empaquetado Launchpad .deb" = "ops-11x/packaging-launchpad.md" },
   ] },
   { "Integración QA↔Ops" = [
+    { "Mapa del Ecosistema e Instalación Fácil" = "integration/ecosystem-map-and-setup.md" },
     { "Arquitectura Desacoplada" = "integration/index.md" },
     { "Contratos Congelados" = "integration/contracts.md" },
     { "Flujo de Extremo a Extremo" = "integration/end-to-end-flow.md" },

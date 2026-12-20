@@ -30,6 +30,7 @@ Canonical English links for AI coding agents and documentation tools:
 
 ## QA↔Ops Integration
 
+- [Ecosystem Map & Easy Install](https://docs-11x.tecnoconsultores.net/integration/ecosystem-map-and-setup/)
 - [Decoupled Architecture](https://docs-11x.tecnoconsultores.net/integration/)
 - [Frozen Contracts](https://docs-11x.tecnoconsultores.net/integration/contracts/)
 - [End-to-End Flow](https://docs-11x.tecnoconsultores.net/integration/end-to-end-flow/)

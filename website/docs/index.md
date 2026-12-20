@@ -3,6 +3,7 @@
 Welcome to the unified bilingual technical reference for the **Tecno Consultores 11X Family** (`https://docs-11x.tecnoconsultores.net/`), covering **QA-11X**, **Ops-11X**, **MikroTik MCP**, **Proxmox MCP**, **`mygit` CLI**, frozen cross-repository contracts, and the **MCP & AI Agents** playbook.
 
 !!! info "Product Portals vs. Technical Manual"
+    - **New Here? Start with:** [Ecosystem Map & Easy Install (Humans & AI Agents)](integration/ecosystem-map-and-setup.md) — visual interconnection map, tool decision matrix, copy-paste setup by profile, and unified `mcp_config.json`.
     - **Product & Observatory Portals:** [qa-11x.tecnoconsultores.net](https://qa-11x.tecnoconsultores.net/) · [ops-11x.tecnoconsultores.net](https://ops-11x.tecnoconsultores.net/) · [mcp-mikrotik-rest.tecnoconsultores.net](https://mcp-mikrotik-rest.tecnoconsultores.net/) · [mcp-proxmox-rest.tecnoconsultores.net](https://mcp-proxmox-rest.tecnoconsultores.net/)
     - **AI Agent Endpoints:** [`/llms.txt`](https://docs-11x.tecnoconsultores.net/llms.txt) (`<= 4 KB` index) · [`/llms-full.txt`](https://docs-11x.tecnoconsultores.net/llms-full.txt) (complete Markdown corpus)
 
@@ -24,6 +25,7 @@ The 11X Family strictly separates **what is verified** (`QA-11X`, air-gapped off
 
 ## Fast Entry Points by Role
 
+- **New User or AI Agent Onboarding:** Start with [Ecosystem Map & Easy Install](integration/ecosystem-map-and-setup.md) to see how all 5 pillars interconnect and copy-paste the exact install recipe and unified `mcp_config.json` for your role.
 - **Application Developer:** Run a 15-second zero-LLM audit in [QA-11X Quick Start](qa-11x/quickstart.md) and explore your language stack in [Polyglot Blueprints](qa-11x/blueprints.md).
 - **Platform / DevSecOps Engineer:** Review [Security, STIG & AI Governance](qa-11x/security.md), [Ops-11X Sovereign Blueprints](ops-11x/blueprints.md), and the [End-to-End Signed Delivery Flow](integration/end-to-end-flow.md).
 - **AI Coding Agent & IDE Operator:** Configure MCP servers in [MCP Catalog](mcp/index.md), review [QA-11X MCP Tools](mcp/qa-11x-tools.md), [Ops-11X MCP Tools](mcp/ops-11x-tools.md), [MikroTik MCP](mikrotik-mcp/index.md), [Proxmox MCP](proxmox-mcp/index.md), and [mygit CLI](mygit/index.md), and browse all [13 QA-11X Skills](mcp/skills/index.md).

@@ -8,7 +8,7 @@ This playbook defines the operational protocol for AI coding agents (Antigravity
 
 1. Read `AGENTS.md` (`<= 8 KB`) and `llms.txt` (`<= 4 KB`) in the workspace root first.
 2. On the first mutating task, call `inspect_project_config` and announce `[QA-11X | Tier: <tier> | Path: <DOCS_ONLY|MICRO_CHANGE|FULL_11X>]`.
-3. Consume machine-indexed portal docs at [`https://docs-11x.tecnoconsultores.net/llms.txt`](https://docs-11x.tecnoconsultores.net/llms.txt) or fetch the complete English Markdown corpus at [`/llms-full.txt`](https://docs-11x.tecnoconsultores.net/llms-full.txt).
+3. Consume machine-indexed portal docs at [`https://docs-11x.tecnoconsultores.net/llms.txt`](https://docs-11x.tecnoconsultores.net/llms.txt) or fetch the complete English Markdown corpus at [`/llms-full.txt`](https://docs-11x.tecnoconsultores.net/llms-full.txt), and see [Ecosystem Map & Easy Install](../integration/ecosystem-map-and-setup.md) for cross-project routing and unified `mcp_config.json` setup.
 
 ---
 

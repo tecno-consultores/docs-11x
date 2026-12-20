@@ -10,6 +10,10 @@ All notable changes to `tecno-consultores/docs-11x` are documented in this file 
 ## [Unreleased]
 
 ### Added
+- **Unified Ecosystem Interconnection Map & Easy-Install Guide (`integration/ecosystem-map-and-setup.md`, EN + ES):**
+  - Added the canonical bilingual guide (`66` EN / `66` ES pages) explaining to both humans and AI coding agents how all 5 pillars of the 11X ecosystem (`mygit`, `QA-11X`, `Ops-11X`, `Proxmox MCP`, `MikroTik MCP`) interconnect via deterministic JSON/SARIF/contract boundaries without sharing credentials or mutating across privilege domains.
+  - Included a quick tool decision matrix, 4 copy-paste role-based installation profiles (`Profile A` Developer workstation, `Profile B` Infra/DevOps operator, `Profile C` Hypervisor/Network SRE, `Profile D` Remote Ubuntu target host), a unified read-only `mcp_config.json` template, and a 4-step AI agent session bootstrap protocol.
+  - Cross-linked from `zensical*.toml` (`QA↔Ops Integration`), portal homepages, `integration/index.md`, `mcp/index.md`, and `mcp/agent-playbook.md`, with regression coverage (`test_req_021_ecosystem_map_and_easy_install_guide`) and updated `llms.txt` / `llms-full.txt`.
 - **MikroTik MCP (`@sinfallas/mcp-mikrotik-rest` `v2.0.0`) Documentation Consolidation (EN + ES):**
   - Added 4 EN + 4 ES technical reference pages under `mikrotik-mcp/` (`index`, `tools-and-profiles`, `cis-cve-and-drift`, `setup-http-and-cli`) nested in `MCP & AI Agents` covering all `29` tools (`25` RO + `4` Safe Mode 60s), `5` profiles, `9` typed blueprints, `9/10` SOP prompts, `5/6` `mikrotik://` resources, `36`-directive RouterOS v7 CIS benchmark, NIST NVD v2.0 CVEs, local `0600` SARIF 2.1.0 / RoSGrid Federation Bundle v1 export, Ed25519 config drift, Stateless Streamable HTTP (RBAC/JWT/RFC 9728/OTLP), and `9` CLI subcommands (`65` EN / `65` ES pages, `5` MCP servers / `84` cataloged tools).
   - Compacted grouped nav rendering in `scripts/generate-llms-txt.py` so `website/docs/llms.txt` stays deterministically under the `4,096 B` budget while preserving clickable links to all sections.

@@ -10,6 +10,10 @@ Todos los cambios relevantes de `tecno-consultores/docs-11x` se documentan aquí
 ## [Unreleased]
 
 ### Añadido
+- **Guía Unificada de Mapa del Ecosistema e Instalación Fácil (`integration/ecosystem-map-and-setup.md`, EN + ES):**
+  - Añadida la guía bilingüe canónica (`66` páginas EN / `66` ES) que explica tanto a humanos como a agentes de IA cómo se interconectan los 5 pilares del ecosistema 11X (`mygit`, `QA-11X`, `Ops-11X`, `Proxmox MCP`, `MikroTik MCP`) mediante contratos JSON/SARIF deterministas sin compartir credenciales ni mezclar dominios de privilegios.
+  - Incluye matriz de decisión de herramientas, 4 recetas listas para copiar según perfil (`Perfil A` Estación de desarrollador, `Perfil B` Operador Infra/DevOps, `Perfil C` SRE de Hipervisor/Red, `Perfil D` Host remoto Ubuntu), plantilla unificada `mcp_config.json` solo lectura y protocolo de arranque en 4 pasos para agentes de IA.
+  - Enlazada desde `zensical*.toml` (`Integración QA↔Ops`), portadas principales, `integration/index.md`, `mcp/index.md` y `mcp/agent-playbook.md`, con prueba de regresión (`test_req_021_ecosystem_map_and_easy_install_guide`) y `llms.txt` / `llms-full.txt` regenerados.
 - **Consolidación de Documentación MikroTik MCP (`@sinfallas/mcp-mikrotik-rest` `v2.0.0`) (EN + ES):**
   - Añadidas 4 páginas EN + 4 páginas ES bajo `mikrotik-mcp/` (`index`, `tools-and-profiles`, `cis-cve-and-drift`, `setup-http-and-cli`) dentro de `MCP & Agentes IA` cubriendo las `29` herramientas (`25` RO + `4` Safe Mode 60s), `5` perfiles, `9` blueprints tipados, `9/10` prompts SOP, `5/6` recursos `mikrotik://`, benchmark CIS RouterOS v7 de `36` directivas, CVEs NIST NVD v2.0, exportación local `0600` SARIF 2.1.0 / RoSGrid Federation Bundle v1, drift Ed25519, Stateless Streamable HTTP (RBAC/JWT/RFC 9728/OTLP) y `9` subcomandos CLI (`65` páginas EN / `65` ES, `5` servidores MCP / `84` herramientas catalogadas).
   - Compactado el renderizado de grupos de navegación en `scripts/generate-llms-txt.py` para mantener `website/docs/llms.txt` de forma determinista bajo el límite de `4,096 B` conservando enlaces clicables a todas las secciones.

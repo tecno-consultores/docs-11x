@@ -3,6 +3,7 @@
 Bienvenido al manual técnico bilingüe unificado de la **Familia 11X de Tecno Consultores** (`https://docs-11x.tecnoconsultores.net/es/`), que cubre **QA-11X**, **Ops-11X**, **MikroTik MCP**, **Proxmox MCP**, **`mygit` CLI**, contratos congelados entre repositorios y el playbook de **MCP y Agentes IA**.
 
 !!! info "Portales de Producto vs. Manual Técnico"
+    - **¿Empiezas aquí?** Lee el [Mapa del Ecosistema e Instalación Fácil (Humanos y Agentes IA)](integration/ecosystem-map-and-setup.md) — diagrama de interconexión, matriz de decisión, recetas por perfil y `mcp_config.json` unificado.
     - **Portales de Producto y Observatorio:** [qa-11x.tecnoconsultores.net/es/](https://qa-11x.tecnoconsultores.net/es/) · [ops-11x.tecnoconsultores.net/es/](https://ops-11x.tecnoconsultores.net/es/) · [mcp-mikrotik-rest.tecnoconsultores.net/es/](https://mcp-mikrotik-rest.tecnoconsultores.net/es/) · [mcp-proxmox-rest.tecnoconsultores.net/es/](https://mcp-proxmox-rest.tecnoconsultores.net/es/)
     - **Endpoints para Agentes IA:** [`/llms.txt`](https://docs-11x.tecnoconsultores.net/llms.txt) (índice `<= 4 KB`) · [`/llms-full.txt`](https://docs-11x.tecnoconsultores.net/llms-full.txt) (corpus Markdown completo)
 
@@ -24,6 +25,7 @@ La Familia 11X separa estrictamente **qué se verifica** (`QA-11X`, certificaci�
 
 ## Accesos Rápidos por Rol
 
+- **Nuevo Usuario o Agente IA:** Comienza en [Mapa del Ecosistema e Instalación Fácil](integration/ecosystem-map-and-setup.md) para ver cómo se interconectan los 5 pilares y copiar la receta de instalación y `mcp_config.json` unificado para tu perfil.
 - **Desarrollador de Aplicaciones:** Ejecuta una auditoría sin LLM en 15 segundos en [Inicio Rápido QA-11X](qa-11x/quickstart.md) y revisa tu stack en [Blueprints Políglotas](qa-11x/blueprints.md).
 - **Ingeniero de Plataforma / DevSecOps:** Consulta [Seguridad, STIG y Gobernanza IA](qa-11x/security.md), [Blueprints Soberanos de Ops-11X](ops-11x/blueprints.md) y el [Flujo Firmado de Extremo a Extremo](integration/end-to-end-flow.md).
 - **Operador de Agentes IA e IDE:** Configura servidores MCP en [Catálogo MCP](mcp/index.md), revisa [Herramientas MCP QA-11X](mcp/qa-11x-tools.md), [Herramientas MCP Ops-11X](mcp/ops-11x-tools.md), [MikroTik MCP](mikrotik-mcp/index.md), [Proxmox MCP](proxmox-mcp/index.md) y [mygit CLI](mygit/index.md), y navega las [13 Skills QA-11X](mcp/skills/index.md).

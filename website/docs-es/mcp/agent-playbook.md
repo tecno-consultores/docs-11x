@@ -8,7 +8,7 @@ Este playbook define el protocolo operativo para agentes IA (Antigravity, Claude
 
 1. Leer `AGENTS.md` (`<= 8 KB`) y `llms.txt` (`<= 4 KB`) en la raíz del espacio de trabajo.
 2. En la primera tarea mutante, invocar `inspect_project_config` y anunciar `[QA-11X | Tier: <tier> | Path: <DOCS_ONLY|MICRO_CHANGE|FULL_11X>]`.
-3. Consumir documentación indexada en [`https://docs-11x.tecnoconsultores.net/llms.txt`](https://docs-11x.tecnoconsultores.net/llms.txt) o el corpus Markdown completo en [`/llms-full.txt`](https://docs-11x.tecnoconsultores.net/llms-full.txt).
+3. Consumir documentación indexada en [`https://docs-11x.tecnoconsultores.net/llms.txt`](https://docs-11x.tecnoconsultores.net/llms.txt) o el corpus Markdown completo en [`/llms-full.txt`](https://docs-11x.tecnoconsultores.net/llms-full.txt), y revisar [Mapa del Ecosistema e Instalación Fácil](../integration/ecosystem-map-and-setup.md) para el enrutamiento entre proyectos y `mcp_config.json` unificado.
 
 ---
 

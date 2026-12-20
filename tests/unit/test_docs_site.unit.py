@@ -105,8 +105,8 @@ def test_req_002_all_10_repos_13_skills_ops_and_phase2_slugs() -> None:
     val_mod = _load_script_module("validate_docs_req002", VALIDATE_SCRIPT)
     findings, stats = val_mod.validate_portal(ZENSICAL_TOML, ZENSICAL_ES_TOML)
     assert findings == [], f"Unexpected findings: {findings}"
-    assert stats["en_pages"] == 65
-    assert stats["es_pages"] == 65
+    assert stats["en_pages"] == 66
+    assert stats["es_pages"] == 66
     assert stats["phase2_slugs"] == 27
 
     for slug in val_mod.REQUIRED_PHASE2_SLUGS:
@@ -871,3 +871,30 @@ def test_req_020_qa11x_v324_and_ecosystem_cross_reference_parity() -> None:
         assert "v1.3.1" in lab
         assert "mikrotik://skill/noc-operator" in skills
         assert "mcp-proxmox-rest" in skills
+
+
+def test_req_021_ecosystem_map_and_easy_install_guide() -> None:
+    """REQ-021: Unified ecosystem interconnection map & easy-install guide exists EN/ES and is cross-linked."""
+    for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
+        guide = (docs_root / "integration" / "ecosystem-map-and-setup.md").read_text(
+            encoding="utf-8"
+        )
+        home = (docs_root / "index.md").read_text(encoding="utf-8")
+        mcp_home = (docs_root / "mcp" / "index.md").read_text(encoding="utf-8")
+
+        for token in (
+            "mygit",
+            "qa-11x",
+            "ops-11x",
+            "proxmox-mcp",
+            "mikrotik-mcp",
+            '"mcpServers"',
+            '"qa-11x"',
+            '"ops-11x"',
+            '"proxmox-rest"',
+            '"mikrotik-rest"',
+        ):
+            assert token in guide, f"Missing {token!r} in {docs_root}"
+
+        assert "integration/ecosystem-map-and-setup.md" in home
+        assert "../integration/ecosystem-map-and-setup.md" in mcp_home

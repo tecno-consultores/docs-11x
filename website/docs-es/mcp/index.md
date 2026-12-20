@@ -24,4 +24,4 @@ Para evitar saturar la ventana de contexto en sesiones multi-repositorio:
 - **Gobernanza Acotada:** Todo repositorio impone `AGENTS.md <= 8 KB` y `llms.txt <= 4 KB`, además de skills de carga progresiva (`0` sobrecarga de prompt hasta que apliquen).
 - **Navegación AST-First:** Consultar `inspect_ast_blast_radius` (`graphify-out/graph.json`) antes de usar `grep` o lecturas acotadas de `40–80L`.
 
-Explora: [Herramientas MCP QA-11X (20)](qa-11x-tools.md) · [Herramientas MCP Ops-11X (8)](ops-11x-tools.md) · [MikroTik MCP (29)](../mikrotik-mcp/index.md) · [Proxmox MCP (26)](../proxmox-mcp/index.md) · [mygit CLI](../mygit/index.md) · [Playbook para Agentes IA](agent-playbook.md) · [13 Skills QA-11X](skills/index.md).
+Explora: [Mapa del Ecosistema e Instalación Fácil](../integration/ecosystem-map-and-setup.md) · [Herramientas MCP QA-11X (20)](qa-11x-tools.md) · [Herramientas MCP Ops-11X (8)](ops-11x-tools.md) · [MikroTik MCP (29)](../mikrotik-mcp/index.md) · [Proxmox MCP (26)](../proxmox-mcp/index.md) · [mygit CLI](../mygit/index.md) · [Playbook para Agentes IA](agent-playbook.md) · [Índice de Skills (16)](skills/index.md).
