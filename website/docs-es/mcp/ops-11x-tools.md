@@ -1,11 +1,60 @@
 # Herramientas MCP Ops-11X (Techo Congelado de 8)
 
-- **Paquete:** [`@sinfallas/mcp-ops-11x`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x) **`v1.0.2`** en vivo en npmjs (`npx -y @sinfallas/mcp-ops-11x --stdio`, `bin: mcp-ops-11x`, Node `>= 22.0.0`, `tools/list <= 5 KB`)
-- **Techo Constitucional (`OPS-DEPLOY-GATE-01`):** Congelado estrictamente en **`8/8` herramientas** (`7` solo lectura/plan/gate + `1` scaffold local opt-in). Cero SSH vivo, cero `ansible-playbook`, cero `tofu apply`, cero `docker compose up` remoto.
+- **Paquete:** [`@sinfallas/mcp-ops-11x`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x) **`v1.0.4`** en vivo en npmjs (`npx -y @sinfallas/mcp-ops-11x --stdio`, `bin: mcp-ops-11x`, Node `>= 22.0.0`, `tools/list <= 5 KB`)
+- **Prerrequisito del Motor Central:** [`ops-11x@1.0.3`](https://pypi.org/project/ops-11x/) en PyPI (`Python >= 3.12` stdlib puro, `0` deps externas)
+- **Techo Constitucional (`OPS-DEPLOY-GATE-01`):** Congelado estrictamente en **`8/8` herramientas** (`7` solo lectura/plan/gate + `1` scaffold local opt-in con `dry_run=true` por defecto). Cero SSH vivo, cero `ansible-playbook`, cero `tofu apply`, cero `docker compose up` remoto.
 
 ---
 
-## 1. Las 8 Herramientas MCP Congeladas
+## 1. Adaptador TypeScript Fino y Prerrequisito PyPI
+
+`@sinfallas/mcp-ops-11x@1.0.4` es un **adaptador MCP ligero en Node/TypeScript** (`@modelcontextprotocol/sdk` + `zod`). **No reimplementa reglas de infraestructura**: valida esquemas Zod, hace cumplir `OPS11X_WORKSPACE_ROOTS` (`SEC-PATH-01`) y delega cada llamada al motor Python de PyPI [`ops-11x@1.0.3`](../ops-11x/engine-and-rules.md) mediante `engineBridge.ts`:
+
+```text
+Agente IA (stdio) ─▶ @sinfallas/mcp-ops-11x@1.0.4 (Node/TS) ─▶ engineBridge.ts ─▶ ops-11x@1.0.3 (PyPI Python) ─▶ JSON <= 8 KB + SARIF 2.1.0 offline
+```
+
+### Prerrequisito Obligatorio Antes de Ejecutar `npx -y @sinfallas/mcp-ops-11x`
+
+Instala el motor Python stdlib puro una sola vez en la misma máquina:
+
+```bash
+uv tool install ops-11x
+# Alternativa:
+pip install ops-11x
+```
+
+### Orden Determinista de Resolución en 4 Pasos (`engineBridge.ts`)
+
+Al invocar un módulo autorizado, `engineBridge.ts` resuelve el intérprete Python en este orden determinista exacto:
+
+1. **Variable de entorno `OPS11X_PYTHON_BIN`** — override explícito del intérprete (máxima prioridad).
+2. **Monorepo local (`engine/__init__.py`)** — si corre desde un checkout fuente junto a `mcp-server/`, ejecuta `python3` fijando `PYTHONPATH` a la raíz del repositorio.
+3. **Ejecutable `ops-11x` en `PATH`** — lee su shebang `#!` para resolver entornos aislados de `uv tool` / `pipx` automáticamente sin sobrescribir `PYTHONPATH`.
+4. **`python3` del sistema** — respaldo para instalaciones vía `pip install ops-11x`.
+
+### Ejemplo de Configuración JSON para Clientes MCP
+
+```json
+{
+  "mcpServers": {
+    "ops-11x": {
+      "command": "npx",
+      "args": ["-y", "@sinfallas/mcp-ops-11x", "--stdio"],
+      "env": {
+        "OPS11X_WORKSPACE_ROOTS": "/ruta/a/client-ops"
+      }
+    }
+  }
+}
+```
+
+!!! tip "Override de Entorno Virtual Personalizado"
+    Si `ops-11x` está instalado en un entorno virtual fuera de `PATH`, añade `"OPS11X_PYTHON_BIN": "/ruta/al/venv/bin/python3"` dentro del bloque `"env"` anterior.
+
+---
+
+## 2. Las 8 Herramientas MCP Congeladas
 
 | # | Herramienta | Modo | Parámetros Clave |
 | :-: | :--- | :--- | :--- |
@@ -20,9 +69,9 @@
 
 ---
 
-## 2. Confinamiento de Seguridad y Guardias de Escritura
+## 3. Confinamiento de Seguridad y Guardias de Escritura
 
 - **`OPS11X_WORKSPACE_ROOTS` (`pathGuard.ts`):** Lista de directorios separados por `:` (por defecto `[process.cwd()]`). Aplica `SEC-PATH-01`: rechaza bytes NUL, segmentos `..`, cadenas de symlinks (`> 16`), symlinks rotos y cualquier escape por `realpathSync`.
 - **Guardia `confirm_local_write`:** Invocar `bootstrap_or_merge_ops` con `dry_run: false` sin `confirm_local_write: true` falla cerrado con `OPS-DEPLOY-GATE-01` antes de escribir. Nunca sobreescribe archivos productivos existentes (`status: "skipped_existing"`, sidecar `.ops-11x.example` opcional).
-- **Puente Python con Lista Blanca (`engineBridge.ts`):** Invoca `execFileSync("python3", ["-m", moduleName, ...])` únicamente contra `8` módulos autorizados sin interpolación shell, con `QA_OFFLINE=1`, `NO_COLOR=1`, timeout 30s y buffer máx. 8 MiB.
+- **Puente Python con Lista Blanca (`engineBridge.ts`):** Invoca `execFileSync(pythonBin, ["-m", moduleName, ...])` mediante el resolvedor de 4 pasos únicamente contra `8` módulos autorizados sin interpolación shell, con `PYTHONDONTWRITEBYTECODE=1`, `QA_OFFLINE=1`, `NO_COLOR=1`, timeout 30s y buffer máx. 8 MiB.
 - **Anti-Bloqueo CLI/MCP (`QA-CLI-TTY-01`):** `npx -y @sinfallas/mcp-ops-11x --stdio` inicia el transporte MCP; `npx -y @sinfallas/mcp-ops-11x --json` imprime el catálogo de 8 herramientas; en TTY sin argumentos imprime ayuda y sale `0`.

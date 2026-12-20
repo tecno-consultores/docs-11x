@@ -10,6 +10,9 @@ All notable changes to `tecno-consultores/docs-11x` are documented in this file 
 ## [Unreleased]
 
 ### Changed
+- **Ops-11X 4-Piece Distribution Architecture & Latest Releases Sync (`ops-11x@1.0.3`, `@sinfallas/mcp-ops-11x@1.0.4`, `base-ops-11x:1.0.2`, `ppa:sinfallas/stuff`):**
+  - Updated EN/ES `index`, `ops-11x/{index,quickstart,engine-and-rules,packaging-launchpad}`, `mcp/{index,ops-11x-tools}`, and `integration/contracts` (plus regenerated `website/docs/llms.txt` and `website/docs/llms-full.txt`).
+  - Documented the complete 4-layer architecture diagram and responsibility matrix clarifying that all 4 pieces are not required on the same machine (`ops-11x@1.0.3` PyPI single source of truth, thin TypeScript `@sinfallas/mcp-ops-11x@1.0.4` npmjs adapter + PyPI prerequisite + 4-step `engineBridge.ts` resolution + `OPS11X_PYTHON_BIN` + MCP client JSON config, self-contained 15-tool `sinfallas/base-ops-11x:1.0.2` Docker image pinned to `sha256:0a3ca53f...` with verified `-c` offline check, and remote-server-only Ubuntu 24.04/26.04 LTS `.deb` packages on `ppa:sinfallas/stuff`).
 - **Ops-11X `v1.0.2` & Published `@sinfallas/mcp-ops-11x@1.0.2` Sync:** Updated EN/ES `ops-11x/{index,quickstart}` and `mcp/{index,ops-11x-tools}` (plus regenerated `website/docs/llms-full.txt`) to reflect `ops-11x v1.0.2`, live npmjs publication (`npx -y @sinfallas/mcp-ops-11x --stdio`), Git-installable CLI (`uv tool install`), and live `ppa:sinfallas/stuff` packages.
 
 ## [1.0.1] - 2026-12-19

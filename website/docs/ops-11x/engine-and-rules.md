@@ -1,12 +1,17 @@
 # Python Stdlib Engine, Rule Catalog & Frozen Schemas
 
-`ops-11x/engine/` is a **zero-dependency pure Python 3.15 stdlib** verification engine (`dependencies = []`, `28` modules, `CC <= 5`, `mypy --strict`, Radon Grade A, Bandit `0`, `pytest >= 95%` branch coverage, `mutmut MSI >= 80%`) with a fail-closed stdlib JSON/YAML-1.2 subset parser (`_yaml_lite.py` rejecting tabs, duplicate keys, anchors, aliases, and custom tags).
+Published on **PyPI** as [`ops-11x@1.0.3`](https://pypi.org/project/ops-11x/) (`Python >= 3.12` pure stdlib, `dependencies = []`, verified up to Python 3.15 in Rule Zero Docker), `ops-11x/engine/` is the **single source of truth** for all infrastructure verification logic (`28` modules, `32` built-in rules, `CC <= 5`, `mypy --strict`, Radon Grade A, Bandit `0`, `pytest >= 95%` branch coverage, `mutmut MSI >= 80%`) with a fail-closed stdlib JSON/YAML-1.2 subset parser (`_yaml_lite.py` rejecting tabs, duplicate keys, anchors, aliases, and custom tags).
+
+### Single Engine, Three Consumption Paths (Zero Duplicated Rules)
+1. **Direct Human / CI CLI:** Installed via `uv tool install ops-11x` (or `pip install ops-11x`) exposing `inspect`, `audit`, `blast-radius`, `gate`, `runbook`, `bootstrap`, `dr-verify`, `drift`, and `version`.
+2. **MCP AI Agent Server:** Consumed directly underneath by the thin TypeScript adapter [`@sinfallas/mcp-ops-11x@1.0.4`](../mcp/ops-11x-tools.md) via `engineBridge.ts` (`execFileSync` against 8 allowlisted Python modules — zero reimplemented rules in Node).
+3. **Offline Docker Toolbox:** Preinstalled inside [`sinfallas/base-ops-11x:1.0.2`](quickstart.md) (`UID 10001`, `--network none`, `15` tools) so air-gapped CI jobs require zero host installations.
 
 ---
 
 ## 1. Public Engine Modules (`10` Entrypoints + `18` Internal Helpers)
 
-- `engine/cli.py` — Unified `ops-11x` Dual-UX CLI (`9` subcommands, token budgets via `_token_econ.py`).
+- `engine/cli.py` — Unified `ops-11x` Dual-UX CLI (`8` functional commands + `version`, token budgets via `_token_econ.py`).
 - `engine/inspect_topology.py` — Parses & validates `client-topology.yaml` (`_topology_schema.py`, `_topology_m3.py`, `_topology_m4.py`).
 - `engine/audit_hardening.py` — Static security/IaC SARIF 2.1.0 auditor (`_sarif_rules.py`, `_gitlab_rules.py`, `_pii_guard.py`, `_obs_rules.py`, `_k8s_rules.py`, `_ai_rules.py`, `_external_scanners.py`).
 - `engine/deploy_gate.py` — Evaluates `GO`/`NO_GO` combining topology, `pr_verdict_attestation.json`, `fleet.lock.json`, `.sha256`/`.hmac`/`.cosign.bundle`, Restic, and `N-1` digest (`_deploy_crypto.py`, `_deploy_sidecars.py`).

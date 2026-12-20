@@ -15,7 +15,7 @@ The 11X Family strictly separates **what is verified** (`QA-11X`, air-gapped off
 | Pillar | Scope | Primary Package / Version | Start Here |
 | :--- | :--- | :--- | :--- |
 | **QA-11X** | 13-layer verification pyramid, 15 polyglot stacks, 22 STIG/ASVS controls (45 static rules), Wave 4–5, 10 repos | `@sinfallas/mcp-qa-11x` (`v3.23.2`) | [QA-11X Overview](qa-11x/index.md) · [Quick Start](qa-11x/quickstart.md) |
-| **Ops-11X** | 5 Constitutional Laws, Ansible/Semaphore, Zot, Greenmask, Observability-Lite, OpenTofu, K8s Helm, Ollama+Bifrost | `ops-11x` / `@sinfallas/mcp-ops-11x` (`v1.0.1`) | [Ops-11X Overview](ops-11x/index.md) · [Quick Start](ops-11x/quickstart.md) |
+| **Ops-11X** | 5 Constitutional Laws, Ansible/Semaphore, Zot, Greenmask, Observability-Lite, OpenTofu, K8s Helm, Ollama+Bifrost | `ops-11x@1.0.3` (PyPI) · `@sinfallas/mcp-ops-11x@1.0.4` (npm) · `base-ops-11x:1.0.2` | [Ops-11X Overview](ops-11x/index.md) · [Quick Start](ops-11x/quickstart.md) |
 | **QA↔Ops Integration** | 11 frozen QA contracts + Ops `v1.0.0` ledger, Cosign/HMAC attestation verification, zero `docker.sock` | Frozen Contracts `v1.0.0` + Wave 4–5 | [Decoupled Architecture](integration/index.md) · [Frozen Contracts](integration/contracts.md) |
 | **MCP & AI Agents** | 20 QA MCP tools, 13 resources, 13 modular skills, 8 Ops MCP tools, token economy, Dual-UX CLI | `28` MCP tools + `14` skills | [MCP Catalog](mcp/index.md) · [Agent Playbook](mcp/agent-playbook.md) |
 

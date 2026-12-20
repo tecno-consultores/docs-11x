@@ -517,3 +517,40 @@ def test_req_007_run_qa11x_cli_uses_pnpm_not_npm() -> None:
     assert "pnpm_config_store_dir=/tmp/.pnpm-store" in active
     assert "pnpm_config_ignore_scripts=true" in active
     assert "pnpm_config_manage_package_manager_versions=false" in active
+
+
+def test_req_002_ops11x_four_piece_distribution_parity() -> None:
+    """REQ-002: Ops-11X EN/ES docs stay synced on PyPI 1.0.3, npm 1.0.4, Docker 1.0.2, and PPA."""
+    pinned_digest = (
+        "sha256:0a3ca53f4d3c371195ce002e504e7619558ca041c9c12fc8c712d091f3e43349"
+    )
+    for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
+        ops_index = (docs_root / "ops-11x" / "index.md").read_text(encoding="utf-8")
+        ops_quick = (docs_root / "ops-11x" / "quickstart.md").read_text(
+            encoding="utf-8"
+        )
+        ops_engine = (docs_root / "ops-11x" / "engine-and-rules.md").read_text(
+            encoding="utf-8"
+        )
+        ops_pkg = (docs_root / "ops-11x" / "packaging-launchpad.md").read_text(
+            encoding="utf-8"
+        )
+        mcp_ops = (docs_root / "mcp" / "ops-11x-tools.md").read_text(encoding="utf-8")
+
+        for token in (
+            "ops-11x@1.0.3",
+            "@sinfallas/mcp-ops-11x@1.0.4",
+            "sinfallas/base-ops-11x:1.0.2",
+            "ppa:sinfallas/stuff",
+        ):
+            assert token in ops_index
+        assert "uv tool install ops-11x" in ops_quick
+        assert pinned_digest in ops_quick
+        assert "base-ops-11x:1.0.1" not in ops_quick
+        assert "fbaad34a" not in ops_pkg
+        assert pinned_digest in ops_pkg
+        assert "ops-11x@1.0.3" in ops_engine
+        assert "OPS11X_PYTHON_BIN" in mcp_ops
+        assert "engineBridge.ts" in mcp_ops
+        assert "v1.0.4" in mcp_ops
+        assert '"mcpServers"' in mcp_ops

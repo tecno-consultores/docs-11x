@@ -32,5 +32,5 @@ Asserted cryptographically in Python & TypeScript unit tests (`mcp_tools_ceiling
 - `schemas/ops-deploy-verdict.schema.json` (`"1.0.0"`)
 - `schemas/ops-blast-radius.schema.json` (`"1.0.0"`)
 - `schemas/ops-dr-report.schema.json` (`"1.0.0"`)
-- `docker/base-ops-11x/fleet-manifest-entry.json` (`"1.0"`, `16` probes)
+- `docker/base-ops-11x/fleet-manifest-entry.json` (`"1.0"`, `17` probes, `15` tools incl. `ops-11x`)
 - `architecture/ops-11x.calm.json` (`16` nodes, `16` relationships, `5` controls)

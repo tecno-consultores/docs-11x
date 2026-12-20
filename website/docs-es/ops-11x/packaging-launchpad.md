@@ -2,19 +2,22 @@
 
 Bajo **Soberanía Local (`QA-GIT-GATE-01`)**, Ops-11X (al igual que `qa-11x-fleet-sync` y `qa-11x-compliance-bundle`) distribuye **payloads verificados y contratos `MANIFEST.json`** para firma GPG y publicación estrictamente manual en **Launchpad.net** (`ppa:sinfallas/stuff`). Nunca existen publicadores APT automáticos ni llaves GPG en el repositorio o CI.
 
+!!! warning "Solo Servidores Linux Remotos (No para Estaciones de Desarrollo)"
+    `ops-11x-target-host` y `ops-11x-runner-host` son **paquetes de endurecimiento por rol de servidor** destinados exclusivamente a **hosts destino de producción remotos** y **servidores dedicados de runners GitLab CI**. **No** los instales en tu equipo local ni en la estación del agente IA — en local usa [`ops-11x@1.0.3` en PyPI](quickstart.md) (`uv tool install ops-11x`), [`@sinfallas/mcp-ops-11x@1.0.4`](../mcp/ops-11x-tools.md) o la caja Docker offline `sinfallas/base-ops-11x:1.0.2`.
+
 ---
 
 ## 0. PPA Oficial de Ubuntu en Vivo (`ppa:sinfallas/stuff`)
 
-Los paquetes firmados `Architecture: all` para **Ubuntu 24.04 LTS (`noble`)** y **Ubuntu 26.04 LTS (`resolute`)** están publicados en vivo en [`https://launchpad.net/~sinfallas/+archive/ubuntu/stuff`](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff):
+Los paquetes firmados `Architecture: all` para **Ubuntu 24.04 LTS (`noble`)** y **Ubuntu 26.04 LTS (`resolute`)** están publicados en vivo en [`https://launchpad.net/~sinfallas/+archive/ubuntu/stuff`](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff) (con payloads Debian 12 versionados en Git bajo `packaging/deb-payloads/`):
 
 ```bash
 sudo add-apt-repository ppa:sinfallas/stuff
 sudo apt update
 
-# Paquetes de host Ops-11X (nunca instalar ambos en la misma máquina)
+# Paquetes de rol para servidores remotos Ops-11X (nunca instalar ambos en la misma máquina)
 sudo apt install ops-11x-target-host   # Servidores destino de producción (Conflicts: gitlab-runner)
-sudo apt install ops-11x-runner-host   # Servidores dedicados de runners CI
+sudo apt install ops-11x-runner-host   # Servidores dedicados de runners CI (BuildKit+zstd aislado, 0 docker.sock)
 
 # Paquetes CLI independientes de QA-11X
 sudo apt install qa-11x-fleet-sync qa-11x-compliance-bundle
@@ -24,22 +27,24 @@ sudo apt install qa-11x-fleet-sync qa-11x-compliance-bundle
 
 ## 1. Payloads Verificados (`schema_version: "1.0.0"`, `Architecture: all`)
 
-Ambos payloads de Ops-11X apuntan a `ubuntu-24.04` (`noble`), `ubuntu-26.04` (`resolute`) y `debian-12`:
+Ambos payloads de Ops-11X apuntan a **Ubuntu 24.04 LTS (`noble`)** y **Ubuntu 26.04 LTS (`resolute`)** en Launchpad PPA, además de payloads para **Debian 12 (`bookworm`)** en Git:
 
 ### `ops-11x-target-host`
+- **Máquina Destino:** Únicamente servidores remotos de aplicaciones/bases de datos en producción.
 - **Dependencias:** `ca-certificates`, `openssh-server`, `ufw | nftables`.
 - **Separación Estructural:** Declara **`Conflicts: gitlab-runner`** y **`Breaks: gitlab-runner`**, impidiendo a nivel `dpkg` co-ubicar runners de compilación en servidores de producción.
 - **`postinst.sh`:** Crea el usuario de sistema bloqueado `ops-deploy`, directorios `0750`/`0700` e instala `daemon.json` endurecido si no existe.
 - **Archivos Instalados (`4`):**
-  - `/usr/local/lib/ops-11x/deploy-gate` (`0755`) — Compuerta SSH forced-command restringida.
+  - `/usr/local/lib/ops-11x/deploy-gate` (`0755`) — Compuerta SSH `ForceCommand` restringida (`ops-11x-deploy-gate`).
   - `/etc/ops-11x/authorized_keys.template` (`0640` `root:ops-deploy`).
   - `/etc/ssh/sshd_config.d/90-ops-11x-deploy-gate.conf` (`0644`).
   - `/etc/docker/daemon.json.ops11x` (`0644`).
 
 ### `ops-11x-runner-host`
+- **Máquina Destino:** Únicamente servidores remotos dedicados a runners GitLab CI.
 - **Dependencias:** `zstd`, `ca-certificates` (`Recommends: gitlab-runner`, `Conflicts: []`).
 - **Archivo Instalado (`1`):**
-  - `/etc/ops-11x/runner/config.toml.template` (`0640`) — Ejecutor Docker endurecido (`concurrent = 1`, `sinfallas/base-ops-11x@sha256:fbaad34a...`, `privileged = false`, `cap_drop = ["ALL"]`, `security_opt = ["no-new-privileges:true"]`, `DOCKER_BUILDKIT=1`, `OPS11X_ARTIFACT_COMPRESS=zstd`, `QA_OFFLINE=1`, cero ejecutor `shell`, cero `docker.sock`).
+  - `/etc/ops-11x/runner/config.toml.template` (`0640`) — Ejecutor Docker aislado y endurecido (`concurrent = 1`, `sinfallas/base-ops-11x@sha256:0a3ca53f4d3c371195ce002e504e7619558ca041c9c12fc8c712d091f3e43349`, `privileged = false`, `cap_drop = ["ALL"]`, `security_opt = ["no-new-privileges:true"]`, `DOCKER_BUILDKIT=1`, `OPS11X_ARTIFACT_COMPRESS=zstd`, `QA_OFFLINE=1`, cero ejecutor `shell`, cero `docker.sock`).
 
 !!! tip "Fallback en Servidor Único"
     En entornos pequeños de servidor único donde runner y destino comparten máquina temporalmente, instala `ops-11x-runner-host` y despliega `deploy-gate` + `90-ops-11x-deploy-gate.conf` manualmente sin instalar `ops-11x-target-host` (`Conflicts: gitlab-runner`).

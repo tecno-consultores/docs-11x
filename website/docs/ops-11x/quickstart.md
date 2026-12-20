@@ -1,26 +1,26 @@
 # Ops-11X Quick Start, `base-ops-11x` Image & Offline Labs
 
----
-
-## 1. Tool Image: `sinfallas/base-ops-11x:1.0.1`
-
-`sinfallas/base-ops-11x@sha256:fbaad34a579ccaad932b2cbe191a2b5ab17050a9452ba09ee83cd226f8cd2770` (`USER 10001:10001`, `HOME=/tmp`, `QA_OFFLINE=1`, `0` Trivy HIGH/CRITICAL) embeds **14 upstream SHA-256 verified tools** (zero `curl | sh`, `uv sync --frozen`):
-- **Static Binaries (`12`):** `opentofu 1.13.11`, `tflint 0.66.0`, `sops 3.13.3`, `age 1.4.0`, `conftest 0.71.1`, `trivy 0.77.0`, `restic 0.20.0`, `zstd`, `cosign 3.1.6`, `squawk 2.75.0`, `gitleaks 8.30.1` (MIT), `greenmask 0.3.2` (Apache-2.0).
-- **Python Venv (`2` + Collections):** `ansible-core 2.22.1`, `ansible-lint 26.11.1`, `community.general 14.1.0`, `community.docker 5.4.2`.
+Install only the distribution piece your machine needs — see [How the 4 Distribution Pieces Fit Together](index.md#how-the-4-distribution-pieces-fit-together-pypi-npmjs-docker-hub-launchpad-ppa) for the full architecture.
 
 ---
 
-## 2. Unified CLI (`ops-11x`), Live MCP Server & Token Economy (`OPS-AI-TOKEN-ECON-01`)
+## 1. Unified CLI (`ops-11x@1.0.3` on PyPI) & MCP Server (`@sinfallas/mcp-ops-11x@1.0.4` on npmjs)
 
-Install the pure Python 3.15 stdlib CLI or launch the live MCP server (`v1.0.2`) directly from npmjs:
+Install the pure Python `>= 3.12` stdlib engine (`0` external dependencies) from [PyPI](https://pypi.org/project/ops-11x/) first. It is both the standalone CLI and the **mandatory runtime prerequisite** for the thin TypeScript MCP server [`@sinfallas/mcp-ops-11x@1.0.4`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x):
 
 ```bash
-# Install the ops-11x CLI from Git (zero third-party runtime deps)
-uv tool install git+https://github.com/tecno-consultores/ops-11x.git
+# 1. Install the core Python engine & CLI from PyPI (recommended)
+uv tool install ops-11x
+# Alternative:
+pip install ops-11x
 
-# Launch the published MCP server (8 frozen tools, stdio transport)
-npx -y @sinfallas/mcp-ops-11x --stdio
+# 2. Launch the published thin MCP server (Node >= 22; requires ops-11x installed above)
+OPS11X_WORKSPACE_ROOTS="/path/to/client-ops" \
+  npx -y @sinfallas/mcp-ops-11x --stdio
 ```
+
+!!! note "Automatic Python Interpreter Resolution (`engineBridge.ts`)"
+    `@sinfallas/mcp-ops-11x@1.0.4` automatically detects isolated `uv tool` / `pipx` installations by reading the `#!` shebang of `ops-11x` on `PATH` (or accepts an explicit `OPS11X_PYTHON_BIN` override). See [Ops-11X MCP Tools (8)](../mcp/ops-11x-tools.md) for the 4-step resolution order and MCP client JSON config.
 
 All 9 subcommands enforce `NO_COLOR=1`, zero ANSI codes, and compact minified JSON (`PASS <= 2 KB`, `FAIL <= 8 KB` capped at `--limit 15`, persisting full SARIF `0600` to `.agents/.cache/sarif/`):
 
@@ -62,13 +62,51 @@ ops-11x version --json
 | `0` | **PASS** | `OPS-*-000` (`OPS-TOPO-000`, `OPS-AUDIT-000`, `OPS-GATE-000`, `OPS-LAB-000`, etc.) |
 | `1` | **FAIL** | Policy/hardening/gate/drift/lab blockers (`OPS-SEC-*`, `OPS-GL-*`, `OPS-PII-*`, `OPS-OBS-*`, `OPS-K8S-*`, `OPS-AI-*`, `OPS-DEPLOY-GATE-01`) |
 | `2` | **CLI / Input Error** | `OPS-CLI-001`, `OPS-GATE-002`, `OPS-BLAST-002`, `OPS-DRIFT-002`, `OPS-BOOT-001` |
-| `20` | **NOT_APPLICABLE** | `OPS-IMG-NA-001` (offline image absent), `OPS-DR-NA-001` (stateless `--allow-stateless-na`), `OPS-QA11X-NA-001` |
+| `20` | **NOT_APPLICABLE** | `OPS-IMG-NA-001` (offline image absent), `OPS-DR-NA-001` (`--allow-stateless-na`), `OPS-QA11X-NA-001` |
 | `126` | **SSH Rejected** | `ops-11x-deploy-gate` forced-command rejection (`OPS-GATE-126`) |
 
 ---
 
-## 3. Offline Verification Labs (Rule Zero)
+## 2. Self-Contained Tool Image: `sinfallas/base-ops-11x:1.0.2` (Docker Hub)
+
+Run all IaC, security, and `ops-11x` audits without installing anything on the host using [`sinfallas/base-ops-11x:1.0.2`](https://hub.docker.com/r/sinfallas/base-ops-11x):
+
+- **Pinned Digest:** `sinfallas/base-ops-11x@sha256:0a3ca53f4d3c371195ce002e504e7619558ca041c9c12fc8c712d091f3e43349`
+- **Hardening:** `USER 10001:10001`, `HOME=/tmp`, `QA_OFFLINE=1`, `--network none`, `0` Trivy HIGH/CRITICAL, zero `curl | sh`, `uv sync --frozen`.
+- **15 SHA-256 Verified Embedded Tools:**
+  - **Static Binaries (`12`):** `tofu` (`opentofu 1.13.11`), `tflint 0.66.0`, `sops 3.13.3`, `age 1.4.0`, `conftest 0.71.1`, `trivy 0.77.0`, `restic 0.20.0`, `zstd`, `cosign 3.1.6`, `squawk 2.75.0`, `gitleaks 8.30.1` (MIT), `greenmask 0.3.2` (Apache-2.0).
+  - **Python Venv (`3` CLIs + Collections):** `ansible-core 2.22.1`, `ansible-lint 26.11.1`, embedded **`ops-11x` CLI**, `community.general 14.1.0`, `community.docker 5.4.2`.
+
+Verify the offline container directly (because the image sets `ENTRYPOINT ["/bin/bash"]`, pass `-c '...'` directly):
+
+```bash
+docker run --rm --network none --cap-drop=ALL sinfallas/base-ops-11x:1.0.2 \
+  -c 'tofu version && sops --version && gitleaks version && ops-11x version --json'
+```
+
+---
+
+## 3. Remote Linux Servers Only: Official Launchpad PPA (`ppa:sinfallas/stuff`)
+
+Signed `.deb` host-role packages for **Ubuntu 24.04 LTS (`noble`)** and **Ubuntu 26.04 LTS (`resolute`)** are published at [`ppa:sinfallas/stuff`](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff) (with Debian 12 payloads in Git). Install **only on remote Linux servers** — never on developer workstations and never both packages on the same host:
+
+```bash
+sudo add-apt-repository ppa:sinfallas/stuff
+sudo apt update
+
+# Production target hosts only (Conflicts: gitlab-runner, SSH ForceCommand ops-11x-deploy-gate)
+sudo apt install ops-11x-target-host
+
+# Dedicated GitLab CI runner hosts only (isolated Docker BuildKit+zstd executor, zero docker.sock)
+sudo apt install ops-11x-runner-host
+```
+
+See [Launchpad `.deb` Packaging](packaging-launchpad.md) for package contents, single-host fallback, and `make qa-payloads`.
+
+---
+
+## 4. Offline Verification Labs (Rule Zero)
 
 - **`./scripts/run-ops-lab.sh [--json]` (`make qa-lab`):** Runs **8 scenarios** on a Docker `--internal` network (`:ro`, 0 `docker.sock`): `virgin`, `nominal`, `degraded` (23 rules + `C-01` adversarial attestation/HMAC/Cosign tamper mutants), `dogfood-qa-11x-hub`, Proxmox+Zot/OpenTofu/Squawk/Drift/DR, Greenmask+`observability-lite`, `k8s-helm`+`ai-gateway`, and `OPS-AI-TOKEN-ECON-01` byte budgets.
 - **`./scripts/run-dr-restore-drill.sh [--dry-run] [--json]` (`make qa-dr`):** Serialized non-root (`999:999`) disposable PostgreSQL 17 backup-restore drill verifying SHA-256 dataset & row-count parity and emitting `dr_restore_report.json` (`1.0.0`).
-- **`./scripts/run-image-lab.sh [--image <ref>] [--json]` (`make qa-lab-image`):** Audits `base-ops-11x` Dockerfile + Trivy `config` (`0` HIGH/CRITICAL) + 16 runtime probes (`UID != 0`, no `docker.sock`, 14 binaries).
+- **`./scripts/run-image-lab.sh [--image <ref>] [--json]` (`make qa-lab-image`):** Audits `base-ops-11x:1.0.2` Dockerfile + Trivy `config` (`0` HIGH/CRITICAL) + **17 runtime probes** (`UID != 0`, no `docker.sock`, `/opt/ops11x/tool-versions.json`, and all **15 embedded binaries** including `ops-11x`).
