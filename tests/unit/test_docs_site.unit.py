@@ -954,3 +954,19 @@ def test_req_024_downloads_pages_headers_and_print_css() -> None:
             assert f"docs-11x-{slug}-en.epub" in dl
             assert f"docs-11x-{slug}-es.pdf" in dl
             assert f"docs-11x-{slug}-es.epub" in dl
+
+    # Anti-404 guard for AI agents: every clickable URL in llms.txt resolves to a real page
+    import re
+
+    llms_txt = (DOCS_ROOT / "llms.txt").read_text(encoding="utf-8")
+    base = "https://docs-11x.tecnoconsultores.net/"
+    for url in re.findall(
+        r"\((https://docs-11x\.tecnoconsultores\.net/[^)]+)\)", llms_txt
+    ):
+        rel = url[len(base) :]
+        if rel in ("", "es/", "llms-full.txt", "llms.txt"):
+            continue
+        slug = rel.rstrip("/")
+        assert (DOCS_ROOT / f"{slug}.md").is_file() or (
+            DOCS_ROOT / slug / "index.md"
+        ).is_file(), f"Clickable 404 URL in llms.txt: {url}"

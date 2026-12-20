@@ -133,18 +133,31 @@ def _extract_first_summary(markdown_text: str) -> str:
     return ""
 
 
-def _render_compact_group(
-    meta: SiteMeta, group_name: str, items: list[NavPage]
-) -> list[str]:
+def _group_prefix(meta: SiteMeta, items: list[NavPage]) -> str:
     base = meta.url.rstrip("/")
     parent_dir = str(Path(items[0].rel_path).parent).strip(".")
-    prefix = f"{base}/{parent_dir}/" if parent_dir else f"{base}/"
-    slugs = ", ".join(
+    return f"{base}/{parent_dir}/" if parent_dir else f"{base}/"
+
+
+def _group_slugs(items: list[NavPage]) -> str:
+    return ", ".join(
         f"`{Path(p.rel_path).stem}`"
         for p in items
         if not p.rel_path.endswith("/index.md")
     )
-    return [f"- **[{group_name}]({prefix})** (`<slug>/`): {slugs}"]
+
+
+def _render_compact_group(
+    meta: SiteMeta, group_name: str, items: list[NavPage]
+) -> list[str]:
+    if len(items) == 1:
+        item = items[0]
+        return [f"- [{item.title}]({_canonical_url(meta.url, item.rel_path)})"]
+    prefix = _group_prefix(meta, items)
+    slugs = _group_slugs(items)
+    if any(p.rel_path.endswith("/index.md") for p in items):
+        return [f"- **[{group_name}]({prefix})** (`<slug>/`): {slugs}"]
+    return [f"- **{group_name}** (`{prefix}<slug>/`): {slugs}"]
 
 
 def _partition_section_pages(

@@ -17,7 +17,7 @@ Canonical English links for AI coding agents and documentation tools:
 - [Polyglot Blueprints (15 Stacks)](https://docs-11x.tecnoconsultores.net/qa-11x/blueprints/)
 - [Security, STIG & AI Governance](https://docs-11x.tecnoconsultores.net/qa-11x/security/)
 - [Wave 4–5 Features](https://docs-11x.tecnoconsultores.net/qa-11x/wave4-5-features/)
-- **[Repositories](https://docs-11x.tecnoconsultores.net/qa-11x/repos/)** (`<slug>/`): `qa-11x-ecosystem`, `qa-11x`, `qa-11x-lab`, `qa-11x-website`, `qa-11x-fleet-sync`, `qa-11x-ci-adapters`, `qa-11x-compliance-bundle`, `qa-11x-hub`, `qa-11x-ui`, `qa-11x-bench`
+- **Repositories** (`https://docs-11x.tecnoconsultores.net/qa-11x/repos/<slug>/`): `qa-11x-ecosystem`, `qa-11x`, `qa-11x-lab`, `qa-11x-website`, `qa-11x-fleet-sync`, `qa-11x-ci-adapters`, `qa-11x-compliance-bundle`, `qa-11x-hub`, `qa-11x-ui`, `qa-11x-bench`
 
 ## Ops-11X
 
@@ -50,10 +50,10 @@ Canonical English links for AI coding agents and documentation tools:
 ## mygit CLI
 
 - [Overview](https://docs-11x.tecnoconsultores.net/mygit/)
-- **[Getting Started](https://docs-11x.tecnoconsultores.net/mygit/getting-started/)** (`<slug>/`): `installation`, `quick-start`, `why-mygit`
-- **[Guides](https://docs-11x.tecnoconsultores.net/mygit/guides/)** (`<slug>/`): `configuration`, `mirroring`, `releases-and-worktrees`
-- **[Reference](https://docs-11x.tecnoconsultores.net/mygit/reference/)** (`<slug>/`): `commands`, `exit-codes`, `testing-security`
-- **[AI Agents](https://docs-11x.tecnoconsultores.net/mygit/ai-agents/)** (`<slug>/`): `playbook`
+- **Getting Started** (`https://docs-11x.tecnoconsultores.net/mygit/getting-started/<slug>/`): `installation`, `quick-start`, `why-mygit`
+- **Guides** (`https://docs-11x.tecnoconsultores.net/mygit/guides/<slug>/`): `configuration`, `mirroring`, `releases-and-worktrees`
+- **Reference** (`https://docs-11x.tecnoconsultores.net/mygit/reference/<slug>/`): `commands`, `exit-codes`, `testing-security`
+- [AI Coding Agent Playbook](https://docs-11x.tecnoconsultores.net/mygit/ai-agents/playbook/)
 
 ## Full Documentation Corpus
 
