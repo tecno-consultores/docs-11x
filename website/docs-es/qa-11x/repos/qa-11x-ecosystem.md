@@ -24,6 +24,53 @@
 | 9 | [`qa-11x-ui`](qa-11x-ui.md) | Estudio visual MCP App solo lectura `SEP-1865` (`v1.1.1`) | npmjs + MCP Registry |
 | 10 | [`qa-11x-bench`](qa-11x-bench.md) | Validador estadístico `$0` offline y leaderboard (`v1.0.1`) | Git / npm (`@sinfallas/qa-11x-bench`) |
 
+---
+
+## Guía Sencilla: Qué Hacen los 9 Elementos Satélite
+
+Piensa en **QA-11X** como una fábrica de control de calidad de software donde [`qa-11x`](qa-11x.md) (`@sinfallas/mcp-qa-11x`) es el **inspector jefe**. Los otros **9 elementos satélite** son las pantallas, ayudantes automáticos y laboratorios que rodean a ese inspector, agrupados en 3 bloques fáciles de recordar:
+
+### 1. Para Ver y Presentar Resultados (Pantallas y Portales)
+- **[`qa-11x-website`](qa-11x-website.md) — El escaparate público:** Página web promocional (`qa-11x.tecnoconsultores.net/es/`) para conocer el proyecto y ver benchmarks públicos, mientras los manuales técnicos viven aquí en `docs-11x`.
+- **[`qa-11x-ui`](qa-11x-ui.md) — El visor visual dentro de tu editor/IA:** Convierte los reportes JSON/SARIF en gráficos y tablas interactivas **estrictamente de solo lectura** dentro de Antigravity o VS Code, sin riesgo de tocar tu código.
+- **[`qa-11x-hub`](qa-11x-hub.md) — El panel de control para empresas:** Cuando una organización gestiona decenas de repositorios, consolida su estado de salud, tendencias de seguridad y auditoría inalterable en un solo tablero autoalojado sin subir nunca código fuente.
+
+### 2. Para Automatizar y Certificar a Escala (Ayudantes y Notario)
+- **[`qa-11x-ci-adapters`](qa-11x-ci-adapters.md) — Moldes CI listos para copiar y pegar:** Plantillas YAML para GitLab CI, Azure DevOps, Bitbucket Pipelines y Forgejo/Gitea para que cada cambio se verifique automáticamente sin permisos de escritura ni despliegue.
+- **[`qa-11x-fleet-sync`](qa-11x-fleet-sync.md) — El encargado de mantenimiento de flotas:** Comprueba las firmas (`@sha256:`) de las imágenes Docker, valida contratos offline y actualiza pines en múltiples repositorios sin hacerlo uno por uno.
+- **[`qa-11x-compliance-bundle`](qa-11x-compliance-bundle.md) — El "notario" de auditorías:** Reúne los reportes locales, la trazabilidad de requisitos y las firmas criptográficas en una carpeta determinista y sin código fuente lista para entregar a auditores formales (ISO 27001, SOC 2, EU CRA, DORA, NIST OSCAL).
+
+### 3. Para Probar y Coordinar al Propio QA-11X (Laboratorios y Planos)
+- **[`qa-11x-lab`](qa-11x-lab.md) — La pista de pruebas (crash-test):** Contiene `23` proyectos de muestra con fallos intencionados para comprobar empíricamente que QA-11X realmente los detecta (más una prueba E2E offline de 9 etapas).
+- **[`qa-11x-bench`](qa-11x-bench.md) — El cronómetro y la tabla de puntuación:** Mide estadísticamente la precisión y consistencia del sistema (`$0` offline) y genera el leaderboard verificado que muestra `qa-11x-website`.
+- **`qa-11x-ecosystem` — El cuaderno maestro de planos:** Repositorio solo de documentación (sin código) que registra los contratos JSON compartidos y la hoja de ruta para que los 10 repositorios se entiendan sin romperse.
+
+---
+
+## Quién Instala, Dónde Vive y Quién Controla Cada Elemento
+
+!!! info "Regla de Oro de Propiedad y Control"
+    **No existe ningún servicio en la nube ni una IA autónoma controlando tus proyectos.** Cada elemento es independiente, de código abierto, **lo instala una persona solo si lo necesita**, y corre en **tu propia PC, tu plataforma Git o tu servidor privado**. Ni los agentes IA ni los pipelines CI pueden ejecutar `git push` ni desplegar a producción sin autorización humana explícita (`QA-GIT-GATE-01`).
+
+| Elemento | ¿Quién lo instala? | ¿Dónde se instala / vive? | ¿Quién lo controla? |
+| :--- | :--- | :--- | :--- |
+| **[`qa-11x-ui`](qa-11x-ui.md)** | **Tú** (desarrollador), añadiendo una entrada MCP (`npx @sinfallas/qa-11x-ui`). | En **tu propia PC**, dentro de tu editor o cliente IA. | **Tú** (la IA solo abre vistas de solo lectura cuando se lo pides; cero escrituras). |
+| **[`qa-11x-ci-adapters`](qa-11x-ci-adapters.md)** | **El dueño del repositorio**, copiando o referenciando una plantilla YAML. | **No se instala en tu PC**: vive dentro de tu repo en GitLab / Azure / Bitbucket / Forgejo. | **Tu plataforma CI/CD** lo ejecuta en cada push/PR (solo verificación; cero push/despliegue). |
+| **[`qa-11x-hub`](qa-11x-hub.md)** | **Administrador de sistemas / DevOps** con Docker Compose. | En un **servidor privado autoalojado de la empresa** (API + Web + PG17 + KeyDB). | El **`OWNER`** gestiona cuentas/tokens; **`AUDITOR`** solo consulta; CI **`INGESTOR`** solo envía reportes. |
+| **[`qa-11x-fleet-sync`](qa-11x-fleet-sync.md)** | **Administrador multi-repo** (`apt install` vía `ppa:sinfallas/stuff` o clonando Git). | En la **PC o servidor de administración** con Docker. | **El operador humano** lanzando comandos explícitos (`check`, `verify-contracts`, `rotate`). |
+| **[`qa-11x-compliance-bundle`](qa-11x-compliance-bundle.md)** | **Responsable de calidad/seguridad o dev** (`apt install` vía `ppa:sinfallas/stuff` o Git). | En la **PC local o máquina de CI** donde están los reportes (Docker offline). | **El operador humano** ejecutando `build` y `verify` al preparar evidencia para auditoría. |
+| **[`qa-11x-website`](qa-11x-website.md)** | **Nadie** (web pública; no requiere instalación local). | En internet (**Cloudflare Pages**: `qa-11x.tecnoconsultores.net/es/`). | Los **mantenedores de QA-11X** (Tecno Consultores). |
+| **[`qa-11x-lab`](qa-11x-lab.md)** y **[`qa-11x-bench`](qa-11x-bench.md)** | **Mantenedores de QA-11X** (o quien desee auditar al propio QA-11X). | En una **PC de pruebas con Docker** (clon Git / paquete npm). | **El mantenedor** ejecutando `make verify-*` o `./scripts/bench.sh`. |
+| **`qa-11x-ecosystem`** | **No se instala** (repositorio solo de documentación). | En **GitHub** (y reflejado en `docs-11x`). | Los **mantenedores de QA-11X** mediante commits revisados. |
+
+### ¿Cuáles Necesitas Realmente Según tu Caso?
+
+- **Desarrollador individual:** Con el núcleo [`qa-11x`](qa-11x.md), opcionalmente [`qa-11x-ui`](qa-11x-ui.md) para ver resultados con gráficos en tu IDE, y [`qa-11x-ci-adapters`](qa-11x-ci-adapters.md) si hospedas código fuera de GitHub es más que suficiente. El resto puedes ignorarlo.
+- **Empresa / equipo con muchos repositorios:** Añade [`qa-11x-hub`](qa-11x-hub.md) en un servidor privado para tableros centralizados, [`qa-11x-fleet-sync`](qa-11x-fleet-sync.md) para vigilar tus imágenes Docker y [`qa-11x-compliance-bundle`](qa-11x-compliance-bundle.md) cuando un auditor te pida pruebas formales.
+- **Mantenedores del ecosistema:** Usan [`qa-11x-lab`](qa-11x-lab.md), [`qa-11x-bench`](qa-11x-bench.md), [`qa-11x-website`](qa-11x-website.md) y `qa-11x-ecosystem` para probar, medir, documentar y evolucionar el propio estándar QA-11X.
+
+---
+
 ## Olas de Evolución (`23 / 24` Pasos Completados)
 
 - **Olas 1–2 (`v0.2.0`):** Congelación de esquemas JSON centrales, cierre de contratos productores `R1`–`R6` y elevación de satélites a `tier: "enterprise"` con laboratorios offline embebidos.

@@ -898,3 +898,22 @@ def test_req_021_ecosystem_map_and_easy_install_guide() -> None:
 
         assert "integration/ecosystem-map-and-setup.md" in home
         assert "../integration/ecosystem-map-and-setup.md" in mcp_home
+        assert "../qa-11x/repos/qa-11x-ecosystem.md" in guide
+
+        eco = (docs_root / "qa-11x" / "repos" / "qa-11x-ecosystem.md").read_text(
+            encoding="utf-8"
+        )
+        for satellite in (
+            "qa-11x-website",
+            "qa-11x-ui",
+            "qa-11x-hub",
+            "qa-11x-ci-adapters",
+            "qa-11x-fleet-sync",
+            "qa-11x-compliance-bundle",
+            "qa-11x-lab",
+            "qa-11x-bench",
+            "qa-11x-ecosystem",
+            "QA-GIT-GATE-01",
+            "ppa:sinfallas/stuff",
+        ):
+            assert satellite in eco, f"Missing {satellite!r} in {docs_root}"
