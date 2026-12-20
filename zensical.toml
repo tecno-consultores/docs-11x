@@ -170,12 +170,12 @@ link = "https://github.com/tecno-consultores"
 name = "Tecno Consultores on GitHub"
 
 [[project.extra.social]]
-icon = "lucide/shield-check"
+icon = "brand/qa-11x"
 link = "https://qa-11x.tecnoconsultores.net/"
 name = "QA-11X Product Portal"
 
 [[project.extra.social]]
-icon = "lucide/server"
+icon = "brand/ops-11x"
 link = "https://ops-11x.tecnoconsultores.net/"
 name = "Ops-11X Product Portal"
 

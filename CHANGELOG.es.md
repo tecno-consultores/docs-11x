@@ -10,8 +10,9 @@ Todos los cambios relevantes de `tecno-consultores/docs-11x` se documentan aquí
 ## [Unreleased]
 
 ### Añadido
-- **Identidad Visual Unificada Monograma `11X` (Dirección C), Favicons `UI-11X-03` y OpenGraph (`SPEC-DOCS-11X-V120`, `REQ-015..REQ-017`):**
+- **Identidad Visual Unificada Monograma `11X` (Dirección C), Favicons `UI-11X-03` y OpenGraph (`SPEC-DOCS-11X-V120`, `REQ-015..REQ-018`):**
   - Reemplazado el icono genérico `lucide/shield-check` en cabecera por el monograma geométrico `11X` Dirección C en SVG puro (`assets/logo.svg` y `favicons/favicon.svg`, `900 B`, idénticos byte a byte entre EN y ES, puente Electric Cyan `#22d3ee` + Verde Tecno Consultores `#46b074` con `X` y barra de páginas `#f1f5f9`) en `zensical.toml`, `zensical.es.toml` y `stylesheets/extra.css`.
+  - Reemplazados los iconos heredados del pie de página (`lucide/shield-check` y `lucide/server`) por los monogramas `11X` Dirección C en SVG propios de QA-11X (`website/overrides/.icons/brand/qa-11x.svg`) y Ops-11X (`website/overrides/.icons/brand/ops-11x.svg`), alineado el enlace ES de Ops-11X a `/es/`, añadidas las reglas `.md-social__link svg.tc-brand-icon` y bloqueada la regresión fail-closed `DOCS-VAL-BRAND` en `scripts/validate-docs.py` y `tests/unit/test_docs_site.unit.py`.
   - Incorporado kit completo `UI-11X-03` de favicons y manifiesto PWA (`favicon.ico` multiframe `16/32/48`, `favicon-32x32.png`, `favicon-48x48.png`, `apple-touch-icon.png` `180x180`, `icon-192.png`, `icon-512.png`, `icon-512-maskable.png` y `site.webmanifest` con propósitos separados `any`/`maskable`) más tarjeta editorial DevTools `brand/og-default.jpg` (`1200x630`), integrados en `website/overrides/main.html` y `website/docs/_headers`.
   - Extendidos `scripts/validate-docs.py`, `tests/unit/test_docs_site.unit.py` y `tests/lab/run_trimodal_lab.py` con verificación fail-closed `DOCS-VAL-BRAND` y artefactos compilados de marca en `site/`.
 - **Consolidación de Documentación Proxmox MCP (`@sinfallas/mcp-proxmox-rest` `v1.0.0` GA) y `mygit` (`v2.4.0`) (`SPEC-DOCS-11X-V110`, `REQ-011..REQ-014`):**

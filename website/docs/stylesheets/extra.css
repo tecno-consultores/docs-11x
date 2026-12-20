@@ -75,6 +75,24 @@
   display: block;
 }
 
+/* Crisp Direction C 11X monogram brand links in Zensical footer */
+.md-social__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.md-social__link svg {
+  vertical-align: middle;
+}
+
+.md-social__link svg.tc-brand-icon {
+  width: 1.05rem;
+  height: 1.05rem;
+  max-height: 1.05rem;
+  fill: none;
+}
+
 /* Subtle brand top-border accent on header tabs */
 .md-tabs {
   border-bottom: 1px solid var(--tc-green-brand);

@@ -65,5 +65,6 @@ max-returns = 4
 [tool.mypy]
 strict = true
 mypy_path = "."
+explicit_package_bases = true
 python_version = "3.14"
 warn_unreachable = true

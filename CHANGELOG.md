@@ -10,8 +10,9 @@ All notable changes to `tecno-consultores/docs-11x` are documented in this file 
 ## [Unreleased]
 
 ### Added
-- **Unified 11X Monogram Brand Identity (Direction C), `UI-11X-03` Favicons & OpenGraph (`SPEC-DOCS-11X-V120`, `REQ-015..REQ-017`):**
+- **Unified 11X Monogram Brand Identity (Direction C), `UI-11X-03` Favicons & OpenGraph (`SPEC-DOCS-11X-V120`, `REQ-015..REQ-018`):**
   - Replaced the generic `lucide/shield-check` header icon with the custom Direction C geometric `11X` monogram SVG (`assets/logo.svg` & `favicons/favicon.svg`, `900 B`, byte-identical across EN and ES, Electric Cyan `#22d3ee` + Tecno Consultores Green `#46b074` + crisp `#f1f5f9` `X` & twin-folio bar) in `zensical.toml`, `zensical.es.toml`, and `stylesheets/extra.css`.
+  - Replaced legacy footer social icons (`lucide/shield-check` and `lucide/server`) with custom Direction C `11X` monogram SVGs for QA-11X (`website/overrides/.icons/brand/qa-11x.svg`) and Ops-11X (`website/overrides/.icons/brand/ops-11x.svg`), aligned the ES Ops-11X footer link to `/es/`, added `.md-social__link svg.tc-brand-icon` styling, and locked fail-closed `DOCS-VAL-BRAND` regression guards in `scripts/validate-docs.py` and `tests/unit/test_docs_site.unit.py`.
   - Shipped full `UI-11X-03` favicon & PWA manifest kit (`favicon.ico` multi-frame `16/32/48`, `favicon-32x32.png`, `favicon-48x48.png`, `apple-touch-icon.png` `180x180`, `icon-192.png`, `icon-512.png`, `icon-512-maskable.png`, `site.webmanifest` with separate `any`/`maskable` entries) and deterministic `1200x630` DevTools `brand/og-default.jpg` wired in `website/overrides/main.html` and `website/docs/_headers`.
   - Extended `scripts/validate-docs.py`, `tests/unit/test_docs_site.unit.py`, and `tests/lab/run_trimodal_lab.py` with fail-closed `DOCS-VAL-BRAND` and compiled `site/` brand artifact verification.
 - **Proxmox MCP (`@sinfallas/mcp-proxmox-rest` `v1.0.0` GA) & `mygit` (`v2.4.0`) Documentation Consolidation (`SPEC-DOCS-11X-V110`, `REQ-011..REQ-014`):**

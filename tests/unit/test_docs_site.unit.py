@@ -312,7 +312,9 @@ def test_req_004_validate_docs_all_checks_and_json_caps(
     (es_docs / "assets").mkdir(parents=True)
     (en_docs / "assets" / "logo.svg").write_text("<svg>en</svg>\n", encoding="utf-8")
     (es_docs / "assets" / "logo.svg").write_text("<svg>es</svg>\n", encoding="utf-8")
-    diverged = mod._check_mirrored_brand_pair(en_docs, es_docs, "assets/logo.svg")
+    from scripts.brand_rules import check_mirrored_brand_pair
+
+    diverged = check_mirrored_brand_pair(en_docs, es_docs, "assets/logo.svg")
     assert diverged is not None
     assert diverged.code == "DOCS-VAL-BRAND"
     assert "not byte-identical" in diverged.message
@@ -687,3 +689,62 @@ def test_req_016_ui11x03_favicons_webmanifest_and_opengraph() -> None:
     assert all(
         route in headers for route in ("/favicons/*", "/es/favicons/*", "/brand/*")
     )
+
+
+def _portal_social_icons(cfg_path: Path) -> dict[str, str]:
+    social = tomllib.loads(cfg_path.read_text(encoding="utf-8"))["project"]["extra"][
+        "social"
+    ]
+    return {
+        str(entry["link"]).split("/")[2]: str(entry["icon"])
+        for entry in social
+        if "tecnoconsultores.net" in str(entry["link"])
+    }
+
+
+def test_req_018_footer_social_brand_monograms() -> None:
+    """REQ-018: Footer social links use Direction C QA-11X and Ops-11X monogram SVGs."""
+    expected = {
+        "qa-11x.tecnoconsultores.net": "brand/qa-11x",
+        "ops-11x.tecnoconsultores.net": "brand/ops-11x",
+    }
+    assert _portal_social_icons(ZENSICAL_TOML) == expected
+    assert _portal_social_icons(ZENSICAL_ES_TOML) == expected
+
+    icons_dir = REPO_ROOT / "website" / "overrides" / ".icons" / "brand"
+    icon_specs = {
+        "qa-11x.svg": ("#070b12", "#22d3ee", "#46b074", "#f1f5f9", "tc-brand-icon"),
+        "ops-11x.svg": ("#070b12", "#34d399", "#f59e0b", "#f1f5f9", "tc-brand-icon"),
+    }
+    for filename, tokens in icon_specs.items():
+        svg_bytes = (icons_dir / filename).read_bytes()
+        assert 0 < len(svg_bytes) < 1024
+        svg_text = svg_bytes.decode("utf-8")
+        assert all(tok in svg_text for tok in tokens)
+
+    css = (DOCS_ROOT / "stylesheets" / "extra.css").read_text(encoding="utf-8")
+    assert ".md-social__link svg.tc-brand-icon" in css
+    assert "fill: none;" in css
+
+
+def test_req_018_validate_docs_blocks_legacy_or_missing_social_brand_icons(
+    tmp_path: Path,
+) -> None:
+    """REQ-018: validate-docs fails closed on legacy portal social icons or missing custom SVGs."""
+    from scripts.brand_rules import check_social_brand_icons
+
+    bad_cfg = tmp_path / "social.toml"
+    bad_cfg.write_text(
+        '[project]\ndocs_dir="en"\nnav=[{"Home"="index.md"}]\n'
+        '[project.theme]\ncustom_dir="overrides"\n'
+        '[[project.extra.social]]\nicon="lucide/shield-check"\n'
+        'link="https://qa-11x.tecnoconsultores.net/"\n'
+        '[[project.extra.social]]\nicon="brand/ops-11x"\n'
+        'link="https://ops-11x.tecnoconsultores.net/"\n',
+        encoding="utf-8",
+    )
+    findings = check_social_brand_icons(bad_cfg)
+    assert len(findings) == 2
+    assert all(f.code == "DOCS-VAL-BRAND" for f in findings)
+    assert any("brand/qa-11x" in f.message for f in findings)
+    assert any("Missing custom social brand SVG" in f.message for f in findings)

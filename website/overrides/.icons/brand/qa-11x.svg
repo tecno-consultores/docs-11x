@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" class="tc-brand-icon" aria-hidden="true">
+  <rect x="1.5" y="1.5" width="61" height="61" rx="13" fill="#070b12" stroke="#22d3ee" stroke-width="2.6"/>
+  <path d="M10 20.5L15 15.5H19.5V41.5H14.5V21L12.5 23Z" fill="#f1f5f9"/>
+  <path d="M22 20.5L27 15.5H31.5V41.5H26.5V21L24.5 23Z" fill="#f1f5f9"/>
+  <path d="M37.5 18L51.5 39M51.5 18L37.5 39" stroke="#22d3ee" stroke-width="5.2" stroke-linecap="round"/>
+  <line x1="12" y1="50.5" x2="52" y2="50.5" stroke="#46b074" stroke-width="4.2" stroke-linecap="round"/>
+</svg>

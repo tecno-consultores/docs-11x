@@ -20,10 +20,10 @@ qa-lint:
 	@docker compose --project-directory "$(PROJECT_DIR)" -f "$(COMPOSE_FILE)" run --rm -T -u "$(QA_UID):$(QA_GID)" qa-python bash -euo pipefail -c '\
 		ruff check scripts/ tests/ && \
 		ruff format --check scripts/ tests/ && \
-		mypy --strict --cache-dir=/tmp/mypy-cache scripts/generate-llms-txt.py scripts/validate-docs.py scripts/run-bash-kcov.py && \
-		cc_out="$$(radon cc --min B -s scripts/generate-llms-txt.py scripts/validate-docs.py)" && if [ -n "$$cc_out" ]; then echo "$$cc_out" >&2; exit 1; fi && \
-		mi_out="$$(radon mi --min B -s scripts/generate-llms-txt.py scripts/validate-docs.py)" && if [ -n "$$mi_out" ]; then echo "$$mi_out" >&2; exit 1; fi && \
-		bandit -c pyproject.toml -q -r scripts/generate-llms-txt.py scripts/validate-docs.py'
+		mypy --strict --cache-dir=/tmp/mypy-cache scripts/brand_rules.py scripts/generate-llms-txt.py scripts/validate-docs.py scripts/run-bash-kcov.py && \
+		cc_out="$$(radon cc --min B -s scripts/brand_rules.py scripts/generate-llms-txt.py scripts/validate-docs.py)" && if [ -n "$$cc_out" ]; then echo "$$cc_out" >&2; exit 1; fi && \
+		mi_out="$$(radon mi --min B -s scripts/brand_rules.py scripts/generate-llms-txt.py scripts/validate-docs.py)" && if [ -n "$$mi_out" ]; then echo "$$mi_out" >&2; exit 1; fi && \
+		bandit -c pyproject.toml -q -r scripts/brand_rules.py scripts/generate-llms-txt.py scripts/validate-docs.py'
 	@docker compose --project-directory "$(PROJECT_DIR)" -f "$(COMPOSE_FILE)" run --rm -T -u "$(QA_UID):$(QA_GID)" qa-bash bash -euo pipefail -c '\
 		shellcheck -x scripts/deploy-cloudflare.sh scripts/run-qa11x-cli.sh scripts/run-docs-lab.sh && \
 		shfmt -i 2 -ci -d scripts/deploy-cloudflare.sh scripts/run-qa11x-cli.sh scripts/run-docs-lab.sh'

@@ -11,9 +11,18 @@ import re
 import sys
 import tomllib
 import unicodedata
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+
+from scripts.brand_rules import (
+    Finding,
+)
+from scripts.brand_rules import (
+    check_brand_assets as _check_brand_assets,
+)
+from scripts.brand_rules import (
+    check_social_brand_icons as _check_social_brand_icons,
+)
 
 SCHEMA_VERSION = "1.0.0"
 MAX_JSON_PASS_BYTES = 2048
@@ -72,23 +81,6 @@ REQUIRED_SITE_ARTIFACTS: tuple[str, ...] = (
     "brand/og-default.jpg",
 )
 
-REQUIRED_MIRRORED_BRAND_ASSETS: tuple[str, ...] = (
-    "assets/logo.svg",
-    "favicons/favicon.svg",
-)
-
-REQUIRED_EN_BRAND_ASSETS: tuple[str, ...] = (
-    "favicon.ico",
-    "favicons/favicon-32x32.png",
-    "favicons/favicon-48x48.png",
-    "favicons/apple-touch-icon.png",
-    "favicons/icon-192.png",
-    "favicons/icon-512.png",
-    "favicons/icon-512-maskable.png",
-    "favicons/site.webmanifest",
-    "brand/og-default.jpg",
-)
-
 ALLOWED_SPEC_SKILL_PREFIXES: tuple[str, ...] = (
     "mcp/skills/qa-11x-reverse-specs",
     "es/mcp/skills/qa-11x-reverse-specs",
@@ -107,19 +99,6 @@ _SECRET_RE = re.compile(
     r"BEGIN [A-Z ]*PRIVATE KEY)"
 )
 _SPEC_LEAK_RE = re.compile(r"(?:docs/specs/|SPEC-DOCS-11X)")
-
-
-@dataclass(frozen=True)
-class Finding:
-    """Single validation violation."""
-
-    code: str
-    path: str
-    message: str
-
-    def to_dict(self) -> dict[str, str]:
-        """Serialize finding into compact dictionary."""
-        return {"code": self.code, "path": self.path, "message": self.message}
 
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -267,47 +246,6 @@ def _check_css_parity(en_root: Path, es_root: Path) -> list[Finding]:
     return []
 
 
-def _is_nonempty_file(path: Path) -> bool:
-    return path.is_file() and path.stat().st_size > 0
-
-
-def _check_mirrored_brand_pair(
-    en_root: Path, es_root: Path, rel: str
-) -> Finding | None:
-    en_asset = en_root / rel
-    es_asset = es_root / rel
-    if not _is_nonempty_file(en_asset) or not _is_nonempty_file(es_asset):
-        return Finding(
-            "DOCS-VAL-BRAND",
-            rel,
-            "Missing or empty brand SVG in EN or ES docs",
-        )
-    if en_asset.read_bytes() != es_asset.read_bytes():
-        return Finding(
-            "DOCS-VAL-BRAND",
-            rel,
-            f"EN and ES {rel} are not byte-identical",
-        )
-    return None
-
-
-def _check_en_brand_assets(en_root: Path) -> list[Finding]:
-    return [
-        Finding("DOCS-VAL-BRAND", rel, "Missing or empty UI-11X-03/OG brand asset")
-        for rel in REQUIRED_EN_BRAND_ASSETS
-        if not _is_nonempty_file(en_root / rel)
-    ]
-
-
-def _check_brand_assets(en_root: Path, es_root: Path) -> list[Finding]:
-    mirrored = [
-        err
-        for rel in REQUIRED_MIRRORED_BRAND_ASSETS
-        if (err := _check_mirrored_brand_pair(en_root, es_root, rel)) is not None
-    ]
-    return mirrored + _check_en_brand_assets(en_root)
-
-
 def _is_within_root(resolved: Path, docs_root: Path) -> bool:
     return resolved == docs_root or docs_root in resolved.parents
 
@@ -439,6 +377,8 @@ def validate_portal(
     findings.extend(_check_phase2_slugs(en_nav, es_nav))
     findings.extend(_check_css_parity(en_root, es_root))
     findings.extend(_check_brand_assets(en_root, es_root))
+    findings.extend(_check_social_brand_icons(en_config))
+    findings.extend(_check_social_brand_icons(es_config))
     findings.extend(_check_markdown_tree(en_root, "en"))
     findings.extend(_check_markdown_tree(es_root, "es"))
     if site_dir is not None:
