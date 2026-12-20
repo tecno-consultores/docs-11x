@@ -17,10 +17,7 @@ site_dir = "site"
 extra_css = ["stylesheets/extra.css"]
 
 nav = [
-  { "Home" = [
-    { "Overview" = "index.md" },
-    { "Downloads" = "downloads.md" },
-  ] },
+  { "Home" = "index.md" },
   { "QA-11X" = [
     { "Overview" = "qa-11x/index.md" },
     { "Quick Start" = "qa-11x/quickstart.md" },
@@ -112,6 +109,7 @@ nav = [
       { "AI Coding Agent Playbook" = "mygit/ai-agents/playbook.md" },
     ] },
   ] },
+  { "Downloads" = "downloads.md" },
 ]
 
 [project.theme]

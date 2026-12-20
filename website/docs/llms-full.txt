@@ -5,7 +5,7 @@
 
 ---
 
-<!-- Section: Home | Title: Overview | URL: https://docs-11x.tecnoconsultores.net/ -->
+<!-- Section: Overview | Title: Home | URL: https://docs-11x.tecnoconsultores.net/ -->
 Source: https://docs-11x.tecnoconsultores.net/
 Summary: Welcome to the unified bilingual technical reference for the **Tecno Consultores 11X Family** (`https://docs-11x.tecnoco
 
@@ -43,70 +43,6 @@ The 11X Family strictly separates **what is verified** (`QA-11X`, air-gapped off
 - **AI Coding Agent & IDE Operator:** Configure MCP servers in [MCP Catalog](mcp/index.md), review [QA-11X MCP Tools](mcp/qa-11x-tools.md), [Ops-11X MCP Tools](mcp/ops-11x-tools.md), [MikroTik MCP](mikrotik-mcp/index.md), [Proxmox MCP](proxmox-mcp/index.md), and [mygit CLI](mygit/index.md), and browse all [13 QA-11X Skills](mcp/skills/index.md).
 - **Compliance & Security Auditor:** Inspect [Wave 4–5 Features](qa-11x/wave4-5-features.md), [`qa-11x-compliance-bundle`](qa-11x/repos/qa-11x-compliance-bundle.md) (NIST OSCAL 1.1.3 / SLSA / OpenVEX), and [`qa-11x-hub`](qa-11x/repos/qa-11x-hub.md).
 - **Offline Reader / Print Distribution:** Grab the complete manual or individual pillar books in [Downloads (PDF & ePUB 3)](downloads.md).
-
----
-
-<!-- Section: Home | Title: Downloads | URL: https://docs-11x.tecnoconsultores.net/downloads/ -->
-Source: https://docs-11x.tecnoconsultores.net/downloads/
-Summary: Download the complete **docs-11x** technical documentation or individual pillar guides as print-ready **PDF** (editorial
-
-# Offline Downloads (PDF & ePUB 3)
-
-Download the complete **docs-11x** technical documentation or individual pillar guides as print-ready **PDF** (editorial light theme with 11X cover, clickable TOC, and page numbers) or **ePUB 3** (compatible with Kindle, Kobo, Apple Books, and Calibre).
-
-!!! info "Deterministic Offline Builds & Verification"
-    Every PDF and ePUB 3 book is compiled deterministically offline (`--network none`, zero external fonts) from the exact same Markdown source as this website. Verify integrity offline with [`SHA256SUMS.txt`](https://docs-11x.tecnoconsultores.net/downloads/SHA256SUMS.txt) or inspect machine-readable metadata in [`manifest.json`](https://docs-11x.tecnoconsultores.net/downloads/manifest.json).
-
----
-
-## English Editions (`EN`)
-
-| Volume | Scope | PDF (Print / Desktop) | ePUB 3 (eReaders) |
-| :--- | :--- | :---: | :---: |
-| **Complete Reference Manual** | All 5 pillars (`QA-11X`, `Ops-11X`, `Integration`, `MCP & AI Agents`, `mygit CLI`) | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-complete-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-complete-en.epub) |
-| **QA-11X Standard & 10 Repos** | Rule Zero Docker, 13-layer pyramid, 15 stacks, 46 STIG/OWASP rules, all 10 repos | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-qa-11x-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-qa-11x-en.epub) |
-| **Ops-11X Sovereign Infrastructure** | 5 Constitutional Laws, 4 distribution layers, blueprints, DR drills, Launchpad `.deb` | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-ops-11x-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-ops-11x-en.epub) |
-| **Ecosystem Map & QA↔Ops Integration** | 5-pillar interconnection map, easy-install recipes, frozen contracts, E2E flow | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-integration-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-integration-en.epub) |
-| **MCP Servers & AI Agents** | Catalog (`84` tools), QA-11X, Ops-11X, Proxmox MCP, MikroTik MCP, and 16 skills | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-mcp-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-mcp-en.epub) |
-| **`mygit` CLI Complete Guide** | Installation, multi-forge mirroring, parallel worktrees, SemVer releases, AI mode | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-mygit-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-mygit-en.epub) |
-
----
-
-## Spanish Editions (`ES`)
-
-| Volume | Scope | PDF (Print / Desktop) | ePUB 3 (eReaders) |
-| :--- | :--- | :---: | :---: |
-| **Manual de Referencia Completo** | Los 5 pilares (`QA-11X`, `Ops-11X`, `Integración`, `MCP & Agentes IA`, `mygit CLI`) | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-complete-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-complete-es.epub) |
-| **Estándar QA-11X y 10 Repos** | Regla Cero, pirámide de 13 capas, 15 stacks, 46 reglas STIG/OWASP, 10 repos | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-qa-11x-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-qa-11x-es.epub) |
-| **Ops-11X Infraestructura Soberana** | 5 Leyes Constitucionales, 4 capas, blueprints, simulacros DR, Launchpad `.deb` | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-ops-11x-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-ops-11x-es.epub) |
-| **Mapa del Ecosistema e Integración** | Mapa de 5 pilares, recetas de instalación fácil, contratos congelados, flujo E2E | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-integration-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-integration-es.epub) |
-| **Servidores MCP y Agentes IA** | Catálogo (`84` tools), QA-11X, Ops-11X, Proxmox MCP, MikroTik MCP y 16 skills | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-mcp-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-mcp-es.epub) |
-| **Guía Completa de `mygit` CLI** | Instalación, espejado multi-forja, worktrees paralelos, releases SemVer, modo IA | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-mygit-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-mygit-es.epub) |
-
----
-
-## Integrity Verification & Printing Single Pages
-
-### Verify SHA-256 Checksums
-
-```bash
-curl -fsSLO https://docs-11x.tecnoconsultores.net/downloads/SHA256SUMS.txt
-curl -fsSLO https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-complete-en.pdf
-grep "en/docs-11x-complete-en.pdf" SHA256SUMS.txt | sed 's|en/||' | sha256sum -c -
-```
-
-### Print Any Individual Web Page to PDF
-
-Every page in this portal includes an optimized `@media print` stylesheet that hides sidebars and navigation chrome automatically — press `Ctrl+P` (or `Cmd+P`) on any page and choose **Save as PDF**.
-
-### Rebuild Offline Locally (Rule Zero Docker)
-
-```bash
-./scripts/build-exports.sh --build-image
-./scripts/build-exports.sh --lang all --volumes all
-```
-
-Next: [Portal Overview](index.md) · [Ecosystem Map & Easy Install](integration/ecosystem-map-and-setup.md) · [`/llms.txt`](https://docs-11x.tecnoconsultores.net/llms.txt).
 
 ---
 
@@ -4034,3 +3970,67 @@ See [Semantic Exit Codes](../reference/exit-codes.md) for the exact action table
 - For read-only research or review subagents, export `MYGIT_READ_ONLY=1` so any mutating command fails fast with exit code `6`.
 - Never bypass safety guardrails (`--allow-risky`, `--allow-protected`, `--yes`, `--force`) without explicit user approval.
 ```
+
+---
+
+<!-- Section: Overview | Title: Downloads | URL: https://docs-11x.tecnoconsultores.net/downloads/ -->
+Source: https://docs-11x.tecnoconsultores.net/downloads/
+Summary: Download the complete **docs-11x** technical documentation or individual pillar guides as print-ready **PDF** (editorial
+
+# Offline Downloads (PDF & ePUB 3)
+
+Download the complete **docs-11x** technical documentation or individual pillar guides as print-ready **PDF** (editorial light theme with 11X cover, clickable TOC, and page numbers) or **ePUB 3** (compatible with Kindle, Kobo, Apple Books, and Calibre).
+
+!!! info "Deterministic Offline Builds & Verification"
+    Every PDF and ePUB 3 book is compiled deterministically offline (`--network none`, zero external fonts) from the exact same Markdown source as this website. Verify integrity offline with [`SHA256SUMS.txt`](https://docs-11x.tecnoconsultores.net/downloads/SHA256SUMS.txt) or inspect machine-readable metadata in [`manifest.json`](https://docs-11x.tecnoconsultores.net/downloads/manifest.json).
+
+---
+
+## English Editions (`EN`)
+
+| Volume | Scope | PDF (Print / Desktop) | ePUB 3 (eReaders) |
+| :--- | :--- | :---: | :---: |
+| **Complete Reference Manual** | All 5 pillars (`QA-11X`, `Ops-11X`, `Integration`, `MCP & AI Agents`, `mygit CLI`) | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-complete-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-complete-en.epub) |
+| **QA-11X Standard & 10 Repos** | Rule Zero Docker, 13-layer pyramid, 15 stacks, 46 STIG/OWASP rules, all 10 repos | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-qa-11x-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-qa-11x-en.epub) |
+| **Ops-11X Sovereign Infrastructure** | 5 Constitutional Laws, 4 distribution layers, blueprints, DR drills, Launchpad `.deb` | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-ops-11x-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-ops-11x-en.epub) |
+| **Ecosystem Map & QA↔Ops Integration** | 5-pillar interconnection map, easy-install recipes, frozen contracts, E2E flow | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-integration-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-integration-en.epub) |
+| **MCP Servers & AI Agents** | Catalog (`84` tools), QA-11X, Ops-11X, Proxmox MCP, MikroTik MCP, and 16 skills | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-mcp-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-mcp-en.epub) |
+| **`mygit` CLI Complete Guide** | Installation, multi-forge mirroring, parallel worktrees, SemVer releases, AI mode | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-mygit-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-mygit-en.epub) |
+
+---
+
+## Spanish Editions (`ES`)
+
+| Volume | Scope | PDF (Print / Desktop) | ePUB 3 (eReaders) |
+| :--- | :--- | :---: | :---: |
+| **Manual de Referencia Completo** | Los 5 pilares (`QA-11X`, `Ops-11X`, `Integración`, `MCP & Agentes IA`, `mygit CLI`) | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-complete-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-complete-es.epub) |
+| **Estándar QA-11X y 10 Repos** | Regla Cero, pirámide de 13 capas, 15 stacks, 46 reglas STIG/OWASP, 10 repos | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-qa-11x-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-qa-11x-es.epub) |
+| **Ops-11X Infraestructura Soberana** | 5 Leyes Constitucionales, 4 capas, blueprints, simulacros DR, Launchpad `.deb` | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-ops-11x-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-ops-11x-es.epub) |
+| **Mapa del Ecosistema e Integración** | Mapa de 5 pilares, recetas de instalación fácil, contratos congelados, flujo E2E | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-integration-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-integration-es.epub) |
+| **Servidores MCP y Agentes IA** | Catálogo (`84` tools), QA-11X, Ops-11X, Proxmox MCP, MikroTik MCP y 16 skills | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-mcp-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-mcp-es.epub) |
+| **Guía Completa de `mygit` CLI** | Instalación, espejado multi-forja, worktrees paralelos, releases SemVer, modo IA | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-mygit-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-mygit-es.epub) |
+
+---
+
+## Integrity Verification & Printing Single Pages
+
+### Verify SHA-256 Checksums
+
+```bash
+curl -fsSLO https://docs-11x.tecnoconsultores.net/downloads/SHA256SUMS.txt
+curl -fsSLO https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-complete-en.pdf
+grep "en/docs-11x-complete-en.pdf" SHA256SUMS.txt | sed 's|en/||' | sha256sum -c -
+```
+
+### Print Any Individual Web Page to PDF
+
+Every page in this portal includes an optimized `@media print` stylesheet that hides sidebars and navigation chrome automatically — press `Ctrl+P` (or `Cmd+P`) on any page and choose **Save as PDF**.
+
+### Rebuild Offline Locally (Rule Zero Docker)
+
+```bash
+./scripts/build-exports.sh --build-image
+./scripts/build-exports.sh --lang all --volumes all
+```
+
+Next: [Portal Overview](index.md) · [Ecosystem Map & Easy Install](integration/ecosystem-map-and-setup.md) · [`/llms.txt`](https://docs-11x.tecnoconsultores.net/llms.txt).

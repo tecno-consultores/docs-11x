@@ -67,8 +67,12 @@ def test_req_001_bilingual_zensical_theme_overrides_and_parity() -> None:
         es["markdown_extensions"]["pymdownx"]["highlight"]["anchor_linenums"] is False
     )
 
-    assert len(en["nav"]) == 6
-    assert len(es["nav"]) == 6
+    assert len(en["nav"]) == 7
+    assert len(es["nav"]) == 7
+    assert en["nav"][0] == {"Home": "index.md"}
+    assert es["nav"][0] == {"Inicio": "index.md"}
+    assert en["nav"][-1] == {"Downloads": "downloads.md"}
+    assert es["nav"][-1] == {"Descargas": "downloads.md"}
     assert "navigation.tabs" in en["theme"]["features"]
     assert "navigation.tabs" in es["theme"]["features"]
 
