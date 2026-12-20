@@ -9,6 +9,11 @@ Todos los cambios relevantes de `tecno-consultores/docs-11x` se documentan aquí
 
 ## [Unreleased]
 
+### Añadido
+- **Consolidación de Documentación Proxmox MCP (`@sinfallas/mcp-proxmox-rest` `v1.0.0` GA) y `mygit` (`v2.4.0`) (`SPEC-DOCS-11X-V110`, `REQ-011..REQ-014`):**
+  - Añadidas 4 páginas EN + 4 páginas ES bajo `proxmox-mcp/` (`index`, `tools-and-profiles`, `cis-cve-and-migration`, `deployment-and-semaphore`) dentro de `MCP & Agentes IA` (`55` herramientas MCP catalogadas en `4` servidores).
+  - Consolidada la documentación completa de `mygit` (`11` páginas EN + `11` páginas ES) bajo la 6.ª pestaña superior `mygit CLI` (`website/docs/mygit/` y `website/docs-es/mygit/`), preservando la estructura exacta de slugs (`getting-started/`, `guides/`, `reference/`, `ai-agents/`) para redirecciones HTTP `301` `1:1` desde `mygit.sinfallas.org` y actualizando las URLs `llms*.txt` a los endpoints canónicos de `docs-11x` (`61` páginas EN / `61` ES, `llms.txt = 3,890 B <= 4,096 B`).
+
 ### Cambiado
 - **Arquitectura de 4 Piezas de Ops-11X y Últimos Lanzamientos (`ops-11x@1.0.3`, `@sinfallas/mcp-ops-11x@1.0.4`, `base-ops-11x:1.0.2`, `ppa:sinfallas/stuff`):**
   - Actualizadas las páginas EN/ES `index`, `ops-11x/{index,quickstart,engine-and-rules,packaging-launchpad}`, `mcp/{index,ops-11x-tools}` e `integration/contracts` (y regenerados `website/docs/llms.txt` y `website/docs/llms-full.txt`).

@@ -66,8 +66,8 @@ def test_req_001_bilingual_zensical_theme_overrides_and_parity() -> None:
         es["markdown_extensions"]["pymdownx"]["highlight"]["anchor_linenums"] is False
     )
 
-    assert len(en["nav"]) == 5
-    assert len(es["nav"]) == 5
+    assert len(en["nav"]) == 6
+    assert len(es["nav"]) == 6
     assert "navigation.tabs" in en["theme"]["features"]
     assert "navigation.tabs" in es["theme"]["features"]
 
@@ -104,8 +104,8 @@ def test_req_002_all_10_repos_13_skills_ops_and_phase2_slugs() -> None:
     val_mod = _load_script_module("validate_docs_req002", VALIDATE_SCRIPT)
     findings, stats = val_mod.validate_portal(ZENSICAL_TOML, ZENSICAL_ES_TOML)
     assert findings == [], f"Unexpected findings: {findings}"
-    assert stats["en_pages"] == 46
-    assert stats["es_pages"] == 46
+    assert stats["en_pages"] == 61
+    assert stats["es_pages"] == 61
     assert stats["phase2_slugs"] == 27
 
     for slug in val_mod.REQUIRED_PHASE2_SLUGS:
@@ -554,3 +554,41 @@ def test_req_002_ops11x_four_piece_distribution_parity() -> None:
         assert "engineBridge.ts" in mcp_ops
         assert "v1.0.4" in mcp_ops
         assert '"mcpServers"' in mcp_ops
+
+
+def test_req_011_to_req_014_proxmox_mcp_and_mygit_consolidation() -> None:
+    """REQ-011, REQ-012, REQ-013, REQ-014: Proxmox MCP (4) & mygit (11) EN/ES parity & catalog."""
+    proxmox_pages = (
+        "proxmox-mcp/index.md",
+        "proxmox-mcp/tools-and-profiles.md",
+        "proxmox-mcp/cis-cve-and-migration.md",
+        "proxmox-mcp/deployment-and-semaphore.md",
+    )
+    mygit_pages = (
+        "mygit/index.md",
+        "mygit/getting-started/installation.md",
+        "mygit/getting-started/quick-start.md",
+        "mygit/getting-started/why-mygit.md",
+        "mygit/guides/configuration.md",
+        "mygit/guides/mirroring.md",
+        "mygit/guides/releases-and-worktrees.md",
+        "mygit/reference/commands.md",
+        "mygit/reference/exit-codes.md",
+        "mygit/reference/testing-security.md",
+        "mygit/ai-agents/playbook.md",
+    )
+    for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
+        for rel in (*proxmox_pages, *mygit_pages):
+            page = docs_root / rel
+            assert page.is_file(), f"Missing consolidated page: {page}"
+            text = page.read_text(encoding="utf-8")
+            assert "mygit.sinfallas.org/llms" not in text
+        home_text = (docs_root / "index.md").read_text(encoding="utf-8")
+        mcp_text = (docs_root / "mcp" / "index.md").read_text(encoding="utf-8")
+        assert "proxmox-mcp/index.md" in home_text
+        assert "mygit/index.md" in home_text
+        assert "@sinfallas/mcp-proxmox-rest" in mcp_text
+        assert "55" in mcp_text
+
+    llms_bytes = (DOCS_ROOT / "llms.txt").stat().st_size
+    assert llms_bytes <= 4096

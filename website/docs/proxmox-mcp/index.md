@@ -1,0 +1,78 @@
+# Proxmox MCP (`@sinfallas/mcp-proxmox-rest`)
+
+Zero-trust standalone Model Context Protocol (MCP) server and CLI lifecycle manager for **Proxmox VE 8.x/9.x** (`:8006`) and **Proxmox Backup Server (PBS) 3.x/4.x** (`:8007`) fleets over native HTTPS REST APIs (`/api2/json`).
+
+- **Zero SSH / Zero Telnet / Zero WinRM** — communicates exclusively over authenticated HTTPS REST (`TLS >= 1.2` + optional SHA-256 TOFU pinning).
+- **Zero External Database / Zero Embedded Ansible** — stateless process with `0600` YAML/JSON fleet inventory referencing secrets strictly via environment variables (`token_secret_env`).
+- **26 Intention-Oriented SRE Tools (`21` read-only/plan/export + `5` opt-in fail-closed Safe Mode mutations)** across **5 scoped toolset profiles**.
+
+---
+
+## 1. Ecosystem Positioning (Zero Overlap)
+
+| Domain | Standalone Zero-Trust MCP | Control Plane / Heavy Executor |
+| :--- | :--- | :--- |
+| **Code & SDLC** | `@sinfallas/mcp-qa-11x` (`20` tools) | [`qa-11x-hub`](../qa-11x/repos/qa-11x-hub.md) |
+| **IaC & Delivery Gates** | `@sinfallas/mcp-ops-11x` (`8` tools) | [`ops-11x`](../ops-11x/index.md) (`opentofu` + `ansible-semaphore-compose`) |
+| **Network Fleet (MikroTik)** | `@sinfallas/mcp-mikrotik-rest` (`29` tools, 0 SSH) | `RoSGrid` |
+| **Virtualization Fleet (Proxmox)** | **`@sinfallas/mcp-proxmox-rest` (`26` tools, 0 SSH)** | **`ansible-semaphore-compose` (HTTPS REST) + `HostGrid`** |
+
+---
+
+## 2. Security & Runtime Architecture
+
+1. **Split-Credential `0600` Inventory:** `PROXMOX_INVENTORY_FILE` enforces POSIX `0600` permissions, rejects symlinks and cleartext secret fields (`token_secret`, `password`, `api_token`) fail-closed with exit code `6`, and resolves secrets exclusively from `process.env[token_secret_env]`.
+2. **HTTPS-Only, SSRF Allowlist & TLS TOFU:** Rejects plaintext `http://`, embedded userinfo, control characters, and targets outside `PROXMOX_ALLOWED_CIDRS`; enforces 64-hex SHA-256 certificate pinning when configured.
+3. **Per-Target 3-Phase Circuit Breaker:** Isolates failing PVE/PBS nodes (`CLOSED -> OPEN -> HALF_OPEN`) via `TargetClientPool` without stalling fleet-wide triage.
+4. **Recursive Secret Redaction (`SEC-06`):** Scrubs `34` sensitive key patterns plus `PVEAPIToken`, `PBSAPIToken`, `Bearer`, cookies, and PEM blocks from every tool output, UPID task log, error message, and SARIF artifact.
+5. **Read-Only Default (`PROXMOX_ALLOW_WRITES=false`):** Mutations require an explicit triple-lock (global flag + per-target `allow_writes: true` + RBAC scope).
+
+---
+
+## 3. Quick Start (Read-Only Homelab or Enterprise)
+
+=== "Docker Compose (Streamable HTTP)"
+
+    ```bash
+    git clone https://github.com/tecno-consultores/mcp-proxmox-rest.git
+    cd mcp-proxmox-rest
+    cp .env.example .env && chmod 0600 .env
+    # Set PVE_PROD_01_SECRET, PBS_MAIN_SECRET, and PROXMOX_HTTP_TOKEN (>= 32 chars)
+    mkdir -p config
+    docker compose run --rm mcp-proxmox-rest init-inventory > config/proxmox.yaml
+    chmod 0600 config/proxmox.yaml
+    docker compose up -d --build
+    ```
+
+=== "MCP Client (`stdio`)"
+
+    ```json
+    {
+      "mcpServers": {
+        "proxmox-rest": {
+          "command": "npx",
+          "args": ["-y", "@sinfallas/mcp-proxmox-rest", "serve", "--stdio"],
+          "env": {
+            "PROXMOX_INVENTORY_FILE": "$HOME/.config/mcp-proxmox-rest/proxmox.yaml",
+            "PROXMOX_TOOLSET_PROFILE": "sre-ro",
+            "PROXMOX_ALLOW_WRITES": "false"
+          }
+        }
+      }
+    }
+    ```
+
+Verify runtime readiness without blocking:
+
+```bash
+mcp-proxmox-rest doctor
+mcp-proxmox-rest serve --stdio --check
+```
+
+---
+
+## Explore Proxmox MCP Documentation
+
+- [Tools, Profiles & Safe Mode](tools-and-profiles.md) — Complete `26`-tool catalog, `5` profiles, triple-lock write gate, and bounded UPID polling.
+- [CIS Audit, CVEs, Drift & VMware Migration](cis-cve-and-migration.md) — `30` PVE+PBS hardening directives, offline/NVD CVE matching, Ed25519 drift, blast radius, and VMware→Proxmox readiness.
+- [Deployment, Semaphore REST & SARIF 2.1.0](deployment-and-semaphore.md) — UID `10001` container hardening, JWT/RBAC HTTP auth, opt-in Semaphore REST connector, compliance exports, and `9` CLI subcommands.

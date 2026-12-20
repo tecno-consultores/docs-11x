@@ -1,6 +1,6 @@
 # 11X Family Technical Documentation
 
-Welcome to the unified bilingual technical reference for the **Tecno Consultores 11X Family** (`https://docs-11x.tecnoconsultores.net/`), covering **QA-11X**, **Ops-11X**, their frozen cross-repository contracts, and the **MCP & AI Agents** playbook.
+Welcome to the unified bilingual technical reference for the **Tecno Consultores 11X Family** (`https://docs-11x.tecnoconsultores.net/`), covering **QA-11X**, **Ops-11X**, **Proxmox MCP**, **`mygit` CLI**, frozen cross-repository contracts, and the **MCP & AI Agents** playbook.
 
 !!! info "Product Portals vs. Technical Manual"
     - **Product & Observatory Portals:** [qa-11x.tecnoconsultores.net](https://qa-11x.tecnoconsultores.net/) · [ops-11x.tecnoconsultores.net](https://ops-11x.tecnoconsultores.net/)
@@ -17,7 +17,8 @@ The 11X Family strictly separates **what is verified** (`QA-11X`, air-gapped off
 | **QA-11X** | 13-layer verification pyramid, 15 polyglot stacks, 22 STIG/ASVS controls (45 static rules), Wave 4–5, 10 repos | `@sinfallas/mcp-qa-11x` (`v3.23.2`) | [QA-11X Overview](qa-11x/index.md) · [Quick Start](qa-11x/quickstart.md) |
 | **Ops-11X** | 5 Constitutional Laws, Ansible/Semaphore, Zot, Greenmask, Observability-Lite, OpenTofu, K8s Helm, Ollama+Bifrost | `ops-11x@1.0.3` (PyPI) · `@sinfallas/mcp-ops-11x@1.0.4` (npm) · `base-ops-11x:1.0.2` | [Ops-11X Overview](ops-11x/index.md) · [Quick Start](ops-11x/quickstart.md) |
 | **QA↔Ops Integration** | 11 frozen QA contracts + Ops `v1.0.0` ledger, Cosign/HMAC attestation verification, zero `docker.sock` | Frozen Contracts `v1.0.0` + Wave 4–5 | [Decoupled Architecture](integration/index.md) · [Frozen Contracts](integration/contracts.md) |
-| **MCP & AI Agents** | 20 QA MCP tools, 13 resources, 13 modular skills, 8 Ops MCP tools, token economy, Dual-UX CLI | `28` MCP tools + `14` skills | [MCP Catalog](mcp/index.md) · [Agent Playbook](mcp/agent-playbook.md) |
+| **MCP & AI Agents** | 20 QA MCP tools, 8 Ops MCP tools, 1 UI tool, 26 Proxmox MCP tools, 13 modular skills, token economy | `55` MCP tools + `14` skills | [MCP Catalog](mcp/index.md) · [Proxmox MCP](proxmox-mcp/index.md) · [Agent Playbook](mcp/agent-playbook.md) |
+| **mygit CLI** | Zero-dependency Python 3.11+ Git CLI: multi-forge mirroring, SemVer releases, parallel worktrees, compact `--json` | `mygit-cli@2.4.0` (PyPI / PPA) | [mygit Overview](mygit/index.md) · [AI Playbook](mygit/ai-agents/playbook.md) |
 
 ---
 
@@ -25,5 +26,5 @@ The 11X Family strictly separates **what is verified** (`QA-11X`, air-gapped off
 
 - **Application Developer:** Run a 15-second zero-LLM audit in [QA-11X Quick Start](qa-11x/quickstart.md) and explore your language stack in [Polyglot Blueprints](qa-11x/blueprints.md).
 - **Platform / DevSecOps Engineer:** Review [Security, STIG & AI Governance](qa-11x/security.md), [Ops-11X Sovereign Blueprints](ops-11x/blueprints.md), and the [End-to-End Signed Delivery Flow](integration/end-to-end-flow.md).
-- **AI Coding Agent & IDE Operator:** Configure MCP servers in [MCP Catalog](mcp/index.md), review [QA-11X MCP Tools](mcp/qa-11x-tools.md) and [Ops-11X MCP Tools](mcp/ops-11x-tools.md), and browse all [13 QA-11X Skills](mcp/skills/index.md).
+- **AI Coding Agent & IDE Operator:** Configure MCP servers in [MCP Catalog](mcp/index.md), review [QA-11X MCP Tools](mcp/qa-11x-tools.md), [Ops-11X MCP Tools](mcp/ops-11x-tools.md), [Proxmox MCP](proxmox-mcp/index.md), and [mygit CLI](mygit/index.md), and browse all [13 QA-11X Skills](mcp/skills/index.md).
 - **Compliance & Security Auditor:** Inspect [Wave 4–5 Features](qa-11x/wave4-5-features.md), [`qa-11x-compliance-bundle`](qa-11x/repos/qa-11x-compliance-bundle.md) (NIST OSCAL 1.1.3 / SLSA / OpenVEX), and [`qa-11x-hub`](qa-11x/repos/qa-11x-hub.md).

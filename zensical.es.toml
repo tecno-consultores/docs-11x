@@ -3,7 +3,7 @@
 
 [project]
 site_name = "docs-11x"
-site_description = "Documentación técnica bilingüe unificada para la Familia 11X de Tecno Consultores: QA-11X, Ops-11X, contratos congelados QA-Ops y Agentes IA MCP."
+site_description = "Documentación técnica bilingüe de la Familia 11X de Tecno Consultores: QA-11X, Ops-11X, Proxmox MCP y mygit CLI."
 site_author = "Tecno Consultores"
 site_url = "https://docs-11x.tecnoconsultores.net/es/"
 copyright = "Copyright &copy; 2026 Tecno Consultores — Licencia MIT"
@@ -57,6 +57,12 @@ nav = [
     { "Catálogo y Economía de Tokens" = "mcp/index.md" },
     { "Herramientas MCP QA-11X (20)" = "mcp/qa-11x-tools.md" },
     { "Herramientas MCP Ops-11X (8)" = "mcp/ops-11x-tools.md" },
+    { "Proxmox MCP (26)" = [
+      { "Visión General Proxmox MCP" = "proxmox-mcp/index.md" },
+      { "Tools, Perfiles y Safe Mode" = "proxmox-mcp/tools-and-profiles.md" },
+      { "CIS, CVEs y Migración VMware" = "proxmox-mcp/cis-cve-and-migration.md" },
+      { "Despliegue, Semaphore y SARIF" = "proxmox-mcp/deployment-and-semaphore.md" },
+    ] },
     { "Playbook para Agentes IA" = "mcp/agent-playbook.md" },
     { "Skills QA-11X" = [
       { "Índice de Skills (13 + Ops)" = "mcp/skills/index.md" },
@@ -73,6 +79,27 @@ nav = [
       { "tactical-patterns-11x" = "mcp/skills/tactical-patterns-11x.md" },
       { "qa-11x-reverse-specs" = "mcp/skills/qa-11x-reverse-specs.md" },
       { "qa-11x-spec-driven" = "mcp/skills/qa-11x-spec-driven.md" },
+    ] },
+  ] },
+  { "mygit CLI" = [
+    { "Visión General" = "mygit/index.md" },
+    { "Primeros Pasos" = [
+      { "Instalación" = "mygit/getting-started/installation.md" },
+      { "Inicio Rápido" = "mygit/getting-started/quick-start.md" },
+      { "¿Por qué mygit?" = "mygit/getting-started/why-mygit.md" },
+    ] },
+    { "Guías" = [
+      { "Configuración (config.toml)" = "mygit/guides/configuration.md" },
+      { "Espejado Multi-Forja" = "mygit/guides/mirroring.md" },
+      { "Releases y Worktrees" = "mygit/guides/releases-and-worktrees.md" },
+    ] },
+    { "Referencia" = [
+      { "Referencia de Comandos" = "mygit/reference/commands.md" },
+      { "Códigos de Salida Semánticos" = "mygit/reference/exit-codes.md" },
+      { "Pruebas y Seguridad" = "mygit/reference/testing-security.md" },
+    ] },
+    { "Agentes IA" = [
+      { "Playbook para Agentes IA" = "mygit/ai-agents/playbook.md" },
     ] },
   ] },
 ]

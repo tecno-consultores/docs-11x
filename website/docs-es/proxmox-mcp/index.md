@@ -1,0 +1,78 @@
+# Proxmox MCP (`@sinfallas/mcp-proxmox-rest`)
+
+Servidor Model Context Protocol (MCP) standalone *zero-trust* y gestor CLI de ciclo de vida para flotas **Proxmox VE 8.x/9.x** (`:8006`) y **Proxmox Backup Server (PBS) 3.x/4.x** (`:8007`) sobre sus APIs HTTPS REST nativas (`/api2/json`).
+
+- **Cero SSH / Cero Telnet / Cero WinRM** — se comunica exclusivamente por HTTPS REST autenticado (`TLS >= 1.2` + *pinning* SHA-256 TOFU opcional).
+- **Cero Base de Datos Externa / Cero Ansible Embebido** — proceso *stateless* con inventario YAML/JSON `0600` que referencia secretos exclusivamente mediante variables de entorno (`token_secret_env`).
+- **26 Tools SRE orientadas a intención (`21` solo lectura/plan/export + `5` mutaciones Safe Mode *opt-in fail-closed*)** organizadas en **5 perfiles de herramientas**.
+
+---
+
+## 1. Encaje en el Ecosistema (Cero Solapamiento)
+
+| Dominio | MCP Standalone Zero-Trust | Plano de Control / Ejecutor Pesado |
+| :--- | :--- | :--- |
+| **Código y SDLC** | `@sinfallas/mcp-qa-11x` (`20` tools) | [`qa-11x-hub`](../qa-11x/repos/qa-11x-hub.md) |
+| **IaC y Gates de Despliegue** | `@sinfallas/mcp-ops-11x` (`8` tools) | [`ops-11x`](../ops-11x/index.md) (`opentofu` + `ansible-semaphore-compose`) |
+| **Flota de Red (MikroTik)** | `@sinfallas/mcp-mikrotik-rest` (`29` tools, 0 SSH) | `RoSGrid` |
+| **Flota Virtualización (Proxmox)** | **`@sinfallas/mcp-proxmox-rest` (`26` tools, 0 SSH)** | **`ansible-semaphore-compose` (HTTPS REST) + `HostGrid`** |
+
+---
+
+## 2. Seguridad y Arquitectura de Ejecución
+
+1. **Inventario `0600` con Credenciales Separadas:** `PROXMOX_INVENTORY_FILE` exige permisos POSIX `0600`, rechaza *symlinks* y campos de secretos en texto plano (`token_secret`, `password`, `api_token`) con salida *fail-closed* `6`, y resuelve secretos únicamente desde `process.env[token_secret_env]`.
+2. **Solo HTTPS, Lista Blanca SSRF y TLS TOFU:** Rechaza `http://`, credenciales embebidas en URL, caracteres de control y destinos fuera de `PROXMOX_ALLOWED_CIDRS`; verifica huella SHA-256 de 64 hex cuando está configurada.
+3. **Circuit Breaker de 3 Fases por Destino:** Aísla nodos PVE/PBS caídos (`CLOSED -> OPEN -> HALF_OPEN`) mediante `TargetClientPool` sin bloquear el triaje del resto de la flota.
+4. **Redacción Recursiva de Secretos (`SEC-06`):** Limpia `34` patrones de claves sensibles más `PVEAPIToken`, `PBSAPIToken`, `Bearer`, cookies y bloques PEM en toda salida de tool, log UPID, error o artefacto SARIF.
+5. **Solo Lectura por Defecto (`PROXMOX_ALLOW_WRITES=false`):** Toda mutación exige triple bloqueo explícito (flag global + `allow_writes: true` por destino + alcance RBAC).
+
+---
+
+## 3. Inicio Rápido (Homelab o Producción Solo Lectura)
+
+=== "Docker Compose (Streamable HTTP)"
+
+    ```bash
+    git clone https://github.com/tecno-consultores/mcp-proxmox-rest.git
+    cd mcp-proxmox-rest
+    cp .env.example .env && chmod 0600 .env
+    # Configura PVE_PROD_01_SECRET, PBS_MAIN_SECRET y PROXMOX_HTTP_TOKEN (>= 32 chars)
+    mkdir -p config
+    docker compose run --rm mcp-proxmox-rest init-inventory > config/proxmox.yaml
+    chmod 0600 config/proxmox.yaml
+    docker compose up -d --build
+    ```
+
+=== "Cliente MCP (`stdio`)"
+
+    ```json
+    {
+      "mcpServers": {
+        "proxmox-rest": {
+          "command": "npx",
+          "args": ["-y", "@sinfallas/mcp-proxmox-rest", "serve", "--stdio"],
+          "env": {
+            "PROXMOX_INVENTORY_FILE": "$HOME/.config/mcp-proxmox-rest/proxmox.yaml",
+            "PROXMOX_TOOLSET_PROFILE": "sre-ro",
+            "PROXMOX_ALLOW_WRITES": "false"
+          }
+        }
+      }
+    }
+    ```
+
+Verifica la preparación del entorno sin bloquear:
+
+```bash
+mcp-proxmox-rest doctor
+mcp-proxmox-rest serve --stdio --check
+```
+
+---
+
+## Explora la Documentación de Proxmox MCP
+
+- [Tools, Perfiles y Safe Mode](tools-and-profiles.md) — Catálogo completo de las `26` tools, `5` perfiles, triple bloqueo de escritura y polling UPID acotado.
+- [Auditoría CIS, CVEs, Drift y Migración VMware](cis-cve-and-migration.md) — `30` directivas CIS PVE+PBS, matching CVE offline/NVD, drift firmado Ed25519, blast radius y preparación VMware→Proxmox.
+- [Despliegue, Semaphore REST y SARIF 2.1.0](deployment-and-semaphore.md) — Contenedor hardened UID `10001`, autenticación HTTP JWT/RBAC, conector Semaphore REST opt-in, exportaciones de cumplimiento y `9` subcomandos CLI.

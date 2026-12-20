@@ -11,7 +11,8 @@ Centralized, self-contained **Zensical** technical manual for the entire **Tecno
 - **QA-11X:** Rule Zero, 10 executive laws, 13-layer pyramid, 15 polyglot stacks, 22 DISA STIG V6R5 / OWASP ASVS 5.0 controls (45 static rules), Wave 4–5 features, and all **10 QA-11X repositories**.
 - **Ops-11X:** 5 Constitutional Laws, sovereign IaC/Ansible/Semaphore/Zot/Greenmask/CrowdSec/Beszel/OpenTofu blueprints, Kubernetes Helm (`restricted`) + Ollama/Bifrost AI Gateway, DR/rollback `< 15s`, Python stdlib engine, and Launchpad `.deb` packaging.
 - **QA↔Ops Integration:** Frozen JSON/SARIF contracts (`pr_verdict_attestation.json`, `fleet.lock.json`, `SARIF 2.1.0`, FINOS CALM), end-to-end signed verification flow, and local sovereignty (`QA-GIT-GATE-01`).
-- **MCP & AI Agents:** Complete reference for **20 QA-11X MCP tools**, **13 modular QA skills**, **8 Ops-11X MCP tools**, token economy, and agent playbooks.
+- **MCP & AI Agents:** Complete reference for **20 QA-11X MCP tools**, **13 modular QA skills**, **8 Ops-11X MCP tools**, **26 Proxmox MCP tools (`@sinfallas/mcp-proxmox-rest`)**, token economy, and agent playbooks.
+- **mygit CLI:** Consolidated bilingual documentation for `mygit-cli` (`v2.4.0`) — zero-dependency Git automation, multi-forge mirroring, SemVer releases, parallel worktrees, and compact `--json` for AI agents.
 
 ---
 

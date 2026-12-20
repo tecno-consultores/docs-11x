@@ -1,6 +1,6 @@
 # docs-11x
 
-> Unified bilingual technical documentation for the Tecno Consultores 11X Family: QA-11X, Ops-11X, frozen QA-Ops contracts, and MCP AI Agents.
+> Unified bilingual technical docs for the Tecno Consultores 11X Family: QA-11X, Ops-11X, Proxmox MCP, and mygit CLI.
 
 Canonical English links for AI coding agents and documentation tools:
 
@@ -40,9 +40,19 @@ Canonical English links for AI coding agents and documentation tools:
 - [Catalog & Token Economy](https://docs-11x.tecnoconsultores.net/mcp/)
 - [QA-11X MCP Tools (20)](https://docs-11x.tecnoconsultores.net/mcp/qa-11x-tools/)
 - [Ops-11X MCP Tools (8)](https://docs-11x.tecnoconsultores.net/mcp/ops-11x-tools/)
+- [Proxmox MCP Overview](https://docs-11x.tecnoconsultores.net/proxmox-mcp/)
 - [AI Agent Playbook](https://docs-11x.tecnoconsultores.net/mcp/agent-playbook/)
 - [Skills Index (13 + Ops)](https://docs-11x.tecnoconsultores.net/mcp/skills/)
+- **Proxmox MCP (26) (3)** (`https://docs-11x.tecnoconsultores.net/proxmox-mcp/<slug>/`): `tools-and-profiles`, `cis-cve-and-migration`, `deployment-and-semaphore`
 - **QA-11X Skills (13)** (`https://docs-11x.tecnoconsultores.net/mcp/skills/<slug>/`): `qa-11x-architect`, `qa-11x-docker-certifier`, `docker-trivy-keydb-hardening`, `graphify-ast-navigator`, `refactoring-ui`, `qa-11x-devsecops-hardener`, `qa-11x-systematic-debugging`, `qa-11x-screenplay-builder`, `qa-11x-llm-evaluator`, `qa-11x-vibe-rescue`, `tactical-patterns-11x`, `qa-11x-reverse-specs`, `qa-11x-spec-driven`
+
+## mygit CLI
+
+- [Overview](https://docs-11x.tecnoconsultores.net/mygit/)
+- **Getting Started (3)** (`https://docs-11x.tecnoconsultores.net/mygit/getting-started/<slug>/`): `installation`, `quick-start`, `why-mygit`
+- **Guides (3)** (`https://docs-11x.tecnoconsultores.net/mygit/guides/<slug>/`): `configuration`, `mirroring`, `releases-and-worktrees`
+- **Reference (3)** (`https://docs-11x.tecnoconsultores.net/mygit/reference/<slug>/`): `commands`, `exit-codes`, `testing-security`
+- **AI Agents (1)** (`https://docs-11x.tecnoconsultores.net/mygit/ai-agents/<slug>/`): `playbook`
 
 ## Full Documentation Corpus
 

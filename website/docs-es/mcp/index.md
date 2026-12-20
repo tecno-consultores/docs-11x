@@ -1,15 +1,16 @@
 # Catálogo MCP y Economía de Tokens IA
 
-La Familia 11X ofrece **3 servidores Model Context Protocol (MCP) endurecidos**, diseñados para verificación determinista, confinamiento estricto de espacio de trabajo y consumo mínimo de ventana de contexto (`QA-AI-TOKEN-ECON-01`).
+La Familia 11X ofrece **4 servidores Model Context Protocol (MCP) endurecidos**, diseñados para verificación determinista, confinamiento estricto de espacio de trabajo y consumo mínimo de ventana de contexto (`QA-AI-TOKEN-ECON-01`).
 
 ---
 
-## 1. Inventario de Servidores MCP (`29` Herramientas Visibles al Modelo)
+## 1. Inventario de Servidores MCP (`55` Herramientas Visibles al Modelo)
 
 | Servidor MCP | Paquete / Versión | Herramientas Modelo | Recursos / Solo-App | Propósito |
 | :--- | :--- | :---: | :--- | :--- |
 | **QA-11X Core** | `@sinfallas/mcp-qa-11x` (`v3.23.2`) | **`20`** (`13` core + `7` ext) | `13` recursos (`?lang=en\|es`) | Descubrimiento, blast radius AST, bootstrap, Docker QA Rule Zero, STIG/OWASP, CALM, AI evals, certificación |
 | **Ops-11X** | [`@sinfallas/mcp-ops-11x`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x) (`v1.0.4` → PyPI [`ops-11x@1.0.3`](https://pypi.org/project/ops-11x/)) | **`8`** *(techo congelado)* | `7` RO/plan/gate + `1` scaffold local opt-in | Adaptador TS fino delegando topología, SARIF hardening, deploy gate, runbook, blast radius, verificación DR, drift Anti-SSRF |
+| **Proxmox MCP** | `@sinfallas/mcp-proxmox-rest` (`v1.0.0`) | **`26`** (`21` RO/plan/export + `5` Safe Mode) | `5` perfiles + `SKILL.md` empaquetado | Diagnóstico cero-SSH PVE 8/9 + PBS 3/4, `30` directivas CIS, CVEs, drift Ed25519, migración VMware, Semaphore REST, SARIF 2.1.0 |
 | **QA-11X UI** | `@sinfallas/qa-11x-ui` (`v1.1.1`) | **`1`** (`open_qa11x_studio`) | `1` recurso UI + `5` solo-app | Estudio visual `SEP-1865` solo lectura (`< 2 MiB`) para Antigravity / VS Code / MCP Apps |
 
 ---
@@ -22,4 +23,4 @@ Para evitar saturar la ventana de contexto en sesiones multi-repositorio:
 - **Gobernanza Acotada:** Todo repositorio impone `AGENTS.md <= 8 KB` y `llms.txt <= 4 KB`, además de skills de carga progresiva (`0` sobrecarga de prompt hasta que apliquen).
 - **Navegación AST-First:** Consultar `inspect_ast_blast_radius` (`graphify-out/graph.json`) antes de usar `grep` o lecturas acotadas de `40–80L`.
 
-Explora: [Herramientas MCP QA-11X (20)](qa-11x-tools.md) · [Herramientas MCP Ops-11X (8)](ops-11x-tools.md) · [Playbook para Agentes IA](agent-playbook.md) · [13 Skills QA-11X](skills/index.md).
+Explora: [Herramientas MCP QA-11X (20)](qa-11x-tools.md) · [Herramientas MCP Ops-11X (8)](ops-11x-tools.md) · [Proxmox MCP (26)](../proxmox-mcp/index.md) · [mygit CLI](../mygit/index.md) · [Playbook para Agentes IA](agent-playbook.md) · [13 Skills QA-11X](skills/index.md).

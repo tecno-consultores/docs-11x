@@ -1,6 +1,6 @@
 # docs-11x — Complete Documentation
 
-> Unified bilingual technical documentation for the Tecno Consultores 11X Family: QA-11X, Ops-11X, frozen QA-Ops contracts, and MCP AI Agents.
+> Unified bilingual technical docs for the Tecno Consultores 11X Family: QA-11X, Ops-11X, Proxmox MCP, and mygit CLI.
 > Canonical site: https://docs-11x.tecnoconsultores.net/
 
 ---
@@ -11,7 +11,7 @@ Summary: Welcome to the unified bilingual technical reference for the **Tecno Co
 
 # 11X Family Technical Documentation
 
-Welcome to the unified bilingual technical reference for the **Tecno Consultores 11X Family** (`https://docs-11x.tecnoconsultores.net/`), covering **QA-11X**, **Ops-11X**, their frozen cross-repository contracts, and the **MCP & AI Agents** playbook.
+Welcome to the unified bilingual technical reference for the **Tecno Consultores 11X Family** (`https://docs-11x.tecnoconsultores.net/`), covering **QA-11X**, **Ops-11X**, **Proxmox MCP**, **`mygit` CLI**, frozen cross-repository contracts, and the **MCP & AI Agents** playbook.
 
 !!! info "Product Portals vs. Technical Manual"
     - **Product & Observatory Portals:** [qa-11x.tecnoconsultores.net](https://qa-11x.tecnoconsultores.net/) · [ops-11x.tecnoconsultores.net](https://ops-11x.tecnoconsultores.net/)
@@ -28,7 +28,8 @@ The 11X Family strictly separates **what is verified** (`QA-11X`, air-gapped off
 | **QA-11X** | 13-layer verification pyramid, 15 polyglot stacks, 22 STIG/ASVS controls (45 static rules), Wave 4–5, 10 repos | `@sinfallas/mcp-qa-11x` (`v3.23.2`) | [QA-11X Overview](qa-11x/index.md) · [Quick Start](qa-11x/quickstart.md) |
 | **Ops-11X** | 5 Constitutional Laws, Ansible/Semaphore, Zot, Greenmask, Observability-Lite, OpenTofu, K8s Helm, Ollama+Bifrost | `ops-11x@1.0.3` (PyPI) · `@sinfallas/mcp-ops-11x@1.0.4` (npm) · `base-ops-11x:1.0.2` | [Ops-11X Overview](ops-11x/index.md) · [Quick Start](ops-11x/quickstart.md) |
 | **QA↔Ops Integration** | 11 frozen QA contracts + Ops `v1.0.0` ledger, Cosign/HMAC attestation verification, zero `docker.sock` | Frozen Contracts `v1.0.0` + Wave 4–5 | [Decoupled Architecture](integration/index.md) · [Frozen Contracts](integration/contracts.md) |
-| **MCP & AI Agents** | 20 QA MCP tools, 13 resources, 13 modular skills, 8 Ops MCP tools, token economy, Dual-UX CLI | `28` MCP tools + `14` skills | [MCP Catalog](mcp/index.md) · [Agent Playbook](mcp/agent-playbook.md) |
+| **MCP & AI Agents** | 20 QA MCP tools, 8 Ops MCP tools, 1 UI tool, 26 Proxmox MCP tools, 13 modular skills, token economy | `55` MCP tools + `14` skills | [MCP Catalog](mcp/index.md) · [Proxmox MCP](proxmox-mcp/index.md) · [Agent Playbook](mcp/agent-playbook.md) |
+| **mygit CLI** | Zero-dependency Python 3.11+ Git CLI: multi-forge mirroring, SemVer releases, parallel worktrees, compact `--json` | `mygit-cli@2.4.0` (PyPI / PPA) | [mygit Overview](mygit/index.md) · [AI Playbook](mygit/ai-agents/playbook.md) |
 
 ---
 
@@ -36,7 +37,7 @@ The 11X Family strictly separates **what is verified** (`QA-11X`, air-gapped off
 
 - **Application Developer:** Run a 15-second zero-LLM audit in [QA-11X Quick Start](qa-11x/quickstart.md) and explore your language stack in [Polyglot Blueprints](qa-11x/blueprints.md).
 - **Platform / DevSecOps Engineer:** Review [Security, STIG & AI Governance](qa-11x/security.md), [Ops-11X Sovereign Blueprints](ops-11x/blueprints.md), and the [End-to-End Signed Delivery Flow](integration/end-to-end-flow.md).
-- **AI Coding Agent & IDE Operator:** Configure MCP servers in [MCP Catalog](mcp/index.md), review [QA-11X MCP Tools](mcp/qa-11x-tools.md) and [Ops-11X MCP Tools](mcp/ops-11x-tools.md), and browse all [13 QA-11X Skills](mcp/skills/index.md).
+- **AI Coding Agent & IDE Operator:** Configure MCP servers in [MCP Catalog](mcp/index.md), review [QA-11X MCP Tools](mcp/qa-11x-tools.md), [Ops-11X MCP Tools](mcp/ops-11x-tools.md), [Proxmox MCP](proxmox-mcp/index.md), and [mygit CLI](mygit/index.md), and browse all [13 QA-11X Skills](mcp/skills/index.md).
 - **Compliance & Security Auditor:** Inspect [Wave 4–5 Features](qa-11x/wave4-5-features.md), [`qa-11x-compliance-bundle`](qa-11x/repos/qa-11x-compliance-bundle.md) (NIST OSCAL 1.1.3 / SLSA / OpenVEX), and [`qa-11x-hub`](qa-11x/repos/qa-11x-hub.md).
 
 ---
@@ -1506,20 +1507,21 @@ Every repository in the 11X Family — QA-11X, Ops-11X, and `docs-11x` — uphol
 
 <!-- Section: MCP & AI Agents | Title: Catalog & Token Economy | URL: https://docs-11x.tecnoconsultores.net/mcp/ -->
 Source: https://docs-11x.tecnoconsultores.net/mcp/
-Summary: The 11X Family provides **3 hardened Model Context Protocol (MCP) servers** engineered for deterministic verification, s
+Summary: The 11X Family provides **4 hardened Model Context Protocol (MCP) servers** engineered for deterministic verification, s
 
 # MCP Catalog & AI Token Economy
 
-The 11X Family provides **3 hardened Model Context Protocol (MCP) servers** engineered for deterministic verification, strict workspace confinement, and minimal context-window overhead (`QA-AI-TOKEN-ECON-01`).
+The 11X Family provides **4 hardened Model Context Protocol (MCP) servers** engineered for deterministic verification, strict workspace confinement, and minimal context-window overhead (`QA-AI-TOKEN-ECON-01`).
 
 ---
 
-## 1. MCP Server Inventory (`29` Total Model-Visible Tools)
+## 1. MCP Server Inventory (`55` Total Model-Visible Tools)
 
 | MCP Server | Package / Version | Model Tools | Resources / App Tools | Purpose |
 | :--- | :--- | :---: | :--- | :--- |
 | **QA-11X Core** | `@sinfallas/mcp-qa-11x` (`v3.23.2`) | **`20`** (`13` core + `7` ext) | `13` resources (`?lang=en\|es`) | Discovery, AST blast radius, bootstrap, Rule Zero Docker QA, STIG/OWASP, CALM, AI evals, certification |
 | **Ops-11X** | [`@sinfallas/mcp-ops-11x`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x) (`v1.0.4` → PyPI [`ops-11x@1.0.3`](https://pypi.org/project/ops-11x/)) | **`8`** *(frozen ceiling)* | `7` RO/plan/gate + `1` opt-in local scaffold | Thin TS adapter delegating topology, hardening SARIF, deploy gate, runbook, blast radius, DR verify, Anti-SSRF drift |
+| **Proxmox MCP** | `@sinfallas/mcp-proxmox-rest` (`v1.0.0`) | **`26`** (`21` RO/plan/export + `5` Safe Mode) | `5` toolset profiles + bundled `SKILL.md` | Zero-SSH PVE 8/9 + PBS 3/4 fleet diagnostics, `30` CIS rules, CVEs, Ed25519 drift, VMware migration, Semaphore REST, SARIF 2.1.0 |
 | **QA-11X UI** | `@sinfallas/qa-11x-ui` (`v1.1.1`) | **`1`** (`open_qa11x_studio`) | `1` UI resource + `5` app-only tools | Read-only `SEP-1865` visual studio (`< 2 MiB`) for Antigravity / VS Code / MCP Apps |
 
 ---
@@ -1532,7 +1534,7 @@ To prevent context-window saturation across multi-repo coding sessions:
 - **Bounded Root Governance:** Every repository enforces `AGENTS.md <= 8 KB` and `llms.txt <= 4 KB`, plus progressive-disclosure skills loaded only on demand (`0` prompt overhead until matched).
 - **AST-First Navigation:** Query `inspect_ast_blast_radius` (`graphify-out/graph.json`) before running `grep` or targeted `40–80L` reads.
 
-Explore: [QA-11X MCP Tools (20)](qa-11x-tools.md) · [Ops-11X MCP Tools (8)](ops-11x-tools.md) · [AI Agent Playbook](agent-playbook.md) · [13 QA-11X Skills](skills/index.md).
+Explore: [QA-11X MCP Tools (20)](qa-11x-tools.md) · [Ops-11X MCP Tools (8)](ops-11x-tools.md) · [Proxmox MCP (26)](../proxmox-mcp/index.md) · [mygit CLI](../mygit/index.md) · [AI Agent Playbook](agent-playbook.md) · [13 QA-11X Skills](skills/index.md).
 
 ---
 
@@ -1683,6 +1685,309 @@ When executing an allowlisted module, `engineBridge.ts` resolves the Python inte
 - **`confirm_local_write` Guard:** Calling `bootstrap_or_merge_ops` with `dry_run: false` without `confirm_local_write: true` fails closed with `OPS-DEPLOY-GATE-01` before writing anything. Existing production files are never overwritten (`status: "skipped_existing"`, optional `.ops-11x.example` sidecar).
 - **Allowlisted Python Bridge (`engineBridge.ts`):** Executes `execFileSync(pythonBin, ["-m", moduleName, ...])` using the 4-step resolver strictly against `8` allowlisted modules with zero shell interpolation, `PYTHONDONTWRITEBYTECODE=1`, `QA_OFFLINE=1`, `NO_COLOR=1`, 30s timeout, and 8 MiB max buffer.
 - **Dual CLI/MCP Anti-Hang (`QA-CLI-TTY-01`):** `npx -y @sinfallas/mcp-ops-11x --stdio` launches MCP transport; `npx -y @sinfallas/mcp-ops-11x --json` prints the 8-tool catalog; bare TTY invocation prints help and exits `0`.
+
+---
+
+<!-- Section: MCP & AI Agents | Title: Proxmox MCP Overview | URL: https://docs-11x.tecnoconsultores.net/proxmox-mcp/ -->
+Source: https://docs-11x.tecnoconsultores.net/proxmox-mcp/
+Summary: Zero-trust standalone Model Context Protocol (MCP) server and CLI lifecycle manager for **Proxmox VE 8.x/9.x** (`:8006`)
+
+# Proxmox MCP (`@sinfallas/mcp-proxmox-rest`)
+
+Zero-trust standalone Model Context Protocol (MCP) server and CLI lifecycle manager for **Proxmox VE 8.x/9.x** (`:8006`) and **Proxmox Backup Server (PBS) 3.x/4.x** (`:8007`) fleets over native HTTPS REST APIs (`/api2/json`).
+
+- **Zero SSH / Zero Telnet / Zero WinRM** — communicates exclusively over authenticated HTTPS REST (`TLS >= 1.2` + optional SHA-256 TOFU pinning).
+- **Zero External Database / Zero Embedded Ansible** — stateless process with `0600` YAML/JSON fleet inventory referencing secrets strictly via environment variables (`token_secret_env`).
+- **26 Intention-Oriented SRE Tools (`21` read-only/plan/export + `5` opt-in fail-closed Safe Mode mutations)** across **5 scoped toolset profiles**.
+
+---
+
+## 1. Ecosystem Positioning (Zero Overlap)
+
+| Domain | Standalone Zero-Trust MCP | Control Plane / Heavy Executor |
+| :--- | :--- | :--- |
+| **Code & SDLC** | `@sinfallas/mcp-qa-11x` (`20` tools) | [`qa-11x-hub`](../qa-11x/repos/qa-11x-hub.md) |
+| **IaC & Delivery Gates** | `@sinfallas/mcp-ops-11x` (`8` tools) | [`ops-11x`](../ops-11x/index.md) (`opentofu` + `ansible-semaphore-compose`) |
+| **Network Fleet (MikroTik)** | `@sinfallas/mcp-mikrotik-rest` (`29` tools, 0 SSH) | `RoSGrid` |
+| **Virtualization Fleet (Proxmox)** | **`@sinfallas/mcp-proxmox-rest` (`26` tools, 0 SSH)** | **`ansible-semaphore-compose` (HTTPS REST) + `HostGrid`** |
+
+---
+
+## 2. Security & Runtime Architecture
+
+1. **Split-Credential `0600` Inventory:** `PROXMOX_INVENTORY_FILE` enforces POSIX `0600` permissions, rejects symlinks and cleartext secret fields (`token_secret`, `password`, `api_token`) fail-closed with exit code `6`, and resolves secrets exclusively from `process.env[token_secret_env]`.
+2. **HTTPS-Only, SSRF Allowlist & TLS TOFU:** Rejects plaintext `http://`, embedded userinfo, control characters, and targets outside `PROXMOX_ALLOWED_CIDRS`; enforces 64-hex SHA-256 certificate pinning when configured.
+3. **Per-Target 3-Phase Circuit Breaker:** Isolates failing PVE/PBS nodes (`CLOSED -> OPEN -> HALF_OPEN`) via `TargetClientPool` without stalling fleet-wide triage.
+4. **Recursive Secret Redaction (`SEC-06`):** Scrubs `34` sensitive key patterns plus `PVEAPIToken`, `PBSAPIToken`, `Bearer`, cookies, and PEM blocks from every tool output, UPID task log, error message, and SARIF artifact.
+5. **Read-Only Default (`PROXMOX_ALLOW_WRITES=false`):** Mutations require an explicit triple-lock (global flag + per-target `allow_writes: true` + RBAC scope).
+
+---
+
+## 3. Quick Start (Read-Only Homelab or Enterprise)
+
+=== "Docker Compose (Streamable HTTP)"
+
+    ```bash
+    git clone https://github.com/tecno-consultores/mcp-proxmox-rest.git
+    cd mcp-proxmox-rest
+    cp .env.example .env && chmod 0600 .env
+    # Set PVE_PROD_01_SECRET, PBS_MAIN_SECRET, and PROXMOX_HTTP_TOKEN (>= 32 chars)
+    mkdir -p config
+    docker compose run --rm mcp-proxmox-rest init-inventory > config/proxmox.yaml
+    chmod 0600 config/proxmox.yaml
+    docker compose up -d --build
+    ```
+
+=== "MCP Client (`stdio`)"
+
+    ```json
+    {
+      "mcpServers": {
+        "proxmox-rest": {
+          "command": "npx",
+          "args": ["-y", "@sinfallas/mcp-proxmox-rest", "serve", "--stdio"],
+          "env": {
+            "PROXMOX_INVENTORY_FILE": "$HOME/.config/mcp-proxmox-rest/proxmox.yaml",
+            "PROXMOX_TOOLSET_PROFILE": "sre-ro",
+            "PROXMOX_ALLOW_WRITES": "false"
+          }
+        }
+      }
+    }
+    ```
+
+Verify runtime readiness without blocking:
+
+```bash
+mcp-proxmox-rest doctor
+mcp-proxmox-rest serve --stdio --check
+```
+
+---
+
+## Explore Proxmox MCP Documentation
+
+- [Tools, Profiles & Safe Mode](tools-and-profiles.md) — Complete `26`-tool catalog, `5` profiles, triple-lock write gate, and bounded UPID polling.
+- [CIS Audit, CVEs, Drift & VMware Migration](cis-cve-and-migration.md) — `30` PVE+PBS hardening directives, offline/NVD CVE matching, Ed25519 drift, blast radius, and VMware→Proxmox readiness.
+- [Deployment, Semaphore REST & SARIF 2.1.0](deployment-and-semaphore.md) — UID `10001` container hardening, JWT/RBAC HTTP auth, opt-in Semaphore REST connector, compliance exports, and `9` CLI subcommands.
+
+---
+
+<!-- Section: MCP & AI Agents | Title: Tools, Profiles & Safe Mode | URL: https://docs-11x.tecnoconsultores.net/proxmox-mcp/tools-and-profiles/ -->
+Source: https://docs-11x.tecnoconsultores.net/proxmox-mcp/tools-and-profiles/
+Summary: `@sinfallas/mcp-proxmox-rest` exposes **26 intention-oriented SRE tools** (`21` read-only/plan/export + `5` opt-in fail-
+
+# Tools, Profiles & Safe Mode (`26` MCP Tools)
+
+`@sinfallas/mcp-proxmox-rest` exposes **26 intention-oriented SRE tools** (`21` read-only/plan/export + `5` opt-in fail-closed mutations). Every tool returns validated dual `content` + `structuredContent` envelopes (`ToolOutputEnvelopeSchema`) with zero `NOT_CONFIGURED` stubs in the live runtime.
+
+---
+
+## 1. Scoped Toolset Profiles (`PROXMOX_TOOLSET_PROFILE`)
+
+| Profile | Default Mode | Included Capability Scope |
+| :--- | :---: | :--- |
+| `sre-ro` *(default)* | Read-Only | Cluster health, Ceph/ZFS storage, workloads, firewall, HA, 360 diagnostics, denylisted RO query, PBS datastores, backup coverage, snapshots/orphans, blast radius, task logs |
+| `secops-audit` | Read-Only / Export | `30`-directive CIS audit, offline/NVD CVE scan, Ed25519 config drift, SARIF 2.1.0 export, remediation planning & IaC/Ansible bundle export |
+| `pbs-backup` | Read-Only (+ opt-in snapshot/backup) | PBS datastore health, RPO/verify coverage, stale snapshots, task logs, plus opt-in `proxmox_manage_snapshot` and `proxmox_trigger_backup_or_verify` |
+| `vmware-migration` | Read-Only / Plan | Pre/post VMware→Proxmox readiness audit, storage/network/workload/backup checks, blast radius, remediation planning & bundle export |
+| `full` | All 26 tools | Complete diagnostic, audit, Safe Mode mutation (`5`), and opt-in Semaphore REST surface (still gated by `PROXMOX_ALLOW_WRITES` + RBAC) |
+
+---
+
+## 2. Complete 26-Tool Catalog
+
+### Read-Only Fleet Diagnostics & PBS (`13` Tools)
+
+| Tool | Scope | Purpose |
+| :--- | :--- | :--- |
+| `proxmox_list_targets` | `proxmox:read` | List configured PVE/PBS targets with live circuit-breaker state (`CLOSED`/`OPEN`/`HALF_OPEN`). |
+| `proxmox_get_cluster_health` | `proxmox:read` | Corosync quorum, online/pressured nodes, failed tasks, and TLS certificate expiry (`<= 30d`). |
+| `proxmox_inspect_storage_and_ceph` | `proxmox:read` | ZFS pools, Ceph health/OSDs, LVM/NFS high-usage pools (`>= 85%`), SMART failures, and orphan disks. |
+| `proxmox_inspect_workloads` | `proxmox:read` | Paginated (`<= 100`) QEMU/LXC inventory flagging privileged LXCs, missing guest-agent, locked VMs, and IaC tags. |
+| `proxmox_inspect_network_and_firewall` | `proxmox:read` | Datacenter/node firewall posture and broad `0.0.0.0/0` exposure on admin ports (`22`, `8006`, `8007`). |
+| `proxmox_inspect_ha_and_replication` | `proxmox:read` | Quorum survival and deterministic `N+1` RAM failover headroom calculation. |
+| `proxmox_run_360_diagnostics` | `proxmox:read` | One-shot correlated SRE triage combining cluster, storage, workloads, firewall, PBS, and snapshots. |
+| `proxmox_query_readonly` | `proxmox:read` | 5-barrier denylisted read-only `GET /api2/json/*` with strict pagination clamp (`limit <= 100`). |
+| `proxmox_inspect_pbs_datastores` | `proxmox:read` | PBS datastore capacity, dedup factor, GC age, verify age, and prune policy posture. |
+| `proxmox_audit_backup_coverage` | `proxmox:read` | Cross-correlate PVE guests against PBS backups for unprotected guests and RPO violations. |
+| `proxmox_inspect_snapshots_and_orphans` | `proxmox:read` | Identify stale snapshots (`> threshold`), locked guests, and orphan disks. |
+| `proxmox_get_task_logs` | `proxmox:read` | Fetch paginated UPID task history and redacted log tails for PVE nodes or PBS `localhost`. |
+| `proxmox_semaphore_list_templates` | `proxmox:read` | Discover allowlisted curated Ansible templates on Semaphore UI over HTTPS REST (opt-in). |
+
+### Audit, Risk, Planning & Export (`8` Tools)
+
+| Tool | Scope | Purpose |
+| :--- | :--- | :--- |
+| `proxmox_run_cis_audit` | `proxmox:audit` | Evaluate `30` PVE + PBS hardening directives with strict `FAIL_CLOSED` on HTTP `403`. |
+| `proxmox_check_fleet_cves` | `proxmox:audit` | Match `pve-manager`, `proxmox-backup-server`, `qemu`, and `ceph` against offline + opt-in NVD v2.0 CVEs. |
+| `proxmox_diff_config` | `proxmox:audit` | Canonicalize volatile-stripped config and verify drift against `0600` `.sha256` + optional Ed25519 signature. |
+| `proxmox_evaluate_change_blast_radius` | `proxmox:read` | Classify quorum, `N+1` RAM, Ceph, and IaC drift impact (`LOW`, `MEDIUM`, `HIGH`, `DESTRUCTIVE`). |
+| `proxmox_audit_vmware_migration` | `proxmox:read` | Verify pre/post VMware→Proxmox checklist (VirtIO/SCSI/EFI, VLAN/SDN, storage headroom, guest-agent, PBS backup). |
+| `proxmox_export_compliance_sarif` | `proxmox:audit` | Write local `0600` SARIF 2.1.0 (`SEC-06` redacted) + Ops/HostGrid Federation Bundle v1 + `.sha256` sidecars. |
+| `proxmox_plan_remediation` | `proxmox:read` | Build HMAC-SHA256 signed remediation plan (`TTL <= 300s`), approval code, and `bpg/proxmox` HCL snippet for IaC guests. |
+| `proxmox_export_remediation_bundle` | `proxmox:audit` | Generate dynamic Ansible inventory, curated hardening playbook, and OpenTofu `bpg/proxmox` HCL bundle. |
+
+### Opt-In Fail-Closed Safe Mode Mutations (`5` Tools)
+
+| Tool | Scope | Default Guardrails |
+| :--- | :--- | :--- |
+| `proxmox_apply_planned_change` | `proxmox:mutate` | Verifies HMAC signature & `TTL <= 300s`, `PROXMOX_APPROVAL_MODE` (`code-only` / `elicitation-required` / `auto`), protected tags, pre-snapshot, post-fix verify, and auto-rollback. |
+| `proxmox_manage_snapshot` | `proxmox:mutate` | `dry_run=true` default; `create` / `rollback` / `delete` gated by protected-tag lock and bounded UPID polling. |
+| `proxmox_trigger_backup_or_verify` | `proxmox:mutate` | `dry_run=true` default; triggers PVE `vzdump` or PBS `verify` with bounded UPID polling. |
+| `proxmox_live_migrate_workload` | `proxmox:mutate` | `dry_run=true` default; blocks protected tags and `DESTRUCTIVE` blast-radius assessments before live migration. |
+| `proxmox_semaphore_run_template` | `proxmox:semaphore` | Enforces `SEMAPHORE_ALLOWED_TEMPLATE_IDS` and requires a prior `--check` `dry_run_task_id` receipt before live `apply`. |
+
+---
+
+## 3. Triple-Lock Write Gate & Bounded UPID Polling
+
+Every mutation checks **all three locks** before issuing a remote HTTP request:
+
+1. Global environment flag `PROXMOX_ALLOW_WRITES=true` (defaults to `false`).
+2. Per-target `allow_writes: true` inside the `0600` fleet inventory.
+3. Authenticated principal RBAC scope (`proxmox:mutate` or `proxmox:semaphore`).
+
+Live Proxmox operations returning a task UPID are tracked via `pollUpidTask` against `/api2/json/nodes/{node}/tasks/{upid}/status` with bounded `maxPolls <= 60`, fetching redacted `/log` tails and failing closed (`TRANSPORT_ERROR`, exit code `4`) on timeout or non-`OK` `exitstatus`.
+
+---
+
+<!-- Section: MCP & AI Agents | Title: CIS Audit, CVEs & VMware Migration | URL: https://docs-11x.tecnoconsultores.net/proxmox-mcp/cis-cve-and-migration/ -->
+Source: https://docs-11x.tecnoconsultores.net/proxmox-mcp/cis-cve-and-migration/
+Summary: `@sinfallas/mcp-proxmox-rest` combines deterministic compliance evaluation, air-gap-safe CVE intelligence, cryptographic
+
+# CIS Audit, CVEs, Drift & VMware Migration
+
+`@sinfallas/mcp-proxmox-rest` combines deterministic compliance evaluation, air-gap-safe CVE intelligence, cryptographic drift detection, and structured VMware→Proxmox migration audits.
+
+---
+
+## 1. 30-Directive PVE + PBS CIS Hardening Audit
+
+`proxmox_run_cis_audit` evaluates **30 canonical directives** across 4 domains (`PVE-SEC`, `PVE-HA`, `PVE-STOR`, `PBS-BAK`) with 4 severities (`CRITICAL`, `HIGH`, `MEDIUM`, `LOW`):
+
+- **Identity & API (`PVE-SEC-01..03`):** Prohibits `root@pam` tokens in automation, enforces `privsep=1`, and verifies 2FA/TFA on interactive administrators.
+- **Firewall & TLS (`PVE-SEC-04..09`):** Verifies datacenter firewall default-deny ingress, restricts `:8006` and `:22` from `0.0.0.0/0`, checks TLS expiry (`> 30d`), and audits unprivileged LXC posture.
+- **Cluster HA & Storage (`PVE-HA-*`, `PVE-STOR-*`):** Verifies Corosync quorum, odd voting node counts, `N+1` RAM headroom, ZFS/Ceph health, SMART status, and orphan disk hygiene.
+- **Proxmox Backup Server (`PBS-BAK-*`):** Verifies active datastores, automated verify/prune/GC schedules, RPO compliance, and datastore capacity thresholds.
+
+!!! warning "Strict `FAIL_CLOSED` on HTTP `403`"
+    If an audit token lacks permission on an endpoint (HTTP `403`, e.g., `/api2/json/access/tfa` or `/api2/json/admin/datastore`), the live collector records the endpoint in `forbiddenEndpoints` and `evaluateCisAudit` marks every affected directive **`FAIL_CLOSED`** — never `PASS` or `SKIPPED`.
+
+---
+
+## 2. Offline + Opt-In NVD v2.0 CVE Intelligence
+
+`proxmox_check_fleet_cves` inspects `/api2/json/version` across PVE and PBS targets (or caller-supplied component inventories) and matches `pve-manager`, `proxmox-backup-server`, `qemu`, and `ceph` versions:
+
+- **Offline Catalog (Always Available):** Works with zero internet egress (`PROXMOX_OFFLINE=true`).
+- **Opt-In NIST NVD v2.0 Feed:** Enforces HTTPS-only SSRF validation and fails closed (`OFFLINE_BLOCKED`) whenever `PROXMOX_OFFLINE=true`.
+
+---
+
+## 3. Ed25519-Signed Configuration Drift Detection
+
+`proxmox_diff_config` detects unauthorized configuration drift without false positives from telemetry noise:
+
+1. Strips volatile keys (`uptime`, `cpu`, `mem`, `netin`, `netout`, `diskread`, `diskwrite`, `timestamp`, `pid`, `loadavg`) and sorts keys deterministically.
+2. Persists `0600` golden baselines alongside `.sha256` sidecars (`saveGoldenSnapshot0600`).
+3. Verifies `.sha256` integrity and optional detached **Ed25519** signatures before reporting `added`, `removed`, or `changed` entries.
+
+---
+
+## 4. Blast Radius & VMware → Proxmox Migration Readiness
+
+### Blast-Radius Classifier (`proxmox_evaluate_change_blast_radius`)
+Before node evacuations, upgrades, firewall changes, or live migrations, computes deterministic impact (`LOW`, `MEDIUM`, `HIGH`, `DESTRUCTIVE`) based on:
+- Quorum survival (`onlineVotingNodes - nodesRemovedByAction >= floor(totalVotingNodes / 2) + 1`)
+- Remaining cluster RAM utilization (`N+1` failover safety)
+- Ceph degraded state (`HEALTH_WARN` / `HEALTH_ERR`)
+- Protected tags (`prod`, `protected`, `quorum`, `pinned`) and IaC tags (`managed-by:opentofu`, `terraform`, `tofu`)
+
+### VMware → Proxmox Migration Audit (`proxmox_audit_vmware_migration`)
+Supports both `pre_migration` and `post_migration` phases:
+- **Pre-Migration:** Verifies `>= 20%` free storage headroom, VLAN/SDN mapping, and VirtIO driver preparation.
+- **Post-Migration:** Verifies `virtio-scsi-single`, `virtio` NIC model, EFI disk, active `qemu-guest-agent`, and a verified initial PBS backup.
+
+---
+
+<!-- Section: MCP & AI Agents | Title: Deployment, Semaphore & SARIF | URL: https://docs-11x.tecnoconsultores.net/proxmox-mcp/deployment-and-semaphore/ -->
+Source: https://docs-11x.tecnoconsultores.net/proxmox-mcp/deployment-and-semaphore/
+Summary: `@sinfallas/mcp-proxmox-rest` ships production-hardened container artifacts, multi-mode HTTP authentication, opt-in Sema
+
+# Deployment, Semaphore REST & SARIF 2.1.0
+
+`@sinfallas/mcp-proxmox-rest` ships production-hardened container artifacts, multi-mode HTTP authentication, opt-in Semaphore REST orchestration, `0600` compliance exports, and a `9`-subcommand CLI.
+
+---
+
+## 1. Hardened Non-Root Docker & Compose Deployment
+
+The production [`Dockerfile`](https://github.com/tecno-consultores/mcp-proxmox-rest/blob/main/Dockerfile) and [`docker-compose.yml`](https://github.com/tecno-consultores/mcp-proxmox-rest/blob/main/docker-compose.yml) enforce strict container hardening (Trivy `0` HIGH/CRITICAL):
+
+- Multi-stage build pinned by immutable `@sha256` digest, executing strictly as **non-root UID `10001:10001`**.
+- `read_only: true`, `cap_drop: [ALL]`, `no-new-privileges:true`, `/tmp` mounted `noexec,nosuid` (`64m`), `mem_limit: 256m`, `pids_limit: 128`.
+- Loopback-bound port `127.0.0.1:8787:8787` and read-only `:ro` bind mount for `0600` `/config/proxmox.yaml`.
+- Safe defaults baked in: `PROXMOX_ALLOW_WRITES=false`, `PROXMOX_TOOLSET_PROFILE=sre-ro`, `PROXMOX_APPROVAL_MODE=code-only`.
+
+---
+
+## 2. Stateless Streamable HTTP & Authentication (`serve --http`)
+
+Launching `mcp-proxmox-rest serve --http` **fails closed (exit code `6`)** unless at least one authentication mechanism is configured:
+
+| Environment Variable | Mechanism | Security Invariant |
+| :--- | :--- | :--- |
+| `PROXMOX_HTTP_TOKEN` | Static bearer token | Minimum `32` characters, constant-time comparison (`timingSafeEqual`). |
+| `PROXMOX_RBAC_TOKENS_FILE` | `0600` scoped RBAC YAML | Per-principal `role` (`viewer`, `secops`, `operator`, `admin`), `scopes`, and `toolset_profile`. |
+| `PROXMOX_JWT_PUBLIC_KEY_FILE` | Local `ES256`/`RS256` PEM | Offline verification with `<= 30s` clock skew; no external JWKS call required. |
+
+HTTP endpoints exposed:
+- `POST /mcp` — Authenticated stateless Streamable HTTP JSON-RPC endpoint (`401` with RFC 9728 `WWW-Authenticate` header on missing/bad auth; `403` on disallowed `Host` or client CIDR; `413` on payloads `> 1 MiB`).
+- `GET /healthz` — Lightweight JSON liveness probe.
+- `GET /.well-known/oauth-protected-resource` — RFC 9728 OAuth protected resource metadata.
+
+---
+
+## 3. Opt-In Semaphore UI HTTPS REST Connector
+
+Instead of storing SSH private keys or embedding `ansible-core` inside the MCP server, `@sinfallas/mcp-proxmox-rest` delegates host-level OS remediation to [`ansible-semaphore-compose`](https://github.com/tecno-consultores/ansible-semaphore-compose) over HTTPS REST:
+
+```bash
+SEMAPHORE_URL=https://semaphore.corp.local
+SEMAPHORE_API_TOKEN=...
+SEMAPHORE_PROJECT_ID=1
+SEMAPHORE_ALLOWED_TEMPLATE_IDS=10,12
+```
+
+- `proxmox_semaphore_list_templates` returns **only** templates matching `SEMAPHORE_ALLOWED_TEMPLATE_IDS`.
+- `proxmox_semaphore_run_template` rejects any non-allowlisted template ID fail-closed and **requires a prior `--check` (`dry_run: true`) `dry_run_task_id` receipt** before dispatching a live `apply` task.
+
+---
+
+## 4. Local `0600` SARIF 2.1.0 & Ops/HostGrid Federation Export
+
+`proxmox_export_compliance_sarif` and CLI `mcp-proxmox-rest export-compliance --output-dir <dir>` emit:
+
+- `<target>.sarif` (`0600`) + `<target>.sarif.sha256` (`0600`): **SARIF 2.1.0** with `partialFingerprints.primaryLocationLineHash`, 4 severities (`CRITICAL`..`LOW`), and recursive `SEC-06` secret redaction — ready for ingestion by [`qa-11x-hub`](../qa-11x/repos/qa-11x-hub.md) and [`ops-11x`](../ops-11x/index.md).
+- `<target>.federation.json` (`0600`) + `.sha256` (`0600`): Ops/HostGrid Federation Bundle v1 correlating PVE hypervisor FQDN inventories with HostGrid Linux patching agents.
+
+---
+
+## 5. CLI Lifecycle (`9` Subcommands, `QA-CLI-TTY-01`)
+
+Bare interactive TTY invocation prints concise help and exits `0` in `< 50 ms`; cleartext secret flags (`--token-secret`, `--password`, `--api-token`, `--secret`) fail closed with exit code `6`.
+
+| Subcommand | Purpose |
+| :--- | :--- |
+| `serve [--stdio \| --http] [--host H] [--port P] [--check]` | Start live MCP server or validate config (`--check`). |
+| `doctor` | Print JSON runtime health (`zero_ssh: true`, `zero_external_db: true`, Node version). |
+| `init-inventory [--output path]` | Emit or write a `0600` split-credential `proxmox.yaml` template. |
+| `install-skill [--dir path]` | Install the bundled `< 20 KB` `assets/SKILL.md` for AI agents. |
+| `mcp-config` (`print-config`) | Output ready-to-paste `mcpServers` JSON snippet. |
+| `export-compliance --output-dir <dir> [--target id]` | Write local `0600` SARIF 2.1.0 + Federation Bundle v1 with `.sha256`. |
+| `completion [bash\|zsh\|fish]` | Emit shell completion script. |
+| `upgrade` / `uninstall` | Print deterministic `pnpm` lifecycle instructions. |
 
 ---
 
@@ -2001,3 +2306,1042 @@ Load whenever turning chat feature requests into approved `REQ-NNN` specificatio
 1. **Mode 1 — `author` (`FORWARD`):** Disambiguates ambiguities once, drafts `<specsDir>/<slug>.spec.md` in strict **EARS syntax** (`Ubiquitous`, `Event-driven`, `State-driven`, `Optional`, mandatory `Unwanted: IF ... THEN`) with measurable numeric bounds and explicit `Out of Scope` (Anti-YAGNI), stops for human approval (`DRAFT -> APPROVED`), and registers `spec_path` in `session_flight_recorder`.
 2. **Mode 2 — `verify` (Bidirectional Drift Audit):** Compares implementation and tests literally against every `REQ-NNN` (clean-context pass), populates real `file:L<line>` pointers in the Conformance Matrix where cited test files literally contain `REQ-NNN`, and passes `.agents/scripts/verify_spec_conformance.py` inside Rule Zero Docker (`0` `MUST` rows left `PENDING`/`MISSING`/`PARTIAL`/unapproved `DEVIATION`).
 3. **Mode 3 — `backfill` (`BACKFILL_AS_BUILT`):** Drafts Just-In-Time specs for legacy unspecced modules strictly as `Status: DRAFT` (auto-approval is forbidden; `[INFERRED]` rules capped at `<= 20%`) pending human ratification.
+
+---
+
+<!-- Section: mygit CLI | Title: Overview | URL: https://docs-11x.tecnoconsultores.net/mygit/ -->
+Source: https://docs-11x.tecnoconsultores.net/mygit/
+Summary: **A zero-dependency Python 3.11+ standard-library CLI** for daily Git workflows, direction-agnostic multi-forge mirrorin
+
+# mygit
+
+**A zero-dependency Python 3.11+ standard-library CLI** for daily Git workflows, direction-agnostic multi-forge mirroring, parallel worktrees, SemVer releases, and token-efficient AI coding agent automation.
+
+- **Zero external runtime dependencies** — runs anywhere Python 3.11+ and `git` are installed (Linux, macOS, Windows).
+- **Safe by default** — pre-commit secret/file-size guardrails, non-forced fast-forward mirroring (`DIVERGED` detection + protected-branch locks), `0600` config enforcement, and `MYGIT_READ_ONLY=1` sandboxing.
+- **Built for both humans and LLMs** — concise terminal summaries for humans and deterministic minified, byte-capped `--json` envelopes for AI coding agents.
+
+---
+
+## Install in Seconds
+
+=== "PyPI (`uv` / `pipx`)"
+
+    ```bash
+    # Isolated CLI install with uv
+    uv tool install mygit-cli
+
+    # Or with pipx
+    pipx install mygit-cli
+
+    # Or run ephemerally without installing
+    uvx --from mygit-cli mygit --help
+    ```
+
+=== "Ubuntu 24.04 & 26.04 LTS (PPA)"
+
+    ```bash
+    sudo add-apt-repository ppa:sinfallas/stuff
+    sudo apt update
+    sudo apt install mygit
+    ```
+
+=== "Local Source"
+
+    ```bash
+    pip install --no-build-isolation .
+    # Or invoke directly from a checkout
+    ./mygit --help
+    ```
+
+Verify the installation:
+
+```bash
+mygit --version
+```
+
+---
+
+## Everyday Human Cheat Sheet
+
+Most commands work immediately inside any Git repository with **zero configuration**:
+
+```bash
+mygit up "feat: add login"       # Safety scan + commit + push current branch
+mygit refresh                    # Fetch --all --prune + pull --rebase --autostash
+mygit context                    # Concise branch, dirty counts & sync state summary
+mygit diff-summary               # Touched files (+ins/-del), skipping lockfiles & binaries
+mygit status-all                 # Inspect every Git repo in the current directory
+mygit rel start feat             # Start collision-free release/vX.Y.Z branch
+mygit rel tag --push             # Create verbatim Conventional-Commit tag & push
+mygit upgrade --check            # Check PyPI for a newer release
+```
+
+---
+
+## Token-Efficient AI Coding Agents
+
+Give Claude Code, Codex, Cursor, Antigravity, Gemini CLI, or custom agents structured, byte-capped Git context cutting token usage by 60–96%:
+
+```bash
+# 1. Inspect capabilities (filter by prefix for ~77% fewer tokens)
+mygit capabilities --command release --json
+
+# 2. Single-call repo snapshot (<= 4 KB) replacing 5–6 raw git commands
+mygit context --recent 5 --with-diff-stat --json
+
+# 3. Diff summary excluding lockfiles, snapshots & binaries (<= 4 KB)
+mygit diff-summary --json
+
+# 4. Install a compact instruction block into AGENTS.md / CLAUDE.md / .cursorrules
+mygit agent-init --format agents-md --write AGENTS.md --json
+```
+
+!!! tip "Machine-Readable Documentation for AI Tools"
+    Fetch [llms.txt](https://docs-11x.tecnoconsultores.net/llms.txt) for a compact documentation index (`<= 4 KB`) or [llms-full.txt](https://docs-11x.tecnoconsultores.net/llms-full.txt) for the complete documentation corpus in plain Markdown.
+
+---
+
+## Explore the Documentation
+
+| Section | What You Will Find |
+| :--- | :--- |
+| [Installation](getting-started/installation.md) | Ubuntu Launchpad PPA, PyPI (`uv`, `pipx`, `pip`), source checkouts, and `mygit upgrade`. |
+| [Quick Start](getting-started/quick-start.md) | Daily zero-config commands and 4-step multi-forge mirroring setup. |
+| [Why mygit?](getting-started/why-mygit.md) | Capability matrix comparing `mygit` against Gickup, gita/mani/myrepos, RTK, and Worktrunk. |
+| [Configuration](guides/configuration.md) | Complete `~/.config/mygit/config.toml` reference for providers, safety, release, and notifications. |
+| [Multi-Forge Mirroring](guides/mirroring.md) | GitHub, GitLab, Forgejo/Codeberg/Gitea, Bitbucket Cloud, `generic-ssh`, local bare backups, and `systemd --user` timers. |
+| [Releases & Worktrees](guides/releases-and-worktrees.md) | Collision-free SemVer releases (`mygit rel`) and parallel worktree orchestration (`mygit wt`). |
+| [Command Reference](reference/commands.md) | Complete catalog of subcommands and flags. |
+| [Semantic Exit Codes](reference/exit-codes.md) | Deterministic exit codes (`0`, `1`, `2`, `4`, `5`, `6`) and recovery rules. |
+| [AI Agent Playbook](ai-agents/playbook.md) | Task-to-command matrix, JSON envelope contract, `MYGIT_READ_ONLY=1`, and prompt snippets. |
+
+---
+
+<!-- Section: mygit CLI | Title: Installation | URL: https://docs-11x.tecnoconsultores.net/mygit/getting-started/installation/ -->
+Source: https://docs-11x.tecnoconsultores.net/mygit/getting-started/installation/
+Summary: Official `.deb` packages are published on Launchpad at [ppa:sinfallas/stuff](https://launchpad.net/~sinfallas/+archive/u
+
+# Installation
+
+## Requirements
+
+- `python3 >= 3.11` (zero external runtime packages required)
+- `git`
+- `ssh` (for Git SSH transport)
+- `gnupg` (optional, for GPG-signed commits and tags via `sup` / `--sign`)
+
+## Ubuntu 24.04 LTS & Ubuntu 26.04 LTS (Launchpad PPA)
+
+Official `.deb` packages are published on Launchpad at [ppa:sinfallas/stuff](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff):
+
+```bash
+sudo add-apt-repository ppa:sinfallas/stuff
+sudo apt update
+sudo apt install mygit
+```
+
+Verify the installation:
+
+```bash
+mygit --version
+```
+
+## PyPI (`mygit-cli`) — Linux, macOS & Windows
+
+Published on PyPI at [mygit-cli](https://pypi.org/project/mygit-cli/) (installs the `mygit` console command):
+
+=== "uv (Recommended)"
+
+    ```bash
+    uv tool install mygit-cli
+    ```
+
+=== "pipx"
+
+    ```bash
+    pipx install mygit-cli
+    ```
+
+=== "Ephemeral (`uvx`)"
+
+    ```bash
+    uvx --from mygit-cli mygit --help
+    ```
+
+=== "pip"
+
+    ```bash
+    pip install --user mygit-cli
+    ```
+
+## Local Source Checkout or Release Tag
+
+```bash
+# Install from a local checkout
+pip install --no-build-isolation .
+
+# Run directly via the repository launcher
+./mygit --help
+
+# Run as a Python module
+PYTHONPATH=src python3 -m mygit --help
+
+# Install a pinned GitHub release tag with pipx
+pipx install git+https://github.com/sinfallas/mygit.git@v2.4.0
+```
+
+## Keeping `mygit` Up to Date
+
+`mygit` detects how it was installed (`uv-tool`, `pipx`, `pip`, `deb-apt`, or `source`) and protects system packages from accidental mutation:
+
+```bash
+# Read-only version check against PyPI
+mygit upgrade --check
+
+# Upgrade PyPI-managed installs (uv tool, pipx, or pip)
+mygit upgrade
+
+# Non-interactive upgrade (requires explicit confirmation flag)
+mygit upgrade --yes --json
+```
+
+!!! info "Debian / Ubuntu PPA Packages"
+    When `mygit` is installed via `.deb` / `apt`, `mygit upgrade` never mutates system packages and prints the exact manual upgrade command instead:
+    ```bash
+    sudo apt update && sudo apt upgrade mygit
+    ```
+
+### Passive Interactive Update Notice
+
+Interactive human TTY runs display at most one cached (24-hour, `~/.cache/mygit/update-check.json`, mode `0600`) single-line notice on `stderr` when a newer PyPI release is published.
+
+Update checks are **automatically disabled** (zero HTTP calls, zero extra output) whenever any of the following hold:
+
+- `--json` is passed
+- `stderr` / `stdin` is non-TTY
+- `CI` environment variable is set
+- `MYGIT_READ_ONLY=1` is set
+- `MYGIT_NO_UPDATE_CHECK=1` is set
+
+---
+
+<!-- Section: mygit CLI | Title: Quick Start | URL: https://docs-11x.tecnoconsultores.net/mygit/getting-started/quick-start/ -->
+Source: https://docs-11x.tecnoconsultores.net/mygit/getting-started/quick-start/
+Summary: Most everyday commands run out of the box inside any Git repository — no `config.toml` needed:
+
+# Quick Start
+
+## 1. Daily Human Workflows (Zero Config)
+
+Most everyday commands run out of the box inside any Git repository — no `config.toml` needed:
+
+```bash
+# Scan for secrets/oversized files, commit dirty changes, and push current branch
+mygit up "feat: add login"
+
+# Commit only already-staged changes and GPG-sign the commit
+mygit sup "fix: validate token" --staged
+
+# Fetch --all --tags --prune and rebase with autostash
+mygit refresh
+
+# Concise repository overview (branch, dirty counts, ahead/behind, worktrees, locks)
+mygit context
+
+# List touched files (+ins/-del) skipping lockfiles and binaries
+mygit diff-summary
+
+# Scan every immediate Git repository in the current workspace folder
+mygit status-all
+```
+
+!!! tip "Discoverable CLI Help"
+    Run `mygit <command> --help` to see everyday human options first, with `AI / Automation options` cleanly separated at the bottom.
+
+!!! note "Long `pre-push` Hooks & Custom Timeouts"
+    Git commands use a default `300s` timeout (`[defaults].git_timeout_sec`). If a repository runs heavy `pre-push` hooks (test suites, linters, Trivy scans), create a minimal `0600` `~/.config/mygit/config.toml` setting `git_timeout_sec = 900` — see [Configuration (`config.toml`)](../guides/configuration.md).
+
+## 2. Multi-Forge Mirroring Setup (`config.toml`)
+
+To mirror repositories across GitHub, GitLab (cloud or self-hosted), Forgejo/Codeberg/Gitea, Bitbucket Cloud, `generic-ssh`, or local bare backups:
+
+1. **Generate a `0600` declarative config** at `~/.config/mygit/config.toml`:
+
+   ```bash
+   mygit init
+   ```
+
+2. **Supply forge API tokens via environment variables** (or `token_file` with `0600` permissions / `token_cmd` argument list — tokens are never stored in `.git/config` or printed in logs):
+
+   ```bash
+   export MYGIT_GITHUB_TOKEN="..."
+   export MYGIT_GITLAB_TOKEN="..."
+   ```
+
+3. **Verify Git, `ssh-agent`, config permissions, SSH, and API connectivity:**
+
+   ```bash
+   mygit doctor
+   ```
+
+4. **Audit mirror drift read-only, preview, and sync:**
+
+   ```bash
+   mygit mirror status
+   mygit mirror sync --dry-run
+   mygit mirror sync
+   ```
+
+## Next Steps
+
+- Configure providers, safety guardrails, and notifications in [Configuration (`config.toml`)](../guides/configuration.md).
+- Learn safe mirroring and `systemd --user` timers in [Multi-Forge Mirroring](../guides/mirroring.md).
+- Set up SemVer releases and parallel worktrees in [Releases & Worktrees](../guides/releases-and-worktrees.md).
+- Integrate with LLM coding agents in the [AI Coding Agent Playbook](../ai-agents/playbook.md).
+
+---
+
+<!-- Section: mygit CLI | Title: Why mygit? | URL: https://docs-11x.tecnoconsultores.net/mygit/getting-started/why-mygit/ -->
+Source: https://docs-11x.tecnoconsultores.net/mygit/getting-started/why-mygit/
+Summary: Most tools in the Git ecosystem solve only **one** slice of the workflow — forge mirroring, multi-repo status, worktree 
+
+# Why `mygit`?
+
+Most tools in the Git ecosystem solve only **one** slice of the workflow — forge mirroring, multi-repo status, worktree isolation, or LLM output compression. **`mygit`** unifies all of them in a **single zero-dependency Python 3.11+ stdlib CLI** with deterministic safety guardrails and strict byte-capped JSON contracts.
+
+## Comparison Against Similar Tools
+
+| Capability | `mygit` (`mygit-cli`) | Gickup | gita / mani / myrepos | RTK (*Rust Token Killer*) | Worktrunk / Paradev |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Multi-forge mirroring** (GitHub, GitLab cloud/self-hosted, Forgejo/Codeberg/Gitea, Bitbucket, `generic-ssh`, `local` bare backups) | **Yes** (fast-forward safe default + `DIVERGED` + protected-branch guard) | Yes (typically `--mirror` force-oriented; daemon cron) | No | No | No |
+| **Multi-repo workspace ops** (`status-all`, `refresh-all`, `up-all`, `workspace clone`) | **Yes** (parallel `--workers`, byte-capped JSON) | Backup-only | **Yes** (visual/YAML focus, no JSON byte caps) | No | No |
+| **Token-efficient AI agent Git views** (`context`, `diff-summary`, `log-compact`, `--quiet-ok`) | **Yes** (Git-native structured minified JSON, skips lockfiles/binaries) | No | No | **Yes** (generic shell proxy across CLI tools) | Partial (`wt ls --json`) |
+| **Parallel AI worktrees** (`wt create --copy-file`, enriched `wt list`, `wt clean --merged`) | **Yes** (with path-traversal & secret-glob blocking) | No | No | No | **Yes** (advanced IDE/hook automation) |
+| **Pre-commit secret/size guardrails & `MYGIT_READ_ONLY=1`** | **Yes** (built-in, exit code `6`) | No | No | No | No |
+| **SemVer release workflow** (`rel plan`, `start`, `notes`, `tag [--push]`) | **Yes** (collision-free ref scan + Conventional Commits) | No | No | No | No |
+| **Zero runtime dependencies & Linux automation** | **Yes** (pure stdlib, Ubuntu PPA + PyPI, `systemd --user` timers) | Go binary (cron daemon) | Python / Go / Perl | Rust binary | Rust / Node |
+
+## Key Concrete Advantages
+
+### Safe Mirroring by Default
+Unlike mirror tools that unconditionally force-push (`git push --mirror`), `mygit mirror sync` pushes clean `refs/heads/*` and `refs/tags/*` (excluding `refs/pull/*` and `refs/merge-requests/*`) using non-forced fast-forward refspecs. History conflicts are classified as `DIVERGED` (exit code `5`), and `safety.protected_branches` stay locked even when `--force` is passed unless `--allow-protected` is explicitly supplied.
+
+### Zero Resident Daemon
+Periodic mirroring uses native non-root Linux `systemd --user` timers (`mygit timer install`) paired with optional `[notifications]` webhooks and heartbeats (`healthchecks.io`, `ntfy`), consuming zero idle RAM.
+
+### Built for Humans and LLMs Without Proxy Magic
+Instead of intercepting arbitrary shell commands or requiring an MCP server, `mygit` gives humans clean terminal views and gives AI agents deterministic minified JSON envelopes, strict `--max-bytes` budgets, non-TTY fail-fast (`GIT_TERMINAL_PROMPT=0`, SSH `BatchMode=yes`), and `MYGIT_READ_ONLY=1` sandboxing out of the box.
+
+---
+
+<!-- Section: mygit CLI | Title: Configuration (config.toml) | URL: https://docs-11x.tecnoconsultores.net/mygit/guides/configuration/ -->
+Source: https://docs-11x.tecnoconsultores.net/mygit/guides/configuration/
+Summary: `mygit` works **without a configuration file** for everyday local workflows (`up`, `sup`, `push`, `refresh`, `context`, 
+
+# Declarative Configuration (`config.toml`)
+
+`mygit` works **without a configuration file** for everyday local workflows (`up`, `sup`, `push`, `refresh`, `context`, `diff-summary`, `log-compact`, `status-all`, `wt`, `release`, `upgrade`). When `~/.config/mygit/config.toml` does not exist, `mygit` uses built-in defaults in memory (such as `git_timeout_sec = 300` and `workers = 4`).
+
+Configuration becomes required for multi-forge commands (`remotes sync`, `mirror status`, `mirror sync`, `workspace clone`) and is also the recommended way to customize timeouts, safety guardrails, worktree seeding, release defaults, and post-mirror notifications.
+
+## File Location & Resolution Order
+
+`mygit` locates `config.toml` in strict precedence order:
+
+1. `--config PATH` CLI flag (supports `~` expansion)
+2. `MYGIT_CONFIG` environment variable
+3. `$XDG_CONFIG_HOME/mygit/config.toml` (when `XDG_CONFIG_HOME` is set)
+4. `~/.config/mygit/config.toml` (default fallback)
+
+!!! warning "Strict `0600` File Permissions Required"
+    `config.toml` and any referenced `token_file` **must** have owner-only permissions (`chmod 600`; parent directory `chmod 700`). If any group or world permission bit is set (`mode & 0o077 != 0`), `mygit` aborts immediately with exit code `2` before running any Git or network operations.
+
+## Creating `config.toml`: Minimal vs Full Template
+
+Every section in `config.toml` (`[defaults]`, `[safety]`, `[worktree]`, `[release]`, `[notifications]`, `[providers.*]`, `[[mirrors]]`) is **optional**.
+
+=== "Minimal config (e.g., longer `push` timeout)"
+
+    If you only want to tune global defaults (such as increasing `git_timeout_sec` for repositories with long `pre-push` hooks) without defining forge providers or mirror pipelines, create a minimal file with strict permissions:
+
+    ```bash
+    mkdir -p -m 700 "${XDG_CONFIG_HOME:-$HOME/.config}/mygit"
+    install -m 600 /dev/null "${XDG_CONFIG_HOME:-$HOME/.config}/mygit/config.toml"
+    cat <<'EOF' > "${XDG_CONFIG_HOME:-$HOME/.config}/mygit/config.toml"
+    [defaults]
+    git_timeout_sec = 900
+    EOF
+    ```
+
+    This avoids placeholder providers in `mygit doctor` while immediately applying your settings to `mygit push`, `mygit up`/`sup`, `mygit refresh`, and `mygit mirror`.
+
+=== "Full template (`mygit init`)"
+
+    For multi-forge mirroring and provider setup, generate the full annotated `0600` template:
+
+    ```bash
+    mygit init
+    # Overwrite an existing template explicitly:
+    mygit init --force
+    ```
+
+---
+
+## Section-by-Section Reference
+
+### `[defaults]` — Execution, Concurrency & Timeouts
+
+| Key | Type | Default | Valid Values | Behavior |
+| :--- | :--- | :--- | :--- | :--- |
+| `workers` | `integer` | `4` | `>= 1` | Default concurrent worker count for `mirror sync`, `workspace clone`, `refresh-all`, and `status-all` when `--workers` is not passed on the CLI. Values `< 1` fail with exit code `2`. |
+| `git_timeout_sec` | `integer` | `300` | `>= 1` (seconds) | Per-command wall-clock timeout for Git subprocesses (`push`, `up`/`up-all`, `sup`/`sup-all`, `refresh`/`refresh-all`, `mirror status`/`sync`, `workspace clone`). **Includes total Git hook runtime** (such as `pre-commit` / `pre-push` test suites, linters, or Trivy scans). Exceeding the limit aborts with exit code `4`. Values `< 1` (`0` or negative) are rejected with exit code `2`. |
+| `http_timeout_sec` | `integer` | `30` | `>= 1` (seconds) | Per-request timeout for forge REST API calls (`github`, `gitlab`, `forgejo`, `bitbucket`) used by `mirror status`, `mirror sync`, `workspace clone`, and `doctor`. `mygit upgrade` caps its PyPI check at `min(http_timeout_sec, 10)`. Values `< 1` fail with exit code `2`. |
+| `cache_dir` | `string` (path) | `""` (unset) | Writable directory path (supports `~`) or omit | Optional persistent bare-repository mirror cache root (`<cache_dir>/<source>/<repo>.git`). When omitted or empty, each `mirror sync` uses an isolated temporary directory deleted automatically on exit. Overridable per run with `mirror sync --cache-dir PATH`. |
+
+!!! tip "Tuning `git_timeout_sec` for Long `pre-push` Hooks"
+    `mygit push` and `mygit up` run `git push` inside a single subprocess bounded by `git_timeout_sec` (`300` seconds by default). If a repository runs heavy `pre-push` hooks (full test suites, static analysis, container/Trivy scans) that take more than 5 minutes, set `git_timeout_sec = 900` (15 min) or `1200` (20 min) under `[defaults]`.
+
+    - **Current scope note:** `mygit release tag --push` (and remote fetches inside `mygit release`) currently use the runner's `300s` default.
+    - **Non-TTY SSH handshake:** When `stdin` is not a TTY, `mygit` appends `-o BatchMode=yes -o ConnectTimeout=15` to `GIT_SSH_COMMAND` (unless `GIT_SSH_COMMAND` already includes `BatchMode=yes`). That `15s` value only limits the initial SSH TCP/handshake connection, not the `pre-push` hook or data transfer duration.
+
+---
+
+### `[safety]` — Pre-Commit & Execution Guardrails
+
+| Key | Type | Default | Valid Values | Behavior |
+| :--- | :--- | :--- | :--- | :--- |
+| `read_only` | `boolean` | `false` | `true` \| `false` | Blocks every mutating subcommand (`up`, `sup`, `push`, `refresh`, `unlock`, `reset-*`, `config`, `sconfig`, `init`, `remotes sync`, `wt create`/`clean`/`add`/`rm`, `mirror sync`, `workspace clone`, `timer install`/`remove`, `release start`/`tag`, `upgrade`, `agent-init --write`) with exit code `6`. Can also be forced per invocation with `MYGIT_READ_ONLY=1`. |
+| `protected_branches` | `list[string]` | `["main", "master", "production"]` | List of branch names (without `refs/heads/`; `[]` disables) | Branches locked against destructive `mirror sync` overwrites (`--force` / `force_push = true`) and deletions (`--prune` / `prune = true`). Blocked with exit code `6` unless `--allow-protected` is explicitly passed. |
+| `max_file_size_mb` | `integer` | `10` | `>= 1` (MiB) | Maximum file size scanned before committing in `mygit up` / `sup`. Files exceeding this limit abort with exit code `6` unless `--allow-risky` is passed. Values `< 1` fail with exit code `2`. |
+| `block_secret_files` | `boolean` | `true` | `true` \| `false` | Enables pre-commit risk scanning in `mygit up` / `sup` for both path patterns (`secret_path_globs`) and embedded credential signatures (GitHub tokens, GitLab PATs, PEM private key blocks, AWS access keys in text files up to `1 MiB`). Also blocks matching files during `mygit wt create` file seeding unless `--allow-risky` is passed. |
+| `secret_path_globs` | `list[string]` | `[".env", ".env.*", "*.pem", "*.key", "id_rsa", "id_ed25519"]` | List of `fnmatch` globs | Filename patterns matched against both relative paths and basenames whenever `block_secret_files = true`. |
+
+---
+
+### `[worktree]` — Parallel Worktree Seeding
+
+| Key | Type | Default | Valid Values | Behavior |
+| :--- | :--- | :--- | :--- | :--- |
+| `copy_files` | `list[string]` | `[]` | Repo-relative file paths (no `..`, no absolute paths, no escaping symlinks) | Files automatically copied from the main checkout into every new worktree created by `mygit wt create` (merged with any repeatable `--copy-file PATH` CLI flags). Path traversal fails with exit code `2`; files matching `[safety].secret_path_globs` fail with exit code `6` unless `--allow-risky` is passed. |
+
+---
+
+### `[release]` — SemVer Release Workflow Defaults
+
+Used by `mygit release plan|start|notes|tag` (and short alias `mygit rel`).
+
+| Key | Type | Default | Valid Values | Behavior |
+| :--- | :--- | :--- | :--- | :--- |
+| `base_branches` | `list[string]` | `["main", "master", "staging"]` | Non-empty list of branch names | Allowed branches from which `release plan` and `release start` can calculate or create a release branch. Running from any other branch or detached `HEAD` fails with exit code `2`. |
+| `remote` | `string` | `"origin"` | Non-empty Git remote name | Remote used to fetch refs/tags before planning/tagging (unless `--no-fetch` is set) and to push the release branch (`-u`) + tag when `--push` is passed to `release tag`. |
+| `tag_prefix` | `string` | `"v"` | Non-empty string (e.g. `"v"`, `"rel-"`) | Prefix used when scanning existing SemVer tags, naming release branches (`release/<prefix>X.Y.Z`, `bugfix/<prefix>X.Y.Z`, `hotfix/<prefix>X.Y.Z`), and creating new tags. |
+
+*(All three `[release]` fields must be non-empty; empty values abort with exit code `2`.)*
+
+---
+
+### `[notifications]` — Post-Mirror Alerts
+
+Non-fatal HTTP alerts dispatched after `mygit mirror sync` completes (skipped during `--dry-run`). Notification errors are recorded in the JSON report without altering a successful mirror exit code (`0`).
+
+| Key | Type | Default | Valid Values | Behavior |
+| :--- | :--- | :--- | :--- | :--- |
+| `heartbeat_url` | `string` (URL) | `""` (unset) | `https://` URL (or `http://` if `allow_insecure_http = true`) | Pinged with HTTP `GET` **only on success** (`exit_code == 0`), e.g. Healthchecks.io UUID URL. |
+| `failure_url` | `string` (URL) | `""` (unset) | `https://` URL (or `http://` if `allow_insecure_http = true`) | Called with HTTP `POST` and JSON summary (`event`, `ok`, `exit_code`, `summary`) **only on failure or partial failure** (`exit_code != 0`). |
+| `webhook_url` | `string` (URL) | `""` (unset) | `https://` URL (or `http://` if `allow_insecure_http = true`) | Receives HTTP `POST` with the JSON sync summary after `mirror sync` (filtered by `on_failure_only`). |
+| `ntfy_url` | `string` (URL) | `""` (unset) | `https://` URL (or `http://` if `allow_insecure_http = true`) | Sends HTTP `POST` to an `ntfy` topic with `Title: mygit mirror sync` and `Priority: high` on failure or `default` on success (filtered by `on_failure_only`). |
+| `on_failure_only` | `boolean` | `false` | `true` \| `false` | When `true`, sends `webhook_url` and `ntfy_url` notifications only when `exit_code != 0`. (`heartbeat_url` and `failure_url` already branch on success vs failure.) |
+| `timeout_sec` | `integer` | `10` | `>= 1` (seconds) | Per-target HTTP timeout (single attempt, no retries). Values `< 1` fail with exit code `2`. |
+| `allow_insecure_http` | `boolean` | `false` | `true` \| `false` | Permits plain `http://` notification URLs (useful for local/LAN self-hosted receivers). When `false`, non-HTTPS URLs fail config validation with exit code `2`. |
+
+---
+
+### `[providers.<name>]` — Git Forges, SSH Hosts & Local Backups
+
+Each table under `[providers.<name>]` defines a reusable provider profile referenced by `[[mirrors]]`, `mygit remotes sync`, `mygit workspace clone`, and `mygit doctor`.
+
+| Key | Type | Default | Valid Values | Behavior |
+| :--- | :--- | :--- | :--- | :--- |
+| `type` | `string` | *(required)* | `"github"`, `"gitlab"`, `"forgejo"`, `"bitbucket"`, `"generic-ssh"`, `"local"` | Selects the provider adapter and URL builder. Unknown values fail with exit code `2`. |
+| `git_host` | `string` | *(required except `local`)* | Hostname (e.g. `"github.com"`, `"codeberg.org"`, `"git.internal"`) | Host used to build SSH clone/push URLs. Ignored for `type = "local"`. |
+| `namespace` *(alias: `username`)* | `string` | *(required except `local`)* | User, org, GitLab group/subgroup (`"org/sub"`), or Bitbucket workspace | Account/group owner on the forge. If `namespace` is omitted, `username` is accepted as an equivalent alias. Optional for `type = "local"`. |
+| `base_url` | `string` (URL) | Per-type default | `https://` URL (or `http://` with `allow_insecure_http = true`) | REST API endpoint override. Defaults when omitted: `github` -> `https://api.github.com`, `gitlab` -> `https://gitlab.com`, `forgejo` -> `https://<git_host>`, `bitbucket` -> `https://api.bitbucket.org/2.0`. Unused by `generic-ssh` and `local`. |
+| `token_env` | `string` | `""` | Environment variable name (e.g. `"MYGIT_GITHUB_TOKEN"`) | **Priority 1** API token source. Reads the token from the specified environment variable. |
+| `token_file` | `string` (path) | `""` (unset) | Path to a `0600` file (supports `~`) | **Priority 2** API token source (first line trimmed). Fails with exit code `2` if permissions exceed `0600`, or exit code `4` if missing. |
+| `token_cmd` | `list[string]` | `[]` | Argument list (no shell, `10s` timeout) | **Priority 3** API token source, e.g. `["pass", "show", "tokens/github"]` (first stdout line trimmed). Fails with exit code `4` if executable is missing, exits non-zero, or times out. |
+| `auth_username` | `string` | `""` | Account username (Bitbucket) | Used by `type = "bitbucket"`: when set, authenticates via HTTP `Basic` (`auth_username:token`, Base64 payload automatically redacted); when empty, sends `Authorization: Bearer <token>`. |
+| `ssh_user` | `string` | `"git"` | Non-empty SSH login user | SSH username used in generated Git URLs (blank values fall back to `"git"`). |
+| `ssh_port` | `integer` | `22` | `1..65535` | SSH port. Port `22` emits `<ssh_user>@<git_host>:<namespace>/<repo>.git`; any other port emits `ssh://<ssh_user>@<git_host>:<ssh_port>/<namespace>/<repo>.git`. Out-of-range values fail with exit code `2`. |
+| `verify_tls` | `boolean` | `true` | `true` \| `false` | Verifies HTTPS TLS certificates on API requests. Set `false` only for private/self-signed certificates on trusted networks. |
+| `allow_insecure_http` | `boolean` | `false` | `true` \| `false` | Allows `http://` in `base_url` (e.g., local test labs). When `false`, plain `http://` fails config validation with exit code `2`. |
+| `path` | `string` (path) | *(required for `local`)* | Local or mounted directory path (supports `~`) | Root directory for `type = "local"` bare repositories (`<path>/<repo>.git`). Ignored for non-local provider types. |
+
+#### Supported Provider Types
+
+| `type` | Forge / Target | Transport & API |
+| :--- | :--- | :--- |
+| `github` | GitHub / GitHub Enterprise | REST v3 (`Link` pagination) + SSH Git |
+| `gitlab` | GitLab Cloud & self-hosted (including groups/subgroups) | REST v4 (`X-Next-Page`, direct namespace lookup) + SSH Git |
+| `forgejo` | Forgejo, Codeberg, Gitea | REST v1 (`page`/`limit` pagination) + SSH Git |
+| `bitbucket` | Bitbucket Cloud | REST 2.0 (`next` links, Bearer or Basic auth) + SSH Git |
+| `generic-ssh` | Any SSH Git host (supports `--repo <name>` without API listing) | Pure SSH Git (`0` REST calls) |
+| `local` | Local disk / NAS cold-backup bare directory (`path = "..."`) | Local bare Git (`0` HTTP calls) |
+
+#### Token Resolution Precedence
+
+For each API-enabled provider (`github`, `gitlab`, `forgejo`, `bitbucket`), `mygit` resolves tokens in strict order:
+
+1. `token_env` — environment variable name (recommended for CI and local shells)
+2. `token_file` — path to a single-token file (`0600` enforced)
+3. `token_cmd` — argument list executed **without a shell** (timeout `<= 10s`), e.g. `["pass", "show", "tokens/github"]`
+
+Resolved tokens (including Base64 Basic auth payloads for Bitbucket) are automatically redacted from `stdout`, `stderr`, and `--json` output.
+
+---
+
+### `[[mirrors]]` — Directional Mirror Pipelines
+
+Define one or more `[[mirrors]]` tables for direction-agnostic mirroring (`source -> targets`).
+
+| Key | Type | Default | Valid Values | Behavior |
+| :--- | :--- | :--- | :--- | :--- |
+| `name` | `string` | *(required)* | Unique non-empty pipeline name | Identifier used in `mirror status <name>`, `mirror sync <name>`, and `timer install --pipeline <name>`. Duplicate names fail with exit code `2`. |
+| `source` | `string` | *(required)* | Key from `[providers.<name>]` | Source provider to discover and fetch repositories from. |
+| `targets` | `list[string]` | *(required)* | Non-empty list of `[providers.<name>]` keys (none equal to `source`) | One or more destination providers synced from `source`. |
+| `include_private` | `boolean` | `true` | `true` \| `false` | Includes private repositories discovered on `source`. |
+| `include_forks` | `boolean` | `false` | `true` \| `false` | Includes forked repositories discovered on `source`. |
+| `include_archived` | `boolean` | `false` | `true` \| `false` | Includes archived repositories discovered on `source`. |
+| `include` | `list[string]` | `[]` | List of `fnmatch` globs (e.g. `["api-*", "mygit"]`) | Allowlist filter on repository names. When non-empty, only repositories matching at least one pattern are mirrored. |
+| `exclude` | `list[string]` | `[]` | List of `fnmatch` globs (e.g. `["tmp-*", "archive-*"]`) | Denylist filter applied after `include` to exclude matching repositories. |
+| `create_missing` | `boolean` | `true` | `true` \| `false` | Creates missing destination repositories automatically (via forge API or `git init --bare` for `local`). When `false`, missing targets are reported as `SKIPPED` (`MISSING_IN_TARGET`). |
+| `prune` | `boolean` | `false` | `true` \| `false` | Passes `--prune` on mirror pushes to delete destination refs removed from `source`. Still guarded by `[safety].protected_branches` unless `--allow-protected` is passed. Can also be enabled per run via `--prune`. |
+| `force_push` | `boolean` | `false` | `true` \| `false` | Uses forced refspecs (`+refs/heads/*`, `+refs/tags/*`) instead of fast-forward safe refspecs. Still guarded by `[safety].protected_branches` unless `--allow-protected` is passed. Can also be enabled per run via `--force`. |
+| `rename` | `table[string -> string]` | `{}` | `{ "SourceName" = "target-slug" }` (non-empty strings) | Explicit source-to-target repository name mapping applied before target slug normalization. |
+
+---
+
+## Environment Variables
+
+`mygit` honors the following environment variables across commands:
+
+| Variable | Accepted Values | Effect & Precedence |
+| :--- | :--- | :--- |
+| `MYGIT_CONFIG` | File path (supports `~`) | Overrides the default `config.toml` path (overridden by `--config PATH`). |
+| `XDG_CONFIG_HOME` | Directory path | Base directory for default `$XDG_CONFIG_HOME/mygit/config.toml` and `systemd --user` timer units (`$XDG_CONFIG_HOME/systemd/user`). Defaults to `~/.config`. |
+| `XDG_CACHE_HOME` | Directory path | Base directory for passive update-check cache (`$XDG_CACHE_HOME/mygit/update-check.json`). Defaults to `~/.cache`. |
+| `MYGIT_READ_ONLY` | Truthy: `1`, `true`, `yes`, `on` (case-insensitive) | Forces `[safety].read_only = true` (blocks all mutating commands with exit code `6`) and disables passive update checks. |
+| `MYGIT_NO_UPDATE_CHECK` | Truthy: `1`, `true`, `yes`, `on` | Disables the passive 24-hour PyPI update notice on interactive TTYs (`0` HTTP calls). |
+| `CI` | Truthy: `1`, `true`, `yes`, `on` | Automatically disables passive interactive update notices in CI environments. |
+| `NO_COLOR` | Any value (when present) | Disables ANSI colors in human terminal output. |
+| `SSH_AUTH_SOCK` | Unix socket path | Inspected read-only by `mygit doctor` (`ssh-add -l`, `5s` timeout) and inherited by SSH transport. |
+| `GIT_SSH_COMMAND` | SSH command string | Inherited by Git subprocesses. In non-TTY runs, `mygit` appends `-o BatchMode=yes -o ConnectTimeout=15` unless `BatchMode=yes` is already present. |
+| `<provider.token_env>` | Forge API token | Any custom variable name declared in `[providers.<name>].token_env` (e.g. `MYGIT_GITHUB_TOKEN`). |
+
+---
+
+## Complete Annotated Example
+
+```toml
+[defaults]
+workers = 4
+git_timeout_sec = 300       # Increase (e.g. 900) for repos with long pre-push hooks
+http_timeout_sec = 30
+# Optional persistent bare cache (omit for isolated temp directories per run)
+# cache_dir = "~/.cache/mygit/mirrors"
+
+[safety]
+read_only = false
+protected_branches = ["main", "master", "production"]
+max_file_size_mb = 10
+block_secret_files = true
+secret_path_globs = [".env", ".env.*", "*.pem", "*.key", "id_rsa", "id_ed25519"]
+
+[worktree]
+# Optional opt-in relative files copied into newly created worktrees
+# (secret globs remain blocked unless --allow-risky is passed)
+# copy_files = ["env.example"]
+
+[release]
+# Optional SemVer release workflow defaults (used by mygit release plan|start|notes|tag)
+# base_branches = ["main", "master", "staging"]
+# remote = "origin"
+# tag_prefix = "v"
+
+[notifications]
+# Optional bounded post-mirror notifications (HTTPS required unless allow_insecure_http = true)
+# heartbeat_url = "https://hc-ping.com/your-uuid"
+# failure_url = "https://hc-ping.com/your-uuid/fail"
+# webhook_url = "https://hooks.example.org/mygit"
+# ntfy_url = "https://ntfy.sh/mygit-sync"
+# on_failure_only = false
+# timeout_sec = 10
+# allow_insecure_http = false
+
+[providers.gitlab_home]
+type = "gitlab"
+base_url = "https://git.example.internal"
+git_host = "git.example.internal"
+ssh_user = "git"
+ssh_port = 22
+verify_tls = true
+allow_insecure_http = false
+namespace = "sinfallas"
+token_env = "MYGIT_GITLAB_HOME_TOKEN"
+
+[providers.github]
+type = "github"
+base_url = "https://api.github.com"
+git_host = "github.com"
+username = "sinfallas"
+token_env = "MYGIT_GITHUB_TOKEN"
+# Optional fallbacks (precedence: token_env -> token_file -> token_cmd)
+# token_file = "~/.config/mygit/github.token"  # must be chmod 0600
+# token_cmd = ["pass", "show", "tokens/github"]
+
+# Additional provider types: forgejo (Codeberg/Gitea), bitbucket, generic-ssh, local
+# [providers.codeberg]
+# type = "forgejo"
+# git_host = "codeberg.org"
+# namespace = "sinfallas"
+# token_env = "MYGIT_CODEBERG_TOKEN"
+#
+# [providers.bitbucket]
+# type = "bitbucket"
+# git_host = "bitbucket.org"
+# namespace = "my-workspace"
+# auth_username = "sinfallas"  # omit to use Bearer token
+# token_env = "MYGIT_BITBUCKET_TOKEN"
+#
+# [providers.nas_backup]
+# type = "local"
+# path = "/mnt/backups/git-mirrors"
+
+[[mirrors]]
+name = "selfhosted-to-github"
+source = "gitlab_home"
+targets = ["github"]
+include_private = true
+include_forks = false
+include_archived = false
+include = []
+exclude = ["sandbox-*"]
+create_missing = true
+prune = false
+force_push = false
+# Optional explicit target repository renames (source_name = "target-slug")
+# rename = { "Legacy.Repo" = "legacy-repo" }
+```
+
+## Verifying Configuration
+
+Run `mygit doctor` to check `git`, `ssh-agent` loaded key count, `config.toml` permissions, SSH connectivity, and API authentication per provider:
+
+```bash
+mygit doctor
+mygit doctor --json
+```
+
+---
+
+<!-- Section: mygit CLI | Title: Multi-Forge Mirroring | URL: https://docs-11x.tecnoconsultores.net/mygit/guides/mirroring/ -->
+Source: https://docs-11x.tecnoconsultores.net/mygit/guides/mirroring/
+Summary: `[[mirrors]]` pipelines in `mygit` are completely **direction-agnostic**: mirror from self-hosted GitLab to GitHub, GitH
+
+# Multi-Forge Mirroring & Automation
+
+`[[mirrors]]` pipelines in `mygit` are completely **direction-agnostic**: mirror from self-hosted GitLab to GitHub, GitHub to Codeberg/Forgejo, Bitbucket to a local NAS bare backup, or fan out from one source to multiple targets in parallel.
+
+## Safe Mirroring Lifecycle
+
+1. **Audit drift without writing anything:**
+
+   ```bash
+   mygit mirror status
+   mygit mirror status selfhosted-to-github --repo mygit
+   ```
+
+   Statuses reported per target: `IN_SYNC`, `OUT_OF_DATE`, `MISSING_IN_TARGET`, `EMPTY_SOURCE`, or `ERROR`.
+
+2. **Preview changes safely:**
+
+   ```bash
+   mygit mirror sync --dry-run
+   ```
+
+   When `create_missing = true`, missing target repositories are reported as `WOULD_CREATE` without making API writes.
+
+3. **Execute fast-forward safe sync:**
+
+   ```bash
+   mygit mirror sync
+   mygit mirror sync selfhosted-to-github --workers 4 --quiet-ok
+   ```
+
+## Built-In Safety Invariants
+
+- **Clean refspecs (no PR/MR noise):** Pushes explicit `refs/heads/*:refs/heads/*` and `refs/tags/*:refs/tags/*`, excluding forge-internal `refs/pull/*` and `refs/merge-requests/*`.
+- **Non-forced by default:** Divergent target branches are never overwritten automatically; they are classified as `DIVERGED` (exit code `5`) so you can investigate first.
+- **Protected-branch guard:** Even when `--force` or `force_push = true` is active, overwriting or `--prune` deleting branches listed in `[safety].protected_branches` is blocked with exit code `6` unless `--allow-protected` is explicitly passed.
+- **Lock-free parallel runs:** Each run uses isolated per-run temporary bare directories by default. Pass `--cache-dir` (or `[defaults].cache_dir`) when you want a persistent bare mirror cache.
+- **Transient API resilience:** Automatically retries HTTP `429`, `502`, `503`, and `504` up to 3 attempts with bounded exponential backoff honoring `Retry-After` (`<= 10s`).
+- **Explicit renames & slug normalization:** Supports `rename = { "Legacy.Repo" = "legacy-repo" }` and deterministic GitLab slug normalization.
+
+## Cold Local / NAS Backups & Generic SSH
+
+- **Local bare backup (`type = "local"`):** Initializes missing `<path>/<repo>.git` bare repositories when `create_missing = true` and mirrors directly over the local filesystem (`0` HTTP calls).
+- **Single-repo `generic-ssh`:** Pass `--repo <name>` when mirroring from a plain SSH host that has no REST API catalog.
+
+## Multi-Remote Pushes & Bulk Workspace Cloning
+
+```bash
+# Align local SSH remotes with config.toml (preserves conflicts unless --force)
+mygit remotes sync --dry-run
+mygit remotes sync
+
+# Push current branch (-u if absent) across all configured remotes
+mygit push --all-remotes --quiet-ok
+
+# Retry only remotes that failed in the previous push
+mygit push --retry-failed
+
+# Bulk-clone missing repositories from any API provider concurrently
+mygit workspace clone github --dir ~/src/github --workers 4 --exclude "archive-*"
+```
+
+## Periodic Mirroring Without a Daemon (`systemd --user`)
+
+Schedule unattended mirror runs on Linux using non-root `systemd --user` timers (zero resident daemon RAM):
+
+```bash
+# Install hourly timer for all pipelines (or pass --pipeline NAME)
+mygit timer install --on-calendar hourly
+
+# Check timer and service state
+mygit timer status
+
+# Remove timer units
+mygit timer remove
+```
+
+Combine with `[notifications]` in [Configuration (`config.toml`)](configuration.md) (`heartbeat_url`, `failure_url`, `webhook_url`, `ntfy_url`, `on_failure_only`, `timeout_sec`, `allow_insecure_http`) for bounded post-sync alerts (default `10s` timeout).
+
+---
+
+<!-- Section: mygit CLI | Title: Releases & Worktrees | URL: https://docs-11x.tecnoconsultores.net/mygit/guides/releases-and-worktrees/ -->
+Source: https://docs-11x.tecnoconsultores.net/mygit/guides/releases-and-worktrees/
+Summary: `mygit` includes a local-first SemVer release workflow that prevents version collisions across local branches, remote br
+
+# SemVer Releases & Parallel Worktrees
+
+## SemVer Release Workflow (`mygit rel` / `mygit release`)
+
+`mygit` includes a local-first SemVer release workflow that prevents version collisions across local branches, remote branches, and tags, generates Conventional Commit release notes, and tags cleanly without ever auto-pushing unless requested.
+
+Both `mygit release` and its short alias `mygit rel` are supported.
+
+### 1. Plan the Next Version (Read-Only)
+
+```bash
+mygit rel plan feat        # minor bump -> release/vX.Y.0
+mygit rel plan fix         # patch bump -> bugfix/vX.Y.Z
+mygit rel plan hotfix      # patch bump -> hotfix/vX.Y.Z
+mygit rel plan major       # major bump -> release/vX.0.0
+mygit rel plan patch --step 2 --json
+```
+
+`plan` checks that the working tree is clean on an allowed `[release].base_branches` branch, scans `refs/tags`, `refs/heads`, and `refs/remotes` to skip already-reserved versions (starting cleanly from `v0.0.0` if no tags exist), and warns when the latest tag is not an ancestor of `HEAD`.
+
+### 2. Start a Release Branch (Optional Isolated Worktree)
+
+```bash
+# Create release/vX.Y.Z branch in current checkout
+mygit rel start feat
+
+# Or create it directly in an isolated sibling worktree
+mygit rel start feat --worktree --quiet-ok
+```
+
+`start` persists `branch.<name>.mygit-release-base` and `branch.<name>.mygit-release-type` metadata in local Git config and respects `MYGIT_READ_ONLY=1` (exit code `6`).
+
+### 3. Generate Conventional Commit Notes (Read-Only)
+
+```bash
+mygit rel notes
+mygit rel notes --from v2.3.0 --to HEAD --max-bytes 4096 --json
+```
+
+Groups non-merge Conventional Commits into `Breaking Changes`, `Features`, `Fixes`, `Performance`, `Refactor`, and `Chores` under a strict `--max-bytes` budget. In `--json` mode, duplicate Markdown is omitted by default (pass `--include-markdown` to include it).
+
+### 4. Cut the Release Tag (Local-First)
+
+```bash
+# Local annotated tag (never auto-pushes)
+mygit rel tag --no-edit
+
+# GPG-signed tag with explicit notes file
+mygit rel tag --sign --notes-file RELEASE_NOTES.md
+
+# Tag AND push release branch (-u) + tag in one opt-in step
+mygit rel tag --no-edit --push
+```
+
+!!! warning "Non-TTY Editor Protection"
+    In non-TTY / automated runs, `mygit rel tag` requires `--no-edit` or `--notes-file PATH`; otherwise it aborts immediately with exit code `6` instead of hanging on `GIT_EDITOR`. Tags are always created with `--cleanup=verbatim` and duplicate tags are rejected with exit code `2`.
+
+Customize `base_branches`, `remote`, and `tag_prefix` under `[release]` in [Configuration (`config.toml`)](configuration.md). *(Note: `mygit rel tag --push` and release remote fetches currently use the `300s` runner default timeout.)*
+
+---
+
+## Parallel Worktrees (`mygit wt`)
+
+Run multiple feature branches or AI coding subagents side-by-side in isolated sibling worktrees without stashing or switching branches in your main checkout.
+
+```bash
+# Create branch (if missing), attach worktree, and seed allowed relative config files
+mygit wt create feat/auth --base main --copy-file env.example
+
+# List all worktrees with branch, short HEAD, dirty state, ahead/behind & file counts
+mygit wt list --json
+
+# Prune orphaned or merged secondary worktrees (skips dirty worktrees safely as DIRTY_SKIPPED)
+mygit wt clean --merged --dry-run
+mygit wt clean --merged
+```
+
+### Worktree File-Seeding Guardrails
+- Relative files configured in `[worktree].copy_files` or passed via `--copy-file` are validated against path traversal (`..`, absolute paths, escaping symlinks -> exit code `2`).
+- Files matching `[safety].secret_path_globs` (such as `.env`, `*.pem`, `*.key`) are blocked with exit code `6` unless `--allow-risky` is explicitly passed.
+- Legacy aliases `wt-list`, `wt-add`, and `wt-rm` remain supported for compatibility.
+
+---
+
+<!-- Section: mygit CLI | Title: Command Reference | URL: https://docs-11x.tecnoconsultores.net/mygit/reference/commands/ -->
+Source: https://docs-11x.tecnoconsultores.net/mygit/reference/commands/
+Summary: Run `mygit <command> --help` for full option details, or `mygit capabilities --command <prefix> --json` for machine-read
+
+# Command Reference
+
+Run `mygit <command> --help` for full option details, or `mygit capabilities --command <prefix> --json` for machine-readable discovery. Global flags accepted across subcommands: `--config PATH`, `--json`, `--pretty` (plus root `--version`). See [Configuration (`config.toml`)](../guides/configuration.md) for all config keys, defaults, and environment variables.
+
+## Daily Workflows & Maintenance
+
+| Command | Description |
+| :--- | :--- |
+| `mygit up [msg]` / `up-all [msg]` | Runs `[safety]` checks, commits only when dirty, and pushes `HEAD` by default (`--staged`, `--sign`, `--tags`, `--all-remotes`, `--all-branches`, `--dry-run`, `--allow-risky`, `--quiet-ok`). |
+| `mygit sup [msg]` / `sup-all [msg]` | GPG-signed (`-S`) alias of `up` / `up-all`. |
+| `mygit refresh` / `refresh-all [--workers N]` | Runs `git fetch --all --tags --prune` and `git pull --rebase --autostash` (parallel `--workers` on `refresh-all`, `--dry-run`, `--quiet-ok`). |
+| `mygit unlock` / `unlock-all [--dry-run]` | Deletes stale `*.lock` files strictly inside `.git/` (never touches working-tree lockfiles). |
+| `mygit reset-soft` / `reset-hard --yes` | Resets `HEAD~1` (`reset-hard` requires confirmation or `--yes`). |
+| `mygit config First Last email` | Configures Git `user.name` and `user.email` (`--local` optional). |
+| `mygit sconfig <KEY_ID>` | Enables GPG commit signing (`--local` optional). |
+| `mygit init [--force]` | Generates an English `~/.config/mygit/config.toml` template with `0600` permissions. |
+| `mygit doctor` | Inspects `git`, `ssh-agent` loaded keys, `config.toml` permissions, SSH connectivity, and provider API auth (`PASS` / `FAIL` / `SKIPPED`). |
+| `mygit upgrade [--check] [--yes]` | Checks PyPI (`mygit-cli`) over HTTPS and upgrades `uv tool` / `pipx` / `pip` installs safely; refuses to mutate `.deb`/`apt` or source checkouts and prints exact manual commands. |
+
+## SemVer Release Workflow (`mygit release` / `mygit rel`)
+
+| Command | Description |
+| :--- | :--- |
+| `mygit rel plan <type> [--step N] [--no-fetch] [--json]` | Read-only collision-free SemVer calculation (`major\|minor\|patch\|feat\|fix\|hotfix\|rls`, `step >= 1`). |
+| `mygit rel start <type> [--step N] [--worktree] [--no-fetch] [--dry-run] [--quiet-ok] [--json]` | Creates `<prefix>/<tag>` (`release/`, `bugfix/`, `hotfix/`) and persists release metadata; optional isolated `--worktree`. |
+| `mygit rel notes [--from TAG] [--to HEAD] [--max-bytes 4096] [--include-markdown] [--json]` | Read-only Conventional Commits grouping excluding merge commits, bounded to `<= max_bytes`. |
+| `mygit rel tag [--no-edit] [--notes-file PATH] [--sign] [--push] [--dry-run] [--no-fetch] [--max-bytes 4096] [--quiet-ok] [--json]` | Creates annotated or GPG-signed (`-s`) tag with `--cleanup=verbatim`; pushes branch + tag only when `--push` is explicitly passed. |
+
+## Parallel Worktrees
+
+| Command | Description |
+| :--- | :--- |
+| `mygit wt create <branch> [--base main] [--path auto] [--copy-file PATH] [--allow-risky]` | Creates branch if missing, attaches worktree, and seeds allowed relative files while blocking traversal and secret globs. |
+| `mygit wt clean [--merged] [--dry-run]` | Prunes orphaned or merged secondary worktrees while skipping dirty ones (`DIRTY_SKIPPED`). |
+| `mygit wt list` / `wt-list`, `wt add` / `wt-add`, `wt rm` / `wt-rm` | Lists worktrees with `dirty`/`ahead`/`behind`/`counts` metadata (`--json`) and manages worktree paths. |
+
+## Multi-Remote & Mirroring
+
+| Command | Description |
+| :--- | :--- |
+| `mygit push [--all-remotes \| --remotes a,b] [--all-branches] [--tags] [--dry-run] [--retry-failed] [--quiet-ok]` | Pushes `HEAD` (`-u` if absent) by default unless `--all-branches` is passed; tracks failed remotes for `--retry-failed`. Timeout is controlled by `[defaults].git_timeout_sec` (default `300s`). |
+| `mygit remotes sync [--providers a,b] [--repo-name NAME] [--dry-run] [--force]` | Aligns local SSH remotes with `config.toml` without overwriting conflicts unless `--force` is passed. |
+| `mygit mirror status [pipeline] [--repo X]` | Read-only drift audit (`IN_SYNC`, `OUT_OF_DATE`, `MISSING_IN_TARGET`, `EMPTY_SOURCE`) honoring `rename` and slug normalization. |
+| `mygit mirror sync [pipeline] [--repo X] [--dry-run] [--force] [--prune] [--allow-protected] [--workers N] [--cache-dir PATH] [--quiet-ok]` | Lock-free isolated bare sync, fast-forward safe `refs/heads/*` + `refs/tags/*`, `DIVERGED` + protected-branch guards, `429`/`5xx` retries, and `[notifications]`. |
+| `mygit workspace clone <provider> [--dir PATH] [--include GLOB] [--exclude GLOB] [--include-forks] [--include-archived] [--workers N] [--dry-run] [--quiet-ok]` | Bulk-clones missing repositories concurrently from any API provider, skipping existing directories (`SKIPPED_EXISTS`). |
+| `mygit timer install\|status\|remove [--on-calendar hourly] [--pipeline NAME] [--unit-dir PATH] [--dry-run]` | Manages non-root Linux `systemd --user` timers for scheduled `mirror sync`. |
+
+## Token-Efficient AI Agent Views & Flags
+
+| Command / Flag | Description |
+| :--- | :--- |
+| `--json` / `--pretty` | Universal minified JSON envelope omitting empty `errors`/`hints` and deduplicating `data.exit_code`; pass `--pretty` for indented inspection. |
+| `--quiet-ok` | Pass-Quiet / Fail-Verbose output on mutating commands (`up`, `refresh`, `push`, `mirror sync`, `workspace clone`, `release start`, `release tag`). |
+| `mygit context [--recent N] [--with-diff-stat] --json` | Single-call compact repository snapshot (`<= 4 KB`) replacing 5–6 separate `git` commands. |
+| `mygit diff-summary [--base REF] [--staged] [--include-lockfiles] [--stat-only] [--max-hunks 5] [--max-bytes 4096] --json` | Per-file `+ins/-del` counts + capped hunk headers excluding lockfiles, snapshots, and binaries (unless `--include-lockfiles`) under a strict byte cap. |
+| `mygit log-compact [-n 10] [--since REF] [--max-bytes 2048] --json` | Single-line `sha7\|YYYY-MM-DD\|author\|subject` history (lines capped at 140 chars) under a strict byte cap. |
+| `mygit status-all [--only-dirty] [--workers N] [--max-bytes 4096] --json` | Parallel read-only workspace summary across immediate Git subdirectories under a strict byte cap. |
+| `mygit agent-init [--format agents-md\|claude\|cursor] [--write PATH] [--check] --json` | Emits, checks, or idempotently writes a compact (`<= 2 KB`) AI instruction block. |
+| `mygit capabilities [--command PREFIX] --json` | Machine-readable discovery of version, `global_flags`, commands, exit codes, and active `[safety]` policy. |
+
+---
+
+<!-- Section: mygit CLI | Title: Semantic Exit Codes | URL: https://docs-11x.tecnoconsultores.net/mygit/reference/exit-codes/ -->
+Source: https://docs-11x.tecnoconsultores.net/mygit/reference/exit-codes/
+Summary: Every `mygit` subcommand returns a deterministic semantic exit code (mirrored in `exit_code` inside `--json` envelopes) 
+
+# Semantic Exit Codes
+
+Every `mygit` subcommand returns a deterministic semantic exit code (mirrored in `exit_code` inside `--json` envelopes) so shell scripts and AI agents can branch safely without scraping text.
+
+| Code | Meaning | Recommended Action |
+| :---: | :--- | :--- |
+| `0` | Success | Proceed to the next step. |
+| `1` | Generic or unexpected error | Inspect `errors[]` and surface the root cause; do not blindly retry. |
+| `2` | Invalid usage, invalid path, duplicate tag, or insecure `0600` permissions on `config.toml` / `token_file` | Fix flags, paths, or permissions (`chmod 600`); inspect `mygit capabilities --json`. |
+| `4` | Authentication, SSH, network, Git timeout (`git_timeout_sec`), or forge API failure | Report sanitized error and `hints[]`; check token sources and SSH via `mygit doctor --json`, or raise `[defaults].git_timeout_sec` in [Configuration (`config.toml`)](../guides/configuration.md) if a long `pre-push` hook exceeded `300s`. |
+| `5` | Partial batch failure, `DIVERGED` mirror target, or missing marker in `agent-init --check` | Inspect failing entries in `data` (`results`/`entries`); for `push`, retry with `--retry-failed`; for `DIVERGED`, ask before `--force`. |
+| `6` | Blocked by safety guardrail (`MYGIT_READ_ONLY=1`, secret/oversized file, protected branch, or missing `--yes`/`--no-edit` in non-TTY) | **Stop and report to the user.** Never pass `--allow-risky`, `--allow-protected`, `--force`, or `--yes` without explicit authorization. |
+
+## Non-TTY Fail-Fast Behavior
+
+When `stdin` is not attached to a terminal:
+
+- `mygit` automatically injects `GIT_TERMINAL_PROMPT=0` and SSH `-o BatchMode=yes -o ConnectTimeout=15` (unless `GIT_SSH_COMMAND` already sets `BatchMode=yes`) so Git/SSH operations never hang waiting for interactive credentials.
+- Confirmation-guarded actions (`reset-hard`, `upgrade`, interactive `release tag` without `--no-edit`/`--notes-file`) abort cleanly in `<= 1s` with exit code `6`.
+- Exporting `MYGIT_READ_ONLY=1` (or setting `[safety].read_only = true`) blocks every mutating subcommand with exit code `6`.
+
+---
+
+<!-- Section: mygit CLI | Title: Testing & Security | URL: https://docs-11x.tecnoconsultores.net/mygit/reference/testing-security/ -->
+Source: https://docs-11x.tecnoconsultores.net/mygit/reference/testing-security/
+Summary: All linters, static analyzers, security checks, and test suites run locally inside non-root ephemeral offline Docker con
+
+# Testing, Security & License
+
+## Testing Strategy (Local Ephemeral Docker QA)
+
+All linters, static analyzers, security checks, and test suites run locally inside non-root ephemeral offline Docker containers (`--rm --restart=no --network none --cap-drop=ALL --security-opt=no-new-privileges:true`) with zero cloud CI workflows:
+
+- **Lint & SAST (`make qa-lint`):** secret scan, `ruff check`, `ruff format --check`, `mypy --strict`, Radon Grade A cyclomatic complexity (`CC <= 5`) and maintainability index, and `bandit`.
+- **Unit Suite (`make qa-unit`):** `pytest` unit suite enforcing `>= 95%` branch coverage (`coverage.xml`).
+- **Integration Suite (`make qa-integration`):** end-to-end tests using real local bare Git repositories and a local HTTP stub server.
+- **Opt-In Live Smoke (`make qa-live-smoke`):** gated behind `MYGIT_LIVE_TEST=1` against disposable sandbox repositories (never run offline).
+- **Packaging Parity (`./scripts/publish-pypi.sh --build-only`):** offline hardened Docker build of `sdist` + `wheel` with a clean wheel install smoke test.
+- **Documentation Site (`make docs-build`, `make docs-check`, `make docs-serve`, `make docs-serve-es`):** offline non-root Zensical build (English at `/` and Spanish at `/es/`) with deterministic `llms.txt` / `llms-full.txt` freshness verification and Cloudflare Pages `_headers` validation.
+
+## Security Policy & Controls
+
+### Supported Versions
+
+| Version | Status |
+| :--- | :--- |
+| `2.4.x` | Supported |
+| `2.3.x` / `2.2.x` / `2.0.x` | Maintenance (upgrade to `2.4.x`) |
+| `1.4.x` | Legacy archive (tag `v1.4`) |
+
+### Active Security Controls
+
+- **Credential Hygiene:** API tokens resolve via `token_env -> token_file (0600) -> token_cmd` (argument list, no shell, `10s` timeout), never stored in `.git/config` and always redacted (including Base64 Basic auth credentials) from `stdout`, `stderr`, and JSON outputs.
+- **Transport & Permissions:** `config.toml` and `token_file` enforce `0600`; REST APIs, PyPI upgrade checks, and `[notifications]` require `https://` unless `allow_insecure_http = true` is explicitly configured; Git uses SSH with `BatchMode=yes` in non-interactive runs.
+- **Guardrails:** Pre-commit secret and size scanning, worktree path-traversal and secret-glob blocking, `MYGIT_READ_ONLY=1` read-only enforcement, fast-forward safe mirroring (`DIVERGED` + `protected_branches`), and zero shell invocation (`subprocess.run` argument lists only).
+
+### Reporting Vulnerabilities
+
+Please report security issues privately to the maintainer (`@sinfallas`) prior to public disclosure. See [SECURITY.md](https://github.com/sinfallas/mygit/blob/master/SECURITY.md) and [CHANGELOG.md](https://github.com/sinfallas/mygit/blob/master/CHANGELOG.md) on GitHub.
+
+## License
+
+`mygit` is licensed under the **GNU General Public License v2.0 only (`GPL-2.0-only`)**. See [LICENSE](https://github.com/sinfallas/mygit/blob/master/LICENSE).
+
+---
+
+<!-- Section: mygit CLI | Title: AI Coding Agent Playbook | URL: https://docs-11x.tecnoconsultores.net/mygit/ai-agents/playbook/ -->
+Source: https://docs-11x.tecnoconsultores.net/mygit/ai-agents/playbook/
+Summary: This guide is a machine-readable reference so AI coding agents (Claude Code, Codex, Cursor, Antigravity, Gemini CLI, Aid
+
+# AI Coding Agent Playbook
+
+This guide is a machine-readable reference so AI coding agents (Claude Code, Codex, Cursor, Antigravity, Gemini CLI, Aider, or custom orchestrators) can discover and use `mygit` with minimal token overhead and strict safety guardrails.
+
+!!! tip "Plain-Text LLM Endpoints"
+    - Index (`<= 4 KB`): [`https://docs-11x.tecnoconsultores.net/llms.txt`](https://docs-11x.tecnoconsultores.net/llms.txt)
+    - Complete Markdown corpus: [`https://docs-11x.tecnoconsultores.net/llms-full.txt`](https://docs-11x.tecnoconsultores.net/llms-full.txt)
+
+## 1. Discovery & Automated Installation (`agent-init`)
+
+Verify availability and inspect commands, global flags, exit codes, and active `[safety]` rules (filter with `--command <prefix>` to save ~77% tokens):
+
+```bash
+command -v mygit && mygit capabilities --json
+
+# Inspect a single command family (~987 bytes instead of ~3.7 KB)
+mygit capabilities --command release --json
+```
+
+If `mygit` is missing (always obtain explicit user approval before installing software on a host or sandbox):
+
+- **Ubuntu 24.04 / 26.04 LTS (PPA):** `sudo add-apt-repository -y ppa:sinfallas/stuff && sudo apt update && sudo apt install -y mygit`
+- **PyPI (`uv` / `pipx` — Linux, macOS, Windows, containers):** `uv tool install mygit-cli` or `pipx install mygit-cli` (or ephemeral zero-install: `uvx --from mygit-cli mygit context --json`)
+
+Generate or idempotently install the compact instruction block into `AGENTS.md`, `CLAUDE.md`, or `.cursorrules`:
+
+```bash
+mygit agent-init --format agents-md --write AGENTS.md --json
+mygit agent-init --format claude --write CLAUDE.md --check --json
+```
+
+## 2. Task-to-Command Decision Matrix
+
+Use these commands **with `--json`** instead of verbose raw `git` calls to cut context token usage by ~60–96%:
+
+| Agent Goal | Recommended `mygit` Command | Benefit |
+| :--- | :--- | :--- |
+| Orient in a repository | `mygit context --recent 5 --with-diff-stat --json` | Replaces `status`, `branch`, `remote -v`, `worktree list`, `stash list`, `log -n 5`, and `diff --stat` in **1 call (`<= 4 KB`)**. |
+| Review working-tree or PR changes | `mygit diff-summary --json` (or `--stat-only` / `--staged` / `--base main`) | Returns per-file `+ins/-del`, capped hunk headers (`--max-hunks 5`), and untracked files while skipping lockfiles, snapshots & binaries (**up to -96% vs raw `git diff`**). |
+| Read recent commit history | `mygit log-compact -n 10 --json` (or `--since <ref>`) | Single-line `sha7\|YYYY-MM-DD\|author\|subject` bounded to `<= 2 KB`. |
+| Survey a multi-repo directory | `mygit status-all --only-dirty --workers 4 --json` | Parallel read-only scan across immediate subdirectories bounded to `<= 4 KB`. |
+| Isolate a parallel subagent task | `mygit wt create feat/<task> --base main --copy-file env.example --json` | Creates branch + sibling worktree + seeds safe config files while blocking secret globs. |
+| Monitor active subagent worktrees | `mygit wt list --json` | Returns `path`, `branch`, `head`, `dirty`, `ahead`, `behind`, and `counts` in 1 call. |
+| Clean up merged subagent worktrees | `mygit wt clean --merged --json` | Removes clean merged worktrees; skips dirty ones safely (`DIRTY_SKIPPED`). |
+| Stage-safe commit & push | `mygit up "<msg>" --staged --quiet-ok --json` | Skips `git add -A`, scans staged files for secrets/oversized blobs, pushes `HEAD` only (`-u` if needed), and emits ~90 bytes on OK. |
+| Push to multiple remotes | `mygit push --all-remotes --quiet-ok --json` | Tracks failed remotes for `--retry-failed` with compact OK output (raise `[defaults].git_timeout_sec` in [Configuration](../guides/configuration.md) for repos with long `pre-push` hooks). |
+| Audit / sync forge mirrors | `mygit mirror status --json` / `mygit mirror sync --dry-run --json` | Zero-write drift check before syncing; fast-forward safe by default. |
+| Plan or cut a SemVer release | `mygit release plan feat --json`, `mygit release start feat --worktree --quiet-ok --json`, `mygit release notes --json`, `mygit release tag --no-edit --quiet-ok --json` | Collision-free SemVer reservation, byte-capped Conventional Commit notes, and non-TTY-safe verbatim tagging (never auto-pushes unless `--push` is passed). |
+| Check for CLI updates (read-only) | `mygit upgrade --check --json` | Detects installer (`uv-tool`, `pipx`, `pip`, `deb-apt`, `source`) and compares against PyPI without mutating anything. |
+| Sandbox a read-only subagent | `MYGIT_READ_ONLY=1 mygit <cmd> --json` | Guarantees every mutating command aborts immediately with exit code `6` (and disables passive update checks). |
+
+## 3. JSON Envelope Contract
+
+Every subcommand emits a single valid JSON object on `stdout` when `--json` is passed (minified by default; pass `--pretty` for indented output):
+
+```json
+{"schema_version":"1.0","command":"up","ok":true,"exit_code":0,"data":{"status":"ok","failed":0}}
+```
+
+On failure (`ok: false`), `errors` and `hints` are always populated — even when `--quiet-ok` is set (**Pass-Quiet / Fail-Verbose**):
+
+```json
+{"schema_version":"1.0","command":"up","ok":false,"exit_code":6,"data":{"findings":[{"path":".env","reason":"secret_path_glob"}]},"errors":["Pre-commit safety guardrail blocked risky files: .env (secret_path_glob)"],"hints":["Remove or ignore these files, or re-run with --allow-risky."]}
+```
+
+See [Semantic Exit Codes](../reference/exit-codes.md) for the exact action table (`0`, `1`, `2`, `4`, `5`, `6`).
+
+## 4. Recommended Prompt Snippet (`AGENTS.md` / `CLAUDE.md` / `.cursorrules`)
+
+```markdown
+## Git Operations (Token-Efficient CLI via `mygit`)
+- When `mygit` is installed, prefer it over raw `git` commands with `--json` to minimize token consumption:
+  - Repository orientation (replaces `status`, `branch`, `remote`, `stash`, `log`):
+    `mygit context --recent 5 --with-diff-stat --json`
+  - Inspecting changes (skips lockfiles, snapshots & binaries, strict byte cap):
+    `mygit diff-summary --json` (or `--stat-only` / `--staged` / `--base <ref>`)
+  - Compact history:
+    `mygit log-compact -n 10 --json`
+  - Multi-repository workspace overview (read-only):
+    `mygit status-all --only-dirty --workers 4 --json`
+  - Parallel worktree orchestration:
+    `mygit wt create <branch> --base main --json`, `mygit wt list --json`, `mygit wt clean --merged --json`
+  - SemVer release workflow (local-first, never auto-pushes):
+    `mygit release plan feat --json`, `mygit release notes --json`, `mygit release tag --no-edit --quiet-ok --json`
+  - Committing & pushing (Pass-Quiet / Fail-Verbose):
+    `mygit up "<msg>" --staged --quiet-ok --json` or `mygit push --quiet-ok --json`
+- For read-only research or review subagents, export `MYGIT_READ_ONLY=1` so any mutating command fails fast with exit code `6`.
+- Never bypass safety guardrails (`--allow-risky`, `--allow-protected`, `--yes`, `--force`) without explicit user approval.
+```

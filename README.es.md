@@ -11,7 +11,8 @@ Manual técnico centralizado y autocontenido en **Zensical** para toda la **Fami
 - **QA-11X:** Regla Cero, 10 leyes ejecutivas, pirámide de 13 capas, 15 stacks políglotas, 22 controles DISA STIG V6R5 / OWASP ASVS 5.0 (45 reglas estáticas), capacidades Wave 4–5 y los **10 repositorios QA-11X**.
 - **Ops-11X:** 5 Leyes Constitucionales, blueprints soberanos (Ansible/Semaphore, Zot, Greenmask, CrowdSec, Beszel, GitLab CD, OpenTofu), Kubernetes Helm (`restricted`) + Ollama/Bifrost AI Gateway, DR/rollback `< 15s`, motor Python stdlib y empaquetado Launchpad `.deb`.
 - **Integración QA↔Ops:** Contratos JSON/SARIF congelados (`pr_verdict_attestation.json`, `fleet.lock.json`, `SARIF 2.1.0`, FINOS CALM), flujo firmado de extremo a extremo y soberanía local (`QA-GIT-GATE-01`).
-- **MCP y Agentes IA:** Referencia completa de las **20 herramientas MCP de QA-11X**, **13 skills modulares**, **8 herramientas MCP de Ops-11X**, economía de tokens y playbooks para agentes.
+- **MCP y Agentes IA:** Referencia completa de las **20 herramientas MCP de QA-11X**, **13 skills modulares**, **8 herramientas MCP de Ops-11X**, **26 herramientas Proxmox MCP (`@sinfallas/mcp-proxmox-rest`)**, economía de tokens y playbooks para agentes.
+- **mygit CLI:** Documentación bilingüe consolidada de `mygit-cli` (`v2.4.0`) — automatización Git sin dependencias, espejado multi-forja, releases SemVer, worktrees paralelos y `--json` compacto para agentes IA.
 
 ---
 

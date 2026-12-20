@@ -3,7 +3,7 @@
 
 [project]
 site_name = "docs-11x"
-site_description = "Unified bilingual technical documentation for the Tecno Consultores 11X Family: QA-11X, Ops-11X, frozen QA-Ops contracts, and MCP AI Agents."
+site_description = "Unified bilingual technical docs for the Tecno Consultores 11X Family: QA-11X, Ops-11X, Proxmox MCP, and mygit CLI."
 site_author = "Tecno Consultores"
 site_url = "https://docs-11x.tecnoconsultores.net/"
 copyright = "Copyright &copy; 2026 Tecno Consultores — MIT License"
@@ -57,6 +57,12 @@ nav = [
     { "Catalog & Token Economy" = "mcp/index.md" },
     { "QA-11X MCP Tools (20)" = "mcp/qa-11x-tools.md" },
     { "Ops-11X MCP Tools (8)" = "mcp/ops-11x-tools.md" },
+    { "Proxmox MCP (26)" = [
+      { "Proxmox MCP Overview" = "proxmox-mcp/index.md" },
+      { "Tools, Profiles & Safe Mode" = "proxmox-mcp/tools-and-profiles.md" },
+      { "CIS Audit, CVEs & VMware Migration" = "proxmox-mcp/cis-cve-and-migration.md" },
+      { "Deployment, Semaphore & SARIF" = "proxmox-mcp/deployment-and-semaphore.md" },
+    ] },
     { "AI Agent Playbook" = "mcp/agent-playbook.md" },
     { "QA-11X Skills" = [
       { "Skills Index (13 + Ops)" = "mcp/skills/index.md" },
@@ -73,6 +79,27 @@ nav = [
       { "tactical-patterns-11x" = "mcp/skills/tactical-patterns-11x.md" },
       { "qa-11x-reverse-specs" = "mcp/skills/qa-11x-reverse-specs.md" },
       { "qa-11x-spec-driven" = "mcp/skills/qa-11x-spec-driven.md" },
+    ] },
+  ] },
+  { "mygit CLI" = [
+    { "Overview" = "mygit/index.md" },
+    { "Getting Started" = [
+      { "Installation" = "mygit/getting-started/installation.md" },
+      { "Quick Start" = "mygit/getting-started/quick-start.md" },
+      { "Why mygit?" = "mygit/getting-started/why-mygit.md" },
+    ] },
+    { "Guides" = [
+      { "Configuration (config.toml)" = "mygit/guides/configuration.md" },
+      { "Multi-Forge Mirroring" = "mygit/guides/mirroring.md" },
+      { "Releases & Worktrees" = "mygit/guides/releases-and-worktrees.md" },
+    ] },
+    { "Reference" = [
+      { "Command Reference" = "mygit/reference/commands.md" },
+      { "Semantic Exit Codes" = "mygit/reference/exit-codes.md" },
+      { "Testing & Security" = "mygit/reference/testing-security.md" },
+    ] },
+    { "AI Agents" = [
+      { "AI Coding Agent Playbook" = "mygit/ai-agents/playbook.md" },
     ] },
   ] },
 ]

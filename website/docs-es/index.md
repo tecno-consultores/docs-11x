@@ -1,6 +1,6 @@
 # Documentación Técnica de la Familia 11X
 
-Bienvenido al manual técnico bilingüe unificado de la **Familia 11X de Tecno Consultores** (`https://docs-11x.tecnoconsultores.net/es/`), que cubre **QA-11X**, **Ops-11X**, sus contratos congelados entre repositorios y el playbook de **MCP y Agentes IA**.
+Bienvenido al manual técnico bilingüe unificado de la **Familia 11X de Tecno Consultores** (`https://docs-11x.tecnoconsultores.net/es/`), que cubre **QA-11X**, **Ops-11X**, **Proxmox MCP**, **`mygit` CLI**, contratos congelados entre repositorios y el playbook de **MCP y Agentes IA**.
 
 !!! info "Portales de Producto vs. Manual Técnico"
     - **Portales de Producto y Observatorio:** [qa-11x.tecnoconsultores.net/es/](https://qa-11x.tecnoconsultores.net/es/) · [ops-11x.tecnoconsultores.net](https://ops-11x.tecnoconsultores.net/)
@@ -17,7 +17,8 @@ La Familia 11X separa estrictamente **qué se verifica** (`QA-11X`, certificaci�
 | **QA-11X** | Pirámide de 13 capas, 15 stacks políglotas, 22 controles STIG/ASVS (45 reglas estáticas), Wave 4–5, 10 repos | `@sinfallas/mcp-qa-11x` (`v3.23.2`) | [Visión General QA-11X](qa-11x/index.md) · [Inicio Rápido](qa-11x/quickstart.md) |
 | **Ops-11X** | 5 Leyes Constitucionales, Ansible/Semaphore, Zot, Greenmask, Observability-Lite, OpenTofu, K8s Helm, Ollama+Bifrost | `ops-11x@1.0.3` (PyPI) · `@sinfallas/mcp-ops-11x@1.0.4` (npm) · `base-ops-11x:1.0.2` | [Visión General Ops-11X](ops-11x/index.md) · [Inicio Rápido](ops-11x/quickstart.md) |
 | **Integración QA↔Ops** | 11 contratos QA congelados + ledger Ops `v1.0.0`, verificación criptográfica Cosign/HMAC, cero `docker.sock` | Contratos Congelados `v1.0.0` + Wave 4–5 | [Arquitectura Desacoplada](integration/index.md) · [Contratos Congelados](integration/contracts.md) |
-| **MCP y Agentes IA** | 20 herramientas MCP QA, 13 recursos, 13 skills modulares, 8 herramientas MCP Ops, economía de tokens, CLI Dual-UX | `28` herramientas MCP + `14` skills | [Catálogo MCP](mcp/index.md) · [Playbook de Agentes](mcp/agent-playbook.md) |
+| **MCP y Agentes IA** | 20 tools MCP QA, 8 tools MCP Ops, 1 tool UI, 26 tools Proxmox MCP, 13 skills modulares, economía de tokens | `55` herramientas MCP + `14` skills | [Catálogo MCP](mcp/index.md) · [Proxmox MCP](proxmox-mcp/index.md) · [Playbook de Agentes](mcp/agent-playbook.md) |
+| **mygit CLI** | CLI Git en Python 3.11+ sin dependencias: espejado multi-forja, releases SemVer, worktrees paralelos y `--json` compacto | `mygit-cli@2.4.0` (PyPI / PPA) | [Visión General mygit](mygit/index.md) · [Playbook IA](mygit/ai-agents/playbook.md) |
 
 ---
 
@@ -25,5 +26,5 @@ La Familia 11X separa estrictamente **qué se verifica** (`QA-11X`, certificaci�
 
 - **Desarrollador de Aplicaciones:** Ejecuta una auditoría sin LLM en 15 segundos en [Inicio Rápido QA-11X](qa-11x/quickstart.md) y revisa tu stack en [Blueprints Políglotas](qa-11x/blueprints.md).
 - **Ingeniero de Plataforma / DevSecOps:** Consulta [Seguridad, STIG y Gobernanza IA](qa-11x/security.md), [Blueprints Soberanos de Ops-11X](ops-11x/blueprints.md) y el [Flujo Firmado de Extremo a Extremo](integration/end-to-end-flow.md).
-- **Operador de Agentes IA e IDE:** Configura servidores MCP en [Catálogo MCP](mcp/index.md), revisa [Herramientas MCP QA-11X](mcp/qa-11x-tools.md) y [Herramientas MCP Ops-11X](mcp/ops-11x-tools.md), y navega las [13 Skills QA-11X](mcp/skills/index.md).
+- **Operador de Agentes IA e IDE:** Configura servidores MCP en [Catálogo MCP](mcp/index.md), revisa [Herramientas MCP QA-11X](mcp/qa-11x-tools.md), [Herramientas MCP Ops-11X](mcp/ops-11x-tools.md), [Proxmox MCP](proxmox-mcp/index.md) y [mygit CLI](mygit/index.md), y navega las [13 Skills QA-11X](mcp/skills/index.md).
 - **Auditor de Cumplimiento y Seguridad:** Revisa [Capacidades Wave 4–5](qa-11x/wave4-5-features.md), [`qa-11x-compliance-bundle`](qa-11x/repos/qa-11x-compliance-bundle.md) (NIST OSCAL 1.1.3 / SLSA / OpenVEX) y [`qa-11x-hub`](qa-11x/repos/qa-11x-hub.md).
