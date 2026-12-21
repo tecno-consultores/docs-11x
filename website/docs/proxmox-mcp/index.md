@@ -1,13 +1,13 @@
 # Proxmox MCP (`@sinfallas/mcp-proxmox-rest`)
 
-- **Repository:** [`tecno-consultores/mcp-proxmox-rest`](https://github.com/tecno-consultores/mcp-proxmox-rest) · **Product Portal:** [mcp-proxmox-rest.tecnoconsultores.net](https://mcp-proxmox-rest.tecnoconsultores.net/) · **npmjs:** [`@sinfallas/mcp-proxmox-rest@1.1.0`](https://www.npmjs.com/package/@sinfallas/mcp-proxmox-rest) · **Official MCP Registry:** [`io.github.tecno-consultores/mcp-proxmox-rest`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.tecno-consultores/mcp-proxmox-rest)
+- **Repository:** [`tecno-consultores/mcp-proxmox-rest`](https://github.com/tecno-consultores/mcp-proxmox-rest) · **Product Portal:** [mcp-proxmox-rest.tecnoconsultores.net](https://mcp-proxmox-rest.tecnoconsultores.net/) · **npmjs:** [`@sinfallas/mcp-proxmox-rest@1.2.0`](https://www.npmjs.com/package/@sinfallas/mcp-proxmox-rest) · **Official MCP Registry:** [`io.github.tecno-consultores/mcp-proxmox-rest`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.tecno-consultores/mcp-proxmox-rest)
 
 Zero-trust standalone Model Context Protocol (MCP) server and CLI lifecycle manager for **Proxmox VE 8.x/9.x** (`:8006`), **Proxmox Backup Server (PBS) 3.x/4.x** (`:8007`), and read-only **Proxmox Datacenter Manager (PDM)** (`kind: 'pdm'`, default HTTPS `:8443`, `PDMAPIToken`) fleets over native HTTPS REST APIs (`/api2/json`).
 
 - **Zero SSH / Zero Telnet / Zero WinRM** — communicates exclusively over authenticated HTTPS REST (`TLS >= 1.2` + optional SHA-256 TOFU pinning).
 - **Read-Only PDM Discovery (`kind: 'pdm'`):** Supports Proxmox Datacenter Manager targets on `:8443` via `PDMAPIToken`, strictly read-only (fails closed if `allow_writes: true` is configured on a PDM target).
 - **Zero External Database / Zero Embedded Ansible** — stateless process with `0600` YAML/JSON fleet inventory referencing secrets strictly via environment variables (`token_secret_env`).
-- **26 Intention-Oriented SRE Tools (`21` read-only/plan/export + `5` opt-in fail-closed Safe Mode mutations)** across **5 scoped toolset profiles** with default live Safe Mode callbacks, multi-tenant OIDC JWKS auth, and 4 curated Semaphore playbooks.
+- **28 Intention-Oriented SRE Tools (`23` read-only/plan/export + `5` opt-in fail-closed Safe Mode mutations)** across **5 scoped toolset profiles**, including **Official Proxmox VE & PBS REST API + Admin Guide Grounding** (`proxmox_search_docs`, `proxmox_get_doc_topic` with local PVE node `:8006` air-gap fallback), default live Safe Mode callbacks, multi-tenant OIDC JWKS auth with OWASP OSHP headers & Prometheus RED `/metrics`, and 4 curated Semaphore playbooks.
 
 ---
 
@@ -18,7 +18,7 @@ Zero-trust standalone Model Context Protocol (MCP) server and CLI lifecycle mana
 | **Code & SDLC** | `@sinfallas/mcp-qa-11x` (`20` tools) | [`qa-11x-hub`](../qa-11x/repos/qa-11x-hub.md) |
 | **IaC & Delivery Gates** | `@sinfallas/mcp-ops-11x` (`8` tools) | [`ops-11x`](../ops-11x/index.md) (`opentofu` + `ansible-semaphore-compose`) |
 | **Network Fleet (MikroTik)** | [`@sinfallas/mcp-mikrotik-rest`](../mikrotik-mcp/index.md) (`29` tools, 0 SSH) | `RoSGrid` |
-| **Virtualization Fleet (Proxmox)** | **`@sinfallas/mcp-proxmox-rest` (`26` tools, 0 SSH)** | **`ansible-semaphore-compose` (HTTPS REST) + `HostGrid`** |
+| **Virtualization Fleet (Proxmox)** | **`@sinfallas/mcp-proxmox-rest` (`28` tools, 0 SSH)** | **`ansible-semaphore-compose` (HTTPS REST) + `HostGrid`** |
 
 ---
 
@@ -29,6 +29,7 @@ Zero-trust standalone Model Context Protocol (MCP) server and CLI lifecycle mana
 3. **Per-Target 3-Phase Circuit Breaker:** Isolates failing PVE/PBS nodes (`CLOSED -> OPEN -> HALF_OPEN`) via `TargetClientPool` without stalling fleet-wide triage.
 4. **Recursive Secret Redaction (`SEC-06`):** Scrubs `34` sensitive key patterns plus `PVEAPIToken`, `PBSAPIToken`, `Bearer`, cookies, and PEM blocks from every tool output, UPID task log, error message, and SARIF artifact.
 5. **Read-Only Default (`PROXMOX_ALLOW_WRITES=false`):** Mutations require an explicit triple-lock (global flag + per-target `allow_writes: true` + RBAC scope).
+6. **Hardened Docs Grounding & Air-Gap Support (`v1.2.0`):** Zero-`eval` bracket-balanced JSON extraction for official PVE (`486` paths / `716` methods) and PBS (`255` paths / `374` methods) `apidoc.js` schemas plus curated Admin Guide chapters under strict HTTPS `:443` DNS/SSRF validation, `24h` positive cache / `5m` negative cooldown with in-flight coalescing, local PVE node `:8006/pve-docs/api-viewer/apidoc.js` air-gap fallback (`source: 'local_node'`), and `PROXMOX_OFFLINE=true` fail-closed enforcement.
 
 ---
 
@@ -77,6 +78,6 @@ mcp-proxmox-rest serve --stdio --check
 
 ## Explore Proxmox MCP Documentation
 
-- [Tools, Profiles & Safe Mode](tools-and-profiles.md) — Complete `26`-tool catalog, `5` profiles, triple-lock write gate, and bounded UPID polling.
+- [Tools, Profiles & Safe Mode](tools-and-profiles.md) — Complete `28`-tool catalog (including `proxmox_search_docs` & `proxmox_get_doc_topic`), `5` profiles, triple-lock write gate, and bounded UPID polling.
 - [CIS Audit, CVEs, Drift & VMware Migration](cis-cve-and-migration.md) — `30` PVE+PBS hardening directives, offline/NVD CVE matching, Ed25519 drift, blast radius, and VMware→Proxmox readiness.
-- [Deployment, Semaphore REST & SARIF 2.1.0](deployment-and-semaphore.md) — UID `10001` container hardening, JWT/RBAC HTTP auth, opt-in Semaphore REST connector, compliance exports, and `9` CLI subcommands.
+- [Deployment, Semaphore REST & SARIF 2.1.0](deployment-and-semaphore.md) — UID `10001` container hardening, JWT/OIDC HTTP auth with OWASP OSHP headers & Prometheus `/metrics`, opt-in Semaphore REST connector, compliance exports, `9` CLI subcommands (`doctor --live` + `docs_reachable`), and QA-11X Enterprise `v1.2.0` metrics.

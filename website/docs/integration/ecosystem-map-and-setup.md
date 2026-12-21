@@ -21,7 +21,7 @@ Every project works **100% standalone**, or connects cleanly through **zero-coup
 │  (v2.5.0)    │                  │  (v3.24.0)   │ │         (v1.1.0)          │   │  (0 SSH)      │
 │              │                  │              │ │                           │   │               │
 │ • Git/forges │                  │ • 20 MCP     │ │ • 8 frozen MCP tools      │   │ • Proxmox MCP │
-│ • Worktrees  │                  │   tools      │ │   (@sinfallas/mcp-ops-11x)│   │   (26 tools)  │
+│ • Worktrees  │                  │   tools      │ │   (@sinfallas/mcp-ops-11x)│   │   (28 tools)  │
 │ • Releases   │                  │ • 13 skills  │ │ • ops-11x PyPI CLI        │   │ • MikroTik MCP│
 │ • --json     │                  │ • 15 stacks  │ │ • base-ops-11x Docker     │   │   (29 tools)  │
 └──────┬───────┘                  │ • 46 rules   │ │ • Launchpad .deb hosts    │   └───────┬───────┘
@@ -64,7 +64,7 @@ Use this routing table (for both human engineers and AI agent dispatch):
 | Inspect Git status/diffs/history, manage parallel worktrees, mirror forges, or cut SemVer releases | **[`mygit CLI`](../mygit/index.md)** | `mygit context --json` · `mygit diff-summary --json` · `mygit wt` · `mygit release` |
 | Lint, typecheck, test (`>= 95%`), SAST/STIG (`46` rules), AST blast-radius, CALM, or certify a repo pre-commit | **[`QA-11X`](../qa-11x/index.md)** | `@sinfallas/mcp-qa-11x` (`20` tools, `13` skills) · `make qa-ci` |
 | Audit IaC (Compose/GitLab/OpenTofu/K8s/AI Gateway), evaluate deploy gate, check Squawk DDL blast radius, DR drill, or Anti-SSRF drift | **[`Ops-11X`](../ops-11x/index.md)** | `ops-11x` CLI (PyPI) · `@sinfallas/mcp-ops-11x` (`8` tools) · `sinfallas/base-ops-11x:1.1.0` |
-| Diagnose Proxmox VE 8/9, PBS 3/4 & read-only PDM (`:8443`) fleets, Ceph/ZFS, `30` CIS rules, CVEs, VMware→Proxmox migration, or trigger Semaphore templates | **[`Proxmox MCP`](../proxmox-mcp/index.md)** | `@sinfallas/mcp-proxmox-rest` (`26` tools, `5` profiles) |
+| Diagnose Proxmox VE 8/9, PBS 3/4 & read-only PDM (`:8443`) fleets, Ceph/ZFS, `30` CIS rules, CVEs, VMware→Proxmox migration, query official PVE/PBS API docs, or trigger Semaphore templates | **[`Proxmox MCP`](../proxmox-mcp/index.md)** | `@sinfallas/mcp-proxmox-rest` (`28` tools, `5` profiles) |
 | Diagnose MikroTik RouterOS v7.13+ fleets, BGP/OSPF, L2/PoE upgrades, `36` CIS rules, NVD CVEs, or apply Safe Mode 60s changes | **[`MikroTik MCP`](../mikrotik-mcp/index.md)** | `@sinfallas/mcp-mikrotik-rest` (`29` tools, `5` profiles) |
 | Harden remote Ubuntu 24.04/26.04 LTS production target hosts or isolated GitLab CI runner hosts | **[`Ops-11X Launchpad PPA`](../ops-11x/packaging-launchpad.md)** | `ppa:sinfallas/stuff` (`ops-11x-target-host` / `ops-11x-runner-host`) |
 | Inspect QA gates, Graphify AST, session forensics, and SARIF visually inside your IDE (`SEP-1865`, RO) | **[`QA-11X UI`](../qa-11x/repos/qa-11x-ui.md)** | `@sinfallas/qa-11x-ui` (`1` model tool + `5` app-only tools) |
@@ -186,7 +186,7 @@ Drop only the blocks you need into your IDE's MCP configuration (`~/.gemini/conf
     },
     "proxmox-rest": {
       "command": "npx",
-      "args": ["-y", "@sinfallas/mcp-proxmox-rest@1.1.0", "serve", "--stdio"],
+      "args": ["-y", "@sinfallas/mcp-proxmox-rest@1.2.0", "serve", "--stdio"],
       "env": {
         "PROXMOX_INVENTORY_FILE": "$HOME/.config/mcp-proxmox-rest/proxmox.yaml",
         "PROXMOX_TOOLSET_PROFILE": "sre-ro",
@@ -213,7 +213,7 @@ Drop only the blocks you need into your IDE's MCP configuration (`~/.gemini/conf
 ```
 
 !!! tip "Keep Context Lean (`QA-AI-TOKEN-ECON-01`)"
-    Use `--toolset auto` on `qa-11x`, `sre-ro` on `proxmox-rest`, and `noc-l1` / `secops-audit` on `mikrotik-rest` to expose only the tools relevant to your active task instead of loading all `84` tools at once.
+    Use `--toolset auto` on `qa-11x`, `sre-ro` on `proxmox-rest`, and `noc-l1` / `secops-audit` on `mikrotik-rest` to expose only the tools relevant to your active task instead of loading all `86` tools at once.
 
 !!! info "Offline Direct-`node` Installs & Native Plugins"
     For zero-latency offline startup (without `npx` cache overhead), install pinned packages into an isolated prefix (e.g., `npm --prefix "$HOME/.local/lib/qa-11x-ui" install --no-save @sinfallas/qa-11x-ui@1.1.1`) and point `"command": "node"` directly to `dist/server/index.js`. See [`qa-11x-ui` Installation & Multi-Agent Setup](../qa-11x/repos/qa-11x-ui.md#installation-methods-choose-one) for complete snippets across Antigravity (native plugin), VS Code, Claude Code/Desktop, Cursor, Windsurf, Codex CLI, Gemini CLI, OpenCode, Cline/Roo Code, and Zed.
@@ -234,4 +234,4 @@ When an AI agent opens any workspace in this ecosystem, execute this exact 4-ste
    - **Code (`QA-GIT-GATE-01`):** Certify in serialized Rule Zero Docker (`QA_MAX_CONCURRENT_CONTAINERS=1`), clean L1 caches, create a local Conventional Commit, and **stop** (never run `mygit up`/`push` or cloud deploys without explicit user approval).
    - **Infrastructure (`OPS-DEPLOY-GATE-01` & Safe Mode):** Emit signed verdicts, runbooks, or single-use Safe Mode proposals; never bypass double/triple locks.
 
-Next: [QA-11X 9 Satellites (Plain-Language & Ownership Guide)](../qa-11x/repos/qa-11x-ecosystem.md) · [Ops-11X Pieces & Ownership Guide](../ops-11x/index.md) · [Decoupled QA↔Ops Architecture](index.md) · [Frozen Contracts](contracts.md) · [MCP Catalog (`84` Tools)](../mcp/index.md) · [AI Agent Playbook](../mcp/agent-playbook.md).
+Next: [QA-11X 9 Satellites (Plain-Language & Ownership Guide)](../qa-11x/repos/qa-11x-ecosystem.md) · [Ops-11X Pieces & Ownership Guide](../ops-11x/index.md) · [Decoupled QA↔Ops Architecture](index.md) · [Frozen Contracts](contracts.md) · [MCP Catalog (`86` Tools)](../mcp/index.md) · [AI Agent Playbook](../mcp/agent-playbook.md).

@@ -30,7 +30,7 @@ The 11X Family strictly separates **what is verified** (`QA-11X`, air-gapped off
 | **QA-11X** | 13-layer verification pyramid, 15 polyglot stacks, 22 STIG/ASVS controls (46 static rules), Wave 4–5, 10 repos | `@sinfallas/mcp-qa-11x` (`v3.24.0`) | [QA-11X Overview](qa-11x/index.md) · [Quick Start](qa-11x/quickstart.md) |
 | **Ops-11X** | 5 Constitutional Laws, Ansible/Semaphore, Zot, Greenmask, Observability-Lite, OpenTofu, K8s Helm, Ollama+Bifrost | `ops-11x@1.1.0` (PyPI) · `@sinfallas/mcp-ops-11x@1.1.1` (npm) · `base-ops-11x:1.1.0` | [Ops-11X Overview](ops-11x/index.md) · [Quick Start](ops-11x/quickstart.md) |
 | **QA↔Ops Integration** | 11 frozen QA contracts + Ops `v1.1.0` ledger, Cosign/HMAC attestation verification, zero `docker.sock` | Frozen Contracts `v1.1.0` + Wave 4–5 | [Decoupled Architecture](integration/index.md) · [Frozen Contracts](integration/contracts.md) |
-| **MCP & AI Agents** | 20 QA MCP tools, 8 Ops MCP tools, 1 UI tool, 26 Proxmox MCP tools, 29 MikroTik MCP tools, 16 modular/companion skills, token economy | `84` MCP tools + `16` skills | [MCP Catalog](mcp/index.md) · [MikroTik MCP](mikrotik-mcp/index.md) · [Proxmox MCP](proxmox-mcp/index.md) |
+| **MCP & AI Agents** | 20 QA MCP tools, 8 Ops MCP tools, 1 UI tool, 28 Proxmox MCP tools, 29 MikroTik MCP tools, 16 modular/companion skills, token economy | `86` MCP tools + `16` skills | [MCP Catalog](mcp/index.md) · [MikroTik MCP](mikrotik-mcp/index.md) · [Proxmox MCP](proxmox-mcp/index.md) |
 | **mygit CLI** | Zero-dependency Python 3.11+ Git CLI: multi-forge mirroring, SemVer releases, parallel worktrees, compact `--json` | `mygit-cli@2.5.0` (PyPI / PPA) | [mygit Overview](mygit/index.md) · [AI Playbook](mygit/ai-agents/playbook.md) |
 
 ---
@@ -1717,7 +1717,7 @@ Every project works **100% standalone**, or connects cleanly through **zero-coup
 │  (v2.5.0)    │                  │  (v3.24.0)   │ │         (v1.1.0)          │   │  (0 SSH)      │
 │              │                  │              │ │                           │   │               │
 │ • Git/forges │                  │ • 20 MCP     │ │ • 8 frozen MCP tools      │   │ • Proxmox MCP │
-│ • Worktrees  │                  │   tools      │ │   (@sinfallas/mcp-ops-11x)│   │   (26 tools)  │
+│ • Worktrees  │                  │   tools      │ │   (@sinfallas/mcp-ops-11x)│   │   (28 tools)  │
 │ • Releases   │                  │ • 13 skills  │ │ • ops-11x PyPI CLI        │   │ • MikroTik MCP│
 │ • --json     │                  │ • 15 stacks  │ │ • base-ops-11x Docker     │   │   (29 tools)  │
 └──────┬───────┘                  │ • 46 rules   │ │ • Launchpad .deb hosts    │   └───────┬───────┘
@@ -1760,7 +1760,7 @@ Use this routing table (for both human engineers and AI agent dispatch):
 | Inspect Git status/diffs/history, manage parallel worktrees, mirror forges, or cut SemVer releases | **[`mygit CLI`](../mygit/index.md)** | `mygit context --json` · `mygit diff-summary --json` · `mygit wt` · `mygit release` |
 | Lint, typecheck, test (`>= 95%`), SAST/STIG (`46` rules), AST blast-radius, CALM, or certify a repo pre-commit | **[`QA-11X`](../qa-11x/index.md)** | `@sinfallas/mcp-qa-11x` (`20` tools, `13` skills) · `make qa-ci` |
 | Audit IaC (Compose/GitLab/OpenTofu/K8s/AI Gateway), evaluate deploy gate, check Squawk DDL blast radius, DR drill, or Anti-SSRF drift | **[`Ops-11X`](../ops-11x/index.md)** | `ops-11x` CLI (PyPI) · `@sinfallas/mcp-ops-11x` (`8` tools) · `sinfallas/base-ops-11x:1.1.0` |
-| Diagnose Proxmox VE 8/9, PBS 3/4 & read-only PDM (`:8443`) fleets, Ceph/ZFS, `30` CIS rules, CVEs, VMware→Proxmox migration, or trigger Semaphore templates | **[`Proxmox MCP`](../proxmox-mcp/index.md)** | `@sinfallas/mcp-proxmox-rest` (`26` tools, `5` profiles) |
+| Diagnose Proxmox VE 8/9, PBS 3/4 & read-only PDM (`:8443`) fleets, Ceph/ZFS, `30` CIS rules, CVEs, VMware→Proxmox migration, query official PVE/PBS API docs, or trigger Semaphore templates | **[`Proxmox MCP`](../proxmox-mcp/index.md)** | `@sinfallas/mcp-proxmox-rest` (`28` tools, `5` profiles) |
 | Diagnose MikroTik RouterOS v7.13+ fleets, BGP/OSPF, L2/PoE upgrades, `36` CIS rules, NVD CVEs, or apply Safe Mode 60s changes | **[`MikroTik MCP`](../mikrotik-mcp/index.md)** | `@sinfallas/mcp-mikrotik-rest` (`29` tools, `5` profiles) |
 | Harden remote Ubuntu 24.04/26.04 LTS production target hosts or isolated GitLab CI runner hosts | **[`Ops-11X Launchpad PPA`](../ops-11x/packaging-launchpad.md)** | `ppa:sinfallas/stuff` (`ops-11x-target-host` / `ops-11x-runner-host`) |
 | Inspect QA gates, Graphify AST, session forensics, and SARIF visually inside your IDE (`SEP-1865`, RO) | **[`QA-11X UI`](../qa-11x/repos/qa-11x-ui.md)** | `@sinfallas/qa-11x-ui` (`1` model tool + `5` app-only tools) |
@@ -1882,7 +1882,7 @@ Drop only the blocks you need into your IDE's MCP configuration (`~/.gemini/conf
     },
     "proxmox-rest": {
       "command": "npx",
-      "args": ["-y", "@sinfallas/mcp-proxmox-rest@1.1.0", "serve", "--stdio"],
+      "args": ["-y", "@sinfallas/mcp-proxmox-rest@1.2.0", "serve", "--stdio"],
       "env": {
         "PROXMOX_INVENTORY_FILE": "$HOME/.config/mcp-proxmox-rest/proxmox.yaml",
         "PROXMOX_TOOLSET_PROFILE": "sre-ro",
@@ -1909,7 +1909,7 @@ Drop only the blocks you need into your IDE's MCP configuration (`~/.gemini/conf
 ```
 
 !!! tip "Keep Context Lean (`QA-AI-TOKEN-ECON-01`)"
-    Use `--toolset auto` on `qa-11x`, `sre-ro` on `proxmox-rest`, and `noc-l1` / `secops-audit` on `mikrotik-rest` to expose only the tools relevant to your active task instead of loading all `84` tools at once.
+    Use `--toolset auto` on `qa-11x`, `sre-ro` on `proxmox-rest`, and `noc-l1` / `secops-audit` on `mikrotik-rest` to expose only the tools relevant to your active task instead of loading all `86` tools at once.
 
 !!! info "Offline Direct-`node` Installs & Native Plugins"
     For zero-latency offline startup (without `npx` cache overhead), install pinned packages into an isolated prefix (e.g., `npm --prefix "$HOME/.local/lib/qa-11x-ui" install --no-save @sinfallas/qa-11x-ui@1.1.1`) and point `"command": "node"` directly to `dist/server/index.js`. See [`qa-11x-ui` Installation & Multi-Agent Setup](../qa-11x/repos/qa-11x-ui.md#installation-methods-choose-one) for complete snippets across Antigravity (native plugin), VS Code, Claude Code/Desktop, Cursor, Windsurf, Codex CLI, Gemini CLI, OpenCode, Cline/Roo Code, and Zed.
@@ -1930,7 +1930,7 @@ When an AI agent opens any workspace in this ecosystem, execute this exact 4-ste
    - **Code (`QA-GIT-GATE-01`):** Certify in serialized Rule Zero Docker (`QA_MAX_CONCURRENT_CONTAINERS=1`), clean L1 caches, create a local Conventional Commit, and **stop** (never run `mygit up`/`push` or cloud deploys without explicit user approval).
    - **Infrastructure (`OPS-DEPLOY-GATE-01` & Safe Mode):** Emit signed verdicts, runbooks, or single-use Safe Mode proposals; never bypass double/triple locks.
 
-Next: [QA-11X 9 Satellites (Plain-Language & Ownership Guide)](../qa-11x/repos/qa-11x-ecosystem.md) · [Ops-11X Pieces & Ownership Guide](../ops-11x/index.md) · [Decoupled QA↔Ops Architecture](index.md) · [Frozen Contracts](contracts.md) · [MCP Catalog (`84` Tools)](../mcp/index.md) · [AI Agent Playbook](../mcp/agent-playbook.md).
+Next: [QA-11X 9 Satellites (Plain-Language & Ownership Guide)](../qa-11x/repos/qa-11x-ecosystem.md) · [Ops-11X Pieces & Ownership Guide](../ops-11x/index.md) · [Decoupled QA↔Ops Architecture](index.md) · [Frozen Contracts](contracts.md) · [MCP Catalog (`86` Tools)](../mcp/index.md) · [AI Agent Playbook](../mcp/agent-playbook.md).
 
 ---
 
@@ -2092,14 +2092,14 @@ The 11X Family provides **5 hardened Model Context Protocol (MCP) servers** engi
 
 ---
 
-## 1. MCP Server Inventory (`84` Total Model-Visible Tools)
+## 1. MCP Server Inventory (`86` Total Model-Visible Tools)
 
 | MCP Server | Package / Version | Model Tools | Resources / App Tools | Purpose |
 | :--- | :--- | :---: | :--- | :--- |
 | **QA-11X Core** | `@sinfallas/mcp-qa-11x` (`v3.24.0`) | **`20`** (`13` core + `7` ext) | `13` resources (`?lang=en\|es`) | Discovery, AST blast radius, bootstrap, Rule Zero Docker QA, STIG/OWASP (46 rules), CALM, AI evals, certification |
 | **Ops-11X** | [`@sinfallas/mcp-ops-11x`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x) (`v1.1.1`, Official MCP Registry `io.github.tecno-consultores/mcp-ops-11x` → PyPI [`ops-11x@1.1.0`](https://pypi.org/project/ops-11x/)) | **`8`** *(frozen ceiling)* | `7` RO/plan/gate + `1` opt-in local scaffold | Thin TS adapter delegating topology, hardening SARIF, deploy gate, runbook, blast radius, DR verify, Anti-SSRF drift |
 | **MikroTik MCP** | [`@sinfallas/mcp-mikrotik-rest`](https://www.npmjs.com/package/@sinfallas/mcp-mikrotik-rest) (`v2.0.0`, Official MCP Registry `io.github.tecno-consultores/mcp-mikrotik-rest`) | **`29`** (`25` RO + `4` Safe Mode 60s) | `5` profiles + `9/10` SOP prompts + `5/6` resources (`2` UI widgets) | Zero-SSH RouterOS v7.13+ fleet NOC/SecOps, `36` CIS rules, NVD CVEs, Ed25519 drift, RBAC/JWT HTTP, SARIF/RoSGrid export |
-| **Proxmox MCP** | [`@sinfallas/mcp-proxmox-rest`](https://www.npmjs.com/package/@sinfallas/mcp-proxmox-rest) (`v1.1.0`, Official MCP Registry `io.github.tecno-consultores/mcp-proxmox-rest`) | **`26`** (`21` RO/plan/export + `5` Safe Mode) | `5` toolset profiles + bundled `SKILL.md` | Zero-SSH PVE 8/9 + PBS 3/4 + **PDM RO (`:8443`)** fleet diagnostics, `30` live CIS rules, multi-component CVEs, Ed25519 drift, VMware migration, **OIDC JWKS**, **default live Safe Mode**, **4 curated Semaphore playbooks**, SARIF 2.1.0 |
+| **Proxmox MCP** | [`@sinfallas/mcp-proxmox-rest`](https://www.npmjs.com/package/@sinfallas/mcp-proxmox-rest) (`v1.2.0`, Official MCP Registry `io.github.tecno-consultores/mcp-proxmox-rest`) | **`28`** (`23` RO/plan/export + `5` Safe Mode) | `5` toolset profiles + bundled `SKILL.md` | Zero-SSH PVE 8/9 + PBS 3/4 + **PDM RO (`:8443`)** fleet diagnostics, **official PVE/PBS API & Admin Guide grounding** (air-gap local node `:8006`), `30` live CIS rules, multi-component CVEs, Ed25519 drift, VMware migration, **OIDC JWKS + OWASP OSHP + Prometheus `/metrics`**, **default live Safe Mode**, **4 curated Semaphore playbooks**, SARIF 2.1.0 |
 | **QA-11X UI** | [`@sinfallas/qa-11x-ui`](https://www.npmjs.com/package/@sinfallas/qa-11x-ui) (`v1.1.1`, Official MCP Registry `io.github.tecno-consultores/qa-11x-ui`) | **`1`** (`open_qa11x_studio`) | `1` UI resource + `5` app-only tools | Read-only `SEP-1865` visual studio (`< 2 MiB`) for Antigravity / VS Code / MCP Apps |
 
 ---
@@ -2112,7 +2112,7 @@ To prevent context-window saturation across multi-repo coding sessions:
 - **Bounded Root Governance:** Every repository enforces `AGENTS.md <= 8 KB` and `llms.txt <= 4 KB`, plus progressive-disclosure skills loaded only on demand (`0` prompt overhead until matched).
 - **AST-First Navigation:** Query `inspect_ast_blast_radius` (`graphify-out/graph.json`) before running `grep` or targeted `40–80L` reads.
 
-Explore: [Ecosystem Map & Easy Install](../integration/ecosystem-map-and-setup.md) · [QA-11X MCP Tools (20)](qa-11x-tools.md) · [Ops-11X MCP Tools (8)](ops-11x-tools.md) · [MikroTik MCP (29)](../mikrotik-mcp/index.md) · [Proxmox MCP (26)](../proxmox-mcp/index.md) · [mygit CLI](../mygit/index.md) · [AI Agent Playbook](agent-playbook.md) · [Skills Index (16)](skills/index.md).
+Explore: [Ecosystem Map & Easy Install](../integration/ecosystem-map-and-setup.md) · [QA-11X MCP Tools (20)](qa-11x-tools.md) · [Ops-11X MCP Tools (8)](ops-11x-tools.md) · [MikroTik MCP (29)](../mikrotik-mcp/index.md) · [Proxmox MCP (28)](../proxmox-mcp/index.md) · [mygit CLI](../mygit/index.md) · [AI Agent Playbook](agent-playbook.md) · [Skills Index (16)](skills/index.md).
 
 ---
 
@@ -2272,14 +2272,14 @@ Summary: Zero-trust standalone Model Context Protocol (MCP) server and CLI lifec
 
 # Proxmox MCP (`@sinfallas/mcp-proxmox-rest`)
 
-- **Repository:** [`tecno-consultores/mcp-proxmox-rest`](https://github.com/tecno-consultores/mcp-proxmox-rest) · **Product Portal:** [mcp-proxmox-rest.tecnoconsultores.net](https://mcp-proxmox-rest.tecnoconsultores.net/) · **npmjs:** [`@sinfallas/mcp-proxmox-rest@1.1.0`](https://www.npmjs.com/package/@sinfallas/mcp-proxmox-rest) · **Official MCP Registry:** [`io.github.tecno-consultores/mcp-proxmox-rest`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.tecno-consultores/mcp-proxmox-rest)
+- **Repository:** [`tecno-consultores/mcp-proxmox-rest`](https://github.com/tecno-consultores/mcp-proxmox-rest) · **Product Portal:** [mcp-proxmox-rest.tecnoconsultores.net](https://mcp-proxmox-rest.tecnoconsultores.net/) · **npmjs:** [`@sinfallas/mcp-proxmox-rest@1.2.0`](https://www.npmjs.com/package/@sinfallas/mcp-proxmox-rest) · **Official MCP Registry:** [`io.github.tecno-consultores/mcp-proxmox-rest`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.tecno-consultores/mcp-proxmox-rest)
 
 Zero-trust standalone Model Context Protocol (MCP) server and CLI lifecycle manager for **Proxmox VE 8.x/9.x** (`:8006`), **Proxmox Backup Server (PBS) 3.x/4.x** (`:8007`), and read-only **Proxmox Datacenter Manager (PDM)** (`kind: 'pdm'`, default HTTPS `:8443`, `PDMAPIToken`) fleets over native HTTPS REST APIs (`/api2/json`).
 
 - **Zero SSH / Zero Telnet / Zero WinRM** — communicates exclusively over authenticated HTTPS REST (`TLS >= 1.2` + optional SHA-256 TOFU pinning).
 - **Read-Only PDM Discovery (`kind: 'pdm'`):** Supports Proxmox Datacenter Manager targets on `:8443` via `PDMAPIToken`, strictly read-only (fails closed if `allow_writes: true` is configured on a PDM target).
 - **Zero External Database / Zero Embedded Ansible** — stateless process with `0600` YAML/JSON fleet inventory referencing secrets strictly via environment variables (`token_secret_env`).
-- **26 Intention-Oriented SRE Tools (`21` read-only/plan/export + `5` opt-in fail-closed Safe Mode mutations)** across **5 scoped toolset profiles** with default live Safe Mode callbacks, multi-tenant OIDC JWKS auth, and 4 curated Semaphore playbooks.
+- **28 Intention-Oriented SRE Tools (`23` read-only/plan/export + `5` opt-in fail-closed Safe Mode mutations)** across **5 scoped toolset profiles**, including **Official Proxmox VE & PBS REST API + Admin Guide Grounding** (`proxmox_search_docs`, `proxmox_get_doc_topic` with local PVE node `:8006` air-gap fallback), default live Safe Mode callbacks, multi-tenant OIDC JWKS auth with OWASP OSHP headers & Prometheus RED `/metrics`, and 4 curated Semaphore playbooks.
 
 ---
 
@@ -2290,7 +2290,7 @@ Zero-trust standalone Model Context Protocol (MCP) server and CLI lifecycle mana
 | **Code & SDLC** | `@sinfallas/mcp-qa-11x` (`20` tools) | [`qa-11x-hub`](../qa-11x/repos/qa-11x-hub.md) |
 | **IaC & Delivery Gates** | `@sinfallas/mcp-ops-11x` (`8` tools) | [`ops-11x`](../ops-11x/index.md) (`opentofu` + `ansible-semaphore-compose`) |
 | **Network Fleet (MikroTik)** | [`@sinfallas/mcp-mikrotik-rest`](../mikrotik-mcp/index.md) (`29` tools, 0 SSH) | `RoSGrid` |
-| **Virtualization Fleet (Proxmox)** | **`@sinfallas/mcp-proxmox-rest` (`26` tools, 0 SSH)** | **`ansible-semaphore-compose` (HTTPS REST) + `HostGrid`** |
+| **Virtualization Fleet (Proxmox)** | **`@sinfallas/mcp-proxmox-rest` (`28` tools, 0 SSH)** | **`ansible-semaphore-compose` (HTTPS REST) + `HostGrid`** |
 
 ---
 
@@ -2301,6 +2301,7 @@ Zero-trust standalone Model Context Protocol (MCP) server and CLI lifecycle mana
 3. **Per-Target 3-Phase Circuit Breaker:** Isolates failing PVE/PBS nodes (`CLOSED -> OPEN -> HALF_OPEN`) via `TargetClientPool` without stalling fleet-wide triage.
 4. **Recursive Secret Redaction (`SEC-06`):** Scrubs `34` sensitive key patterns plus `PVEAPIToken`, `PBSAPIToken`, `Bearer`, cookies, and PEM blocks from every tool output, UPID task log, error message, and SARIF artifact.
 5. **Read-Only Default (`PROXMOX_ALLOW_WRITES=false`):** Mutations require an explicit triple-lock (global flag + per-target `allow_writes: true` + RBAC scope).
+6. **Hardened Docs Grounding & Air-Gap Support (`v1.2.0`):** Zero-`eval` bracket-balanced JSON extraction for official PVE (`486` paths / `716` methods) and PBS (`255` paths / `374` methods) `apidoc.js` schemas plus curated Admin Guide chapters under strict HTTPS `:443` DNS/SSRF validation, `24h` positive cache / `5m` negative cooldown with in-flight coalescing, local PVE node `:8006/pve-docs/api-viewer/apidoc.js` air-gap fallback (`source: 'local_node'`), and `PROXMOX_OFFLINE=true` fail-closed enforcement.
 
 ---
 
@@ -2349,19 +2350,19 @@ mcp-proxmox-rest serve --stdio --check
 
 ## Explore Proxmox MCP Documentation
 
-- [Tools, Profiles & Safe Mode](tools-and-profiles.md) — Complete `26`-tool catalog, `5` profiles, triple-lock write gate, and bounded UPID polling.
+- [Tools, Profiles & Safe Mode](tools-and-profiles.md) — Complete `28`-tool catalog (including `proxmox_search_docs` & `proxmox_get_doc_topic`), `5` profiles, triple-lock write gate, and bounded UPID polling.
 - [CIS Audit, CVEs, Drift & VMware Migration](cis-cve-and-migration.md) — `30` PVE+PBS hardening directives, offline/NVD CVE matching, Ed25519 drift, blast radius, and VMware→Proxmox readiness.
-- [Deployment, Semaphore REST & SARIF 2.1.0](deployment-and-semaphore.md) — UID `10001` container hardening, JWT/RBAC HTTP auth, opt-in Semaphore REST connector, compliance exports, and `9` CLI subcommands.
+- [Deployment, Semaphore REST & SARIF 2.1.0](deployment-and-semaphore.md) — UID `10001` container hardening, JWT/OIDC HTTP auth with OWASP OSHP headers & Prometheus `/metrics`, opt-in Semaphore REST connector, compliance exports, `9` CLI subcommands (`doctor --live` + `docs_reachable`), and QA-11X Enterprise `v1.2.0` metrics.
 
 ---
 
 <!-- Section: MCP & AI Agents | Title: Tools, Profiles & Safe Mode | URL: https://docs-11x.tecnoconsultores.net/proxmox-mcp/tools-and-profiles/ -->
 Source: https://docs-11x.tecnoconsultores.net/proxmox-mcp/tools-and-profiles/
-Summary: `@sinfallas/mcp-proxmox-rest` exposes **26 intention-oriented SRE tools** (`21` read-only/plan/export + `5` opt-in fail-
+Summary: `@sinfallas/mcp-proxmox-rest` exposes **28 intention-oriented SRE tools** (`23` read-only/plan/export + `5` opt-in fail-
 
-# Tools, Profiles & Safe Mode (`26` MCP Tools)
+# Tools, Profiles & Safe Mode (`28` MCP Tools)
 
-`@sinfallas/mcp-proxmox-rest` exposes **26 intention-oriented SRE tools** (`21` read-only/plan/export + `5` opt-in fail-closed mutations). Every tool returns validated dual `content` + `structuredContent` envelopes (`ToolOutputEnvelopeSchema`) with zero `NOT_CONFIGURED` stubs in the live runtime.
+`@sinfallas/mcp-proxmox-rest` exposes **28 intention-oriented SRE tools** (`23` read-only/plan/export + `5` opt-in fail-closed mutations). Every tool returns validated dual `content` + `structuredContent` envelopes (`ToolOutputEnvelopeSchema`) with zero `NOT_CONFIGURED` stubs in the live runtime.
 
 ---
 
@@ -2369,17 +2370,17 @@ Summary: `@sinfallas/mcp-proxmox-rest` exposes **26 intention-oriented SRE tools
 
 | Profile | Tools & Default Mode | Included Capability Scope |
 | :--- | :---: | :--- |
-| `sre-ro` *(default)* | **`13`** · Read-Only | Cluster health, Ceph/ZFS storage, workloads, firewall, HA, 360 diagnostics, denylisted RO query, PBS datastores, backup coverage, snapshots/orphans, blast radius, task logs |
-| `secops-audit` | **`10`** · Read-Only / Export | `30`-directive CIS audit, offline/NVD CVE scan, Ed25519 config drift, SARIF 2.1.0 export, remediation planning & IaC/Ansible bundle export |
-| `pbs-backup` | **`8`** · Read-Only (+ opt-in snapshot/backup) | PBS datastore health, RPO/verify coverage, stale snapshots, task logs, plus opt-in `proxmox_manage_snapshot` and `proxmox_trigger_backup_or_verify` |
-| `vmware-migration` | **`11`** · Read-Only / Plan | Pre/post VMware→Proxmox readiness audit, storage/network/workload/backup checks, blast radius, remediation planning & bundle export |
-| `full` | **`26`** · All Tools | Complete diagnostic, audit, Safe Mode mutation (`5`), and opt-in Semaphore REST surface (still gated by `PROXMOX_ALLOW_WRITES` + RBAC) |
+| `sre-ro` *(default)* | **`15`** · Read-Only | Cluster health, Ceph/ZFS storage, workloads, firewall, HA, 360 diagnostics, denylisted RO query, PBS datastores, backup coverage, snapshots/orphans, blast radius, task logs, plus official PVE/PBS API & Admin Guide docs grounding (`2`) |
+| `secops-audit` | **`12`** · Read-Only / Export | `30`-directive CIS audit, offline/NVD CVE scan, Ed25519 config drift, SARIF 2.1.0 export, remediation planning & IaC/Ansible bundle export, plus official PVE/PBS docs grounding (`2`) |
+| `pbs-backup` | **`10`** · Read-Only (+ opt-in snapshot/backup) | PBS datastore health, RPO/verify coverage, stale snapshots, task logs, official PVE/PBS docs grounding (`2`), plus opt-in `proxmox_manage_snapshot` and `proxmox_trigger_backup_or_verify` |
+| `vmware-migration` | **`13`** · Read-Only / Plan | Pre/post VMware→Proxmox readiness audit, storage/network/workload/backup checks, blast radius, remediation planning & bundle export, plus official PVE/PBS docs grounding (`2`) |
+| `full` | **`28`** · All Tools | Complete diagnostic, audit, official docs grounding (`2`), Safe Mode mutation (`5`), and opt-in Semaphore REST surface (still gated by `PROXMOX_ALLOW_WRITES` + RBAC) |
 
 ---
 
-## 2. Complete 26-Tool Catalog
+## 2. Complete 28-Tool Catalog
 
-### Read-Only Fleet Diagnostics & PBS (`13` Tools)
+### Read-Only Fleet Diagnostics, PBS & Official Docs Grounding (`15` Tools)
 
 | Tool | Scope | Purpose |
 | :--- | :--- | :--- |
@@ -2396,6 +2397,8 @@ Summary: `@sinfallas/mcp-proxmox-rest` exposes **26 intention-oriented SRE tools
 | `proxmox_inspect_snapshots_and_orphans` | `proxmox:read` | Identify stale snapshots (`> threshold`), locked guests, and orphan disks. |
 | `proxmox_get_task_logs` | `proxmox:read` | Fetch paginated UPID task history and redacted log tails for PVE nodes or PBS `localhost`. |
 | `proxmox_semaphore_list_templates` | `proxmox:read` | Discover allowlisted curated Ansible templates on Semaphore UI over HTTPS REST (opt-in). |
+| `proxmox_search_docs` | `proxmox:read` | `RO_OPEN_WORLD` (all `5` profiles): search official PVE (`pve.proxmox.com/pve-docs/api-viewer/apidoc.js`, `486` paths / `716` methods, `343 KB` gzip) and PBS (`pbs.proxmox.com/docs/api-viewer/apidoc.js`, `255` paths / `374` methods, `114 KB` gzip) REST API schemas plus curated Admin Guide chapters via zero-`eval` bracket-balanced JSON extraction, `24h` positive cache TTL, `5m` negative cooldown, in-flight coalescing, and air-gapped local PVE node fallback (`:8006/pve-docs/api-viewer/apidoc.js`, `source: 'local_node'`). |
+| `proxmox_get_doc_topic` | `proxmox:read` | `RO_OPEN_WORLD` (all `5` profiles): fetch full structured REST endpoint contracts (methods, parameters, types, returns, permissions, canonical deep-link URL) or clean plain-text excerpts (`256..32000` chars) from official `pve-docs/` and `pbs.proxmox.com/docs/` HTML chapters under strict HTTPS `:443` DNS/SSRF validation (`<= 8 MiB` `apidoc.js`, `<= 2 MiB` HTML, `PROXMOX_OFFLINE=true` fail-closed). |
 
 ### Audit, Risk, Planning & Export (`8` Tools)
 
@@ -2507,7 +2510,7 @@ Summary: `@sinfallas/mcp-proxmox-rest` ships production-hardened container artif
 
 The production [`Dockerfile`](https://github.com/tecno-consultores/mcp-proxmox-rest/blob/main/Dockerfile) and [`docker-compose.yml`](https://github.com/tecno-consultores/mcp-proxmox-rest/blob/main/docker-compose.yml) enforce strict container hardening (Trivy `0` HIGH/CRITICAL):
 
-- Multi-stage build pinned by immutable `@sha256` digest, executing strictly as **non-root UID `10001:10001`**.
+- Multi-stage local-build image (`mcp-proxmox-rest:local`) pinned by immutable `@sha256` base digests, executing strictly as **non-root UID `10001:10001`**.
 - `read_only: true`, `cap_drop: [ALL]`, `no-new-privileges:true`, `/tmp` mounted `noexec,nosuid` (`64m`), `mem_limit: 256m`, `pids_limit: 128`.
 - Loopback-bound port `127.0.0.1:8787:8787` and read-only `:ro` bind mount for `0600` `/config/proxmox.yaml`.
 - Safe defaults baked in: `PROXMOX_ALLOW_WRITES=false`, `PROXMOX_TOOLSET_PROFILE=sre-ro`, `PROXMOX_APPROVAL_MODE=code-only`.
@@ -2525,8 +2528,10 @@ Launching `mcp-proxmox-rest serve --http` **fails closed (exit code `6`)** unles
 | `PROXMOX_JWT_PUBLIC_KEY_FILE` (+ `PROXMOX_JWT_ISSUER`, `PROXMOX_JWT_AUDIENCE`, optional `PROXMOX_JWT_ALG` default `ES256`) | Local `ES256`/`RS256` PEM | Offline verification with `<= 30s` clock skew; no external JWKS call required. |
 | `PROXMOX_OIDC_JWKS_URL`, `PROXMOX_JWT_ISSUER`, `PROXMOX_JWT_AUDIENCE`, `PROXMOX_JWT_ALG` (`RS256`\|`ES256`) | Multi-Tenant OIDC JWKS | HTTPS-only SSRF allowlist (`validateTargetUrl`), `kid`-based key selection, bounded in-memory cache TTL (`<= 3600s`), `<= 30s` clock skew, strict fail-closed (`OFFLINE_BLOCKED` → HTTP `401`) when `PROXMOX_OFFLINE=true`, and RFC 9728 `authorization_servers` advertisement on `/.well-known/oauth-protected-resource`. |
 
-HTTP endpoints & runtime controls:
+HTTP endpoints, OWASP OSHP headers & RED telemetry (`v1.2.0`):
+- **OWASP OSHP Headers on Every Response:** `Strict-Transport-Security`, `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, and `X-Frame-Options: DENY`.
 - `POST /mcp` — Authenticated stateless Streamable HTTP JSON-RPC endpoint (`401` with RFC 9728 `WWW-Authenticate` header on missing/bad auth; `403` on disallowed `Host` or client CIDR; `413` on payloads `> 1 MiB`).
+- `GET /metrics` — Authenticated Prometheus `0.0.4` RED telemetry endpoint exposing `mcp_proxmox_http_requests_total`, `mcp_proxmox_http_errors_total`, `mcp_proxmox_http_request_duration_ms_sum`, and `mcp_proxmox_http_request_duration_ms_count`.
 - `GET /healthz` — Lightweight JSON liveness probe.
 - `GET /.well-known/oauth-protected-resource` — RFC 9728 OAuth protected resource metadata.
 - Additional HTTP & signing env vars: `PROXMOX_HTTP_HOST`, `PROXMOX_HTTP_PORT`, `PROXMOX_HTTP_ALLOWED_HOSTS`, `PROXMOX_HTTP_ALLOWED_CIDRS`, and `PROXMOX_PLAN_SIGNING_SECRET`.
@@ -2566,7 +2571,7 @@ Bare interactive TTY invocation prints concise help and exits `0` in `< 50 ms`; 
 | Subcommand | Purpose |
 | :--- | :--- |
 | `serve [--stdio \| --http] [--host H] [--port P] [--check]` | Start live MCP server or validate config (`--check`). |
-| `doctor [--live]` | Reports Node version (`>= 20.19.0` required by package), validates `PROXMOX_INVENTORY_FILE` (`0600`) and missing `token_secret_env` vars (exit code `6` if degraded), and runs optional `--live` HTTPS `/api2/json/version` probes (exit code `4` if unreachable). |
+| `doctor [--live]` | Reports Node version (`>= 20.19.0` required by package), validates `PROXMOX_INVENTORY_FILE` (`0600`) and missing `token_secret_env` vars (exit code `6` if degraded), and runs optional `--live` HTTPS `/api2/json/version` probes (exit code `4` if unreachable) plus `docs_reachable` (`true` \| `false` \| `'skipped_offline'`). |
 | `init-inventory [--output path]` | Emit or write a `0600` split-credential `proxmox.yaml` template directly to disk. |
 | `install-skill [--dir path]` | Copies the complete bundled `< 20 KB` `assets/SKILL.md` for AI agents. |
 | `mcp-config` (`print-config`) | Output ready-to-paste `mcpServers` JSON snippet. |
@@ -2576,10 +2581,11 @@ Bare interactive TTY invocation prints concise help and exits `0` in `< 50 ms`; 
 
 ---
 
-## 6. Distribution & Official MCP Registry (`v1.1.0` GA)
+## 6. Distribution, Official MCP Registry & QA-11X Enterprise (`v1.2.0` GA)
 
-- **Official MCP Registry (`server.json`):** Published live as [`io.github.tecno-consultores/mcp-proxmox-rest`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.tecno-consultores/mcp-proxmox-rest) (`v1.1.0`) alongside [`@sinfallas/mcp-proxmox-rest`](https://www.npmjs.com/package/@sinfallas/mcp-proxmox-rest) on npmjs.
+- **Official MCP Registry (`server.json`):** Published live as [`io.github.tecno-consultores/mcp-proxmox-rest`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.tecno-consultores/mcp-proxmox-rest) (`v1.2.0`) alongside [`@sinfallas/mcp-proxmox-rest@1.2.0`](https://www.npmjs.com/package/@sinfallas/mcp-proxmox-rest) on npmjs.
 - **100% Local Rule-Zero Docker Release Pipeline:** Published exclusively from a local hardened non-root Docker container via `scripts/publicar-mcp.sh` (`pnpm publish` inside `sinfallas/base-node-ionic:26` + SHA-256 verified `mcp-publisher v1.8.16` for the Official MCP Registry), with zero cloud CI/CD release workflows (`.github/workflows/release.yml` removed; only PR QA runs in `.github/workflows/qa-11x-pr.yml`).
+- **QA-11X Enterprise Certification (`v1.2.0`):** `41/41` EARS requirements `PASS`, `84/84` tests (`21` suites), `99.89%` line / `97.87%` branch / `99.65%` function coverage, `81.14%` Stryker MSI, `0` ESLint warnings (`CC <= 5`), `0` STIG/OWASP findings, `0` Trivy HIGH/CRITICAL findings, FINOS CALM `8/7/3`, L12 chaos Compose profile (`docker-compose.chaos.yml`), L13 trimodal fixtures, and isolated `--prod` `.tgz` tarball smoke verification.
 
 ---
 
@@ -2606,7 +2612,7 @@ Zero-trust standalone Model Context Protocol (MCP `2025-03-26` + `2026` extensio
 | **Code & SDLC** | `@sinfallas/mcp-qa-11x` (`20` tools) | [`qa-11x-hub`](../qa-11x/repos/qa-11x-hub.md) |
 | **IaC & Delivery Gates** | `@sinfallas/mcp-ops-11x` (`8` tools) | [`ops-11x`](../ops-11x/index.md) (`opentofu` + `ansible-semaphore-compose`) |
 | **Network Fleet (MikroTik)** | **`@sinfallas/mcp-mikrotik-rest` (`29` tools, 0 SSH)** | **`RoSGrid`** |
-| **Virtualization Fleet (Proxmox)** | [`@sinfallas/mcp-proxmox-rest`](../proxmox-mcp/index.md) (`26` tools, 0 SSH) | `ansible-semaphore-compose` (HTTPS REST) + `HostGrid` |
+| **Virtualization Fleet (Proxmox)** | [`@sinfallas/mcp-proxmox-rest`](../proxmox-mcp/index.md) (`28` tools, 0 SSH) | `ansible-semaphore-compose` (HTTPS REST) + `HostGrid` |
 
 ---
 
@@ -2927,7 +2933,7 @@ This playbook defines the operational protocol for AI coding agents (Antigravity
 - **3-Layer Context Search:** `inspect_ast_blast_radius` -> targeted `grep` -> `40–80L` reads (never dump full files blindly).
 - **Zero Parallel Subagent `docker run`:** Parallel subagents may read or edit disjoint files concurrently, but **only the coordinator (or serialized `run_ephemeral_qa`) executes Docker QA** (`QA_MAX_CONCURRENT_CONTAINERS=1`).
 - **Dual-UX `--json` Consumption:** Always pass `--json` to 11X CLIs (`PASS <= 2 KB`, `FAIL <= 8 KB`) and `mygit` (`mygit context --recent 5 --with-diff-stat --json`, `mygit diff-summary --json`) to avoid noisy terminal logs.
-- **Standalone Fleet MCP Discipline:** For network or virtualization operations, use read-only defaults in [MikroTik MCP](../mikrotik-mcp/index.md) (`29` tools, double-lock Safe Mode 60s) and [Proxmox MCP](../proxmox-mcp/index.md) (`26` tools, triple-lock Safe Mode) — never SSH directly from coding agents.
+- **Standalone Fleet MCP Discipline:** For network or virtualization operations, use read-only defaults in [MikroTik MCP](../mikrotik-mcp/index.md) (`29` tools, double-lock Safe Mode 60s) and [Proxmox MCP](../proxmox-mcp/index.md) (`28` tools, triple-lock Safe Mode) — never SSH directly from coding agents.
 - **Objective Technical Critique:** Skip sycophantic praise; verify premises against AST, files, and budgets; cite defects or simpler designs directly.
 - **Closure Gate (`QA-GIT-GATE-01`):** Always verify fresh Docker output after the last edit, purge L1 caches (`clean_workspace_11x`), create clean local `git commit`(s), and **STOP** (never auto-`git push` or auto-deploy).
 
@@ -4276,7 +4282,7 @@ Download the complete **docs-11x** technical documentation or individual pillar 
 | **QA-11X Standard & 10 Repos** | Rule Zero Docker, 13-layer pyramid, 15 stacks, 46 STIG/OWASP rules, all 10 repos | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-qa-11x-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-qa-11x-en.epub) |
 | **Ops-11X Sovereign Infrastructure** | 5 Constitutional Laws, 4 distribution layers, blueprints, DR drills, Launchpad `.deb` | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-ops-11x-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-ops-11x-en.epub) |
 | **Ecosystem Map & QA↔Ops Integration** | 5-pillar interconnection map, easy-install recipes, frozen contracts, E2E flow | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-integration-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-integration-en.epub) |
-| **MCP Servers & AI Agents** | Catalog (`84` tools), QA-11X, Ops-11X, Proxmox MCP, MikroTik MCP, and 16 skills | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-mcp-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-mcp-en.epub) |
+| **MCP Servers & AI Agents** | Catalog (`86` tools), QA-11X, Ops-11X, Proxmox MCP, MikroTik MCP, and 16 skills | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-mcp-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-mcp-en.epub) |
 | **`mygit` CLI Complete Guide** | Installation, multi-forge mirroring, parallel worktrees, SemVer releases, AI mode | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-mygit-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-mygit-en.epub) |
 
 ---
@@ -4289,7 +4295,7 @@ Download the complete **docs-11x** technical documentation or individual pillar 
 | **Estándar QA-11X y 10 Repos** | Regla Cero, pirámide de 13 capas, 15 stacks, 46 reglas STIG/OWASP, 10 repos | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-qa-11x-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-qa-11x-es.epub) |
 | **Ops-11X Infraestructura Soberana** | 5 Leyes Constitucionales, 4 capas, blueprints, simulacros DR, Launchpad `.deb` | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-ops-11x-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-ops-11x-es.epub) |
 | **Mapa del Ecosistema e Integración** | Mapa de 5 pilares, recetas de instalación fácil, contratos congelados, flujo E2E | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-integration-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-integration-es.epub) |
-| **Servidores MCP y Agentes IA** | Catálogo (`84` tools), QA-11X, Ops-11X, Proxmox MCP, MikroTik MCP y 16 skills | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-mcp-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-mcp-es.epub) |
+| **Servidores MCP y Agentes IA** | Catálogo (`86` tools), QA-11X, Ops-11X, Proxmox MCP, MikroTik MCP y 16 skills | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-mcp-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-mcp-es.epub) |
 | **Guía Completa de `mygit` CLI** | Instalación, espejado multi-forja, worktrees paralelos, releases SemVer, modo IA | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-mygit-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-mygit-es.epub) |
 
 ---

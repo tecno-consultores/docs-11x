@@ -43,7 +43,7 @@ Canonical English links for AI coding agents and documentation tools:
 - [QA-11X MCP Tools (20)](https://docs-11x.tecnoconsultores.net/mcp/qa-11x-tools/)
 - [Ops-11X MCP Tools (8)](https://docs-11x.tecnoconsultores.net/mcp/ops-11x-tools/)
 - [AI Agent Playbook](https://docs-11x.tecnoconsultores.net/mcp/agent-playbook/)
-- **[Proxmox MCP (26)](https://docs-11x.tecnoconsultores.net/proxmox-mcp/)** (`<slug>/`): `tools-and-profiles`, `cis-cve-and-migration`, `deployment-and-semaphore`
+- **[Proxmox MCP (28)](https://docs-11x.tecnoconsultores.net/proxmox-mcp/)** (`<slug>/`): `tools-and-profiles`, `cis-cve-and-migration`, `deployment-and-semaphore`
 - **[MikroTik MCP (29)](https://docs-11x.tecnoconsultores.net/mikrotik-mcp/)** (`<slug>/`): `tools-and-profiles`, `cis-cve-and-drift`, `setup-http-and-cli`
 - **[QA-11X Skills](https://docs-11x.tecnoconsultores.net/mcp/skills/)** (`<slug>/`): `qa-11x-architect`, `qa-11x-docker-certifier`, `docker-trivy-keydb-hardening`, `graphify-ast-navigator`, `refactoring-ui`, `qa-11x-devsecops-hardener`, `qa-11x-systematic-debugging`, `qa-11x-screenplay-builder`, `qa-11x-llm-evaluator`, `qa-11x-vibe-rescue`, `tactical-patterns-11x`, `qa-11x-reverse-specs`, `qa-11x-spec-driven`
 

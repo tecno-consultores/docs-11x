@@ -17,7 +17,7 @@ Zero-trust standalone Model Context Protocol (MCP `2025-03-26` + `2026` extensio
 | **Code & SDLC** | `@sinfallas/mcp-qa-11x` (`20` tools) | [`qa-11x-hub`](../qa-11x/repos/qa-11x-hub.md) |
 | **IaC & Delivery Gates** | `@sinfallas/mcp-ops-11x` (`8` tools) | [`ops-11x`](../ops-11x/index.md) (`opentofu` + `ansible-semaphore-compose`) |
 | **Network Fleet (MikroTik)** | **`@sinfallas/mcp-mikrotik-rest` (`29` tools, 0 SSH)** | **`RoSGrid`** |
-| **Virtualization Fleet (Proxmox)** | [`@sinfallas/mcp-proxmox-rest`](../proxmox-mcp/index.md) (`26` tools, 0 SSH) | `ansible-semaphore-compose` (HTTPS REST) + `HostGrid` |
+| **Virtualization Fleet (Proxmox)** | [`@sinfallas/mcp-proxmox-rest`](../proxmox-mcp/index.md) (`28` tools, 0 SSH) | `ansible-semaphore-compose` (HTTPS REST) + `HostGrid` |
 
 ---
 

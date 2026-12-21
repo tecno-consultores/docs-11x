@@ -1,6 +1,6 @@
-# Tools, Profiles & Safe Mode (`26` MCP Tools)
+# Tools, Profiles & Safe Mode (`28` MCP Tools)
 
-`@sinfallas/mcp-proxmox-rest` exposes **26 intention-oriented SRE tools** (`21` read-only/plan/export + `5` opt-in fail-closed mutations). Every tool returns validated dual `content` + `structuredContent` envelopes (`ToolOutputEnvelopeSchema`) with zero `NOT_CONFIGURED` stubs in the live runtime.
+`@sinfallas/mcp-proxmox-rest` exposes **28 intention-oriented SRE tools** (`23` read-only/plan/export + `5` opt-in fail-closed mutations). Every tool returns validated dual `content` + `structuredContent` envelopes (`ToolOutputEnvelopeSchema`) with zero `NOT_CONFIGURED` stubs in the live runtime.
 
 ---
 
@@ -8,17 +8,17 @@
 
 | Profile | Tools & Default Mode | Included Capability Scope |
 | :--- | :---: | :--- |
-| `sre-ro` *(default)* | **`13`** · Read-Only | Cluster health, Ceph/ZFS storage, workloads, firewall, HA, 360 diagnostics, denylisted RO query, PBS datastores, backup coverage, snapshots/orphans, blast radius, task logs |
-| `secops-audit` | **`10`** · Read-Only / Export | `30`-directive CIS audit, offline/NVD CVE scan, Ed25519 config drift, SARIF 2.1.0 export, remediation planning & IaC/Ansible bundle export |
-| `pbs-backup` | **`8`** · Read-Only (+ opt-in snapshot/backup) | PBS datastore health, RPO/verify coverage, stale snapshots, task logs, plus opt-in `proxmox_manage_snapshot` and `proxmox_trigger_backup_or_verify` |
-| `vmware-migration` | **`11`** · Read-Only / Plan | Pre/post VMware→Proxmox readiness audit, storage/network/workload/backup checks, blast radius, remediation planning & bundle export |
-| `full` | **`26`** · All Tools | Complete diagnostic, audit, Safe Mode mutation (`5`), and opt-in Semaphore REST surface (still gated by `PROXMOX_ALLOW_WRITES` + RBAC) |
+| `sre-ro` *(default)* | **`15`** · Read-Only | Cluster health, Ceph/ZFS storage, workloads, firewall, HA, 360 diagnostics, denylisted RO query, PBS datastores, backup coverage, snapshots/orphans, blast radius, task logs, plus official PVE/PBS API & Admin Guide docs grounding (`2`) |
+| `secops-audit` | **`12`** · Read-Only / Export | `30`-directive CIS audit, offline/NVD CVE scan, Ed25519 config drift, SARIF 2.1.0 export, remediation planning & IaC/Ansible bundle export, plus official PVE/PBS docs grounding (`2`) |
+| `pbs-backup` | **`10`** · Read-Only (+ opt-in snapshot/backup) | PBS datastore health, RPO/verify coverage, stale snapshots, task logs, official PVE/PBS docs grounding (`2`), plus opt-in `proxmox_manage_snapshot` and `proxmox_trigger_backup_or_verify` |
+| `vmware-migration` | **`13`** · Read-Only / Plan | Pre/post VMware→Proxmox readiness audit, storage/network/workload/backup checks, blast radius, remediation planning & bundle export, plus official PVE/PBS docs grounding (`2`) |
+| `full` | **`28`** · All Tools | Complete diagnostic, audit, official docs grounding (`2`), Safe Mode mutation (`5`), and opt-in Semaphore REST surface (still gated by `PROXMOX_ALLOW_WRITES` + RBAC) |
 
 ---
 
-## 2. Complete 26-Tool Catalog
+## 2. Complete 28-Tool Catalog
 
-### Read-Only Fleet Diagnostics & PBS (`13` Tools)
+### Read-Only Fleet Diagnostics, PBS & Official Docs Grounding (`15` Tools)
 
 | Tool | Scope | Purpose |
 | :--- | :--- | :--- |
@@ -35,6 +35,8 @@
 | `proxmox_inspect_snapshots_and_orphans` | `proxmox:read` | Identify stale snapshots (`> threshold`), locked guests, and orphan disks. |
 | `proxmox_get_task_logs` | `proxmox:read` | Fetch paginated UPID task history and redacted log tails for PVE nodes or PBS `localhost`. |
 | `proxmox_semaphore_list_templates` | `proxmox:read` | Discover allowlisted curated Ansible templates on Semaphore UI over HTTPS REST (opt-in). |
+| `proxmox_search_docs` | `proxmox:read` | `RO_OPEN_WORLD` (all `5` profiles): search official PVE (`pve.proxmox.com/pve-docs/api-viewer/apidoc.js`, `486` paths / `716` methods, `343 KB` gzip) and PBS (`pbs.proxmox.com/docs/api-viewer/apidoc.js`, `255` paths / `374` methods, `114 KB` gzip) REST API schemas plus curated Admin Guide chapters via zero-`eval` bracket-balanced JSON extraction, `24h` positive cache TTL, `5m` negative cooldown, in-flight coalescing, and air-gapped local PVE node fallback (`:8006/pve-docs/api-viewer/apidoc.js`, `source: 'local_node'`). |
+| `proxmox_get_doc_topic` | `proxmox:read` | `RO_OPEN_WORLD` (all `5` profiles): fetch full structured REST endpoint contracts (methods, parameters, types, returns, permissions, canonical deep-link URL) or clean plain-text excerpts (`256..32000` chars) from official `pve-docs/` and `pbs.proxmox.com/docs/` HTML chapters under strict HTTPS `:443` DNS/SSRF validation (`<= 8 MiB` `apidoc.js`, `<= 2 MiB` HTML, `PROXMOX_OFFLINE=true` fail-closed). |
 
 ### Audit, Risk, Planning & Export (`8` Tools)
 

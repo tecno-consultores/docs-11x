@@ -634,7 +634,7 @@ def test_req_011_to_req_014_proxmox_mcp_and_mygit_consolidation() -> None:
         assert "mygit/index.md" in home_text
         assert "@sinfallas/mcp-proxmox-rest" in mcp_text
         assert "@sinfallas/mcp-mikrotik-rest" in mcp_text
-        assert "84" in mcp_text
+        assert "86" in mcp_text
         assert mikrotik_url in mk_index
 
     llms_bytes = (DOCS_ROOT / "llms.txt").stat().st_size
@@ -992,7 +992,7 @@ def test_req_026_proxmox_mcp_v110_ga_parity() -> None:
             encoding="utf-8"
         )
 
-        assert "v1.1.0" in mcp_idx
+        assert "v1.2.0" in mcp_idx
         assert "io.github.tecno-consultores/mcp-proxmox-rest" in mcp_idx
         assert "PDMAPIToken" in p_idx
         assert "doctor --live" in p_idx
@@ -1003,7 +1003,7 @@ def test_req_026_proxmox_mcp_v110_ga_parity() -> None:
         assert "PROXMOX_OIDC_JWKS_URL" in p_dep
         assert "--offline-baseline" in p_dep
         assert "scripts/publicar-mcp.sh" in p_dep
-        assert "@sinfallas/mcp-proxmox-rest@1.1.0" in eco
+        assert "@sinfallas/mcp-proxmox-rest@1.2.0" in eco
         assert "@sinfallas/mcp-proxmox-rest@1.0.0" not in eco
         assert "init-inventory --output ~/.config/mcp-proxmox-rest/proxmox.yaml" in eco
 
@@ -1113,8 +1113,8 @@ def test_req_028_ops_mikrotik_proxmox_docs_sync_parity() -> None:
         assert "GHCR" not in px_dep
         assert "`tofu`" not in px_cis
         assert "PBS-BAK-01..05" in px_cis
+        assert "`15`" in px_tools
         assert "`13`" in px_tools
-        assert "`11`" in px_tools
         assert "2375/2376" in ops_eng
         assert "OPS11X_DRIFT_ALLOW_PORTS" in ops_sec
         assert "OPS11X_COSIGN_PUBLIC_KEY" in ops_sec
@@ -1150,3 +1150,47 @@ def test_req_029_qa11x_ui_dual_install_and_multi_agent_parity() -> None:
         assert '"QA11X_WORKSPACE_ROOTS"' in eco_map
         assert "--workspace" not in eco_map
         assert "qa-11x-ui.md#" in eco_map
+
+
+def test_req_030_proxmox_mcp_v120_docs_grounding_and_qa11x_parity() -> None:
+    """Proxmox MCP v1.2.0 (28 tools, docs grounding, OSHP, /metrics, QA-11X) EN/ES parity."""
+    for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
+        home = (docs_root / "index.md").read_text(encoding="utf-8")
+        mcp_idx = (docs_root / "mcp" / "index.md").read_text(encoding="utf-8")
+        p_idx = (docs_root / "proxmox-mcp" / "index.md").read_text(encoding="utf-8")
+        p_tools = (docs_root / "proxmox-mcp" / "tools-and-profiles.md").read_text(
+            encoding="utf-8"
+        )
+        p_dep = (docs_root / "proxmox-mcp" / "deployment-and-semaphore.md").read_text(
+            encoding="utf-8"
+        )
+        eco = (docs_root / "integration" / "ecosystem-map-and-setup.md").read_text(
+            encoding="utf-8"
+        )
+        dl = (docs_root / "downloads.md").read_text(encoding="utf-8")
+
+        assert "`86`" in home
+        assert "`86`" in mcp_idx
+        assert "`86`" in dl
+        assert "v1.2.0" in mcp_idx
+        assert "@sinfallas/mcp-proxmox-rest@1.2.0" in p_idx
+        assert "proxmox_search_docs" in p_idx
+        assert "proxmox_get_doc_topic" in p_idx
+        assert "proxmox_search_docs" in p_tools
+        assert "proxmox_get_doc_topic" in p_tools
+        assert "apidoc.js" in p_tools
+        assert "source: 'local_node'" in p_tools
+        assert "`28`" in p_tools
+        assert "`15`" in p_tools
+        assert "`12`" in p_tools
+        assert "`10`" in p_tools
+        assert "`13`" in p_tools
+        assert "Strict-Transport-Security" in p_dep
+        assert "GET /metrics" in p_dep
+        assert "mcp_proxmox_http_requests_total" in p_dep
+        assert "docs_reachable" in p_dep
+        assert "81.14%" in p_dep
+        assert "docker-compose.chaos.yml" in p_dep
+        assert "@sinfallas/mcp-proxmox-rest@1.2.0" in eco
+        assert "@sinfallas/mcp-proxmox-rest@1.1.0" not in eco
+        assert "`86`" in eco

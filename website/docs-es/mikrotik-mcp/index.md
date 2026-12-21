@@ -17,7 +17,7 @@ Servidor Model Context Protocol (MCP `2025-03-26` + extensiones `2026`) standalo
 | **Código y SDLC** | `@sinfallas/mcp-qa-11x` (`20` tools) | [`qa-11x-hub`](../qa-11x/repos/qa-11x-hub.md) |
 | **IaC y Gates de Despliegue** | `@sinfallas/mcp-ops-11x` (`8` tools) | [`ops-11x`](../ops-11x/index.md) (`opentofu` + `ansible-semaphore-compose`) |
 | **Flota de Red (MikroTik)** | **`@sinfallas/mcp-mikrotik-rest` (`29` tools, 0 SSH)** | **`RoSGrid`** |
-| **Flota Virtualización (Proxmox)** | [`@sinfallas/mcp-proxmox-rest`](../proxmox-mcp/index.md) (`26` tools, 0 SSH) | `ansible-semaphore-compose` (HTTPS REST) + `HostGrid` |
+| **Flota Virtualización (Proxmox)** | [`@sinfallas/mcp-proxmox-rest`](../proxmox-mcp/index.md) (`28` tools, 0 SSH) | `ansible-semaphore-compose` (HTTPS REST) + `HostGrid` |
 
 ---
 

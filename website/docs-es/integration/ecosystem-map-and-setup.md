@@ -21,7 +21,7 @@ Cada proyecto funciona **100% de forma independiente**, o se integra limpiamente
 │  (v2.5.0)    │                  │  (v3.24.0)   │ │         (v1.1.0)          │   │  (0 SSH)      │
 │              │                  │              │ │                           │   │               │
 │ • Git/forjas │                  │ • 20 tools   │ │ • 8 tools MCP congeladas  │   │ • Proxmox MCP │
-│ • Worktrees  │                  │   MCP        │ │   (@sinfallas/mcp-ops-11x)│   │   (26 tools)  │
+│ • Worktrees  │                  │   MCP        │ │   (@sinfallas/mcp-ops-11x)│   │   (28 tools)  │
 │ • Releases   │                  │ • 13 skills  │ │ • CLI ops-11x (PyPI)      │   │ • MikroTik MCP│
 │ • --json     │                  │ • 15 stacks  │ │ • Docker base-ops-11x     │   │   (29 tools)  │
 └──────┬───────┘                  │ • 46 reglas  │ │ • Hosts Launchpad .deb    │   └───────┬───────┘
@@ -64,7 +64,7 @@ Usa esta tabla de enrutamiento (tanto para ingenieros como para agentes IA):
 | Consultar estado/diffs/historial Git, gestionar worktrees paralelos, espejar forjas o crear releases SemVer | **[`mygit CLI`](../mygit/index.md)** | `mygit context --json` · `mygit diff-summary --json` · `mygit wt` · `mygit release` |
 | Ejecutar lint, tipado, tests (`>= 95%`), SAST/STIG (`46` reglas), blast radius AST, CALM o certificar antes de commit | **[`QA-11X`](../qa-11x/index.md)** | `@sinfallas/mcp-qa-11x` (`20` tools, `13` skills) · `make qa-ci` |
 | Auditar IaC (Compose/GitLab/OpenTofu/K8s/AI Gateway), evaluar deploy gate, blast radius Squawk DDL, simulacro DR o drift Anti-SSRF | **[`Ops-11X`](../ops-11x/index.md)** | CLI `ops-11x` (PyPI) · `@sinfallas/mcp-ops-11x` (`8` tools) · `sinfallas/base-ops-11x:1.1.0` |
-| Diagnosticar flotas Proxmox VE 8/9, PBS 3/4 y PDM solo lectura (`:8443`), Ceph/ZFS, `30` reglas CIS, CVEs, migración VMware→Proxmox o lanzar plantillas Semaphore | **[`Proxmox MCP`](../proxmox-mcp/index.md)** | `@sinfallas/mcp-proxmox-rest` (`26` tools, `5` perfiles) |
+| Diagnosticar flotas Proxmox VE 8/9, PBS 3/4 y PDM solo lectura (`:8443`), Ceph/ZFS, `30` reglas CIS, CVEs, migración VMware→Proxmox, consultar docs oficiales de la API PVE/PBS o lanzar plantillas Semaphore | **[`Proxmox MCP`](../proxmox-mcp/index.md)** | `@sinfallas/mcp-proxmox-rest` (`28` tools, `5` perfiles) |
 | Diagnosticar flotas MikroTik RouterOS v7.13+, BGP/OSPF, upgrades L2/PoE, `36` reglas CIS, CVEs NVD o aplicar cambios Safe Mode 60s | **[`MikroTik MCP`](../mikrotik-mcp/index.md)** | `@sinfallas/mcp-mikrotik-rest` (`29` tools, `5` perfiles) |
 | Endurecer hosts destino Ubuntu 24.04/26.04 LTS o servidores dedicados de runners GitLab CI | **[`PPA Launchpad Ops-11X`](../ops-11x/packaging-launchpad.md)** | `ppa:sinfallas/stuff` (`ops-11x-target-host` / `ops-11x-runner-host`) |
 | Inspeccionar compuertas QA, grafo AST, forense de sesiones y SARIF visualmente en tu IDE (`SEP-1865`, RO) | **[`QA-11X UI`](../qa-11x/repos/qa-11x-ui.md)** | `@sinfallas/qa-11x-ui` (`1` tool modelo + `5` solo-app) |
@@ -186,7 +186,7 @@ Incluye únicamente los bloques que necesites en la configuración MCP de tu IDE
     },
     "proxmox-rest": {
       "command": "npx",
-      "args": ["-y", "@sinfallas/mcp-proxmox-rest@1.1.0", "serve", "--stdio"],
+      "args": ["-y", "@sinfallas/mcp-proxmox-rest@1.2.0", "serve", "--stdio"],
       "env": {
         "PROXMOX_INVENTORY_FILE": "$HOME/.config/mcp-proxmox-rest/proxmox.yaml",
         "PROXMOX_TOOLSET_PROFILE": "sre-ro",
@@ -213,7 +213,7 @@ Incluye únicamente los bloques que necesites en la configuración MCP de tu IDE
 ```
 
 !!! tip "Mantén el Contexto Ligero (`QA-AI-TOKEN-ECON-01`)"
-    Usa `--toolset auto` en `qa-11x`, `sre-ro` en `proxmox-rest` y `noc-l1` / `secops-audit` en `mikrotik-rest` para exponer solo las herramientas relevantes a tu tarea activa en lugar de cargar las `84` a la vez.
+    Usa `--toolset auto` en `qa-11x`, `sre-ro` en `proxmox-rest` y `noc-l1` / `secops-audit` en `mikrotik-rest` para exponer solo las herramientas relevantes a tu tarea activa en lugar de cargar las `86` a la vez.
 
 !!! info "Instalación Local Offline con `node` Directo y Plugins Nativos"
     Para arranque offline instantáneo (sin la sobrecarga de caché de `npx`), instala los paquetes fijados en un prefijo aislado (ej. `npm --prefix "$HOME/.local/lib/qa-11x-ui" install --no-save @sinfallas/qa-11x-ui@1.1.1`) y apunta `"command": "node"` directamente a `dist/server/index.js`. Consulta [Instalación y Configuración Multi-Agente de `qa-11x-ui`](../qa-11x/repos/qa-11x-ui.md#metodos-de-instalacion-elige-uno) para ver ejemplos completos en Antigravity (plugin nativo), VS Code, Claude Code/Desktop, Cursor, Windsurf, Codex CLI, Gemini CLI, OpenCode, Cline/Roo Code y Zed.
@@ -234,4 +234,4 @@ Cuando un agente IA abra cualquier espacio de trabajo de este ecosistema, debe s
    - **Código (`QA-GIT-GATE-01`):** Certificar en Docker Rule Zero serializado (`QA_MAX_CONCURRENT_CONTAINERS=1`), limpiar cachés L1, crear un Conventional Commit local y **detenerse** (nunca ejecutar `mygit up`/`push` ni despliegues sin autorización explícita).
    - **Infraestructura (`OPS-DEPLOY-GATE-01` y Safe Mode):** Emitir veredictos firmados, runbooks o propuestas Safe Mode de un solo uso; nunca eludir los doble/triple bloqueos.
 
-Siguiente: [9 Satélites QA-11X (Guía Sencilla y Quién los Controla)](../qa-11x/repos/qa-11x-ecosystem.md) · [Piezas de Ops-11X y Quién las Controla](../ops-11x/index.md) · [Arquitectura Desacoplada QA↔Ops](index.md) · [Contratos Congelados](contracts.md) · [Catálogo MCP (`84` Herramientas)](../mcp/index.md) · [Playbook para Agentes IA](../mcp/agent-playbook.md).
+Siguiente: [9 Satélites QA-11X (Guía Sencilla y Quién los Controla)](../qa-11x/repos/qa-11x-ecosystem.md) · [Piezas de Ops-11X y Quién las Controla](../ops-11x/index.md) · [Arquitectura Desacoplada QA↔Ops](index.md) · [Contratos Congelados](contracts.md) · [Catálogo MCP (`86` Herramientas)](../mcp/index.md) · [Playbook para Agentes IA](../mcp/agent-playbook.md).

@@ -105,8 +105,8 @@ VOLUMES: tuple[VolumeSpec, ...] = (
         slug="mcp",
         title_en="MCP Servers, Proxmox/MikroTik & AI Agents",
         title_es="Servidores MCP, Proxmox/MikroTik y Agentes IA",
-        subtitle_en="Catalog of 5 MCP servers (84 tools), QA-11X, Ops-11X, Proxmox MCP, MikroTik MCP, and 16 modular skills.",
-        subtitle_es="Catálogo de 5 servidores MCP (84 herramientas), QA-11X, Ops-11X, Proxmox MCP, MikroTik MCP y 16 skills.",
+        subtitle_en="Catalog of 5 MCP servers (86 tools), QA-11X, Ops-11X, Proxmox MCP, MikroTik MCP, and 16 modular skills.",
+        subtitle_es="Catálogo de 5 servidores MCP (86 herramientas), QA-11X, Ops-11X, Proxmox MCP, MikroTik MCP y 16 skills.",
         prefixes=("mcp/", "proxmox-mcp/", "mikrotik-mcp/"),
     ),
     VolumeSpec(

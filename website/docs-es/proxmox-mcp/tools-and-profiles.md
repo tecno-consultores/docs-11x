@@ -1,6 +1,6 @@
-# Tools, Perfiles y Safe Mode (`26` Tools MCP)
+# Tools, Perfiles y Safe Mode (`28` Tools MCP)
 
-`@sinfallas/mcp-proxmox-rest` expone **26 tools SRE orientadas a intención** (`21` de solo lectura/planificación/exportación + `5` mutaciones *opt-in fail-closed*). Cada tool devuelve salidas duales validadas `content` + `structuredContent` (`ToolOutputEnvelopeSchema`) con cero stubs `NOT_CONFIGURED` en el runtime en vivo.
+`@sinfallas/mcp-proxmox-rest` expone **28 tools SRE orientadas a intención** (`23` de solo lectura/planificación/exportación + `5` mutaciones *opt-in fail-closed*). Cada tool devuelve salidas duales validadas `content` + `structuredContent` (`ToolOutputEnvelopeSchema`) con cero stubs `NOT_CONFIGURED` en el runtime en vivo.
 
 ---
 
@@ -8,17 +8,17 @@
 
 | Perfil | Herramientas y Modo | Alcance Incluido |
 | :--- | :---: | :--- |
-| `sre-ro` *(por defecto)* | **`13`** · Solo Lectura | Salud del clúster, almacenamiento Ceph/ZFS, cargas, firewall, HA, diagnóstico 360, consulta RO con denylist, datastores PBS, cobertura de respaldos, snapshots/huérfanos, blast radius y logs de tareas |
-| `secops-audit` | **`10`** · Solo Lectura / Export | Auditoría CIS de `30` directivas, escaneo CVE offline/NVD, drift Ed25519, exportación SARIF 2.1.0, planificación de remediación y exportación IaC/Ansible |
-| `pbs-backup` | **`8`** · Solo Lectura (+ snapshot/backup opt-in) | Salud de datastores PBS, cobertura RPO/verify, snapshots vencidos, logs de tareas y opt-in `proxmox_manage_snapshot` + `proxmox_trigger_backup_or_verify` |
-| `vmware-migration` | **`11`** · Solo Lectura / Plan | Auditoría pre/post migración VMware→Proxmox, validaciones de storage/red/cargas/respaldos, blast radius, plan y bundle de remediación |
-| `full` | **`26`** · Todas las Tools | Superficie completa de diagnóstico, auditoría, Safe Mode (`5` mutaciones) y conector REST Semaphore opt-in (siempre sujeta a `PROXMOX_ALLOW_WRITES` + RBAC) |
+| `sre-ro` *(por defecto)* | **`15`** · Solo Lectura | Salud del clúster, almacenamiento Ceph/ZFS, cargas, firewall, HA, diagnóstico 360, consulta RO con denylist, datastores PBS, cobertura de respaldos, snapshots/huérfanos, blast radius, logs de tareas y grounding oficial API/Admin Guide PVE/PBS (`2`) |
+| `secops-audit` | **`12`** · Solo Lectura / Export | Auditoría CIS de `30` directivas, escaneo CVE offline/NVD, drift Ed25519, exportación SARIF 2.1.0, planificación de remediación, exportación IaC/Ansible y grounding oficial de docs PVE/PBS (`2`) |
+| `pbs-backup` | **`10`** · Solo Lectura (+ snapshot/backup opt-in) | Salud de datastores PBS, cobertura RPO/verify, snapshots vencidos, logs de tareas, grounding oficial de docs PVE/PBS (`2`) y opt-in `proxmox_manage_snapshot` + `proxmox_trigger_backup_or_verify` |
+| `vmware-migration` | **`13`** · Solo Lectura / Plan | Auditoría pre/post migración VMware→Proxmox, validaciones de storage/red/cargas/respaldos, blast radius, plan y bundle de remediación más grounding oficial de docs PVE/PBS (`2`) |
+| `full` | **`28`** · Todas las Tools | Superficie completa de diagnóstico, auditoría, grounding oficial de docs (`2`), Safe Mode (`5` mutaciones) y conector REST Semaphore opt-in (siempre sujeta a `PROXMOX_ALLOW_WRITES` + RBAC) |
 
 ---
 
-## 2. Catálogo Completo de las 26 Tools
+## 2. Catálogo Completo de las 28 Tools
 
-### Diagnóstico de Flota Solo Lectura y PBS (`13` Tools)
+### Diagnóstico de Flota Solo Lectura, PBS y Grounding Oficial de Docs (`15` Tools)
 
 | Tool | Alcance | Propósito |
 | :--- | :--- | :--- |
@@ -35,6 +35,8 @@
 | `proxmox_inspect_snapshots_and_orphans` | `proxmox:read` | Identifica snapshots antiguos (`> umbral`), invitados bloqueados y discos huérfanos. |
 | `proxmox_get_task_logs` | `proxmox:read` | Obtiene historial paginado de tareas UPID y colas de logs redactadas en nodos PVE o PBS `localhost`. |
 | `proxmox_semaphore_list_templates` | `proxmox:read` | Descubre templates Ansible curados permitidos en Semaphore UI vía HTTPS REST (opt-in). |
+| `proxmox_search_docs` | `proxmox:read` | `RO_OPEN_WORLD` (los `5` perfiles): busca en los esquemas REST API oficiales de PVE (`pve.proxmox.com/pve-docs/api-viewer/apidoc.js`, `486` rutas / `716` métodos, `343 KB` gzip) y PBS (`pbs.proxmox.com/docs/api-viewer/apidoc.js`, `255` rutas / `374` métodos, `114 KB` gzip) más capítulos curados de la Admin Guide con extracción JSON lineal balanceada sin `eval`, caché positiva `24h`, *cooldown* negativo `5m`, *in-flight coalescing* y soporte *air-gap* en nodo PVE local (`:8006/pve-docs/api-viewer/apidoc.js`, `source: 'local_node'`). |
+| `proxmox_get_doc_topic` | `proxmox:read` | `RO_OPEN_WORLD` (los `5` perfiles): devuelve contratos completos estructurados de endpoints REST (métodos, parámetros, tipos, retornos, permisos y URL profunda canónica) o extractos limpios en texto plano (`256..32000` caracteres) de capítulos HTML oficiales `pve-docs/` y `pbs.proxmox.com/docs/` bajo validación estricta HTTPS `:443` DNS/SSRF (`<= 8 MiB` `apidoc.js`, `<= 2 MiB` HTML, `PROXMOX_OFFLINE=true` fail-closed). |
 
 ### Auditoría, Riesgo, Planificación y Exportación (`8` Tools)
 

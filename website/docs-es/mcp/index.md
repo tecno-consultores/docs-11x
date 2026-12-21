@@ -4,14 +4,14 @@ La Familia 11X ofrece **5 servidores Model Context Protocol (MCP) endurecidos**,
 
 ---
 
-## 1. Inventario de Servidores MCP (`84` Herramientas Visibles al Modelo)
+## 1. Inventario de Servidores MCP (`86` Herramientas Visibles al Modelo)
 
 | Servidor MCP | Paquete / Versión | Herramientas Modelo | Recursos / Solo-App | Propósito |
 | :--- | :--- | :---: | :--- | :--- |
 | **QA-11X Core** | `@sinfallas/mcp-qa-11x` (`v3.24.0`) | **`20`** (`13` core + `7` ext) | `13` recursos (`?lang=en\|es`) | Descubrimiento, blast radius AST, bootstrap, Docker QA Rule Zero, STIG/OWASP (46 reglas), CALM, AI evals, certificación |
 | **Ops-11X** | [`@sinfallas/mcp-ops-11x`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x) (`v1.1.1`, Official MCP Registry `io.github.tecno-consultores/mcp-ops-11x` → PyPI [`ops-11x@1.1.0`](https://pypi.org/project/ops-11x/)) | **`8`** *(techo congelado)* | `7` RO/plan/gate + `1` scaffold local opt-in | Adaptador TS fino delegando topología, SARIF hardening, deploy gate, runbook, blast radius, verificación DR, drift Anti-SSRF |
 | **MikroTik MCP** | [`@sinfallas/mcp-mikrotik-rest`](https://www.npmjs.com/package/@sinfallas/mcp-mikrotik-rest) (`v2.0.0`, Official MCP Registry `io.github.tecno-consultores/mcp-mikrotik-rest`) | **`29`** (`25` RO + `4` Safe Mode 60s) | `5` perfiles + `9/10` prompts SOP + `5/6` recursos (`2` widgets UI) | NOC/SecOps cero-SSH RouterOS v7.13+, `36` directivas CIS, CVEs NVD, drift Ed25519, HTTP RBAC/JWT, exportación SARIF/RoSGrid |
-| **Proxmox MCP** | [`@sinfallas/mcp-proxmox-rest`](https://www.npmjs.com/package/@sinfallas/mcp-proxmox-rest) (`v1.1.0`, Official MCP Registry `io.github.tecno-consultores/mcp-proxmox-rest`) | **`26`** (`21` RO/plan/export + `5` Safe Mode) | `5` perfiles + `SKILL.md` empaquetado | Diagnóstico cero-SSH PVE 8/9 + PBS 3/4 + **PDM RO (`:8443`)**, `30` directivas CIS en vivo, CVEs multi-componente, drift Ed25519, migración VMware, **OIDC JWKS**, **Safe Mode vivo por defecto**, **4 playbooks curados de Semaphore**, SARIF 2.1.0 |
+| **Proxmox MCP** | [`@sinfallas/mcp-proxmox-rest`](https://www.npmjs.com/package/@sinfallas/mcp-proxmox-rest) (`v1.2.0`, Official MCP Registry `io.github.tecno-consultores/mcp-proxmox-rest`) | **`28`** (`23` RO/plan/export + `5` Safe Mode) | `5` perfiles + `SKILL.md` empaquetado | Diagnóstico cero-SSH PVE 8/9 + PBS 3/4 + **PDM RO (`:8443`)**, **grounding oficial API/Admin Guide PVE/PBS** (nodo local `:8006` *air-gap*), `30` directivas CIS en vivo, CVEs multi-componente, drift Ed25519, migración VMware, **OIDC JWKS + OWASP OSHP + Prometheus `/metrics`**, **Safe Mode vivo por defecto**, **4 playbooks curados de Semaphore**, SARIF 2.1.0 |
 | **QA-11X UI** | [`@sinfallas/qa-11x-ui`](https://www.npmjs.com/package/@sinfallas/qa-11x-ui) (`v1.1.1`, Official MCP Registry `io.github.tecno-consultores/qa-11x-ui`) | **`1`** (`open_qa11x_studio`) | `1` recurso UI + `5` solo-app | Estudio visual `SEP-1865` solo lectura (`< 2 MiB`) para Antigravity / VS Code / MCP Apps |
 
 ---
@@ -24,4 +24,4 @@ Para evitar saturar la ventana de contexto en sesiones multi-repositorio:
 - **Gobernanza Acotada:** Todo repositorio impone `AGENTS.md <= 8 KB` y `llms.txt <= 4 KB`, además de skills de carga progresiva (`0` sobrecarga de prompt hasta que apliquen).
 - **Navegación AST-First:** Consultar `inspect_ast_blast_radius` (`graphify-out/graph.json`) antes de usar `grep` o lecturas acotadas de `40–80L`.
 
-Explora: [Mapa del Ecosistema e Instalación Fácil](../integration/ecosystem-map-and-setup.md) · [Herramientas MCP QA-11X (20)](qa-11x-tools.md) · [Herramientas MCP Ops-11X (8)](ops-11x-tools.md) · [MikroTik MCP (29)](../mikrotik-mcp/index.md) · [Proxmox MCP (26)](../proxmox-mcp/index.md) · [mygit CLI](../mygit/index.md) · [Playbook para Agentes IA](agent-playbook.md) · [Índice de Skills (16)](skills/index.md).
+Explora: [Mapa del Ecosistema e Instalación Fácil](../integration/ecosystem-map-and-setup.md) · [Herramientas MCP QA-11X (20)](qa-11x-tools.md) · [Herramientas MCP Ops-11X (8)](ops-11x-tools.md) · [MikroTik MCP (29)](../mikrotik-mcp/index.md) · [Proxmox MCP (28)](../proxmox-mcp/index.md) · [mygit CLI](../mygit/index.md) · [Playbook para Agentes IA](agent-playbook.md) · [Índice de Skills (16)](skills/index.md).
