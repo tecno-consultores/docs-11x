@@ -513,7 +513,7 @@ Think of **QA-11X** as a software quality factory where [`qa-11x`](qa-11x.md) (`
 
 | Element | Who Installs It? | Where Does It Live / Run? | Who Controls It? |
 | :--- | :--- | :--- | :--- |
-| **[`qa-11x-ui`](qa-11x-ui.md)** | **You** (developer), adding one MCP entry (`npx @sinfallas/qa-11x-ui`). | On **your workstation**, inside your IDE / AI client. | **You** (AI can only open read-only views on request; zero writes). |
+| **[`qa-11x-ui`](qa-11x-ui.md)** | **You** (developer), via isolated local `node` install (recommended) or `npx @sinfallas/qa-11x-ui@1.1.1`. | On **your workstation**, inside your IDE / AI client. | **You** (AI can only open read-only views on request; zero writes). |
 | **[`qa-11x-ci-adapters`](qa-11x-ci-adapters.md)** | **Repository owner**, copying/referencing a YAML template. | **Not installed on your PC** — lives inside your GitLab / Azure / Bitbucket / Forgejo repo. | **Your Git CI/CD platform** runs it on pushes/PRs (verification-only; zero push/deploy). |
 | **[`qa-11x-hub`](qa-11x-hub.md)** | **Sysadmin / DevOps team** via Docker Compose. | On a **private self-hosted company server** (API + Web + PG17 + KeyDB). | The server **`OWNER`** manages accounts/tokens; **`AUDITOR`** reads only; CI **`INGESTOR`** only posts reports. |
 | **[`qa-11x-fleet-sync`](qa-11x-fleet-sync.md)** | **Multi-repo maintainer** (`apt install` via `ppa:sinfallas/stuff` or Git clone). | On the **admin PC or management host** with Docker. | **The human operator** running explicit commands (`check`, `verify-contracts`, `rotate`). |
@@ -903,11 +903,238 @@ Summary: `qa-11x-ui` is a strictly read-only **SEP-1865 MCP App** bundled as a *
 - **Zero Writes & `O_NOFOLLOW`:** Enforces `QA11X_WORKSPACE_ROOTS` containment (`SEC-PATH-01`), `O_RDONLY | O_NOFOLLOW`, `<= 10 MiB` file read cap, strict duplicate JSON key rejection, prototype-pollution filtering, and `SEC-06`/`SEC-17` redaction.
 - **UI Hygiene Gate & Wave 5.5 Hardening:** `0` `v-html`/`.innerHTML`, `0` external `<script>`/`<link>`/`<img>`/`fetch(`, `connect-src 'none'`, real SHA-256 verification on detached `.cosign.bundle` sidecars (`C-02`), non-baselinable secret rules & `R6` precedence (`C-03`), `NFKC`/invisible-char sanitization (`SEC-17`), single-file bundle **`593.10 kB < 2 MiB`**, and Stryker L08 **`MSI=84.45%`**.
 
-```bash
-# Run as MCP stdio server (supports --workspace, --roots, --app-html <file>, -v|--version; bare TTY exits 0 under QA-CLI-TTY-01)
-npx -y @sinfallas/qa-11x-ui@latest --stdio --workspace /path/to/repo --roots /path/to/workspaces
+## Installation Methods (Choose One)
 
-# Preview compiled dist/app/studio.html locally on 127.0.0.1:4173 inside non-root Docker (< 2 MiB guard)
+`qa-11x-ui` requires **Node.js `>= 24.0.0`** (zero Docker required at runtime) and supports two installation methods depending on whether you prioritize **offline speed & stability** or **zero-install portability**:
+
+| Method | Best For | Pros | Trade-off |
+| :--- | :--- | :--- | :--- |
+| **Method 1 — Isolated Local Install (`node` direct)** *(Recommended for daily use)* | Daily workstation use, offline/air-gapped hosts, Antigravity plugins | Instant startup, 100% offline, pinned version, avoids `npx` cache overhead/duplication, isolated from repo `make clean` | Re-run `npm install` in `~/.local/lib/qa-11x-ui` when upgrading |
+| **Method 2 — Zero-Install `npx` (pinned `@1.1.1`)** | Quick trials, clean workstations, shared team templates | Zero prior install step; works identically across OSes | Slower cold start; needs npm cache/network on first run |
+
+!!! info "Workspace Root Precedence (`SEC-PATH-01`)"
+    `QA11X_WORKSPACE_ROOTS` (or `--roots <dir1:dir2>`) allows read-only inspection of **any repository nested inside those root directories** and **takes precedence over `--workspace`**. Use `QA11X_WORKSPACE_ROOTS` for multi-repo workstations, or pass `--workspace /path/to/repo` alone to lock the server to a single repository.
+
+=== "Method 1 — Isolated Local Install (Recommended)"
+
+    Install the pinned package once into an isolated user prefix (keeps your MCP runtime completely decoupled from any source checkout):
+
+    ```bash
+    mkdir -p "$HOME/.local/lib/qa-11x-ui"
+    npm --prefix "$HOME/.local/lib/qa-11x-ui" install --no-save @sinfallas/qa-11x-ui@1.1.1
+    ```
+
+    Server entrypoint to use in your agent config:
+
+    - **Command:** `node` *(or absolute path such as `$HOME/.local/bin/node`)*
+    - **Args:** `["$HOME/.local/lib/qa-11x-ui/node_modules/@sinfallas/qa-11x-ui/dist/server/index.js", "--stdio"]`
+
+    *(Contributors developing `qa-11x-ui` itself can instead run `make build` and point directly to `<repo>/dist/server/index.js`.)*
+
+=== "Method 2 — Zero-Install `npx` (Pinned)"
+
+    No pre-installation required — invoke the pinned package directly from your agent's MCP config:
+
+    - **Command:** `npx`
+    - **Args:** `["-y", "@sinfallas/qa-11x-ui@1.1.1", "--stdio"]`
+
+    CLI quick test (non-TTY stdio mode or single-repo check):
+
+    ```bash
+    # Verify version / CLI help (bare TTY exits 0 under QA-CLI-TTY-01)
+    npx -y @sinfallas/qa-11x-ui@1.1.1 --version
+
+    # Run stdio server scoped to one workspace or multiple root directories
+    npx -y @sinfallas/qa-11x-ui@1.1.1 --stdio --workspace /path/to/repo
+    npx -y @sinfallas/qa-11x-ui@1.1.1 --stdio --roots /path/to/workspaces:/path/to/more-repos
+    ```
+
+---
+
+## Configuration Across Popular AI Coding Agents & IDEs
+
+!!! tip "SEP-1865 Visual Rendering vs. Text Fallback"
+    MCP hosts that implement the **MCP Apps (`SEP-1865`)** extension (such as **Antigravity**, **VS Code**, and SEP-1865-enabled desktop clients) render the interactive 4-tab studio (`ui://qa-11x/studio.html`) and invoke the 5 `app_*` read-only loaders directly from the UI with zero LLM token overhead. CLI-only MCP hosts that do not render `ui://` HTML yet (such as **Codex CLI**, **Gemini CLI**, or headless **Claude Code**) still connect cleanly over stdio and receive the structured posture summary returned by `open_qa11x_studio`.
+
+Each snippet below shows either the isolated local `node` path (Method 1) or the pinned `npx` command (Method 2); swap between them as needed for your client:
+
+=== "Antigravity"
+
+    **Option 1A — Native Plugin (`~/.gemini/config/plugins/qa-11x-ui/`, recommended):** preserves the bundled `suggestedPrompts` and lets you toggle the studio from Antigravity's plugin manager while keeping `~/.gemini/config/mcp_config.json` clean.
+
+    ```bash
+    mkdir -p "$HOME/.gemini/config/plugins/qa-11x-ui"
+    cp "$HOME/.local/lib/qa-11x-ui/node_modules/@sinfallas/qa-11x-ui/.antigravity-plugin/plugin.json" \
+       "$HOME/.gemini/config/plugins/qa-11x-ui/plugin.json"
+    ```
+
+    Create `~/.gemini/config/plugins/qa-11x-ui/mcp_config.json` (or add the block to global `~/.gemini/config/mcp_config.json` — fallback `~/.gemini/antigravity/mcp_config.json`):
+
+    ```json
+    {
+      "mcpServers": {
+        "qa-11x-ui": {
+          "command": "node",
+          "args": [
+            "/path/to/home/.local/lib/qa-11x-ui/node_modules/@sinfallas/qa-11x-ui/dist/server/index.js",
+            "--stdio"
+          ],
+          "env": {
+            "QA11X_WORKSPACE_ROOTS": "/path/to/workspaces"
+          }
+        }
+      }
+    }
+    ```
+
+    *(For Method 2 `npx`, replace `"command"` with `"npx"` and `"args"` with `["-y", "@sinfallas/qa-11x-ui@1.1.1", "--stdio"]`.)*
+
+=== "VS Code (Copilot)"
+
+    Add to workspace `.vscode/mcp.json` or user `mcp.json` (`~/.config/Code/User/mcp.json` on Linux, `~/Library/Application Support/Code/User/mcp.json` on macOS, `%APPDATA%\Code\User\mcp.json` on Windows) — note VS Code uses the `"servers"` root key:
+
+    ```json
+    {
+      "servers": {
+        "qa-11x-ui": {
+          "type": "stdio",
+          "command": "npx",
+          "args": ["-y", "@sinfallas/qa-11x-ui@1.1.1", "--stdio"],
+          "env": {
+            "QA11X_WORKSPACE_ROOTS": "${workspaceFolder}"
+          }
+        }
+      }
+    }
+    ```
+
+    *(For Method 1 local install, swap `"command"`/`"args"` to `"node"` + `["/path/to/home/.local/lib/qa-11x-ui/node_modules/@sinfallas/qa-11x-ui/dist/server/index.js", "--stdio"]`.)*
+
+=== "Claude Code & Desktop"
+
+    **Claude Code (CLI one-liner, writes to `~/.claude.json`):**
+
+    ```bash
+    # Method 1 (local offline node)
+    claude mcp add -s user qa-11x-ui \
+      -e QA11X_WORKSPACE_ROOTS="/path/to/workspaces" -- \
+      node "$HOME/.local/lib/qa-11x-ui/node_modules/@sinfallas/qa-11x-ui/dist/server/index.js" --stdio
+
+    # Method 2 (npx pinned)
+    claude mcp add -s user qa-11x-ui \
+      -e QA11X_WORKSPACE_ROOTS="/path/to/workspaces" -- \
+      npx -y @sinfallas/qa-11x-ui@1.1.1 --stdio
+    ```
+
+    **Claude Desktop** (`~/.config/Claude/claude_desktop_config.json` on Linux, `~/Library/Application Support/Claude/claude_desktop_config.json` on macOS, `%APPDATA%\Claude\claude_desktop_config.json` on Windows):
+
+    ```json
+    {
+      "mcpServers": {
+        "qa-11x-ui": {
+          "command": "npx",
+          "args": ["-y", "@sinfallas/qa-11x-ui@1.1.1", "--stdio"],
+          "env": {
+            "QA11X_WORKSPACE_ROOTS": "/path/to/workspaces"
+          }
+        }
+      }
+    }
+    ```
+
+=== "Cursor & Windsurf"
+
+    - **Cursor:** `~/.cursor/mcp.json` (global) or `.cursor/mcp.json` (project)
+    - **Windsurf:** `~/.codeium/windsurf/mcp_config.json`
+
+    ```json
+    {
+      "mcpServers": {
+        "qa-11x-ui": {
+          "command": "npx",
+          "args": ["-y", "@sinfallas/qa-11x-ui@1.1.1", "--stdio"],
+          "env": {
+            "QA11X_WORKSPACE_ROOTS": "/path/to/workspaces"
+          }
+        }
+      }
+    }
+    ```
+
+    *(For Method 1 local offline install, replace `"command"`/`"args"` with `"node"` and the installed `dist/server/index.js` path.)*
+
+=== "Codex CLI & Gemini CLI"
+
+    **OpenAI Codex CLI** (`~/.codex/config.toml`):
+
+    ```toml
+    [mcp_servers.qa-11x-ui]
+    command = "npx"
+    args = ["-y", "@sinfallas/qa-11x-ui@1.1.1", "--stdio"]
+
+    [mcp_servers.qa-11x-ui.env]
+    QA11X_WORKSPACE_ROOTS = "/path/to/workspaces"
+    ```
+
+    **Gemini CLI** (`~/.gemini/settings.json` or CLI helper):
+
+    ```bash
+    # Method 2 (npx pinned) — or substitute `node <path>/dist/server/index.js --stdio` for Method 1
+    gemini mcp add -e QA11X_WORKSPACE_ROOTS="/path/to/workspaces" \
+      qa-11x-ui npx -y @sinfallas/qa-11x-ui@1.1.1 --stdio
+    ```
+
+=== "OpenCode, Cline, Roo Code & Zed"
+
+    **OpenCode** (`~/.config/opencode/opencode.json`):
+
+    ```json
+    {
+      "$schema": "https://opencode.ai/config.json",
+      "mcp": {
+        "qa-11x-ui": {
+          "type": "local",
+          "command": ["npx", "-y", "@sinfallas/qa-11x-ui@1.1.1", "--stdio"],
+          "environment": {
+            "QA11X_WORKSPACE_ROOTS": "/path/to/workspaces"
+          },
+          "enabled": true
+        }
+      }
+    }
+    ```
+
+    **Cline / Roo Code** (`cline_mcp_settings.json` / `mcp_settings.json`) use the standard `"mcpServers"` schema shown under *Cursor & Windsurf*.
+
+    **Zed Editor** (`~/.config/zed/settings.json`) uses `"context_servers"`:
+
+    ```json
+    {
+      "context_servers": {
+        "qa-11x-ui": {
+          "command": "npx",
+          "args": ["-y", "@sinfallas/qa-11x-ui@1.1.1", "--stdio"],
+          "env": {
+            "QA11X_WORKSPACE_ROOTS": "/path/to/workspaces"
+          }
+        }
+      }
+    }
+    ```
+
+---
+
+## Opening the Studio & Standalone Preview
+
+Once configured, reload MCP servers in your IDE and ask your agent in natural language (e.g., *"Open QA-11X Studio on the SARIF tab for `/path/to/repo`"*), which calls the single model-visible tool:
+
+```json
+open_qa11x_studio({ "workspace_path": "/path/to/repo", "initial_tab": "gates" })
+```
+
+To preview the compiled single-file HTML bundle locally in a browser outside an MCP host (inside non-root Rule Zero Docker with `< 2 MiB` guard):
+
+```bash
 ./scripts/preview-ui.sh --check --json
 PREVIEW_PORT=4173 ./scripts/preview-ui.sh
 ```
@@ -1637,7 +1864,7 @@ You **do not** need to install every package on the same machine. Pick the profi
 
 ## 4. Unified `mcp_config.json` (Safe Read-Only Defaults)
 
-Drop only the blocks you need into your IDE's MCP configuration (`~/.gemini/config/mcp_config.json`, `~/.cursor/mcp.json`, `.mcp.json`, or VS Code `.vscode/mcp.json` using `"servers"`):
+Drop only the blocks you need into your IDE's MCP configuration (`~/.gemini/config/mcp_config.json`, `~/.cursor/mcp.json`, `~/.claude.json`, `.mcp.json`, `~/.codeium/windsurf/mcp_config.json`, or VS Code `.vscode/mcp.json` using `"servers"`; for Codex TOML, Gemini CLI, OpenCode, Cline/Roo Code, Zed, or offline direct-`node` local installs, see each server's setup page):
 
 ```json
 {
@@ -1672,7 +1899,10 @@ Drop only the blocks you need into your IDE's MCP configuration (`~/.gemini/conf
     },
     "qa-11x-ui": {
       "command": "npx",
-      "args": ["-y", "@sinfallas/qa-11x-ui@1.1.1", "--stdio", "--workspace", "/path/to/repo"]
+      "args": ["-y", "@sinfallas/qa-11x-ui@1.1.1", "--stdio"],
+      "env": {
+        "QA11X_WORKSPACE_ROOTS": "/path/to/workspaces"
+      }
     }
   }
 }
@@ -1680,6 +1910,9 @@ Drop only the blocks you need into your IDE's MCP configuration (`~/.gemini/conf
 
 !!! tip "Keep Context Lean (`QA-AI-TOKEN-ECON-01`)"
     Use `--toolset auto` on `qa-11x`, `sre-ro` on `proxmox-rest`, and `noc-l1` / `secops-audit` on `mikrotik-rest` to expose only the tools relevant to your active task instead of loading all `84` tools at once.
+
+!!! info "Offline Direct-`node` Installs & Native Plugins"
+    For zero-latency offline startup (without `npx` cache overhead), install pinned packages into an isolated prefix (e.g., `npm --prefix "$HOME/.local/lib/qa-11x-ui" install --no-save @sinfallas/qa-11x-ui@1.1.1`) and point `"command": "node"` directly to `dist/server/index.js`. See [`qa-11x-ui` Installation & Multi-Agent Setup](../qa-11x/repos/qa-11x-ui.md#installation-methods-choose-one) for complete snippets across Antigravity (native plugin), VS Code, Claude Code/Desktop, Cursor, Windsurf, Codex CLI, Gemini CLI, OpenCode, Cline/Roo Code, and Zed.
 
 ---
 

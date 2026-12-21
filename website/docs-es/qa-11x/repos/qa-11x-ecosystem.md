@@ -54,7 +54,7 @@ Piensa en **QA-11X** como una fábrica de control de calidad de software donde [
 
 | Elemento | ¿Quién lo instala? | ¿Dónde se instala / vive? | ¿Quién lo controla? |
 | :--- | :--- | :--- | :--- |
-| **[`qa-11x-ui`](qa-11x-ui.md)** | **Tú** (desarrollador), añadiendo una entrada MCP (`npx @sinfallas/qa-11x-ui`). | En **tu propia PC**, dentro de tu editor o cliente IA. | **Tú** (la IA solo abre vistas de solo lectura cuando se lo pides; cero escrituras). |
+| **[`qa-11x-ui`](qa-11x-ui.md)** | **Tú** (desarrollador), mediante instalación local aislada con `node` (recomendada) o `npx @sinfallas/qa-11x-ui@1.1.1`. | En **tu propia PC**, dentro de tu editor o cliente IA. | **Tú** (la IA solo abre vistas de solo lectura cuando se lo pides; cero escrituras). |
 | **[`qa-11x-ci-adapters`](qa-11x-ci-adapters.md)** | **El dueño del repositorio**, copiando o referenciando una plantilla YAML. | **No se instala en tu PC**: vive dentro de tu repo en GitLab / Azure / Bitbucket / Forgejo. | **Tu plataforma CI/CD** lo ejecuta en cada push/PR (solo verificación; cero push/despliegue). |
 | **[`qa-11x-hub`](qa-11x-hub.md)** | **Administrador de sistemas / DevOps** con Docker Compose. | En un **servidor privado autoalojado de la empresa** (API + Web + PG17 + KeyDB). | El **`OWNER`** gestiona cuentas/tokens; **`AUDITOR`** solo consulta; CI **`INGESTOR`** solo envía reportes. |
 | **[`qa-11x-fleet-sync`](qa-11x-fleet-sync.md)** | **Administrador multi-repo** (`apt install` vía `ppa:sinfallas/stuff` o clonando Git). | En la **PC o servidor de administración** con Docker. | **El operador humano** lanzando comandos explícitos (`check`, `verify-contracts`, `rotate`). |

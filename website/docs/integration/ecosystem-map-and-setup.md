@@ -168,7 +168,7 @@ You **do not** need to install every package on the same machine. Pick the profi
 
 ## 4. Unified `mcp_config.json` (Safe Read-Only Defaults)
 
-Drop only the blocks you need into your IDE's MCP configuration (`~/.gemini/config/mcp_config.json`, `~/.cursor/mcp.json`, `.mcp.json`, or VS Code `.vscode/mcp.json` using `"servers"`):
+Drop only the blocks you need into your IDE's MCP configuration (`~/.gemini/config/mcp_config.json`, `~/.cursor/mcp.json`, `~/.claude.json`, `.mcp.json`, `~/.codeium/windsurf/mcp_config.json`, or VS Code `.vscode/mcp.json` using `"servers"`; for Codex TOML, Gemini CLI, OpenCode, Cline/Roo Code, Zed, or offline direct-`node` local installs, see each server's setup page):
 
 ```json
 {
@@ -203,7 +203,10 @@ Drop only the blocks you need into your IDE's MCP configuration (`~/.gemini/conf
     },
     "qa-11x-ui": {
       "command": "npx",
-      "args": ["-y", "@sinfallas/qa-11x-ui@1.1.1", "--stdio", "--workspace", "/path/to/repo"]
+      "args": ["-y", "@sinfallas/qa-11x-ui@1.1.1", "--stdio"],
+      "env": {
+        "QA11X_WORKSPACE_ROOTS": "/path/to/workspaces"
+      }
     }
   }
 }
@@ -211,6 +214,9 @@ Drop only the blocks you need into your IDE's MCP configuration (`~/.gemini/conf
 
 !!! tip "Keep Context Lean (`QA-AI-TOKEN-ECON-01`)"
     Use `--toolset auto` on `qa-11x`, `sre-ro` on `proxmox-rest`, and `noc-l1` / `secops-audit` on `mikrotik-rest` to expose only the tools relevant to your active task instead of loading all `84` tools at once.
+
+!!! info "Offline Direct-`node` Installs & Native Plugins"
+    For zero-latency offline startup (without `npx` cache overhead), install pinned packages into an isolated prefix (e.g., `npm --prefix "$HOME/.local/lib/qa-11x-ui" install --no-save @sinfallas/qa-11x-ui@1.1.1`) and point `"command": "node"` directly to `dist/server/index.js`. See [`qa-11x-ui` Installation & Multi-Agent Setup](../qa-11x/repos/qa-11x-ui.md#installation-methods-choose-one) for complete snippets across Antigravity (native plugin), VS Code, Claude Code/Desktop, Cursor, Windsurf, Codex CLI, Gemini CLI, OpenCode, Cline/Roo Code, and Zed.
 
 ---
 

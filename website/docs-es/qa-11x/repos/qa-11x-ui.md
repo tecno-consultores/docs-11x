@@ -24,11 +24,238 @@
 - **Cero Escrituras y `O_NOFOLLOW`:** Impone confinamiento `QA11X_WORKSPACE_ROOTS` (`SEC-PATH-01`), `O_RDONLY | O_NOFOLLOW`, tope de lectura `<= 10 MiB`, rechazo estricto de claves JSON duplicadas, filtrado anti-prototype-pollution y redacción `SEC-06`/`SEC-17`.
 - **Compuerta de Higiene UI y Endurecimiento Wave 5.5:** `0` `v-html`/`.innerHTML`, `0` recursos externos (`<script>`/`<link>`/`<img>`/`fetch(`), `connect-src 'none'`, verificación SHA-256 real sobre sidecars `.cosign.bundle` desacoplados (`C-02`), reglas de secretos no-baselinables y precedencia `R6` (`C-03`), saneamiento `NFKC`/caracteres invisibles (`SEC-17`), bundle de archivo único **`593.10 kB < 2 MiB`** y Stryker L08 **`MSI=84.45%`**.
 
-```bash
-# Ejecutar como servidor MCP stdio (soporta --workspace, --roots, --app-html <archivo>, -v|--version; en TTY sale 0 bajo QA-CLI-TTY-01)
-npx -y @sinfallas/qa-11x-ui@latest --stdio --workspace /ruta/repo --roots /ruta/workspaces
+## Métodos de Instalación (Elige Uno)
 
-# Previsualizar dist/app/studio.html compilado localmente en 127.0.0.1:4173 dentro de Docker no-root (guardia < 2 MiB)
+`qa-11x-ui` requiere **Node.js `>= 24.0.0`** (cero Docker necesario en ejecución) y admite dos métodos de instalación según priorices **arranque offline y estabilidad** o **portabilidad sin instalación previa**:
+
+| Método | Ideal para | Ventajas | Contrapartida |
+| :--- | :--- | :--- | :--- |
+| **Método 1 — Instalación Local Aislada (`node` directo)** *(Recomendado para uso diario)* | Uso diario en workstation, entornos offline/air-gapped, plugins de Antigravity | Arranque instantáneo, 100 % offline, versión fijada, evita sobrecarga/cachés duplicados de `npx`, aislado de `make clean` del repo | Re-ejecutar `npm install` en `~/.local/lib/qa-11x-ui` al actualizar |
+| **Método 2 — Sin Instalación vía `npx` (fijado `@1.1.1`)** | Pruebas rápidas, equipos limpios, plantillas compartidas de equipo | Cero instalación previa; idéntico entre sistemas operativos | Arranque en frío más lento; requiere red/caché npm la primera vez |
+
+!!! info "Precedencia de Raíces de Workspace (`SEC-PATH-01`)"
+    `QA11X_WORKSPACE_ROOTS` (o `--roots <dir1:dir2>`) habilita la inspección solo-lectura de **cualquier repositorio contenido dentro de esas carpetas raíz** y **tiene prioridad sobre `--workspace`**. Usa `QA11X_WORKSPACE_ROOTS` en estaciones multi-repo, o pasa únicamente `--workspace /ruta/al/repo` para confinar el servidor a un solo repositorio.
+
+=== "Método 1 — Instalación Local Aislada (Recomendado)"
+
+    Instala el paquete fijado una sola vez en un prefijo aislado del usuario (mantiene tu servidor MCP desacoplado de cualquier clon de desarrollo):
+
+    ```bash
+    mkdir -p "$HOME/.local/lib/qa-11x-ui"
+    npm --prefix "$HOME/.local/lib/qa-11x-ui" install --no-save @sinfallas/qa-11x-ui@1.1.1
+    ```
+
+    Punto de entrada a usar en la configuración de tu agente:
+
+    - **Command:** `node` *(o ruta absoluta como `$HOME/.local/bin/node`)*
+    - **Args:** `["$HOME/.local/lib/qa-11x-ui/node_modules/@sinfallas/qa-11x-ui/dist/server/index.js", "--stdio"]`
+
+    *(Los contribuidores que desarrollen el propio `qa-11x-ui` pueden ejecutar `make build` y apuntar directamente a `<repo>/dist/server/index.js`.)*
+
+=== "Método 2 — Sin Instalación vía `npx` (Fijado)"
+
+    Sin pasos previos — invoca el paquete fijado directamente desde la configuración MCP de tu agente:
+
+    - **Command:** `npx`
+    - **Args:** `["-y", "@sinfallas/qa-11x-ui@1.1.1", "--stdio"]`
+
+    Verificación rápida por CLI (modo stdio no-TTY o verificación de versión):
+
+    ```bash
+    # Verificar versión / ayuda CLI (en TTY sin --stdio sale 0 bajo QA-CLI-TTY-01)
+    npx -y @sinfallas/qa-11x-ui@1.1.1 --version
+
+    # Ejecutar servidor stdio confinado a un workspace o a varias carpetas raíz
+    npx -y @sinfallas/qa-11x-ui@1.1.1 --stdio --workspace /ruta/al/repo
+    npx -y @sinfallas/qa-11x-ui@1.1.1 --stdio --roots /ruta/workspaces:/ruta/otros-repos
+    ```
+
+---
+
+## Configuración en los Principales Agentes e IDEs de IA
+
+!!! tip "Renderizado Visual SEP-1865 vs. Resumen de Texto"
+    Los hosts MCP que implementan la extensión **MCP Apps (`SEP-1865`)** (como **Antigravity**, **VS Code** y clientes de escritorio compatibles con SEP-1865) renderizan el estudio interactivo de 4 pestañas (`ui://qa-11x/studio.html`) e invocan las 5 herramientas solo-App (`app_*`) directamente desde la interfaz con cero consumo de tokens del LLM. Los hosts MCP puramente CLI que aún no renderizan recursos HTML `ui://` (como **Codex CLI**, **Gemini CLI** o **Claude Code** en terminal) igualmente se conectan sin errores por stdio y reciben el resumen estructurado de postura devuelto por `open_qa11x_studio`.
+
+Cada fragmento inferior muestra la ruta local aislada con `node` (Método 1) o el comando `npx` fijado (Método 2); intercámbialos según el método que prefieras en tu cliente:
+
+=== "Antigravity"
+
+    **Opción 1A — Plugin Nativo (`~/.gemini/config/plugins/qa-11x-ui/`, recomendado):** conserva los `suggestedPrompts` empaquetados y permite activar/desactivar el estudio desde el gestor de plugins de Antigravity manteniendo limpio `~/.gemini/config/mcp_config.json`.
+
+    ```bash
+    mkdir -p "$HOME/.gemini/config/plugins/qa-11x-ui"
+    cp "$HOME/.local/lib/qa-11x-ui/node_modules/@sinfallas/qa-11x-ui/.antigravity-plugin/plugin.json" \
+       "$HOME/.gemini/config/plugins/qa-11x-ui/plugin.json"
+    ```
+
+    Crea `~/.gemini/config/plugins/qa-11x-ui/mcp_config.json` (o añade el bloque a `~/.gemini/config/mcp_config.json` — fallback `~/.gemini/antigravity/mcp_config.json`):
+
+    ```json
+    {
+      "mcpServers": {
+        "qa-11x-ui": {
+          "command": "node",
+          "args": [
+            "/ruta/a/home/.local/lib/qa-11x-ui/node_modules/@sinfallas/qa-11x-ui/dist/server/index.js",
+            "--stdio"
+          ],
+          "env": {
+            "QA11X_WORKSPACE_ROOTS": "/ruta/a/workspaces"
+          }
+        }
+      }
+    }
+    ```
+
+    *(Para el Método 2 `npx`, sustituye `"command"` por `"npx"` y `"args"` por `["-y", "@sinfallas/qa-11x-ui@1.1.1", "--stdio"]`.)*
+
+=== "VS Code (Copilot)"
+
+    Añádelo en `.vscode/mcp.json` del workspace o en el `mcp.json` de usuario (`~/.config/Code/User/mcp.json` en Linux, `~/Library/Application Support/Code/User/mcp.json` en macOS, `%APPDATA%\Code\User\mcp.json` en Windows) — observa que VS Code usa la clave raíz `"servers"`:
+
+    ```json
+    {
+      "servers": {
+        "qa-11x-ui": {
+          "type": "stdio",
+          "command": "npx",
+          "args": ["-y", "@sinfallas/qa-11x-ui@1.1.1", "--stdio"],
+          "env": {
+            "QA11X_WORKSPACE_ROOTS": "${workspaceFolder}"
+          }
+        }
+      }
+    }
+    ```
+
+    *(Para el Método 1 local, cambia `"command"`/`"args"` a `"node"` + `["/ruta/a/home/.local/lib/qa-11x-ui/node_modules/@sinfallas/qa-11x-ui/dist/server/index.js", "--stdio"]`.)*
+
+=== "Claude Code y Desktop"
+
+    **Claude Code (comando CLI directo, escribe en `~/.claude.json`):**
+
+    ```bash
+    # Método 1 (node local offline)
+    claude mcp add -s user qa-11x-ui \
+      -e QA11X_WORKSPACE_ROOTS="/ruta/a/workspaces" -- \
+      node "$HOME/.local/lib/qa-11x-ui/node_modules/@sinfallas/qa-11x-ui/dist/server/index.js" --stdio
+
+    # Método 2 (npx fijado)
+    claude mcp add -s user qa-11x-ui \
+      -e QA11X_WORKSPACE_ROOTS="/ruta/a/workspaces" -- \
+      npx -y @sinfallas/qa-11x-ui@1.1.1 --stdio
+    ```
+
+    **Claude Desktop** (`~/.config/Claude/claude_desktop_config.json` en Linux, `~/Library/Application Support/Claude/claude_desktop_config.json` en macOS, `%APPDATA%\Claude\claude_desktop_config.json` en Windows):
+
+    ```json
+    {
+      "mcpServers": {
+        "qa-11x-ui": {
+          "command": "npx",
+          "args": ["-y", "@sinfallas/qa-11x-ui@1.1.1", "--stdio"],
+          "env": {
+            "QA11X_WORKSPACE_ROOTS": "/ruta/a/workspaces"
+          }
+        }
+      }
+    }
+    ```
+
+=== "Cursor y Windsurf"
+
+    - **Cursor:** `~/.cursor/mcp.json` (global) o `.cursor/mcp.json` (proyecto)
+    - **Windsurf:** `~/.codeium/windsurf/mcp_config.json`
+
+    ```json
+    {
+      "mcpServers": {
+        "qa-11x-ui": {
+          "command": "npx",
+          "args": ["-y", "@sinfallas/qa-11x-ui@1.1.1", "--stdio"],
+          "env": {
+            "QA11X_WORKSPACE_ROOTS": "/ruta/a/workspaces"
+          }
+        }
+      }
+    }
+    ```
+
+    *(Para el Método 1 local offline, cambia `"command"`/`"args"` a `"node"` y la ruta instalada de `dist/server/index.js`.)*
+
+=== "Codex CLI y Gemini CLI"
+
+    **OpenAI Codex CLI** (`~/.codex/config.toml`):
+
+    ```toml
+    [mcp_servers.qa-11x-ui]
+    command = "npx"
+    args = ["-y", "@sinfallas/qa-11x-ui@1.1.1", "--stdio"]
+
+    [mcp_servers.qa-11x-ui.env]
+    QA11X_WORKSPACE_ROOTS = "/ruta/a/workspaces"
+    ```
+
+    **Gemini CLI** (`~/.gemini/settings.json` o asistente CLI):
+
+    ```bash
+    # Método 2 (npx fijado) — o sustituye por `node <ruta>/dist/server/index.js --stdio` para Método 1
+    gemini mcp add -e QA11X_WORKSPACE_ROOTS="/ruta/a/workspaces" \
+      qa-11x-ui npx -y @sinfallas/qa-11x-ui@1.1.1 --stdio
+    ```
+
+=== "OpenCode, Cline, Roo Code y Zed"
+
+    **OpenCode** (`~/.config/opencode/opencode.json`):
+
+    ```json
+    {
+      "$schema": "https://opencode.ai/config.json",
+      "mcp": {
+        "qa-11x-ui": {
+          "type": "local",
+          "command": ["npx", "-y", "@sinfallas/qa-11x-ui@1.1.1", "--stdio"],
+          "environment": {
+            "QA11X_WORKSPACE_ROOTS": "/ruta/a/workspaces"
+          },
+          "enabled": true
+        }
+      }
+    }
+    ```
+
+    **Cline / Roo Code** (`cline_mcp_settings.json` / `mcp_settings.json`) utilizan el esquema estándar `"mcpServers"` mostrado en *Cursor y Windsurf*.
+
+    **Zed Editor** (`~/.config/zed/settings.json`) utiliza `"context_servers"`:
+
+    ```json
+    {
+      "context_servers": {
+        "qa-11x-ui": {
+          "command": "npx",
+          "args": ["-y", "@sinfallas/qa-11x-ui@1.1.1", "--stdio"],
+          "env": {
+            "QA11X_WORKSPACE_ROOTS": "/ruta/a/workspaces"
+          }
+        }
+      }
+    }
+    ```
+
+---
+
+## Cómo Abrir el Estudio y Vista Previa Standalone
+
+Una vez configurado, recarga los servidores MCP en tu IDE y pídelo en lenguaje natural en el chat (ej. *"Abre QA-11X Studio en la pestaña SARIF para `/ruta/al/repo`"*), lo que invoca la única herramienta visible al modelo:
+
+```json
+open_qa11x_studio({ "workspace_path": "/ruta/al/repo", "initial_tab": "gates" })
+```
+
+Para previsualizar el bundle HTML compilado en el navegador fuera de un host MCP (dentro de Docker no-root Rule Zero con guardia `< 2 MiB`):
+
+```bash
 ./scripts/preview-ui.sh --check --json
 PREVIEW_PORT=4173 ./scripts/preview-ui.sh
 ```

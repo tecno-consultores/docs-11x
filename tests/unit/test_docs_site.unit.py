@@ -1124,3 +1124,29 @@ def test_req_028_ops_mikrotik_proxmox_docs_sync_parity() -> None:
         assert "@sinfallas/mcp-ops-11x@1.1.1" in eco
         assert "--dir ~/.gemini/skills/mcp-proxmox-rest" in eco
         assert "python3.15" in mcp_ops
+
+
+def test_req_029_qa11x_ui_dual_install_and_multi_agent_parity() -> None:
+    """@sinfallas/qa-11x-ui v1.1.1 dual install methods and multi-agent setup EN/ES parity."""
+    for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
+        ui = (docs_root / "qa-11x" / "repos" / "qa-11x-ui.md").read_text(
+            encoding="utf-8"
+        )
+        eco_map = (docs_root / "integration" / "ecosystem-map-and-setup.md").read_text(
+            encoding="utf-8"
+        )
+
+        assert "@sinfallas/qa-11x-ui@latest" not in ui
+        assert "@sinfallas/qa-11x-ui@1.1.1" in ui
+        assert "$HOME/.local/lib/qa-11x-ui" in ui
+        assert ".antigravity-plugin/plugin.json" in ui
+        assert "QA11X_WORKSPACE_ROOTS" in ui
+        assert "open_qa11x_studio" in ui
+        assert "claude mcp add" in ui
+        assert "[mcp_servers.qa-11x-ui]" in ui
+        assert "gemini mcp add" in ui
+        assert "context_servers" in ui
+        assert '"type": "local"' in ui
+        assert '"QA11X_WORKSPACE_ROOTS"' in eco_map
+        assert "--workspace" not in eco_map
+        assert "qa-11x-ui.md#" in eco_map

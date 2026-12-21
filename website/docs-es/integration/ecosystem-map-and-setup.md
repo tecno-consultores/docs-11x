@@ -168,7 +168,7 @@ Usa esta tabla de enrutamiento (tanto para ingenieros como para agentes IA):
 
 ## 4. `mcp_config.json` Unificado (Valores Seguros Solo Lectura)
 
-Incluye únicamente los bloques que necesites en la configuración MCP de tu IDE (`~/.gemini/config/mcp_config.json`, `~/.cursor/mcp.json`, `.mcp.json`, o `.vscode/mcp.json` usando la clave `"servers"`):
+Incluye únicamente los bloques que necesites en la configuración MCP de tu IDE (`~/.gemini/config/mcp_config.json`, `~/.cursor/mcp.json`, `~/.claude.json`, `.mcp.json`, `~/.codeium/windsurf/mcp_config.json`, o `.vscode/mcp.json` en VS Code usando la clave `"servers"`; para Codex TOML, Gemini CLI, OpenCode, Cline/Roo Code, Zed o instalaciones locales offline con `node` directo, consulta la página de cada servidor):
 
 ```json
 {
@@ -203,7 +203,10 @@ Incluye únicamente los bloques que necesites en la configuración MCP de tu IDE
     },
     "qa-11x-ui": {
       "command": "npx",
-      "args": ["-y", "@sinfallas/qa-11x-ui@1.1.1", "--stdio", "--workspace", "/ruta/al/repo"]
+      "args": ["-y", "@sinfallas/qa-11x-ui@1.1.1", "--stdio"],
+      "env": {
+        "QA11X_WORKSPACE_ROOTS": "/ruta/a/workspaces"
+      }
     }
   }
 }
@@ -211,6 +214,9 @@ Incluye únicamente los bloques que necesites en la configuración MCP de tu IDE
 
 !!! tip "Mantén el Contexto Ligero (`QA-AI-TOKEN-ECON-01`)"
     Usa `--toolset auto` en `qa-11x`, `sre-ro` en `proxmox-rest` y `noc-l1` / `secops-audit` en `mikrotik-rest` para exponer solo las herramientas relevantes a tu tarea activa en lugar de cargar las `84` a la vez.
+
+!!! info "Instalación Local Offline con `node` Directo y Plugins Nativos"
+    Para arranque offline instantáneo (sin la sobrecarga de caché de `npx`), instala los paquetes fijados en un prefijo aislado (ej. `npm --prefix "$HOME/.local/lib/qa-11x-ui" install --no-save @sinfallas/qa-11x-ui@1.1.1`) y apunta `"command": "node"` directamente a `dist/server/index.js`. Consulta [Instalación y Configuración Multi-Agente de `qa-11x-ui`](../qa-11x/repos/qa-11x-ui.md#metodos-de-instalacion-elige-uno) para ver ejemplos completos en Antigravity (plugin nativo), VS Code, Claude Code/Desktop, Cursor, Windsurf, Codex CLI, Gemini CLI, OpenCode, Cline/Roo Code y Zed.
 
 ---
 

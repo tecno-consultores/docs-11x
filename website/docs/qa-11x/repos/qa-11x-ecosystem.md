@@ -54,7 +54,7 @@ Think of **QA-11X** as a software quality factory where [`qa-11x`](qa-11x.md) (`
 
 | Element | Who Installs It? | Where Does It Live / Run? | Who Controls It? |
 | :--- | :--- | :--- | :--- |
-| **[`qa-11x-ui`](qa-11x-ui.md)** | **You** (developer), adding one MCP entry (`npx @sinfallas/qa-11x-ui`). | On **your workstation**, inside your IDE / AI client. | **You** (AI can only open read-only views on request; zero writes). |
+| **[`qa-11x-ui`](qa-11x-ui.md)** | **You** (developer), via isolated local `node` install (recommended) or `npx @sinfallas/qa-11x-ui@1.1.1`. | On **your workstation**, inside your IDE / AI client. | **You** (AI can only open read-only views on request; zero writes). |
 | **[`qa-11x-ci-adapters`](qa-11x-ci-adapters.md)** | **Repository owner**, copying/referencing a YAML template. | **Not installed on your PC** — lives inside your GitLab / Azure / Bitbucket / Forgejo repo. | **Your Git CI/CD platform** runs it on pushes/PRs (verification-only; zero push/deploy). |
 | **[`qa-11x-hub`](qa-11x-hub.md)** | **Sysadmin / DevOps team** via Docker Compose. | On a **private self-hosted company server** (API + Web + PG17 + KeyDB). | The server **`OWNER`** manages accounts/tokens; **`AUDITOR`** reads only; CI **`INGESTOR`** only posts reports. |
 | **[`qa-11x-fleet-sync`](qa-11x-fleet-sync.md)** | **Multi-repo maintainer** (`apt install` via `ppa:sinfallas/stuff` or Git clone). | On the **admin PC or management host** with Docker. | **The human operator** running explicit commands (`check`, `verify-contracts`, `rotate`). |
