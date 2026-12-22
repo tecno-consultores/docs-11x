@@ -173,13 +173,25 @@ def _partition_section_pages(
     return direct, grouped
 
 
+def _can_compact_direct(direct: list[NavPage]) -> bool:
+    parents = {str(Path(p.rel_path).parent).strip(".") for p in direct}
+    return len(direct) >= 2 and len(parents) == 1 and "" not in parents
+
+
+def _render_direct_pages(
+    meta: SiteMeta, section: str, direct: list[NavPage]
+) -> list[str]:
+    if _can_compact_direct(direct):
+        return _render_compact_group(meta, section, direct)
+    return [f"- [{p.title}]({_canonical_url(meta.url, p.rel_path)})" for p in direct]
+
+
 def _render_section_block(
     meta: SiteMeta, section: str, pages: list[NavPage]
 ) -> list[str]:
     lines = [f"## {section}", ""]
     direct, grouped = _partition_section_pages(pages)
-    for page in direct:
-        lines.append(f"- [{page.title}]({_canonical_url(meta.url, page.rel_path)})")
+    lines.extend(_render_direct_pages(meta, section, direct))
     for group_name, items in grouped.items():
         lines.extend(_render_compact_group(meta, group_name, items))
     lines.append("")

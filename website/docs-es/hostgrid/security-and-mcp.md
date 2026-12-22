@@ -1,0 +1,63 @@
+# Seguridad, DISA STIG V6R5, SIEM y `hostgrid-mcp` (`10` Tools)
+
+HostGrid está endurecido para entornos regulados y *air-gapped*, combinando controles de autenticación DISA STIG V6R5, inmutabilidad WORM aplicada por PostgreSQL, telemetría dual Syslog RFC 5424/5425 y un servidor MCP regido por RBAC.
+
+---
+
+## 1. Controles DISA STIG V6R5 y Arranque Fail-Fast en Producción
+
+- **Autenticación y Bloqueo:** Contraseñas mínimas de `>= 15` caracteres, verificación Argon2id en tiempo constante con historial de reutilización (`HOSTGRID_PASSWORD_HISTORY_DEPTH=5`), bloqueo automático tras `3` intentos fallidos (`15` minutos, HTTP `423 Locked`) y auditoría `AU-2` de eventos de fallo.
+- **Ciclo de Vida de Sesiones:** Tokens JWT de `15` minutos con renovación deslizante (`POST /api/v1/auth/refresh`), revocación en servidor (`revoked_tokens`, incremento de `token_version` al cambiar/restablecer contraseña) y cierre automático tras `15` minutos de inactividad en la Consola Web.
+- **MFA TOTP Offline y Step-Up MFA:** TOTP RFC 6238 en 2 pasos con protección anti-replay (`mfa_last_totp_step`), código QR SVG offline (ISO/IEC 18004, cero llamadas externas), `8` códigos de recuperación de un solo uso (regenerables en `/api/v1/auth/mfa/recovery-codes/regenerate`) y **Step-Up MFA** obligatorio (`X-HostGrid-StepUp-Code`) para aprobaciones/ejecución de parches y rotación Vault.
+- **Fail-Fast en Producción y OSHP:** Con `HOSTGRID_ENV=production`, el servidor aborta el arranque si detecta SQLite o `HOSTGRID_VAULT_KEYRING_JSON` vacío. Tanto FastAPI como Nginx emiten cabeceras OWASP OSHP, aplican *rate limiting* por ventana deslizante (`429` + `Retry-After`) y restringen el proxy upstream a `proxy_ssl_protocols TLSv1.3;`.
+
+---
+
+## 2. Criptografía, Inmutabilidad WORM y Cadena de Suministro
+
+| Control | Evidencia de Implementación |
+| :--- | :--- |
+| **Bitácora WORM en PostgreSQL** | La migración `0006` instala el trigger `trg_audit_logs_worm_immutable` (`BEFORE UPDATE OR DELETE` en `audit_logs`); cada asiento se encadena por SHA-256 bajo `pg_advisory_xact_lock` y se verifica con `verify_worm_audit`. |
+| **Keyring Vault AES-256-GCM** | `VaultCryptoEnvelope` cifra secretos de webhooks y credenciales sensibles con claves versionadas (`kid`), enlace AAD, ceroización de buffers en memoria (`ephemeral_secret_buffer`) y rotación en vivo vía `/api/v1/vault/rotate-secrets`. |
+| **Integridad `.bundle` Air-Gapped** | Soporta firmas asimétricas Ed25519 y derivación **HKDF-SHA256** para HMAC por host (`salt=hostgrid-bundle-hmac-v1`). |
+| **Herramientas Portables y Parsers** | Los tarballs de Lynis exigen firma Ed25519 + SHA-256 antes de ejecutarse en `/opt/hostgrid/tools/`. El parser offline OVAL XML usa `defusedxml` (anti-XXE). |
+| **SBOM CycloneDX 1.5 e Imágenes Base** | `make sbom` genera SBOM CycloneDX 1.5 exactos desde lockfiles congelados (`uv.lock`, `package-lock.json`, `go.mod`) firmados con Ed25519. Las bases multi-arch endurecidas (`main @ bbc1296`: `golang:1.27.5-alpine3.25`, `alpine:3.25.1`, `python:3.12.16-alpine3.25`, `nginx:1.30.9-alpine` + `apk upgrade --no-cache`) reportan `0 HIGH/CRITICAL` en Trivy OCI. |
+
+---
+
+## 3. Logging Dual y SIEM Post-Commit (RFC 5424 / RFC 5425)
+
+1. **Logging de Contenedores:** `deploy/docker-compose.yml` usa rotación `json-file` (`10m × 5`) por defecto para arrancar sin colector Syslog local. El overlay `deploy/docker-compose.syslog.yml` habilita reenvío real RFC 5424 (`driver: syslog`, `syslog-format: rfc5424`, `tag: hostgrid/{{.Name}}`).
+2. **Sink SIEM Post-Commit (`HOSTGRID_SYSLOG_SIEM_URL`):** `append_audit_log` se engancha al evento `after_commit` de SQLAlchemy para enviar asientos WORM **únicamente tras `COMMIT` confirmado en PostgreSQL** (descartando rollbacks). Soporta `udp://`, `tcp://` y **TLS 1.3 RFC 5425 *octet-counted*** (`tls://host:port` + `HOSTGRID_SYSLOG_CA_CERT`).
+3. **Métricas de Observabilidad:** Expone telemetría Prometheus `0.0.4` en `/metrics` (protegido por token) y `/api/v1/ops/metrics` (`viewer+`), incluyendo `hostgrid_syslog_dropped_total` y gauges de colas outbox/jobs agregados entre workers mediante `HOSTGRID_METRICS_MULTIPROC_DIR`.
+
+---
+
+## 4. `hostgrid-mcp` (`10` Tools — JSON-RPC 2.0 sobre RBAC)
+
+HostGrid integra un **servidor MCP autenticado** (`serverInfo: hostgrid-mcp`, `v0.3.0`, `GPL-3.0-only`) conectado directamente a los servicios de dominio (`server/app/mcp/tools.py`).
+
+### Transportes y Autenticación
+
+- **Transporte HTTP:** `POST /api/v1/mcp` con cabecera `Authorization: Bearer <HOSTGRID_JWT>`.
+- **Transporte Stdio:** `python3 -m app.mcp --stdio` (dentro de `server/` o vía `docker compose exec -i -T server python3 -m app.mcp --stdio`) con `HOSTGRID_MCP_TOKEN=<HOSTGRID_JWT>` (hereda `HOSTGRID_DATABASE_URL` dentro del contenedor o lo recibe por variable de entorno). Implementa la guardia anti-bloqueo `QA-CLI-TTY-01` (si se invoca sin `--stdio` en TTY interactiva, imprime la ayuda y sale con código `0`).
+
+### Inventario Completo de Herramientas (`9` Solo Lectura + `1` Propuesta Gobernada)
+
+| # | Herramienta | Modo | RBAC Requerido | Propósito |
+| :-: | :--- | :---: | :--- | :--- |
+| 1 | `list_hosts` | RO | `viewer+` | Lista hosts Linux monitoreados filtrando por SO, estado EOL, modo de conectividad y estado de repositorios. |
+| 2 | `get_host_detail` | RO | `viewer+` | Obtiene metadatos de hardware/SO, salida del Capability Probe y resumen del último snapshot. |
+| 3 | `get_snapshot_drift` | RO | `viewer+` | Calcula hallazgos nuevos, resueltos y persistentes (deriva) para un snapshot. |
+| 4 | `list_snapshot_findings` | RO | `viewer+` | Lista hallazgos de seguridad normalizados con filtros de severidad y categoría. |
+| 5 | `search_cves` | RO | `viewer+` | Búsqueda inversa de hosts afectados en la flota por identificador CVE o paquete. |
+| 6 | `export_host_report` | RO | `viewer+` | Exporta el último reporte de postura del host en `json`, `sarif`, `markdown` o `html`. |
+| 7 | `list_eol_catalog` | RO | `viewer+` | Consulta entradas del catálogo offline de fin de vida (EOL) de distribuciones Linux. |
+| 8 | `verify_worm_audit` | RO | `viewer+` | Verifica la integridad completa de la cadena de hashes SHA-256 en la tabla WORM `audit_logs`. |
+| 9 | `list_patch_plans` | RO | `viewer+` | Lista planes de parcheo gobernado y su estado actual en la máquina de estados. |
+| 10 | `propose_patch_plan` | **Mut (Borrador)** | **`operator` / `admin`** | Crea un borrador gobernado de `PatchPlan` (`canary_percent`, `max_wave_percent`, `safe_mode_enabled`, `max_failed_hosts`, `idempotency_key`). |
+
+!!! warning "Alineación con `OPS-DEPLOY-GATE-01` — Los Agentes IA Nunca Ejecutan Parches en Vivo"
+    `propose_patch_plan` **únicamente** puede crear un borrador de plan. Aplicar paquetes en servidores Linux reales siempre exige: (1) `REPO_PRECHECK` + `Dry-Run` completados con prefetch offline de rollback, (2) aprobación humana `Maker-Checker` (`approver != creator`) con **Step-Up MFA** en vivo y (3) un agente en el host ejecutándose explícitamente con `--allow-mutation`.
+
+Siguiente: [Inicio Rápido y Despliegue HA](quickstart-and-deployment.md) · [Catálogo MCP (`96` Herramientas)](../mcp/index.md) · [Mapa del Ecosistema y `mcp_config.json`](../integration/ecosystem-map-and-setup.md).

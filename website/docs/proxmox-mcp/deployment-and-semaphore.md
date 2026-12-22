@@ -58,7 +58,7 @@ SEMAPHORE_ALLOWED_TEMPLATE_IDS=10,12
 `proxmox_export_compliance_sarif` and CLI `mcp-proxmox-rest export-compliance --output-dir <dir>` emit:
 
 - `<target>.sarif` (`0600`) + `<target>.sarif.sha256` (`0600`): **SARIF 2.1.0** with `partialFingerprints.primaryLocationLineHash`, 4 severities (`CRITICAL`..`LOW`), and recursive `SEC-06` secret redaction — ready for ingestion by [`qa-11x-hub`](../qa-11x/repos/qa-11x-hub.md) and [`ops-11x`](../ops-11x/index.md).
-- `<target>.federation.json` (`0600`) + `.sha256` (`0600`): Ops/HostGrid Federation Bundle v1 correlating PVE hypervisor FQDN inventories with HostGrid Linux patching agents.
+- `<target>.federation.json` (`0600`) + `.sha256` (`0600`): Ops/[HostGrid](../hostgrid/index.md) Federation Bundle v1 correlating PVE hypervisor FQDN inventories with [HostGrid](../hostgrid/index.md) Linux patching agents.
 
 ---
 

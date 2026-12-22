@@ -33,16 +33,20 @@ def _load_export_mod() -> Any:
 def test_req_022_renderer_nav_volumes_and_markdown_preprocessing(
     tmp_path: Path,
 ) -> None:
-    """REQ-022 & REQ-023: Nav loading, volume filtering, admonitions, tabs, links, cover/TOC."""
+    """REQ-022, REQ-023, REQ-035: Nav loading, volume filtering (incl. HostGrid in ops-11x), admonitions, tabs, links, cover/TOC."""
     site_url, docs_root, pages = renderer.load_nav_pages(ZENSICAL_TOML)
     assert site_url == "https://docs-11x.tecnoconsultores.net/"
     assert docs_root == (REPO_ROOT / "website" / "docs").resolve()
-    assert len(pages) == 67
+    assert len(pages) == 72
 
     complete = renderer.select_volume_pages(pages, renderer.VOLUME_MAP["complete"])
-    assert len(complete) == 66
+    assert len(complete) == 71
     assert all(p.rel_path != "downloads.md" for p in complete)
     assert len(renderer.select_volume_pages(pages, renderer.VOLUME_MAP["qa-11x"])) >= 15
+    ops_pages = renderer.select_volume_pages(pages, renderer.VOLUME_MAP["ops-11x"])
+    assert any(p.rel_path == "ops-11x/index.md" for p in ops_pages)
+    assert any(p.rel_path == "hostgrid/index.md" for p in ops_pages)
+    assert len(ops_pages) == 12
     assert len(renderer.select_volume_pages(pages, renderer.VOLUME_MAP["mcp"])) >= 20
 
     # Helpers: canonical_url, page_anchor, flatten edge cases, volume_title EN/ES

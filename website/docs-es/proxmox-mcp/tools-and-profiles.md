@@ -47,7 +47,7 @@
 | `proxmox_diff_config` | `proxmox:audit` | Normaliza configuración sin contadores volátiles y verifica *drift* contra línea base `0600` `.sha256` + firma Ed25519 opcional. |
 | `proxmox_evaluate_change_blast_radius` | `proxmox:read` | Clasifica impacto en quorum, RAM `N+1`, Ceph y drift IaC (`LOW`, `MEDIUM`, `HIGH`, `DESTRUCTIVE`). |
 | `proxmox_audit_vmware_migration` | `proxmox:read` | Verifica lista de chequeo pre/post migración VMware→Proxmox (VirtIO/SCSI/EFI, VLAN/SDN, almacenamiento, guest-agent, respaldo PBS). |
-| `proxmox_export_compliance_sarif` | `proxmox:audit` | Escribe archivo local `0600` SARIF 2.1.0 (redactado `SEC-06`) + Bundle de Federación Ops/HostGrid v1 + sidecars `.sha256`. |
+| `proxmox_export_compliance_sarif` | `proxmox:audit` | Escribe archivo local `0600` SARIF 2.1.0 (redactado `SEC-06`) + Bundle de Federación Ops/[HostGrid](../hostgrid/index.md) v1 + sidecars `.sha256`. |
 | `proxmox_plan_remediation` | `proxmox:read` | Genera plan firmado HMAC-SHA256 (`TTL <= 300s`), código de aprobación y snippet HCL `bpg/proxmox` para recursos gestionados por IaC. |
 | `proxmox_export_remediation_bundle` | `proxmox:audit` | Genera inventario dinámico Ansible, **`4` playbooks curados de Semaphore** (`CURATED_SEMAPHORE_PLAYBOOKS`) filtrados automáticamente por dominio CIS (`PVE-SEC`, `PVE-HA`, `PVE-STOR`, `PBS-BAK`) y bundle HCL OpenTofu `bpg/proxmox`. |
 

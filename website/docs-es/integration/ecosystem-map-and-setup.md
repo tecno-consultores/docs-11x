@@ -50,7 +50,8 @@ Cada proyecto funciona **100% de forma independiente**, o se integra limpiamente
 | **`mygit` ↔ Forjas Git** | SSH (`BatchMode=yes`), HTTPS REST, `--json` compacto | `MYGIT_READ_ONLY=1` en subagentes de solo lectura; `mygit up`/`push` exige autorización humana explícita (`QA-GIT-GATE-01`). |
 | **`QA-11X` → `Ops-11X`** | `pr_verdict_attestation.json` + `dist/fleet.lock.json` (`.sha256` / `.hmac` / `.cosign.bundle`) | Verificado offline por `ops-11x gate` (`backup_verified=False` fail-closed por defecto); cero credenciales prod dentro de `QA-11X`. |
 | **`Ops-11X` → `QA-11X`** | `*.sarif` (`2.1.0`) redactado (`SEC-06`) + `ops_deploy_verdict.json` | Ingerido por `qa-11x-hub`, `qa-11x-ui` y `qa-11x-compliance-bundle` sin subir código fuente. |
-| **`Proxmox MCP` → `Semaphore` / `Hub`** | HTTPS REST (`/api2/json`), plantillas Semaphore REST filtradas, SARIF local `0600` + Bundle HostGrid | Cero SSH; solo lectura por defecto (`PROXMOX_ALLOW_WRITES=false`); Safe Mode triple bloqueo; Semaphore exige recibo `--check` previo. |
+| **`Proxmox MCP` → `Semaphore` / `Hub`** | HTTPS REST (`/api2/json`), plantillas Semaphore REST filtradas, SARIF local `0600` + Bundle [HostGrid](../hostgrid/index.md) | Cero SSH; solo lectura por defecto (`PROXMOX_ALLOW_WRITES=false`); Safe Mode triple bloqueo; Semaphore exige recibo `--check` previo. |
+| **`HostGrid` ↔ `Proxmox` / `Hub`** | Agentes pull TLS 1.3/mTLS, `hostgrid-mcp` (`10` tools, RBAC), SARIF 2.1.0 local + Bundle de Federación v1 | `GPL-3.0-only` independiente; agente solo lectura por defecto; `propose_patch_plan` nunca aplica sin Dry-Run + Maker-Checker + Step-Up MFA + `--allow-mutation`. |
 | **`MikroTik MCP` → `RoSGrid` / `Hub`** | HTTPS REST (`/rest/*`, RouterOS `>= 7.13`), SARIF local `0600` + Bundle RoSGrid | Cero SSH; solo lectura por defecto (`--read-only`); Safe Mode 60s doble bloqueo (`1..10` ops con rollback LIFO); `24` menús destructivos bloqueados. |
 
 ---
@@ -67,6 +68,7 @@ Usa esta tabla de enrutamiento (tanto para ingenieros como para agentes IA):
 | Diagnosticar flotas Proxmox VE 8/9, PBS 3/4 y PDM solo lectura (`:8443`), Ceph/ZFS, `30` reglas CIS, CVEs, migración VMware→Proxmox, consultar docs oficiales de la API PVE/PBS o lanzar plantillas Semaphore | **[`Proxmox MCP`](../proxmox-mcp/index.md)** | `@sinfallas/mcp-proxmox-rest` (`28` tools, `5` perfiles) |
 | Diagnosticar flotas MikroTik RouterOS v7.13+, BGP/OSPF, upgrades L2/PoE, `36` reglas CIS, CVEs NVD o aplicar cambios Safe Mode 60s | **[`MikroTik MCP`](../mikrotik-mcp/index.md)** | `@sinfallas/mcp-mikrotik-rest` (`29` tools, `5` perfiles) |
 | Endurecer hosts destino Ubuntu 24.04/26.04 LTS o servidores dedicados de runners GitLab CI | **[`PPA Launchpad Ops-11X`](../ops-11x/packaging-launchpad.md)** | `ppa:sinfallas/stuff` (`ops-11x-target-host` / `ops-11x-runner-host`) |
+| Auditar postura Día 2 en flotas Linux (offline/air-gapped/legacy), rastrear CVEs/EOL distro-aware o aplicar parcheo canario Maker-Checker | **[`HostGrid`](../hostgrid/index.md)** | `sinfallas/hostgrid-{server,web,relay}:0.3.0` (`GPL-3.0-only`) · `hostgrid-mcp` (`10` tools) |
 | Inspeccionar compuertas QA, grafo AST, forense de sesiones y SARIF visualmente en tu IDE (`SEP-1865`, RO) | **[`QA-11X UI`](../qa-11x/repos/qa-11x-ui.md)** | `@sinfallas/qa-11x-ui` (`1` tool modelo + `5` solo-app) |
 | Consolidar postura QA/seguridad/cumplimiento multi-repo en un panel autoalojado | **[`QA-11X Hub`](../qa-11x/repos/qa-11x-hub.md)** | `docker compose -f docker-compose.prod.yml up -d` (`sinfallas/qa-11x-hub-{api,web}:1.2.1`) |
 
@@ -87,6 +89,7 @@ Usa esta tabla de enrutamiento (tanto para ingenieros como para agentes IA):
 | `@sinfallas/mcp-proxmox-rest` | Node.js `>= 20.19.0` (o Docker Compose local) | Estación SRE / agente IA o host NOC |
 | `@sinfallas/mcp-mikrotik-rest` | Node.js `>= 20.19.0` (o Dockerfile local) | Estación NOC / SecOps / agente IA |
 | `ops-11x-target-host` / `runner-host` | Ubuntu 24.04 (`noble`) o 26.04 (`resolute`) | **Solo servidores Linux remotos** (nunca portátiles) |
+| `HostGrid` (`v0.3.0`, `GPL-3.0-only`) *(flota Linux Día 2 opcional)* | Docker Engine + Compose v2 (control plane) · binario Go `1.27` sin dependencias o POSIX `sh` (hosts Linux monitoreados) | Servidor de control plane + flota Linux remota |
 
 === "Perfil A — Desarrollador + Agente IA"
 
@@ -207,13 +210,32 @@ Incluye únicamente los bloques que necesites en la configuración MCP de tu IDE
       "env": {
         "QA11X_WORKSPACE_ROOTS": "/ruta/a/workspaces"
       }
+    },
+    "hostgrid-mcp": {
+      "command": "docker",
+      "args": [
+        "compose",
+        "-f",
+        "/ruta/a/HostGrid/deploy/docker-compose.yml",
+        "exec",
+        "-i",
+        "-T",
+        "server",
+        "python3",
+        "-m",
+        "app.mcp",
+        "--stdio"
+      ],
+      "env": {
+        "HOSTGRID_MCP_TOKEN": "<jwt-viewer-u-operator>"
+      }
     }
   }
 }
 ```
 
 !!! tip "Mantén el Contexto Ligero (`QA-AI-TOKEN-ECON-01`)"
-    Usa `--toolset auto` en `qa-11x`, `sre-ro` en `proxmox-rest` y `noc-l1` / `secops-audit` en `mikrotik-rest` para exponer solo las herramientas relevantes a tu tarea activa en lugar de cargar las `86` a la vez.
+    Usa `--toolset auto` en `qa-11x`, `sre-ro` en `proxmox-rest` y `noc-l1` / `secops-audit` en `mikrotik-rest` para exponer solo las herramientas relevantes a tu tarea activa en lugar de cargar las `96` a la vez. Para `hostgrid-mcp` (`GPL-3.0-only`), prefiere un JWT `viewer` por defecto (o conéctate por HTTPS a `POST /api/v1/mcp`; consulta [Seguridad y MCP de HostGrid](../hostgrid/security-and-mcp.md)).
 
 !!! info "Instalación Local Offline con `node` Directo y Plugins Nativos"
     Para arranque offline instantáneo (sin la sobrecarga de caché de `npx`), instala los paquetes fijados en un prefijo aislado (ej. `npm --prefix "$HOME/.local/lib/qa-11x-ui" install --no-save @sinfallas/qa-11x-ui@1.1.1`) y apunta `"command": "node"` directamente a `dist/server/index.js`. Consulta [Instalación y Configuración Multi-Agente de `qa-11x-ui`](../qa-11x/repos/qa-11x-ui.md#metodos-de-instalacion-elige-uno) para ver ejemplos completos en Antigravity (plugin nativo), VS Code, Claude Code/Desktop, Cursor, Windsurf, Codex CLI, Gemini CLI, OpenCode, Cline/Roo Code y Zed.
@@ -234,4 +256,4 @@ Cuando un agente IA abra cualquier espacio de trabajo de este ecosistema, debe s
    - **Código (`QA-GIT-GATE-01`):** Certificar en Docker Rule Zero serializado (`QA_MAX_CONCURRENT_CONTAINERS=1`), limpiar cachés L1, crear un Conventional Commit local y **detenerse** (nunca ejecutar `mygit up`/`push` ni despliegues sin autorización explícita).
    - **Infraestructura (`OPS-DEPLOY-GATE-01` y Safe Mode):** Emitir veredictos firmados, runbooks o propuestas Safe Mode de un solo uso; nunca eludir los doble/triple bloqueos.
 
-Siguiente: [9 Satélites QA-11X (Guía Sencilla y Quién los Controla)](../qa-11x/repos/qa-11x-ecosystem.md) · [Piezas de Ops-11X y Quién las Controla](../ops-11x/index.md) · [Arquitectura Desacoplada QA↔Ops](index.md) · [Contratos Congelados](contracts.md) · [Catálogo MCP (`86` Herramientas)](../mcp/index.md) · [Playbook para Agentes IA](../mcp/agent-playbook.md).
+Siguiente: [9 Satélites QA-11X (Guía Sencilla y Quién los Controla)](../qa-11x/repos/qa-11x-ecosystem.md) · [Piezas de Ops-11X y Quién las Controla](../ops-11x/index.md) · [HostGrid Flotas Linux Día 2](../hostgrid/index.md) · [Arquitectura Desacoplada QA↔Ops](index.md) · [Contratos Congelados](contracts.md) · [Catálogo MCP (`96` Herramientas)](../mcp/index.md) · [Playbook para Agentes IA](../mcp/agent-playbook.md).

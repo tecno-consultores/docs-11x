@@ -3,7 +3,7 @@
 
 [project]
 site_name = "docs-11x"
-site_description = "Unified bilingual technical docs for the Tecno Consultores 11X Family: QA-11X, Ops-11X, MikroTik MCP, Proxmox MCP, and mygit CLI."
+site_description = "Unified bilingual technical docs for the Tecno Consultores 11X Family: QA-11X, Ops-11X, HostGrid, MikroTik MCP, Proxmox MCP, and mygit CLI."
 site_author = "Tecno Consultores"
 site_url = "https://docs-11x.tecnoconsultores.net/"
 copyright = "Copyright &copy; 2026 Tecno Consultores — MIT License"
@@ -46,6 +46,13 @@ nav = [
     { "Security, DR & Drift" = "ops-11x/security-and-dr.md" },
     { "Engine, Rules & Schemas" = "ops-11x/engine-and-rules.md" },
     { "Launchpad .deb Packaging" = "ops-11x/packaging-launchpad.md" },
+    { "HostGrid" = [
+      { "HostGrid Overview" = "hostgrid/index.md" },
+      { "Architecture & Topologies" = "hostgrid/architecture-and-topologies.md" },
+      { "Governed Patching & RBAC" = "hostgrid/patching-and-governance.md" },
+      { "Security, DISA STIG & MCP (10)" = "hostgrid/security-and-mcp.md" },
+      { "Quickstart & HA Deployment" = "hostgrid/quickstart-and-deployment.md" },
+    ] },
   ] },
   { "QA↔Ops Integration" = [
     { "Ecosystem Map & Easy Install" = "integration/ecosystem-map-and-setup.md" },

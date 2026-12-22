@@ -109,8 +109,8 @@ def test_req_002_all_10_repos_13_skills_ops_and_phase2_slugs() -> None:
     val_mod = _load_script_module("validate_docs_req002", VALIDATE_SCRIPT)
     findings, stats = val_mod.validate_portal(ZENSICAL_TOML, ZENSICAL_ES_TOML)
     assert findings == [], f"Unexpected findings: {findings}"
-    assert stats["en_pages"] == 67
-    assert stats["es_pages"] == 67
+    assert stats["en_pages"] == 72
+    assert stats["es_pages"] == 72
     assert stats["phase2_slugs"] == 27
 
     for slug in val_mod.REQUIRED_PHASE2_SLUGS:
@@ -634,7 +634,7 @@ def test_req_011_to_req_014_proxmox_mcp_and_mygit_consolidation() -> None:
         assert "mygit/index.md" in home_text
         assert "@sinfallas/mcp-proxmox-rest" in mcp_text
         assert "@sinfallas/mcp-mikrotik-rest" in mcp_text
-        assert "86" in mcp_text
+        assert "96" in mcp_text
         assert mikrotik_url in mk_index
         assert "mcp-mikrotik-rest.tecnoconsultores.net" not in mk_index
         assert "mcp-mikrotik-rest.tecnoconsultores.net" not in home_text
@@ -1173,9 +1173,9 @@ def test_req_030_proxmox_mcp_v120_docs_grounding_and_qa11x_parity() -> None:
         )
         dl = (docs_root / "downloads.md").read_text(encoding="utf-8")
 
-        assert "`86`" in home
-        assert "`86`" in mcp_idx
-        assert "`86`" in dl
+        assert "`96`" in home
+        assert "`96`" in mcp_idx
+        assert "`96`" in dl
         assert "v1.2.0" in mcp_idx
         assert "@sinfallas/mcp-proxmox-rest@1.2.0" in p_idx
         assert "proxmox_search_docs" in p_idx
@@ -1197,4 +1197,88 @@ def test_req_030_proxmox_mcp_v120_docs_grounding_and_qa11x_parity() -> None:
         assert "docker-compose.chaos.yml" in p_dep
         assert "@sinfallas/mcp-proxmox-rest@1.2.0" in eco
         assert "@sinfallas/mcp-proxmox-rest@1.1.0" not in eco
-        assert "`86`" in eco
+        assert "`96`" in eco
+
+
+def test_req_031_to_req_036_hostgrid_onboarding_and_compact_llms() -> None:
+    """REQ-031, REQ-032, REQ-033, REQ-034, REQ-035, REQ-036: HostGrid v0.3.0 EN/ES, compact llms.txt, 6 MCPs (96 tools), and fail-closed guards."""
+    hostgrid_pages = (
+        "hostgrid/index.md",
+        "hostgrid/architecture-and-topologies.md",
+        "hostgrid/patching-and-governance.md",
+        "hostgrid/security-and-mcp.md",
+        "hostgrid/quickstart-and-deployment.md",
+    )
+    for cfg_path in (ZENSICAL_TOML, ZENSICAL_ES_TOML):
+        cfg = tomllib.loads(cfg_path.read_text(encoding="utf-8"))["project"]
+        assert "HostGrid" in cfg["site_description"]
+        assert len(cfg["nav"]) == 7
+
+    for docs_root, portal_url in (
+        (DOCS_ROOT, "https://ops-11x.tecnoconsultores.net/hostgrid"),
+        (DOCS_ES_ROOT, "https://ops-11x.tecnoconsultores.net/es/hostgrid"),
+    ):
+        for rel in hostgrid_pages:
+            assert (docs_root / rel).is_file(), f"Missing HostGrid page: {rel}"
+
+        hg_idx = (docs_root / "hostgrid" / "index.md").read_text(encoding="utf-8")
+        hg_arch = (docs_root / "hostgrid" / "architecture-and-topologies.md").read_text(
+            encoding="utf-8"
+        )
+        hg_patch = (docs_root / "hostgrid" / "patching-and-governance.md").read_text(
+            encoding="utf-8"
+        )
+        hg_sec = (docs_root / "hostgrid" / "security-and-mcp.md").read_text(
+            encoding="utf-8"
+        )
+        hg_qs = (docs_root / "hostgrid" / "quickstart-and-deployment.md").read_text(
+            encoding="utf-8"
+        )
+        home = (docs_root / "index.md").read_text(encoding="utf-8")
+        ops_idx = (docs_root / "ops-11x" / "index.md").read_text(encoding="utf-8")
+        mcp_idx = (docs_root / "mcp" / "index.md").read_text(encoding="utf-8")
+        eco = (docs_root / "integration" / "ecosystem-map-and-setup.md").read_text(
+            encoding="utf-8"
+        )
+        dl = (docs_root / "downloads.md").read_text(encoding="utf-8")
+
+        assert portal_url in hg_idx
+        assert portal_url in home
+        assert "GPL-3.0-only" in hg_idx
+        assert "bbc1296" in hg_idx
+        assert "22/22" in hg_idx
+        assert "22/22" in hg_arch
+        assert "19/19" not in hg_arch
+        assert "0008_v030_pg_rate_limit" in hg_arch
+        assert "SaveRollbackCacheWithPrefetch" in hg_patch
+        assert "make test-patching-real" in hg_patch
+        assert "trg_audit_logs_worm_immutable" in hg_sec
+        assert "hostgrid-mcp" in hg_sec
+        assert "propose_patch_plan" in hg_sec
+        assert "HOSTGRID_MCP_TOKEN" in hg_sec
+        assert "sinfallas/hostgrid-server:0.3.0" in hg_qs
+        assert "make qa-perf-fleet" in hg_qs
+        assert "../hostgrid/index.md" in ops_idx
+        assert "hostgrid-mcp" in mcp_idx
+        assert '"hostgrid-mcp"' in eco
+        assert "HOSTGRID_MCP_TOKEN" in eco
+        assert "hostgrid/index.md" in dl
+
+    llms_mod = _load_script_module("generate_llms_txt_req033", LLMS_SCRIPT)
+    assert llms_mod._can_compact_direct(
+        [
+            llms_mod.NavPage("Ops-11X", "", "A", "ops-11x/index.md"),
+            llms_mod.NavPage("Ops-11X", "", "B", "ops-11x/quickstart.md"),
+        ]
+    )
+    assert not llms_mod._can_compact_direct(
+        [
+            llms_mod.NavPage("Overview", "", "Home", "index.md"),
+            llms_mod.NavPage("Overview", "", "Downloads", "downloads.md"),
+        ]
+    )
+
+    llms_txt = (DOCS_ROOT / "llms.txt").read_text(encoding="utf-8")
+    assert len(llms_txt.encode("utf-8")) <= 4096
+    assert "https://docs-11x.tecnoconsultores.net/hostgrid/" in llms_txt
+    assert "`quickstart-and-deployment`" in llms_txt
