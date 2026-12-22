@@ -73,8 +73,8 @@ VOLUMES: tuple[VolumeSpec, ...] = (
         slug="complete",
         title_en="docs-11x Complete Reference Manual",
         title_es="Manual de Referencia Completo docs-11x",
-        subtitle_en="Unified technical documentation for QA-11X, Ops-11X, HostGrid, QA↔Ops Integration, MCP & AI Agents, and mygit CLI.",
-        subtitle_es="Documentación técnica unificada de QA-11X, Ops-11X, HostGrid, Integración QA↔Ops, MCP & Agentes IA y mygit CLI.",
+        subtitle_en="Unified technical documentation for QA-11X, Ops-11X, HostGrid, Nginx Proxy Manager MCP, QA↔Ops Integration, MCP & AI Agents, and mygit CLI.",
+        subtitle_es="Documentación técnica unificada de QA-11X, Ops-11X, HostGrid, Nginx Proxy Manager MCP, Integración QA↔Ops, MCP & Agentes IA y mygit CLI.",
         prefixes=(),
     ),
     VolumeSpec(
@@ -87,11 +87,11 @@ VOLUMES: tuple[VolumeSpec, ...] = (
     ),
     VolumeSpec(
         slug="ops-11x",
-        title_en="Ops-11X Sovereign Infrastructure & HostGrid",
-        title_es="Ops-11X Infraestructura Soberana y HostGrid",
-        subtitle_en="5 Constitutional Laws, 4 distribution layers, sovereign blueprints, Launchpad .deb hosts, and HostGrid v0.3.0 Day-2 Linux fleet control plane.",
-        subtitle_es="5 Leyes Constitucionales, 4 capas de distribución, blueprints soberanos, hosts Launchpad .deb y plano de control HostGrid v0.3.0 para flotas Linux Día 2.",
-        prefixes=("ops-11x/", "hostgrid/"),
+        title_en="Ops-11X Sovereign Infrastructure, HostGrid & NPM MCP",
+        title_es="Ops-11X Infraestructura Soberana, HostGrid y NPM MCP",
+        subtitle_en="5 Constitutional Laws, 4 distribution layers, sovereign blueprints, Launchpad .deb hosts, HostGrid v0.3.0 Day-2 Linux fleet, and Nginx Proxy Manager MCP v1.0.0 (39 tools).",
+        subtitle_es="5 Leyes Constitucionales, 4 capas de distribución, blueprints soberanos, hosts Launchpad .deb, HostGrid v0.3.0 para flotas Linux Día 2 y Nginx Proxy Manager MCP v1.0.0 (39 tools).",
+        prefixes=("ops-11x/", "hostgrid/", "nginx-proxy-manager-mcp/"),
     ),
     VolumeSpec(
         slug="integration",
@@ -105,8 +105,8 @@ VOLUMES: tuple[VolumeSpec, ...] = (
         slug="mcp",
         title_en="MCP Servers, Proxmox/MikroTik & AI Agents",
         title_es="Servidores MCP, Proxmox/MikroTik y Agentes IA",
-        subtitle_en="Catalog of 6 MCP servers (96 tools), QA-11X, Ops-11X, Proxmox MCP, MikroTik MCP, HostGrid MCP, and 16 modular skills.",
-        subtitle_es="Catálogo de 6 servidores MCP (96 herramientas), QA-11X, Ops-11X, Proxmox MCP, MikroTik MCP, HostGrid MCP y 16 skills.",
+        subtitle_en="Catalog of 7 MCP servers (135 tools), QA-11X, Ops-11X, Nginx Proxy Manager MCP, Proxmox MCP, MikroTik MCP, HostGrid MCP, and 16 modular skills.",
+        subtitle_es="Catálogo de 7 servidores MCP (135 herramientas), QA-11X, Ops-11X, Nginx Proxy Manager MCP, Proxmox MCP, MikroTik MCP, HostGrid MCP y 16 skills.",
         prefixes=("mcp/", "proxmox-mcp/", "mikrotik-mcp/"),
     ),
     VolumeSpec(

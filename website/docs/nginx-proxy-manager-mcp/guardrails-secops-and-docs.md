@@ -1,0 +1,69 @@
+# Guardrails `S1`–`S8`, SecOps Suite & Official Docs Grounding
+
+`@sinfallas/mcp-nginx-proxy-manager` combines layered anti-self-lockout guardrails (`S1`–`S8`), a deterministic `20`-check security auditor with local `0600` SARIF 2.1.0 export, signed configuration drift, CVE matching, and SSRF-guarded official documentation grounding.
+
+---
+
+## 1. Layered Guardrails (`S1`–`S8` & `D13`)
+
+Every write operation passes through fail-closed controls in `src/security/guardrails.ts`:
+
+| Control | Scope & Protection Mechanism | Override / Latch |
+| :--- | :--- | :--- |
+| **Write Gate** | Blocks all mutations by default across global env, per-instance inventory, and HTTP RBAC. | Requires `NPM_ALLOW_WRITES=true` + instance `allow_writes: true` (+ HTTP scope `npm:mutate`). |
+| **`S1` Protected Domains & Reverse Dependency Scan** | Auto-seeds the admin hostname from `NPM_URL` plus `NPM_PROTECTED_DOMAINS`; matches bidirectional wildcards (excluding apex), performs a live `GET` on the target host/stream (refusing fail-closed if `domain_names` is absent), and scans reverse certificate and access-list dependencies across **all 4 host/stream families** (`proxy-hosts`, `redirection-hosts`, `dead-hosts`, `streams`). | Explicit `NPM_ALLOW_SELF_MUTATION=true` only when MCP traffic does not traverse the target host. |
+| **`advanced_config` Latch** | Prevents injection of unaudited raw Nginx directives into proxy hosts. | Opt-in `NPM_ALLOW_ADVANCED_CONFIG=true`. |
+| **`S6` Account & Settings Latch** | Blocks mutations under `/users` and `/settings` by default. | Opt-in `NPM_ALLOW_ACCOUNT_MUTATION=true`. |
+| **`S7` Self-Account Lock** | Blocks deleting, disabling, or demoting the MCP agent's own account (`me` ID + live email match). | **Non-overridable** (permanently enforced). |
+| **`S8` Certificate Export Latch** | Blocks `npm_download_certificate` by default because certificate bundles expose private keys. | Opt-in `NPM_ALLOW_CERT_EXPORT=true`. |
+| **`D13` `/tokens` Oracle Exclusion** | Permanently blocks access to `/tokens` credential-verification oracle endpoints. | **Non-overridable** (permanently excluded). |
+
+---
+
+## 2. SecOps & SRE Intelligence Suite
+
+- **Cross-Resource Lookup & TLS Verification:**
+  - `npm_find_host_by_domain`: Reverse-locates an exact or wildcard domain across proxy hosts, redirection hosts, dead hosts, and certificates in one call.
+  - `npm_audit_expiring_certificates`: Surfaces expired and soon-to-expire certificates with reverse `used_by` host/stream references.
+  - `npm_verify_tls_deployment`: Opens a live TLS handshake on port `443` and compares the served leaf certificate against the certificate configured in NPM.
+- **Canonical Signed Drift (`npm_diff_config`):** Captures or compares volatile-stripped declarative snapshots (`proxyHosts`, `redirectionHosts`, `deadHosts`, `streams`, `accessLists`, `settings`) with SHA-256 digests and optional `0600` **Ed25519** signature verification.
+- **CVE Matching (`npm_check_cves`):** Evaluates the detected NPM/OpenResty version against bundled offline advisories and opt-in **NIST NVD v2.0** queries (automatically skipped when `NPM_OFFLINE=true`).
+- **Local Compliance Export (`npm_export_compliance_sarif`):** Runs all `20` hardening checks and writes a `SEC-06` redacted **SARIF 2.1.0** file plus `.sha256` sidecar with mode `0600` (zero outbound push; ingestible by [`qa-11x-hub`](../qa-11x/repos/qa-11x-hub.md) and [`qa-11x-ui`](../qa-11x/repos/qa-11x-ui.md)).
+
+### The `20` Deterministic Hardening Checks (`NPM-SEC-001..020`)
+
+| Check ID | Domain | Severity | Verified Security Posture |
+| :--- | :--- | :---: | :--- |
+| `NPM-SEC-001` | `TLS` | `HIGH` | Every active proxy host attaches a TLS certificate. |
+| `NPM-SEC-002` | `TLS` | `HIGH` | `ssl_forced` (HTTP->HTTPS redirect) enabled on TLS proxy hosts. |
+| `NPM-SEC-003` | `TLS` | `MEDIUM` | `hsts_enabled` (`Strict-Transport-Security`) enabled on TLS proxy hosts. |
+| `NPM-SEC-004` | `TLS` | `LOW` | `http2_support` enabled on TLS proxy hosts. |
+| `NPM-SEC-005` | `WAF` | `MEDIUM` | `block_exploits` enabled on active proxy hosts. |
+| `NPM-SEC-006` | `CONFIG` | `MEDIUM` | Zero unaudited raw `advanced_config` directives on active proxy hosts. |
+| `NPM-SEC-007` | `CACHE` | `MEDIUM` | `caching_enabled` disabled on access-list protected proxy hosts. |
+| `NPM-SEC-008` | `HYGIENE` | `LOW` | Zero stale disabled proxy hosts left behind. |
+| `NPM-SEC-009` | `CERT` | `CRITICAL` | Zero expired TLS certificates. |
+| `NPM-SEC-010` | `CERT` | `HIGH` | Zero TLS certificates expiring within `14` days. |
+| `NPM-SEC-011` | `CERT` | `LOW` | Zero unused orphan TLS certificates. |
+| `NPM-SEC-012` | `ACCESS` | `HIGH` | Zero empty access lists lacking both Basic Auth users and IP rules. |
+| `NPM-SEC-013` | `ACCESS` | `MEDIUM` | Avoid forwarding `Authorization` headers (`pass_auth`) upstream. |
+| `NPM-SEC-014` | `ACCESS` | `LOW` | Zero unused orphan access lists. |
+| `NPM-SEC-015` | `STREAM` | `MEDIUM` | Audit active L4 TCP/UDP streams forwarding without TLS termination. |
+| `NPM-SEC-016` | `REDIRECT` | `MEDIUM` | Active redirection hosts with TLS enforce `ssl_forced`. |
+| `NPM-SEC-017` | `REDIRECT` | `LOW` | Active redirection hosts enable `block_exploits`. |
+| `NPM-SEC-018` | `PLATFORM` | `MEDIUM` | `default-site` does not expose the stock `congratulations` page (prefer `404`/`444`). |
+| `NPM-SEC-019` | `PLATFORM` | `MEDIUM` | Nginx Proxy Manager runs current `>= 2.17` release. |
+| `NPM-SEC-020` | `DEAD_HOST` | `LOW` | Active 404 dead hosts attach TLS when serving HTTPS domains. |
+
+---
+
+## 3. Official Documentation & OpenAPI Grounding
+
+To prevent AI agents from guessing Nginx Proxy Manager fields or version-specific payloads, three dedicated capabilities ground answers directly against official sources:
+
+- **Tools & Prompt:** `npm_search_docs`, `npm_get_doc_topic`, and `sop_npm_docs_grounding`.
+- **Official Web Source (`https://nginxproxymanager.com/`):** Discovers topics from `sitemap.xml`, extracts clean text from VitePress HTML pages, applies **`24h` positive / `5m` negative caching** with in-flight request coalescing, and enforces a strict **HTTPS-only + DNS non-private IP SSRF guard** with a `1 MiB` response cap.
+- **OpenAPI Contract Grounding:** Queries live `/api/schema` or resolves `api:<path>` against the bundled pinned **`v2.17.1` OpenAPI manifest (`70` operations)** (`schemas/npm-openapi-2.17.1.json`).
+- **Air-Gap Mode (`NPM_OFFLINE=true`):** Bypasses all external network calls cleanly (`doctor --offline` reports `docs_reachable: 'skipped_offline'`) and serves results from the curated offline documentation index and pinned OpenAPI schema.
+
+Next: [Fleet Setup, Streamable HTTP & CLI](setup-http-and-cli.md) · [NPM MCP Overview](index.md).

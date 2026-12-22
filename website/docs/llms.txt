@@ -1,6 +1,6 @@
 # docs-11x
 
-> Unified bilingual technical docs for the Tecno Consultores 11X Family: QA-11X, Ops-11X, HostGrid, MikroTik MCP, Proxmox MCP, and mygit CLI.
+> Unified bilingual technical docs for the Tecno Consultores 11X Family: QA-11X, Ops-11X, HostGrid, Nginx Proxy Manager MCP, MikroTik MCP, Proxmox MCP, and mygit CLI.
 
 Canonical English links for AI coding agents and documentation tools:
 
@@ -18,6 +18,7 @@ Canonical English links for AI coding agents and documentation tools:
 
 - **[Ops-11X](https://docs-11x.tecnoconsultores.net/ops-11x/)** (`<slug>/`): `quickstart`, `blueprints`, `kubernetes-and-ai-gateway`, `security-and-dr`, `engine-and-rules`, `packaging-launchpad`
 - **[HostGrid](https://docs-11x.tecnoconsultores.net/hostgrid/)** (`<slug>/`): `architecture-and-topologies`, `patching-and-governance`, `security-and-mcp`, `quickstart-and-deployment`
+- **[Nginx Proxy Manager MCP (39)](https://docs-11x.tecnoconsultores.net/nginx-proxy-manager-mcp/)** (`<slug>/`): `tools-and-profiles`, `guardrails-secops-and-docs`, `setup-http-and-cli`
 
 ## QA↔Ops Integration
 

@@ -109,8 +109,8 @@ def test_req_002_all_10_repos_13_skills_ops_and_phase2_slugs() -> None:
     val_mod = _load_script_module("validate_docs_req002", VALIDATE_SCRIPT)
     findings, stats = val_mod.validate_portal(ZENSICAL_TOML, ZENSICAL_ES_TOML)
     assert findings == [], f"Unexpected findings: {findings}"
-    assert stats["en_pages"] == 72
-    assert stats["es_pages"] == 72
+    assert stats["en_pages"] == 76
+    assert stats["es_pages"] == 76
     assert stats["phase2_slugs"] == 27
 
     for slug in val_mod.REQUIRED_PHASE2_SLUGS:
@@ -634,7 +634,7 @@ def test_req_011_to_req_014_proxmox_mcp_and_mygit_consolidation() -> None:
         assert "mygit/index.md" in home_text
         assert "@sinfallas/mcp-proxmox-rest" in mcp_text
         assert "@sinfallas/mcp-mikrotik-rest" in mcp_text
-        assert "96" in mcp_text
+        assert "135" in mcp_text
         assert mikrotik_url in mk_index
         assert "mcp-mikrotik-rest.tecnoconsultores.net" not in mk_index
         assert "mcp-mikrotik-rest.tecnoconsultores.net" not in home_text
@@ -1173,9 +1173,9 @@ def test_req_030_proxmox_mcp_v120_docs_grounding_and_qa11x_parity() -> None:
         )
         dl = (docs_root / "downloads.md").read_text(encoding="utf-8")
 
-        assert "`96`" in home
-        assert "`96`" in mcp_idx
-        assert "`96`" in dl
+        assert "`135`" in home
+        assert "`135`" in mcp_idx
+        assert "`135`" in dl
         assert "v1.2.0" in mcp_idx
         assert "@sinfallas/mcp-proxmox-rest@1.2.0" in p_idx
         assert "proxmox_search_docs" in p_idx
@@ -1197,7 +1197,7 @@ def test_req_030_proxmox_mcp_v120_docs_grounding_and_qa11x_parity() -> None:
         assert "docker-compose.chaos.yml" in p_dep
         assert "@sinfallas/mcp-proxmox-rest@1.2.0" in eco
         assert "@sinfallas/mcp-proxmox-rest@1.1.0" not in eco
-        assert "`96`" in eco
+        assert "`135`" in eco
 
 
 def test_req_031_to_req_036_hostgrid_onboarding_and_compact_llms() -> None:
@@ -1282,3 +1282,80 @@ def test_req_031_to_req_036_hostgrid_onboarding_and_compact_llms() -> None:
     assert len(llms_txt.encode("utf-8")) <= 4096
     assert "https://docs-11x.tecnoconsultores.net/hostgrid/" in llms_txt
     assert "`quickstart-and-deployment`" in llms_txt
+
+
+def test_req_037_to_req_041_nginx_proxy_manager_mcp_onboarding() -> None:
+    """REQ-037, REQ-038, REQ-039, REQ-040, REQ-041: NPM MCP v1.0.0 EN/ES inside Ops-11X, 7 MCPs (135 tools), exports & llms.txt <= 4096 B."""
+    npm_pages = (
+        "nginx-proxy-manager-mcp/index.md",
+        "nginx-proxy-manager-mcp/tools-and-profiles.md",
+        "nginx-proxy-manager-mcp/guardrails-secops-and-docs.md",
+        "nginx-proxy-manager-mcp/setup-http-and-cli.md",
+    )
+    for cfg_path in (ZENSICAL_TOML, ZENSICAL_ES_TOML):
+        cfg = tomllib.loads(cfg_path.read_text(encoding="utf-8"))["project"]
+        assert "Nginx Proxy Manager MCP" in cfg["site_description"]
+        assert len(cfg["nav"]) == 7
+
+    for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
+        for rel in npm_pages:
+            assert (docs_root / rel).is_file(), f"Missing NPM MCP page: {rel}"
+
+        npm_idx = (docs_root / "nginx-proxy-manager-mcp" / "index.md").read_text(
+            encoding="utf-8"
+        )
+        npm_tools = (
+            docs_root / "nginx-proxy-manager-mcp" / "tools-and-profiles.md"
+        ).read_text(encoding="utf-8")
+        npm_sec = (
+            docs_root / "nginx-proxy-manager-mcp" / "guardrails-secops-and-docs.md"
+        ).read_text(encoding="utf-8")
+        npm_cli = (
+            docs_root / "nginx-proxy-manager-mcp" / "setup-http-and-cli.md"
+        ).read_text(encoding="utf-8")
+        home = (docs_root / "index.md").read_text(encoding="utf-8")
+        ops_idx = (docs_root / "ops-11x" / "index.md").read_text(encoding="utf-8")
+        mcp_idx = (docs_root / "mcp" / "index.md").read_text(encoding="utf-8")
+        playbook = (docs_root / "mcp" / "agent-playbook.md").read_text(encoding="utf-8")
+        int_idx = (docs_root / "integration" / "index.md").read_text(encoding="utf-8")
+        eco = (docs_root / "integration" / "ecosystem-map-and-setup.md").read_text(
+            encoding="utf-8"
+        )
+        hg_sec = (docs_root / "hostgrid" / "security-and-mcp.md").read_text(
+            encoding="utf-8"
+        )
+        dl = (docs_root / "downloads.md").read_text(encoding="utf-8")
+
+        assert "@sinfallas/mcp-nginx-proxy-manager@1.0.0" in npm_idx
+        assert "io.github.tecno-consultores/mcp-nginx-proxy-manager" in npm_idx
+        assert "ce6c4d2" in npm_idx
+        assert "91.10%" in npm_idx
+        assert "sre-ro" in npm_tools
+        assert "proxy-ops" in npm_tools
+        assert "tls-ops" in npm_tools
+        assert "npm_plan_destructive_change" in npm_tools
+        assert "npm://skill/npm-operator" in npm_tools
+        assert "sop_npm_docs_grounding" in npm_tools
+        assert "NPM-SEC-001" in npm_sec
+        assert "NPM-SEC-020" in npm_sec
+        assert "npm_export_compliance_sarif" in npm_sec
+        assert "nginxproxymanager.com" in npm_sec
+        assert "MCP_HTTP_TOKEN" in npm_cli
+        assert "npm_certificate_expiry_timestamp_seconds" in npm_cli
+        assert "init-inventory" in npm_cli
+        assert "nginx-proxy-manager-mcp/index.md" in home
+        assert "`135`" in home
+        assert "../nginx-proxy-manager-mcp/index.md" in ops_idx
+        assert "@sinfallas/mcp-nginx-proxy-manager" in mcp_idx
+        assert "`135`" in mcp_idx
+        assert "../nginx-proxy-manager-mcp/index.md" in playbook
+        assert "npm_export_compliance_sarif" in int_idx
+        assert '"nginx-proxy-manager"' in eco
+        assert "@sinfallas/mcp-nginx-proxy-manager@1.0.0" in eco
+        assert "`135`" in hg_sec
+        assert "nginx-proxy-manager-mcp/index.md" in dl
+
+    llms_txt = (DOCS_ROOT / "llms.txt").read_text(encoding="utf-8")
+    assert len(llms_txt.encode("utf-8")) <= 4096
+    assert "https://docs-11x.tecnoconsultores.net/nginx-proxy-manager-mcp/" in llms_txt
+    assert "`setup-http-and-cli`" in llms_txt

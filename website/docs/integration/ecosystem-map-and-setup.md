@@ -53,6 +53,7 @@ Every project works **100% standalone**, or connects cleanly through **zero-coup
 | **`Proxmox MCP` → `Semaphore` / `Hub`** | HTTPS REST (`/api2/json`), curated Semaphore REST templates, local `0600` SARIF + [HostGrid](../hostgrid/index.md) Bundle | Zero SSH; read-only default (`PROXMOX_ALLOW_WRITES=false`); triple-lock Safe Mode; Semaphore requires prior `--check` receipt. |
 | **`HostGrid` ↔ `Proxmox` / `Hub`** | Pull-only TLS 1.3/mTLS agents, `hostgrid-mcp` (`10` tools, RBAC), local SARIF 2.1.0 + Federation Bundle v1 | `GPL-3.0-only` standalone; read-only agent default; `propose_patch_plan` never applies without Dry-Run + Maker-Checker + Step-Up MFA + `--allow-mutation`. |
 | **`MikroTik MCP` → `RoSGrid` / `Hub`** | HTTPS REST (`/rest/*`, RouterOS `>= 7.13`), local `0600` SARIF + RoSGrid Bundle | Zero SSH; read-only default (`--read-only`); double-lock Safe Mode 60s (`1..10` ops LIFO rollback); `24` destructive menus permanently blocked. |
+| **`Nginx Proxy Manager MCP` → `Hub`** | HTTP/HTTPS REST (`/api`, NPM `v2.11–v2.17+`), local `0600` SARIF 2.1.0 + `.sha256` | Zero SSH; read-only default (`sre-ro` `24`, `NPM_ALLOW_WRITES=false`); `S1`–`S8` guardrails (`S7` self-account non-overridable); Hybrid Safe Mode HMAC plans (`TTL <= 300s`). |
 
 ---
 
@@ -69,6 +70,7 @@ Use this routing table (for both human engineers and AI agent dispatch):
 | Diagnose MikroTik RouterOS v7.13+ fleets, BGP/OSPF, L2/PoE upgrades, `36` CIS rules, NVD CVEs, or apply Safe Mode 60s changes | **[`MikroTik MCP`](../mikrotik-mcp/index.md)** | `@sinfallas/mcp-mikrotik-rest` (`29` tools, `5` profiles) |
 | Harden remote Ubuntu 24.04/26.04 LTS production target hosts or isolated GitLab CI runner hosts | **[`Ops-11X Launchpad PPA`](../ops-11x/packaging-launchpad.md)** | `ppa:sinfallas/stuff` (`ops-11x-target-host` / `ops-11x-runner-host`) |
 | Audit Day-2 Linux fleet posture (offline/air-gapped/legacy), track distro-aware CVEs/EOL, or run Maker-Checker canary patching | **[`HostGrid`](../hostgrid/index.md)** | `sinfallas/hostgrid-{server,web,relay}:0.3.0` (`GPL-3.0-only`) · `hostgrid-mcp` (`10` tools) |
+| Audit or govern Nginx Proxy Manager (`v2.11–v2.17+`) edge reverse-proxy hosts, Let's Encrypt TLS certificates, `20` `NPM-SEC` rules, or signed config drift | **[`Nginx Proxy Manager MCP`](../nginx-proxy-manager-mcp/index.md)** | `@sinfallas/mcp-nginx-proxy-manager@1.0.0` (`39` tools, `4` profiles, `sre-ro` default) |
 | Inspect QA gates, Graphify AST, session forensics, and SARIF visually inside your IDE (`SEP-1865`, RO) | **[`QA-11X UI`](../qa-11x/repos/qa-11x-ui.md)** | `@sinfallas/qa-11x-ui` (`1` model tool + `5` app-only tools) |
 | Consolidate multi-repo QA/security/compliance posture in a self-hosted dashboard | **[`QA-11X Hub`](../qa-11x/repos/qa-11x-hub.md)** | `docker compose -f docker-compose.prod.yml up -d` (`sinfallas/qa-11x-hub-{api,web}:1.2.1`) |
 
@@ -90,6 +92,7 @@ You **do not** need to install every package on the same machine. Pick the profi
 | `@sinfallas/mcp-mikrotik-rest` | Node.js `>= 20.19.0` (or local Dockerfile) | NOC / SecOps / AI workstation |
 | `ops-11x-target-host` / `runner-host` | Ubuntu 24.04 (`noble`) or 26.04 (`resolute`) | **Remote Linux servers only** (never laptops) |
 | `HostGrid` (`v0.3.0`, `GPL-3.0-only`) *(optional Day-2 Linux fleet)* | Docker Engine + Compose v2 (control plane) · zero-dep Go `1.27` binary or POSIX `sh` (monitored Linux hosts) | Control plane server + remote Linux fleet |
+| `@sinfallas/mcp-nginx-proxy-manager` (`v1.0.0`, MIT) *(optional Nginx Proxy Manager Edge Fleet)* | Node.js `>= 20.19.0` (or local Docker / Streamable HTTP) | SRE / AI workstation or NOC host |
 
 === "Profile A — Developer + AI Agent"
 
@@ -229,13 +232,22 @@ Drop only the blocks you need into your IDE's MCP configuration (`~/.gemini/conf
       "env": {
         "HOSTGRID_MCP_TOKEN": "<viewer-or-operator-jwt>"
       }
+    },
+    "nginx-proxy-manager": {
+      "command": "npx",
+      "args": ["-y", "@sinfallas/mcp-nginx-proxy-manager@1.0.0", "serve", "--stdio"],
+      "env": {
+        "NPM_INVENTORY_FILE": "$HOME/.config/mcp-nginx-proxy-manager/npm-fleet.yaml",
+        "NPM_TOOLSET_PROFILE": "sre-ro",
+        "NPM_ALLOW_WRITES": "false"
+      }
     }
   }
 }
 ```
 
 !!! tip "Keep Context Lean (`QA-AI-TOKEN-ECON-01`)"
-    Use `--toolset auto` on `qa-11x`, `sre-ro` on `proxmox-rest`, and `noc-l1` / `secops-audit` on `mikrotik-rest` to expose only the tools relevant to your active task instead of loading all `96` tools at once. For `hostgrid-mcp` (`GPL-3.0-only`), prefer a `viewer` JWT by default (or connect over HTTPS to `POST /api/v1/mcp`; see [HostGrid Security & MCP](../hostgrid/security-and-mcp.md)).
+    Use `--toolset auto` on `qa-11x`, `sre-ro` on `proxmox-rest` and `nginx-proxy-manager`, and `noc-l1` / `secops-audit` on `mikrotik-rest` to expose only the tools relevant to your active task instead of loading all `135` tools at once. For `hostgrid-mcp` (`GPL-3.0-only`), prefer a `viewer` JWT by default (or connect over HTTPS to `POST /api/v1/mcp`; see [HostGrid Security & MCP](../hostgrid/security-and-mcp.md)).
 
 !!! info "Offline Direct-`node` Installs & Native Plugins"
     For zero-latency offline startup (without `npx` cache overhead), install pinned packages into an isolated prefix (e.g., `npm --prefix "$HOME/.local/lib/qa-11x-ui" install --no-save @sinfallas/qa-11x-ui@1.1.1`) and point `"command": "node"` directly to `dist/server/index.js`. See [`qa-11x-ui` Installation & Multi-Agent Setup](../qa-11x/repos/qa-11x-ui.md#installation-methods-choose-one) for complete snippets across Antigravity (native plugin), VS Code, Claude Code/Desktop, Cursor, Windsurf, Codex CLI, Gemini CLI, OpenCode, Cline/Roo Code, and Zed.
@@ -250,10 +262,10 @@ When an AI agent opens any workspace in this ecosystem, execute this exact 4-ste
 2. **Detect Available Tooling:**
    - Git: run `mygit context --recent 5 --with-diff-stat --json` (set `MYGIT_READ_ONLY=1` in read-only subagents).
    - Code QA: call `inspect_project_config` and announce `[QA-11X | Tier: <tier> | Path: <DOCS_ONLY|MICRO_CHANGE|FULL_11X>]`.
-   - Infra / Fleet: route exclusively to the owning MCP (`ops-11x`, `proxmox-rest`, or `mikrotik-rest`) — never shell out to SSH or raw `docker run` in parallel subagents.
+   - Infra / Fleet: route exclusively to the owning MCP (`ops-11x`, `proxmox-rest`, `mikrotik-rest`, `nginx-proxy-manager`, or `hostgrid-mcp`) — never shell out to SSH or raw `docker run` in parallel subagents.
 3. **Verify Before Mutating:** Query `inspect_ast_blast_radius` before editing code; run `dry_run=true` / `plan_*` tools before any infrastructure or fleet proposal.
 4. **Respect Human Closure Gates:**
    - **Code (`QA-GIT-GATE-01`):** Certify in serialized Rule Zero Docker (`QA_MAX_CONCURRENT_CONTAINERS=1`), clean L1 caches, create a local Conventional Commit, and **stop** (never run `mygit up`/`push` or cloud deploys without explicit user approval).
    - **Infrastructure (`OPS-DEPLOY-GATE-01` & Safe Mode):** Emit signed verdicts, runbooks, or single-use Safe Mode proposals; never bypass double/triple locks.
 
-Next: [QA-11X 9 Satellites (Plain-Language & Ownership Guide)](../qa-11x/repos/qa-11x-ecosystem.md) · [Ops-11X Pieces & Ownership Guide](../ops-11x/index.md) · [HostGrid Day-2 Linux Fleet](../hostgrid/index.md) · [Decoupled QA↔Ops Architecture](index.md) · [Frozen Contracts](contracts.md) · [MCP Catalog (`96` Tools)](../mcp/index.md) · [AI Agent Playbook](../mcp/agent-playbook.md).
+Next: [QA-11X 9 Satellites (Plain-Language & Ownership Guide)](../qa-11x/repos/qa-11x-ecosystem.md) · [Ops-11X Pieces & Ownership Guide](../ops-11x/index.md) · [HostGrid Day-2 Linux Fleet](../hostgrid/index.md) · [Nginx Proxy Manager MCP (39)](../nginx-proxy-manager-mcp/index.md) · [Decoupled QA↔Ops Architecture](index.md) · [Frozen Contracts](contracts.md) · [MCP Catalog (`135` Tools)](../mcp/index.md) · [AI Agent Playbook](../mcp/agent-playbook.md).

@@ -8,7 +8,7 @@
 
 ## Infraestructura Soberana y Entrega Segura
 
-**Ops-11X** es el producto hermano independiente de **QA-11X**: mientras `qa-11x` gobierna **qué** se entrega (verificación offline sin credenciales de producción), `ops-11x` gobierna **dónde y cómo** se aprovisiona, endurece, despliega, respalda, observa y revierte la infraestructura en GitLab autoalojado, Ubuntu LTS / Debian Stable, Proxmox VE, AWS y Azure. Opera 100% independiente o conectado a `qa-11x` únicamente por contratos congelados JSON/SARIF (`0` acoplamiento de código). Para **auditoría continua de postura Día 2 en flotas Linux, CVEs/EOL conscientes de distro y parcheo canario gobernado**, consulta el plano de control independiente **[HostGrid (`v0.3.0`, `GPL-3.0-only`)](../hostgrid/index.md)**.
+**Ops-11X** es el producto hermano independiente de **QA-11X**: mientras `qa-11x` gobierna **qué** se entrega (verificación offline sin credenciales de producción), `ops-11x` gobierna **dónde y cómo** se aprovisiona, endurece, despliega, respalda, observa y revierte la infraestructura en GitLab autoalojado, Ubuntu LTS / Debian Stable, Proxmox VE, AWS y Azure. Opera 100% independiente o conectado a `qa-11x` únicamente por contratos congelados JSON/SARIF (`0` acoplamiento de código). Para **auditoría continua de postura Día 2 en flotas Linux, CVEs/EOL conscientes de distro y parcheo canario gobernado**, consulta el plano de control independiente **[HostGrid (`v0.3.0`, `GPL-3.0-only`)](../hostgrid/index.md)**. Para **gobierno de flotas de proxy inverso y TLS perimetral** de confianza cero sobre `/api`, consulta **[`@sinfallas/mcp-nginx-proxy-manager` (`v1.0.0`, MIT, `39` tools)](../nginx-proxy-manager-mcp/index.md)**.
 
 ---
 
@@ -108,4 +108,4 @@ Cada blueprint, regla del motor, herramienta MCP y runbook impone estas 5 invari
 - **`blueprints/`:** Ansible/Semaphore (`11` roles), Compose prod endurecido, `observability-lite` (`928 MiB`), GitLab CD (`7` plantillas), OpenTofu (`5` módulos + `3` políticas OPA), K8s Helm Capa 2 (`restricted`) + ArgoCD/Flux y Sovereign AI Gateway (`Ollama` + `Bifrost`).
 - **`packaging/deb-payloads/`:** Payloads `.deb` verificados y publicados en vivo en [`ppa:sinfallas/stuff`](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff) (`ops-11x-target-host` y `ops-11x-runner-host` para Ubuntu `24.04`/`26.04` LTS, más payloads Debian 12 en Git).
 
-Siguiente: [Inicio Rápido y CLI](quickstart.md) · [Motor, Reglas y Esquemas](engine-and-rules.md) · [Empaquetado Launchpad `.deb`](packaging-launchpad.md) · [HostGrid Flotas Linux Día 2](../hostgrid/index.md) · [Herramientas MCP Ops-11X (8)](../mcp/ops-11x-tools.md).
+Siguiente: [Inicio Rápido y CLI](quickstart.md) · [Motor, Reglas y Esquemas](engine-and-rules.md) · [Empaquetado Launchpad `.deb`](packaging-launchpad.md) · [HostGrid Flotas Linux Día 2](../hostgrid/index.md) · [Nginx Proxy Manager MCP (39)](../nginx-proxy-manager-mcp/index.md) · [Herramientas MCP Ops-11X (8)](../mcp/ops-11x-tools.md).

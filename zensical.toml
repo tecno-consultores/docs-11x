@@ -3,7 +3,7 @@
 
 [project]
 site_name = "docs-11x"
-site_description = "Unified bilingual technical docs for the Tecno Consultores 11X Family: QA-11X, Ops-11X, HostGrid, MikroTik MCP, Proxmox MCP, and mygit CLI."
+site_description = "Unified bilingual technical docs for the Tecno Consultores 11X Family: QA-11X, Ops-11X, HostGrid, Nginx Proxy Manager MCP, MikroTik MCP, Proxmox MCP, and mygit CLI."
 site_author = "Tecno Consultores"
 site_url = "https://docs-11x.tecnoconsultores.net/"
 copyright = "Copyright &copy; 2026 Tecno Consultores — MIT License"
@@ -52,6 +52,12 @@ nav = [
       { "Governed Patching & RBAC" = "hostgrid/patching-and-governance.md" },
       { "Security, DISA STIG & MCP (10)" = "hostgrid/security-and-mcp.md" },
       { "Quickstart & HA Deployment" = "hostgrid/quickstart-and-deployment.md" },
+    ] },
+    { "Nginx Proxy Manager MCP (39)" = [
+      { "NPM MCP Overview" = "nginx-proxy-manager-mcp/index.md" },
+      { "Tools, Profiles & Safe Mode" = "nginx-proxy-manager-mcp/tools-and-profiles.md" },
+      { "Guardrails S1–S8, SecOps & Docs Grounding" = "nginx-proxy-manager-mcp/guardrails-secops-and-docs.md" },
+      { "Fleet Setup, Streamable HTTP & CLI" = "nginx-proxy-manager-mcp/setup-http-and-cli.md" },
     ] },
   ] },
   { "QA↔Ops Integration" = [

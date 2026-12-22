@@ -1,6 +1,6 @@
 # docs-11x — Complete Documentation
 
-> Unified bilingual technical docs for the Tecno Consultores 11X Family: QA-11X, Ops-11X, HostGrid, MikroTik MCP, Proxmox MCP, and mygit CLI.
+> Unified bilingual technical docs for the Tecno Consultores 11X Family: QA-11X, Ops-11X, HostGrid, Nginx Proxy Manager MCP, MikroTik MCP, Proxmox MCP, and mygit CLI.
 > Canonical site: https://docs-11x.tecnoconsultores.net/
 
 ---
@@ -11,7 +11,7 @@ Summary: Welcome to the unified bilingual technical reference for the **Tecno Co
 
 # 11X Family Technical Documentation
 
-Welcome to the unified bilingual technical reference for the **Tecno Consultores 11X Family** (`https://docs-11x.tecnoconsultores.net/`), covering **QA-11X**, **Ops-11X**, **HostGrid**, **MikroTik MCP**, **Proxmox MCP**, **`mygit` CLI**, frozen cross-repository contracts, and the **MCP & AI Agents** playbook.
+Welcome to the unified bilingual technical reference for the **Tecno Consultores 11X Family** (`https://docs-11x.tecnoconsultores.net/`), covering **QA-11X**, **Ops-11X**, **HostGrid**, **Nginx Proxy Manager MCP**, **MikroTik MCP**, **Proxmox MCP**, **`mygit` CLI**, frozen cross-repository contracts, and the **MCP & AI Agents** playbook.
 
 !!! info "Product Portals vs. Technical Manual"
     - **New Here? Start with:** [Ecosystem Map & Easy Install (Humans & AI Agents)](integration/ecosystem-map-and-setup.md) — visual interconnection map, tool decision matrix, copy-paste setup by profile, and unified `mcp_config.json`.
@@ -30,8 +30,9 @@ The 11X Family strictly separates **what is verified** (`QA-11X`, air-gapped off
 | **QA-11X** | 13-layer verification pyramid, 15 polyglot stacks, 22 STIG/ASVS controls (46 static rules), Wave 4–5, 10 repos | `@sinfallas/mcp-qa-11x` (`v3.24.0`) | [QA-11X Overview](qa-11x/index.md) · [Quick Start](qa-11x/quickstart.md) |
 | **Ops-11X** | 5 Constitutional Laws, Ansible/Semaphore, Zot, Greenmask, Observability-Lite, OpenTofu, K8s Helm, Ollama+Bifrost | `ops-11x@1.1.0` (PyPI) · `@sinfallas/mcp-ops-11x@1.1.1` (npm) · `base-ops-11x:1.1.0` | [Ops-11X Overview](ops-11x/index.md) · [Quick Start](ops-11x/quickstart.md) |
 | **HostGrid** | Day-2 offline-first Linux fleet control plane: Go `1.27` static agent + DMZ relay + POSIX fallback, PG17 HA (`22` ORM tables, zero Redis), Maker-Checker canary patching, DISA STIG V6R5, WORM, `10` MCP tools | `HostGrid v0.3.0` (`GPL-3.0-only`, `sinfallas/hostgrid-{server,web,relay}:0.3.0`) | [HostGrid Overview](hostgrid/index.md) · [Quickstart & HA](hostgrid/quickstart-and-deployment.md) |
+| **Nginx Proxy Manager MCP** | Zero-trust edge reverse-proxy & TLS fleet MCP over native `/api` (`v2.11–v2.17+`): `39` tools (`4` profiles, `sre-ro` default), `S1`–`S8` guardrails, Hybrid Safe Mode, `20` `NPM-SEC` checks, official docs grounding, Streamable HTTP & `9`-cmd CLI | `@sinfallas/mcp-nginx-proxy-manager@1.0.0` (MIT, npmjs / Official MCP Registry) | [NPM MCP Overview](nginx-proxy-manager-mcp/index.md) · [Setup & CLI](nginx-proxy-manager-mcp/setup-http-and-cli.md) |
 | **QA↔Ops Integration** | 11 frozen QA contracts + Ops `v1.1.0` ledger, Cosign/HMAC attestation verification, zero `docker.sock` | Frozen Contracts `v1.1.0` + Wave 4–5 | [Decoupled Architecture](integration/index.md) · [Frozen Contracts](integration/contracts.md) |
-| **MCP & AI Agents** | 20 QA MCP tools, 8 Ops MCP tools, 1 UI tool, 28 Proxmox MCP tools, 29 MikroTik MCP tools, 10 HostGrid MCP tools, 16 modular/companion skills, token economy | `96` MCP tools (`6` servers) + `16` skills | [MCP Catalog](mcp/index.md) · [MikroTik MCP](mikrotik-mcp/index.md) · [Proxmox MCP](proxmox-mcp/index.md) · [HostGrid MCP](hostgrid/security-and-mcp.md) |
+| **MCP & AI Agents** | 20 QA MCP tools, 8 Ops MCP tools, 1 UI tool, 39 Nginx Proxy Manager MCP tools, 28 Proxmox MCP tools, 29 MikroTik MCP tools, 10 HostGrid MCP tools, 16 modular/companion skills, token economy | `135` MCP tools (`7` servers) + `16` skills | [MCP Catalog](mcp/index.md) · [NPM MCP](nginx-proxy-manager-mcp/index.md) · [MikroTik MCP](mikrotik-mcp/index.md) · [Proxmox MCP](proxmox-mcp/index.md) · [HostGrid MCP](hostgrid/security-and-mcp.md) |
 | **mygit CLI** | Zero-dependency Python 3.11+ Git CLI: multi-forge mirroring, SemVer releases, parallel worktrees, compact `--json` | `mygit-cli@2.5.0` (PyPI / PPA) | [mygit Overview](mygit/index.md) · [AI Playbook](mygit/ai-agents/playbook.md) |
 
 ---
@@ -40,8 +41,8 @@ The 11X Family strictly separates **what is verified** (`QA-11X`, air-gapped off
 
 - **New User or AI Agent Onboarding:** Start with [Ecosystem Map & Easy Install](integration/ecosystem-map-and-setup.md) to see how all 5 pillars interconnect and copy-paste the exact install recipe and unified `mcp_config.json` for your role.
 - **Application Developer:** Run a 15-second zero-LLM audit in [QA-11X Quick Start](qa-11x/quickstart.md) and explore your language stack in [Polyglot Blueprints](qa-11x/blueprints.md).
-- **Platform / DevSecOps Engineer:** Review [Security, STIG & AI Governance](qa-11x/security.md), [Ops-11X Sovereign Blueprints](ops-11x/blueprints.md), [HostGrid Day-2 Linux Fleet](hostgrid/index.md), and the [End-to-End Signed Delivery Flow](integration/end-to-end-flow.md).
-- **AI Coding Agent & IDE Operator:** Configure MCP servers in [MCP Catalog](mcp/index.md), review [QA-11X MCP Tools](mcp/qa-11x-tools.md), [Ops-11X MCP Tools](mcp/ops-11x-tools.md), [MikroTik MCP](mikrotik-mcp/index.md), [Proxmox MCP](proxmox-mcp/index.md), [HostGrid MCP](hostgrid/security-and-mcp.md), and [mygit CLI](mygit/index.md), and browse the [Skills Index (16)](mcp/skills/index.md).
+- **Platform / DevSecOps Engineer:** Review [Security, STIG & AI Governance](qa-11x/security.md), [Ops-11X Sovereign Blueprints](ops-11x/blueprints.md), [HostGrid Day-2 Linux Fleet](hostgrid/index.md), [Nginx Proxy Manager MCP](nginx-proxy-manager-mcp/index.md), and the [End-to-End Signed Delivery Flow](integration/end-to-end-flow.md).
+- **AI Coding Agent & IDE Operator:** Configure MCP servers in [MCP Catalog](mcp/index.md), review [QA-11X MCP Tools](mcp/qa-11x-tools.md), [Ops-11X MCP Tools](mcp/ops-11x-tools.md), [Nginx Proxy Manager MCP](nginx-proxy-manager-mcp/index.md), [MikroTik MCP](mikrotik-mcp/index.md), [Proxmox MCP](proxmox-mcp/index.md), [HostGrid MCP](hostgrid/security-and-mcp.md), and [mygit CLI](mygit/index.md), and browse the [Skills Index (16)](mcp/skills/index.md).
 - **Compliance & Security Auditor:** Inspect [Wave 4–5 Features](qa-11x/wave4-5-features.md), [`qa-11x-compliance-bundle`](qa-11x/repos/qa-11x-compliance-bundle.md) (NIST OSCAL 1.1.3 / SLSA / OpenVEX), and [`qa-11x-hub`](qa-11x/repos/qa-11x-hub.md).
 - **Offline Reader / Print Distribution:** Grab the complete manual or individual pillar books in [Downloads (PDF & ePUB 3)](downloads.md).
 
@@ -1201,7 +1202,7 @@ Summary: **Ops-11X** is the independent sibling product to **QA-11X**: while `qa
 
 ## Sovereign Infrastructure & Secure Delivery
 
-**Ops-11X** is the independent sibling product to **QA-11X**: while `qa-11x` governs **what** is delivered (offline verification, zero production credentials), `ops-11x` governs **where and how** systems are provisioned, hardened, deployed, backed up, observed, and rolled back across self-hosted GitLab, Ubuntu LTS / Debian Stable, Proxmox VE, AWS, and Azure. It operates 100% standalone or connects to `qa-11x` strictly via frozen JSON/SARIF contracts (`0` code coupling). For continuous **Day-2 Linux fleet posture auditing, distro-aware CVEs/EOL, and governed canary patching**, see the standalone companion control plane **[HostGrid (`v0.3.0`, `GPL-3.0-only`)](../hostgrid/index.md)**.
+**Ops-11X** is the independent sibling product to **QA-11X**: while `qa-11x` governs **what** is delivered (offline verification, zero production credentials), `ops-11x` governs **where and how** systems are provisioned, hardened, deployed, backed up, observed, and rolled back across self-hosted GitLab, Ubuntu LTS / Debian Stable, Proxmox VE, AWS, and Azure. It operates 100% standalone or connects to `qa-11x` strictly via frozen JSON/SARIF contracts (`0` code coupling). For continuous **Day-2 Linux fleet posture auditing, distro-aware CVEs/EOL, and governed canary patching**, see the standalone companion control plane **[HostGrid (`v0.3.0`, `GPL-3.0-only`)](../hostgrid/index.md)**. For zero-trust **edge reverse-proxy & TLS fleet governance** over native `/api`, see **[`@sinfallas/mcp-nginx-proxy-manager` (`v1.0.0`, MIT, `39` tools)](../nginx-proxy-manager-mcp/index.md)**.
 
 ---
 
@@ -1301,7 +1302,7 @@ Every blueprint, engine rule, MCP tool, and operator runbook enforces these 5 no
 - **`blueprints/`:** Ansible/Semaphore (`11` roles), hardened prod Compose, `observability-lite` (`928 MiB`), GitLab CD (`7` templates), OpenTofu (`5` modules + `3` OPA policies), Layer 2 K8s Helm (`restricted`) + ArgoCD/Flux, and Sovereign AI Gateway (`Ollama` + `Bifrost`).
 - **`packaging/deb-payloads/`:** Verified manual Launchpad.net `.deb` payloads published live on [`ppa:sinfallas/stuff`](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff) (`ops-11x-target-host` + `ops-11x-runner-host` for Ubuntu `24.04`/`26.04` LTS, plus Debian 12 payloads in Git).
 
-Next: [Quick Start & CLI](quickstart.md) · [Engine, Rules & Schemas](engine-and-rules.md) · [Launchpad `.deb` Packaging](packaging-launchpad.md) · [HostGrid Day-2 Linux Fleet](../hostgrid/index.md) · [Ops-11X MCP Tools (8)](../mcp/ops-11x-tools.md).
+Next: [Quick Start & CLI](quickstart.md) · [Engine, Rules & Schemas](engine-and-rules.md) · [Launchpad `.deb` Packaging](packaging-launchpad.md) · [HostGrid Day-2 Linux Fleet](../hostgrid/index.md) · [Nginx Proxy Manager MCP (39)](../nginx-proxy-manager-mcp/index.md) · [Ops-11X MCP Tools (8)](../mcp/ops-11x-tools.md).
 
 ---
 
@@ -1947,7 +1948,7 @@ HostGrid bundles an authenticated **MCP server** (`serverInfo: hostgrid-mcp`, `v
 !!! warning "`OPS-DEPLOY-GATE-01` Alignment — AI Agents Never Execute Live Patches"
     `propose_patch_plan` can **only** create a governed plan draft. Executing packages on real Linux hosts always requires: (1) completed `REPO_PRECHECK` + `Dry-Run` with offline rollback prefetch, (2) human `Maker-Checker` approval (`approver != creator`) with live **Step-Up MFA**, and (3) a host agent explicitly running with `--allow-mutation`.
 
-Next: [Quickstart & HA Deployment](quickstart-and-deployment.md) · [MCP Catalog (`96` Tools)](../mcp/index.md) · [Ecosystem Map & `mcp_config.json`](../integration/ecosystem-map-and-setup.md).
+Next: [Quickstart & HA Deployment](quickstart-and-deployment.md) · [MCP Catalog (`135` Tools)](../mcp/index.md) · [Ecosystem Map & `mcp_config.json`](../integration/ecosystem-map-and-setup.md).
 
 ---
 
@@ -2092,6 +2093,364 @@ Back to: [HostGrid Overview](index.md) · [Ops-11X Overview](../ops-11x/index.md
 
 ---
 
+<!-- Section: Ops-11X | Title: NPM MCP Overview | URL: https://docs-11x.tecnoconsultores.net/nginx-proxy-manager-mcp/ -->
+Source: https://docs-11x.tecnoconsultores.net/nginx-proxy-manager-mcp/
+Summary: Zero-trust standalone Model Context Protocol (MCP) server and 9-subcommand CLI lifecycle manager for **Nginx Proxy Manag
+
+# Nginx Proxy Manager MCP (`@sinfallas/mcp-nginx-proxy-manager`)
+
+- **Repository:** [`tecno-consultores/mcp-nginx-proxy-manager`](https://github.com/tecno-consultores/mcp-nginx-proxy-manager) (`main @ ce6c4d2`, tag [`v1.0.0`](https://github.com/tecno-consultores/mcp-nginx-proxy-manager/releases/tag/v1.0.0)) · **npmjs:** [`@sinfallas/mcp-nginx-proxy-manager@1.0.0`](https://www.npmjs.com/package/@sinfallas/mcp-nginx-proxy-manager) (`Node >= 20.19.0`, MIT)
+- **Official MCP Registry:** [`io.github.tecno-consultores/mcp-nginx-proxy-manager`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.tecno-consultores/mcp-nginx-proxy-manager) · **Tier:** `enterprise` · **License:** **MIT**
+
+Zero-trust standalone Model Context Protocol (MCP) server and 9-subcommand CLI lifecycle manager for **Nginx Proxy Manager (`v2.11–v2.17+`)** fleets over the native REST API (`/api`) — read-only by default, multi-instance fleet support, official `nginxproxymanager.com` documentation grounding, layered `S1`–`S8` anti-self-lockout guardrails, Hybrid Safe Mode, and hardened Stateless Streamable HTTP.
+
+---
+
+## 1. Positioning Inside the Ops-11X Family (Zero Overlap)
+
+Nested inside **Ops-11X** alongside [`HostGrid`](../hostgrid/index.md), `@sinfallas/mcp-nginx-proxy-manager` is the dedicated **edge reverse-proxy & TLS fleet** architectural sibling of [`@sinfallas/mcp-proxmox-rest`](../proxmox-mcp/index.md) and [`@sinfallas/mcp-mikrotik-rest`](../mikrotik-mcp/index.md):
+
+| Operational Domain | Standalone Zero-Trust MCP | Control Plane / Heavy Executor |
+| :--- | :--- | :--- |
+| **IaC & Delivery Gates** | [`@sinfallas/mcp-ops-11x`](../mcp/ops-11x-tools.md) (`8` tools) | [`ops-11x`](../ops-11x/index.md) (`opentofu` + `ansible-semaphore-compose`) |
+| **Day-2 Linux Fleet** | [`hostgrid-mcp`](../hostgrid/security-and-mcp.md) (`10` tools, `GPL-3.0-only`) | [`HostGrid`](../hostgrid/index.md) (`v0.3.0`) |
+| **Edge Reverse Proxy & TLS** | **`@sinfallas/mcp-nginx-proxy-manager` (`39` tools, `0` SSH)** | **Nginx Proxy Manager fleet (`/api`, `v2.11–v2.17+`)** |
+| **Virtualization Fleet (Proxmox)** | [`@sinfallas/mcp-proxmox-rest`](../proxmox-mcp/index.md) (`28` tools, `0` SSH) | `ansible-semaphore-compose` + [`HostGrid`](../hostgrid/index.md) |
+| **Network Fleet (MikroTik)** | [`@sinfallas/mcp-mikrotik-rest`](../mikrotik-mcp/index.md) (`29` tools, `0` SSH) | `RoSGrid` |
+
+---
+
+## 2. Architecture & FINOS CALM Trust Boundaries
+
+`@sinfallas/mcp-nginx-proxy-manager` communicates exclusively over the native Nginx Proxy Manager REST API (`/api`) — **zero SSH, zero direct SQLite/MySQL access, and zero host Nginx binary invocation**. Its declarative FINOS CALM 1.2 model (`architecture/mcp-nginx-proxy-manager.calm.json`) enforces **`6` nodes, `5` relationships, and `3` controls**:
+
+- **Adaptive Multi-Instance REST Client (`v2.11–v2.17+`):**
+  - Supports both **`http://`** and **`https://`** admin endpoints without protocol restrictions; when HTTPS is used, enforces strict TLS certificate validation with optional custom CA (`NPM_TLS_CA_FILE`) or 64-hex SHA-256 TOFU pinning (`NPM_TLS_FINGERPRINT_SHA256`).
+  - Accepts single-instance environment variables (`NPM_URL`, `NPM_EMAIL`, `NPM_PASSWORD`) or a `chmod 0600` YAML/JSON split-credential (`*_env`) multi-instance fleet inventory (`NPM_INVENTORY_FILE`).
+  - **Authentication & Resilience:** Single-flight JWT login and automatic refresh, optional **RFC 6238 TOTP 2FA** (`node:crypto`, zero extra dependencies), **Cloudflare Access Service Tokens**, per-instance **circuit breakers**, and a serialized per-resource **`PUT` merge mutex** to prevent lost updates.
+  - **Version Auto-Detection:** Automatically adapts Let's Encrypt payloads between `< 2.13` and `>= 2.13` schemas, and switches from bounded local `log_dir` streaming (`500` lines / `50 MiB`, anti-symlink) to native `>= 2.17` REST logs (`/api/logs/sources` and `/api/logs/tail`).
+- **Fail-Closed Redaction (`SEC-06` / `SEC-10`):** Recursively strips private keys, DNS-01 provider credentials, passwords, TOTP seeds, backup codes, and JWTs before any MCP envelope or SARIF export leaves the process.
+- **Air-Gap Ready (`NPM_OFFLINE=true`):** Disables external `nginxproxymanager.com` and NIST NVD v2.0 requests cleanly, falling back to the curated offline docs index, pinned `v2.17.1` OpenAPI snapshot (`70` operations), and offline CVE advisories.
+
+---
+
+## 3. QA-11X Enterprise Certification Evidence (`v1.0.0` GA)
+
+| Verification Gate | Verified Evidence (`main @ ce6c4d2`) |
+| :--- | :--- |
+| **Unit, Security & Protocol Suites** | `15/15` test files (`55/55` tests) over Vitest + real MCP SDK `InMemoryTransport` |
+| **Coverage (`perFile: true`)** | **`99.59%`** lines · **`97.39%`** branches · **`99.63%`** functions (`>= 95%` on every file) |
+| **Stryker Mutation Testing** | **`91.10%` MSI** (`706/775` killed/timed-out) across `10` security-critical modules (`fileGuard` `100%`, `outputEnvelope` `100%`, `totp` `97.14%`, `safeMode` `95.15%`) |
+| **Static Security & Supply Chain** | `0` STIG/OWASP findings (`78` files), `0` HIGH/CRITICAL Trivy (secrets/IaC/CVE) & `pnpm audit` |
+| **Architecture & Live E2E** | FINOS CALM valid (`6` nodes, `5` rels, `3` controls), live ephemeral Docker `jc21/nginx-proxy-manager` `v2.17.1` E2E PASS (`scripts/test-live-npm-docker.sh`), isolated `.tgz` `--prod` tarball smoke PASS |
+
+---
+
+## 4. Documentation Map
+
+- [Tools, Profiles & Safe Mode](tools-and-profiles.md) — Complete catalog of all `39` tools across `4` scoped profiles (`sre-ro`, `proxy-ops`, `tls-ops`, `full`), `4` `npm://` resources, `4` `sop_*` prompts, and Hybrid Safe Mode HMAC plans.
+- [Guardrails S1–S8, SecOps & Docs Grounding](guardrails-secops-and-docs.md) — Anti-self-lockout guardrails (`S1`–`S8` + `D13`), `20` `NPM-SEC-001..020` hardening checks, Ed25519 drift, CVE matching, local `0600` SARIF 2.1.0, and official `nginxproxymanager.com` grounding.
+- [Fleet Setup, Streamable HTTP & CLI](setup-http-and-cli.md) — Single-instance `stdio` and `0600` multi-instance YAML inventory, hardened Stateless Streamable HTTP (`Bearer` / RBAC YAML / `ES256`–`RS256` JWT, OWASP OSHP, Prometheus `/metrics`), and all `9` CLI subcommands.
+
+---
+
+<!-- Section: Ops-11X | Title: Tools, Profiles & Safe Mode | URL: https://docs-11x.tecnoconsultores.net/nginx-proxy-manager-mcp/tools-and-profiles/ -->
+Source: https://docs-11x.tecnoconsultores.net/nginx-proxy-manager-mcp/tools-and-profiles/
+Summary: `@sinfallas/mcp-nginx-proxy-manager` exposes **`39` curated MCP tools**, **`4` `npm://` resources**, and **`4` sanitized
+
+# Tools, Profiles & Hybrid Safe Mode (`39` Tools)
+
+`@sinfallas/mcp-nginx-proxy-manager` exposes **`39` curated MCP tools**, **`4` `npm://` resources**, and **`4` sanitized `sop_*` prompts** with explicit MCP `annotations` (`RO_LOCAL`, `RO_OPEN_WORLD`, `WRITE_SAFE`, `WRITE_DESTRUCTIVE`), Zod `outputSchema`, and dual `content` + `structuredContent` redacted envelopes.
+
+---
+
+## 1. Scoped Toolset Profiles & Glob Filters
+
+Control the exposed tool surface with `NPM_TOOLSET_PROFILE` plus optional wildcard globs `NPM_TOOLS_ALLOW` and `NPM_TOOLS_DENY` (`QA-AI-TOKEN-ECON-01`):
+
+| Profile | Tools Exposed | Posture & Scope |
+| :--- | :---: | :--- |
+| **`sre-ro`** *(default)* | **`24`** | Strictly read-only inventory, health, logs, cross-resource domain lookup, expiring TLS audit, live port-443 TLS probe, `20`-check security posture audit, CVE matcher, signed config drift, local `0600` SARIF 2.1.0 export, and official docs/OpenAPI grounding. |
+| **`proxy-ops`** | **`32`** | `sre-ro` + `8` operational host/stream/access-list creation, merged updates, one-shot proxy + Let's Encrypt onboarding, and host re-enable tools. |
+| **`tls-ops`** | **`28`** | `sre-ro` + `4` certificate lifecycle tools (adaptive `< 2.13` / `>= 2.13` Let's Encrypt request, renewal, HTTP-01 challenge test, and latched `S8` bundle download). |
+| **`full`** | **`39`** | All tools across `sre-ro`, `proxy-ops`, and `tls-ops`, plus Hybrid Safe Mode (`npm_plan_destructive_change`, `npm_apply_planned_change`) and latched `S6`/`S7` account/setting management. |
+
+!!! tip "Client-Side Collection Filtering (Anti-OOM)"
+    Nginx Proxy Manager does not implement server-side pagination on list endpoints. All `6` collection tools (`npm_list_proxy_hosts`, `npm_list_redirection_hosts`, `npm_list_dead_hosts`, `npm_list_streams`, `npm_list_certificates`, `npm_list_access_lists`) support client-side `limit` (`1..500`), `offset`, `domain` (case-insensitive substring), `enabled`, and `compact` (`true` for summary fields only).
+
+---
+
+## 2. Complete Curated Tool Catalog (`39` Tools)
+
+### Read-Only, Diagnostics, SecOps & Docs (`sre-ro` — `24` Tools, Default)
+
+| Tool | Purpose |
+| :--- | :--- |
+| `npm_list_instances` | List configured fleet instances, write-gate posture, circuit breaker state, and protected domain count (`0` secrets). |
+| `npm_get_instance_health` | Probe `/api` health, detected NPM version tuple, and host counts. |
+| `npm_list_proxy_hosts` | List reverse-proxy hosts (`/nginx/proxy-hosts`) with client-side filtering. |
+| `npm_get_proxy_host` | Fetch a single proxy host by positive integer ID. |
+| `npm_list_redirection_hosts` | List HTTP redirection hosts (`/nginx/redirection-hosts`) with client-side filtering. |
+| `npm_list_dead_hosts` | List 404 dead hosts (`/nginx/dead-hosts`) with client-side filtering. |
+| `npm_list_streams` | List L4 TCP/UDP streams (`/nginx/streams`) with client-side filtering. |
+| `npm_list_certificates` | List SSL/TLS certificates (`/nginx/certificates`) with client-side filtering. |
+| `npm_list_access_lists` | List Basic Auth / IP CIDR access lists (`/nginx/access-lists`) with client-side filtering. |
+| `npm_list_dns_providers` | List supported Certbot DNS-01 providers and credential templates. |
+| `npm_list_settings` | Read global Nginx Proxy Manager settings (`/settings`). |
+| `npm_list_audit_log` | Read recent NPM administrative audit log entries (`/audit-log`). |
+| `npm_get_hosts_report` | Fetch NPM host summary counts (`/reports/hosts`). |
+| `npm_list_log_sources` | List log sources via native `v2.17+` `/api/logs/sources` or local `log_dir` fallback (`< 2.17`). |
+| `npm_get_logs_tail` | Tail bounded logs via native `v2.17+` `/api/logs/tail` or local `log_dir` (`500` lines / `50 MiB`). |
+| `npm_find_host_by_domain` | Cross-resource reverse lookup (proxy/redirection/dead hosts + certificates) for exact or wildcard domains. |
+| `npm_audit_expiring_certificates` | Identify expired and expiring TLS certificates with reverse `used_by` host/stream references. |
+| `npm_verify_tls_deployment` | Compare configured NPM certificate expiry against the live TLS leaf certificate served on port `443`. |
+| `npm_audit_security` | Execute all `20` deterministic hardening checks (`NPM-SEC-001..020`). |
+| `npm_check_cves` | Match detected NPM version against offline advisories + opt-in NIST NVD v2.0 (disabled in `NPM_OFFLINE=true`). |
+| `npm_diff_config` | Capture or diff canonical volatile-stripped fleet snapshots with SHA-256 and optional Ed25519 verification. |
+| `npm_export_compliance_sarif` | Run the `20`-check audit and write local `0600` SARIF 2.1.0 + `.sha256` sidecar (`SEC-06` redacted). |
+| `npm_search_docs` | Search official `https://nginxproxymanager.com/` docs (`24h` cache + offline index) and OpenAPI schema. |
+| `npm_get_doc_topic` | Fetch sanitized plain-text topic from `nginxproxymanager.com` or resolve local `api:<path>` OpenAPI specs. |
+
+### Proxy, Stream & Access List Operations (`proxy-ops` — `+8` Tools -> `32`)
+
+| Tool | Safety Posture |
+| :--- | :--- |
+| `npm_create_proxy_host` | Secure defaults, `dry_run=true` preview, `NPM_ALLOW_ADVANCED_CONFIG` latch. |
+| `npm_update_proxy_host` | `S1` live-state check, serialized per-resource `PUT` merge mutex, `dry_run=true`, rollback on failure. |
+| `npm_create_proxy_host_with_letsencrypt` | One-shot proxy host onboarding + Let's Encrypt certificate provisioning with `dry_run=true`. |
+| `npm_enable_host` | Re-enable a disabled proxy, redirection, dead host, or stream. |
+| `npm_upsert_redirection_host` | Create or update redirection host with `S1` protection and `dry_run=true`. |
+| `npm_upsert_dead_host` | Create or update 404 dead host with `S1` protection and `dry_run=true`. |
+| `npm_upsert_stream` | Create or update L4 TCP/UDP stream with protocol validation and `dry_run=true`. |
+| `npm_upsert_access_list` | Create or update access list with IP/CIDR validation, `S1` reverse dependent scan, and `dry_run=true`. |
+
+### TLS Lifecycle Operations (`tls-ops` — `+4` Tools -> `28`)
+
+| Tool | Safety Posture |
+| :--- | :--- |
+| `npm_request_certificate` | Auto-adapts `< 2.13` vs `>= 2.13` Let's Encrypt schema (HTTP-01 / DNS-01) with `dry_run=true`. |
+| `npm_renew_certificate` | Trigger certificate renewal with pre-check and `dry_run=true`. |
+| `npm_test_http_challenge` | Validate HTTP-01 domain reachability prior to issuance or renewal. |
+| `npm_download_certificate` | **Latched off by default (`S8`, `NPM_ALLOW_CERT_EXPORT=false`)** because export includes private keys. |
+
+### Destructive Safe Mode & Latched Admin (`full` — `+3` Tools -> `39`)
+
+| Tool | Safety Posture |
+| :--- | :--- |
+| `npm_plan_destructive_change` | Executes `S1` protected-domain + reverse dependency scan, captures live pre-mutation snapshot, and issues a single-use **HMAC-SHA256 signed plan (`TTL <= 300s`)**. |
+| `npm_apply_planned_change` | Verifies HMAC signature, `TTL <= 300s`, single-use nonce, and adaptive approval before applying `delete`/`disable` with **logical rollback** on failure. |
+| `npm_manage_account_or_setting` | Updates `/users` or `/settings`; gated by `S6` (`NPM_ALLOW_ACCOUNT_MUTATION=true`) and non-overridable `S7` self-account lock. |
+
+---
+
+## 3. MCP Resources (`4`) & Sanitized SOP Prompts (`4`)
+
+| Type | Identifiers | Details |
+| :--- | :--- | :--- |
+| **Resources (`npm://`)** | `npm://fleet/instances`, `npm://hosts/summary`, `npm://certs/expiring`, `npm://skill/npm-operator` | Zero-secret structured fleet context plus bundled `< 20 KB` zero-trust operator runbook (`SKILL.md`). |
+| **SOP Prompts (`sop_*`)** | `sop_onboard_service_https`, `sop_certificate_renewal_triage`, `sop_security_posture_audit`, `sop_npm_docs_grounding` | Sanitized step-by-step workflows enforcing dry-run previews, docs verification, and Safe Mode discipline. |
+
+---
+
+## 4. Hybrid Safe Mode Workflow
+
+1. **Read-Only Default:** All mutations fail closed unless **all** applicable gates pass: `NPM_ALLOW_WRITES=true`, per-instance `allow_writes: true`, and (over HTTP) RBAC scope `npm:mutate`.
+2. **Standard Writes (`dry_run=true`):** Create/update tools preview merged payloads and validate `S1` protected domains before applying through the per-resource `PUT` merge mutex.
+3. **Destructive Operations (Two-Phase Signed Plan):** Deleting or disabling hosts, streams, certificates, or access lists requires `npm_plan_destructive_change` -> inspection of the single-use HMAC-SHA256 signed plan (`TTL <= 300s`) -> `npm_apply_planned_change` with adaptive approval (`NPM_APPROVAL_MODE`) and automatic logical rollback if a live call fails.
+
+Next: [Guardrails S1–S8, SecOps & Docs Grounding](guardrails-secops-and-docs.md) · [Fleet Setup, Streamable HTTP & CLI](setup-http-and-cli.md).
+
+---
+
+<!-- Section: Ops-11X | Title: Guardrails S1–S8, SecOps & Docs Grounding | URL: https://docs-11x.tecnoconsultores.net/nginx-proxy-manager-mcp/guardrails-secops-and-docs/ -->
+Source: https://docs-11x.tecnoconsultores.net/nginx-proxy-manager-mcp/guardrails-secops-and-docs/
+Summary: `@sinfallas/mcp-nginx-proxy-manager` combines layered anti-self-lockout guardrails (`S1`–`S8`), a deterministic `20`-che
+
+# Guardrails `S1`–`S8`, SecOps Suite & Official Docs Grounding
+
+`@sinfallas/mcp-nginx-proxy-manager` combines layered anti-self-lockout guardrails (`S1`–`S8`), a deterministic `20`-check security auditor with local `0600` SARIF 2.1.0 export, signed configuration drift, CVE matching, and SSRF-guarded official documentation grounding.
+
+---
+
+## 1. Layered Guardrails (`S1`–`S8` & `D13`)
+
+Every write operation passes through fail-closed controls in `src/security/guardrails.ts`:
+
+| Control | Scope & Protection Mechanism | Override / Latch |
+| :--- | :--- | :--- |
+| **Write Gate** | Blocks all mutations by default across global env, per-instance inventory, and HTTP RBAC. | Requires `NPM_ALLOW_WRITES=true` + instance `allow_writes: true` (+ HTTP scope `npm:mutate`). |
+| **`S1` Protected Domains & Reverse Dependency Scan** | Auto-seeds the admin hostname from `NPM_URL` plus `NPM_PROTECTED_DOMAINS`; matches bidirectional wildcards (excluding apex), performs a live `GET` on the target host/stream (refusing fail-closed if `domain_names` is absent), and scans reverse certificate and access-list dependencies across **all 4 host/stream families** (`proxy-hosts`, `redirection-hosts`, `dead-hosts`, `streams`). | Explicit `NPM_ALLOW_SELF_MUTATION=true` only when MCP traffic does not traverse the target host. |
+| **`advanced_config` Latch** | Prevents injection of unaudited raw Nginx directives into proxy hosts. | Opt-in `NPM_ALLOW_ADVANCED_CONFIG=true`. |
+| **`S6` Account & Settings Latch** | Blocks mutations under `/users` and `/settings` by default. | Opt-in `NPM_ALLOW_ACCOUNT_MUTATION=true`. |
+| **`S7` Self-Account Lock** | Blocks deleting, disabling, or demoting the MCP agent's own account (`me` ID + live email match). | **Non-overridable** (permanently enforced). |
+| **`S8` Certificate Export Latch** | Blocks `npm_download_certificate` by default because certificate bundles expose private keys. | Opt-in `NPM_ALLOW_CERT_EXPORT=true`. |
+| **`D13` `/tokens` Oracle Exclusion** | Permanently blocks access to `/tokens` credential-verification oracle endpoints. | **Non-overridable** (permanently excluded). |
+
+---
+
+## 2. SecOps & SRE Intelligence Suite
+
+- **Cross-Resource Lookup & TLS Verification:**
+  - `npm_find_host_by_domain`: Reverse-locates an exact or wildcard domain across proxy hosts, redirection hosts, dead hosts, and certificates in one call.
+  - `npm_audit_expiring_certificates`: Surfaces expired and soon-to-expire certificates with reverse `used_by` host/stream references.
+  - `npm_verify_tls_deployment`: Opens a live TLS handshake on port `443` and compares the served leaf certificate against the certificate configured in NPM.
+- **Canonical Signed Drift (`npm_diff_config`):** Captures or compares volatile-stripped declarative snapshots (`proxyHosts`, `redirectionHosts`, `deadHosts`, `streams`, `accessLists`, `settings`) with SHA-256 digests and optional `0600` **Ed25519** signature verification.
+- **CVE Matching (`npm_check_cves`):** Evaluates the detected NPM/OpenResty version against bundled offline advisories and opt-in **NIST NVD v2.0** queries (automatically skipped when `NPM_OFFLINE=true`).
+- **Local Compliance Export (`npm_export_compliance_sarif`):** Runs all `20` hardening checks and writes a `SEC-06` redacted **SARIF 2.1.0** file plus `.sha256` sidecar with mode `0600` (zero outbound push; ingestible by [`qa-11x-hub`](../qa-11x/repos/qa-11x-hub.md) and [`qa-11x-ui`](../qa-11x/repos/qa-11x-ui.md)).
+
+### The `20` Deterministic Hardening Checks (`NPM-SEC-001..020`)
+
+| Check ID | Domain | Severity | Verified Security Posture |
+| :--- | :--- | :---: | :--- |
+| `NPM-SEC-001` | `TLS` | `HIGH` | Every active proxy host attaches a TLS certificate. |
+| `NPM-SEC-002` | `TLS` | `HIGH` | `ssl_forced` (HTTP->HTTPS redirect) enabled on TLS proxy hosts. |
+| `NPM-SEC-003` | `TLS` | `MEDIUM` | `hsts_enabled` (`Strict-Transport-Security`) enabled on TLS proxy hosts. |
+| `NPM-SEC-004` | `TLS` | `LOW` | `http2_support` enabled on TLS proxy hosts. |
+| `NPM-SEC-005` | `WAF` | `MEDIUM` | `block_exploits` enabled on active proxy hosts. |
+| `NPM-SEC-006` | `CONFIG` | `MEDIUM` | Zero unaudited raw `advanced_config` directives on active proxy hosts. |
+| `NPM-SEC-007` | `CACHE` | `MEDIUM` | `caching_enabled` disabled on access-list protected proxy hosts. |
+| `NPM-SEC-008` | `HYGIENE` | `LOW` | Zero stale disabled proxy hosts left behind. |
+| `NPM-SEC-009` | `CERT` | `CRITICAL` | Zero expired TLS certificates. |
+| `NPM-SEC-010` | `CERT` | `HIGH` | Zero TLS certificates expiring within `14` days. |
+| `NPM-SEC-011` | `CERT` | `LOW` | Zero unused orphan TLS certificates. |
+| `NPM-SEC-012` | `ACCESS` | `HIGH` | Zero empty access lists lacking both Basic Auth users and IP rules. |
+| `NPM-SEC-013` | `ACCESS` | `MEDIUM` | Avoid forwarding `Authorization` headers (`pass_auth`) upstream. |
+| `NPM-SEC-014` | `ACCESS` | `LOW` | Zero unused orphan access lists. |
+| `NPM-SEC-015` | `STREAM` | `MEDIUM` | Audit active L4 TCP/UDP streams forwarding without TLS termination. |
+| `NPM-SEC-016` | `REDIRECT` | `MEDIUM` | Active redirection hosts with TLS enforce `ssl_forced`. |
+| `NPM-SEC-017` | `REDIRECT` | `LOW` | Active redirection hosts enable `block_exploits`. |
+| `NPM-SEC-018` | `PLATFORM` | `MEDIUM` | `default-site` does not expose the stock `congratulations` page (prefer `404`/`444`). |
+| `NPM-SEC-019` | `PLATFORM` | `MEDIUM` | Nginx Proxy Manager runs current `>= 2.17` release. |
+| `NPM-SEC-020` | `DEAD_HOST` | `LOW` | Active 404 dead hosts attach TLS when serving HTTPS domains. |
+
+---
+
+## 3. Official Documentation & OpenAPI Grounding
+
+To prevent AI agents from guessing Nginx Proxy Manager fields or version-specific payloads, three dedicated capabilities ground answers directly against official sources:
+
+- **Tools & Prompt:** `npm_search_docs`, `npm_get_doc_topic`, and `sop_npm_docs_grounding`.
+- **Official Web Source (`https://nginxproxymanager.com/`):** Discovers topics from `sitemap.xml`, extracts clean text from VitePress HTML pages, applies **`24h` positive / `5m` negative caching** with in-flight request coalescing, and enforces a strict **HTTPS-only + DNS non-private IP SSRF guard** with a `1 MiB` response cap.
+- **OpenAPI Contract Grounding:** Queries live `/api/schema` or resolves `api:<path>` against the bundled pinned **`v2.17.1` OpenAPI manifest (`70` operations)** (`schemas/npm-openapi-2.17.1.json`).
+- **Air-Gap Mode (`NPM_OFFLINE=true`):** Bypasses all external network calls cleanly (`doctor --offline` reports `docs_reachable: 'skipped_offline'`) and serves results from the curated offline documentation index and pinned OpenAPI schema.
+
+Next: [Fleet Setup, Streamable HTTP & CLI](setup-http-and-cli.md) · [NPM MCP Overview](index.md).
+
+---
+
+<!-- Section: Ops-11X | Title: Fleet Setup, Streamable HTTP & CLI | URL: https://docs-11x.tecnoconsultores.net/nginx-proxy-manager-mcp/setup-http-and-cli/ -->
+Source: https://docs-11x.tecnoconsultores.net/nginx-proxy-manager-mcp/setup-http-and-cli/
+Summary: `@sinfallas/mcp-nginx-proxy-manager` runs as a local `stdio` MCP server, a hardened Stateless Streamable HTTP service (`
+
+# Fleet Setup, Streamable HTTP & 9-Subcommand CLI
+
+`@sinfallas/mcp-nginx-proxy-manager` runs as a local `stdio` MCP server, a hardened Stateless Streamable HTTP service (`POST /mcp`), or a standalone 9-subcommand CLI lifecycle tool (`Node >= 20.19.0`, MIT).
+
+- **npmjs:** [`@sinfallas/mcp-nginx-proxy-manager@1.0.0`](https://www.npmjs.com/package/@sinfallas/mcp-nginx-proxy-manager)
+- **Official MCP Registry:** [`io.github.tecno-consultores/mcp-nginx-proxy-manager`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.tecno-consultores/mcp-nginx-proxy-manager)
+- **GitHub Releases:** [`tecno-consultores/mcp-nginx-proxy-manager/releases/tag/v1.0.0`](https://github.com/tecno-consultores/mcp-nginx-proxy-manager/releases/tag/v1.0.0)
+
+---
+
+## 1. Quick Start (`stdio` & `0600` Multi-Instance Inventory)
+
+=== "Single-Instance (`stdio`, Read-Only Default)"
+
+    ```json
+    {
+      "mcpServers": {
+        "nginx-proxy-manager": {
+          "command": "npx",
+          "args": ["-y", "@sinfallas/mcp-nginx-proxy-manager@1.0.0", "serve", "--stdio"],
+          "env": {
+            "NPM_URL": "http://127.0.0.1:81",
+            "NPM_EMAIL": "mcp-agent@example.com",
+            "NPM_PASSWORD": "<from-secret-manager>",
+            "NPM_TOOLSET_PROFILE": "sre-ro",
+            "NPM_ALLOW_WRITES": "false"
+          }
+        }
+      }
+    }
+    ```
+
+=== "Multi-Instance `0600` Fleet Inventory (Split Credentials)"
+
+    Generate a `chmod 0600` template (`*_env` references only — cleartext secrets inside YAML/JSON are rejected fail-closed):
+
+    ```bash
+    npx -y @sinfallas/mcp-nginx-proxy-manager init-inventory \
+      --output ~/.config/mcp-nginx-proxy-manager/npm-fleet.yaml
+    ```
+
+    ```yaml
+    # chmod 0600 required — store only *_env variable names, never cleartext secrets.
+    default_instance: homelab
+    instances:
+      homelab:
+        url: https://npm.example.com
+        email: agent@example.com
+        password_env: NPM_HOMELAB_PASSWORD
+        allow_writes: false
+        protected_domains:
+          - npm.example.com
+    ```
+
+    Verify configuration, file permissions, live `/api` probes, and docs grounding before opening your IDE:
+
+    ```bash
+    NPM_INVENTORY_FILE=~/.config/mcp-nginx-proxy-manager/npm-fleet.yaml \
+      NPM_HOMELAB_PASSWORD="<from-secret-manager>" \
+      npx -y @sinfallas/mcp-nginx-proxy-manager doctor --live
+    ```
+
+---
+
+## 2. Hardened Stateless Streamable HTTP (`serve --http`)
+
+`serve --http` binds to `127.0.0.1:3000` (`POST /mcp`) by default and **fails closed with exit code `6`** unless at least one authentication mechanism is configured:
+
+| Security Control | Configuration & Behavior |
+| :--- | :--- |
+| **Authentication (Fail-Closed Exit `6`)** | Choose: (1) Static Bearer `MCP_HTTP_TOKEN` (`>= 32` chars, constant-time `timingSafeEqual`), (2) `chmod 0600` RBAC YAML `MCP_RBAC_TOKENS_FILE` referencing `token_env` with scopes (`npm:read` / `npm:mutate`), or (3) local asymmetric **`ES256`/`RS256`** PEM JWT (`MCP_JWT_PUBLIC_KEY_FILE`, `MCP_JWT_ALG`, `MCP_JWT_ISSUER`, `MCP_JWT_AUDIENCE`). |
+| **OAuth Metadata & Headers** | Serves RFC 9728 `/.well-known/oauth-protected-resource` and emits OWASP OSHP security headers on every response. |
+| **Origin, Host & Rate Guards** | Enforces `MCP_HTTP_ALLOWED_HOSTS` and `MCP_HTTP_ALLOWED_CIDRS` allowlists, rejects invalid media types (`415`) and oversized bodies (`413`), and rate-limits at **`60` reads/min** and **`15` mutations/min** (`429`). |
+| **Health & Telemetry** | Private-only `/healthz` and authenticated Prometheus `/metrics` (RED metrics + `npm_certificate_expiry_timestamp_seconds`). |
+| **Tamper-Safe Audit Log** | Writes symlink-safe `0600` (`O_NOFOLLOW`) NDJSON audit records to `MCP_HTTP_AUDIT_LOG_PATH`. |
+
+```bash
+MCP_HTTP_HOST=127.0.0.1 \
+MCP_HTTP_PORT=3000 \
+MCP_HTTP_TOKEN="$(openssl rand -hex 32)" \
+MCP_HTTP_AUDIT_LOG_PATH=~/.config/mcp-nginx-proxy-manager/audit.ndjson \
+NPM_INVENTORY_FILE=~/.config/mcp-nginx-proxy-manager/npm-fleet.yaml \
+NPM_HOMELAB_PASSWORD="<from-secret-manager>" \
+  npx -y @sinfallas/mcp-nginx-proxy-manager serve --http
+```
+
+---
+
+## 3. Complete `9`-Subcommand CLI Reference
+
+| Subcommand | Purpose |
+| :--- | :--- |
+| `serve [--stdio \| --http] [--host <ip>] [--port <n>] [--check]` | Launch `stdio` or hardened Stateless Streamable HTTP MCP server, or validate config fail-closed (`--check`). |
+| `doctor [--live] [--offline]` | Audit config, `0600` files, guardrails, optional live `/api` probes, and `docs_reachable` (`true \| false \| 'skipped_offline'`). |
+| `init-inventory [--output <path>]` | Print or write a `chmod 0600` split-credential fleet YAML template. |
+| `install-skill [--dir <path>]` | Print or install the bundled `< 20 KB` zero-trust operator `SKILL.md` runbook. |
+| `mcp-config` (`print-config`) | Print a ready-to-paste zero-trust MCP client JSON configuration snippet. |
+| `export-compliance --output-dir <dir> [--instance <id>] [--offline-baseline]` | Run the `20`-check audit and write local `0600` SARIF 2.1.0 + `.sha256` sidecar. |
+| `upgrade` | Print safe package upgrade instructions. |
+| `uninstall` | Print clean removal steps for package, inventory, and client configuration. |
+| `completion [bash\|zsh\|fish]` | Emit shell completion scripts for Bash, Zsh, or Fish. |
+
+!!! warning "CLI Hygiene (`QA-CLI-TTY-01` & Zero Cleartext Secret Flags)"
+    Running the bare binary on an interactive TTY prints help and exits `0` immediately (anti-hang). Passing cleartext secret CLI flags (`--password`, `--secret`, `--token`, `--totp-secret`, `--cf-secret`, `--api-token`) is rejected fail-closed with **exit code `6`** — always supply secrets via environment variables or a secret manager.
+
+Back to [NPM MCP Overview](index.md) · [MCP Catalog (`135` Tools)](../mcp/index.md) · [Ecosystem Map & `mcp_config.json`](../integration/ecosystem-map-and-setup.md).
+
+---
+
 <!-- Section: QA↔Ops Integration | Title: Ecosystem Map & Easy Install | URL: https://docs-11x.tecnoconsultores.net/integration/ecosystem-map-and-setup/ -->
 Source: https://docs-11x.tecnoconsultores.net/integration/ecosystem-map-and-setup/
 Summary: This guide explains **how all 5 pillars of the Tecno Consultores 11X Family connect together**, **which tool to use for 
@@ -2151,6 +2510,7 @@ Every project works **100% standalone**, or connects cleanly through **zero-coup
 | **`Proxmox MCP` → `Semaphore` / `Hub`** | HTTPS REST (`/api2/json`), curated Semaphore REST templates, local `0600` SARIF + [HostGrid](../hostgrid/index.md) Bundle | Zero SSH; read-only default (`PROXMOX_ALLOW_WRITES=false`); triple-lock Safe Mode; Semaphore requires prior `--check` receipt. |
 | **`HostGrid` ↔ `Proxmox` / `Hub`** | Pull-only TLS 1.3/mTLS agents, `hostgrid-mcp` (`10` tools, RBAC), local SARIF 2.1.0 + Federation Bundle v1 | `GPL-3.0-only` standalone; read-only agent default; `propose_patch_plan` never applies without Dry-Run + Maker-Checker + Step-Up MFA + `--allow-mutation`. |
 | **`MikroTik MCP` → `RoSGrid` / `Hub`** | HTTPS REST (`/rest/*`, RouterOS `>= 7.13`), local `0600` SARIF + RoSGrid Bundle | Zero SSH; read-only default (`--read-only`); double-lock Safe Mode 60s (`1..10` ops LIFO rollback); `24` destructive menus permanently blocked. |
+| **`Nginx Proxy Manager MCP` → `Hub`** | HTTP/HTTPS REST (`/api`, NPM `v2.11–v2.17+`), local `0600` SARIF 2.1.0 + `.sha256` | Zero SSH; read-only default (`sre-ro` `24`, `NPM_ALLOW_WRITES=false`); `S1`–`S8` guardrails (`S7` self-account non-overridable); Hybrid Safe Mode HMAC plans (`TTL <= 300s`). |
 
 ---
 
@@ -2167,6 +2527,7 @@ Use this routing table (for both human engineers and AI agent dispatch):
 | Diagnose MikroTik RouterOS v7.13+ fleets, BGP/OSPF, L2/PoE upgrades, `36` CIS rules, NVD CVEs, or apply Safe Mode 60s changes | **[`MikroTik MCP`](../mikrotik-mcp/index.md)** | `@sinfallas/mcp-mikrotik-rest` (`29` tools, `5` profiles) |
 | Harden remote Ubuntu 24.04/26.04 LTS production target hosts or isolated GitLab CI runner hosts | **[`Ops-11X Launchpad PPA`](../ops-11x/packaging-launchpad.md)** | `ppa:sinfallas/stuff` (`ops-11x-target-host` / `ops-11x-runner-host`) |
 | Audit Day-2 Linux fleet posture (offline/air-gapped/legacy), track distro-aware CVEs/EOL, or run Maker-Checker canary patching | **[`HostGrid`](../hostgrid/index.md)** | `sinfallas/hostgrid-{server,web,relay}:0.3.0` (`GPL-3.0-only`) · `hostgrid-mcp` (`10` tools) |
+| Audit or govern Nginx Proxy Manager (`v2.11–v2.17+`) edge reverse-proxy hosts, Let's Encrypt TLS certificates, `20` `NPM-SEC` rules, or signed config drift | **[`Nginx Proxy Manager MCP`](../nginx-proxy-manager-mcp/index.md)** | `@sinfallas/mcp-nginx-proxy-manager@1.0.0` (`39` tools, `4` profiles, `sre-ro` default) |
 | Inspect QA gates, Graphify AST, session forensics, and SARIF visually inside your IDE (`SEP-1865`, RO) | **[`QA-11X UI`](../qa-11x/repos/qa-11x-ui.md)** | `@sinfallas/qa-11x-ui` (`1` model tool + `5` app-only tools) |
 | Consolidate multi-repo QA/security/compliance posture in a self-hosted dashboard | **[`QA-11X Hub`](../qa-11x/repos/qa-11x-hub.md)** | `docker compose -f docker-compose.prod.yml up -d` (`sinfallas/qa-11x-hub-{api,web}:1.2.1`) |
 
@@ -2188,6 +2549,7 @@ You **do not** need to install every package on the same machine. Pick the profi
 | `@sinfallas/mcp-mikrotik-rest` | Node.js `>= 20.19.0` (or local Dockerfile) | NOC / SecOps / AI workstation |
 | `ops-11x-target-host` / `runner-host` | Ubuntu 24.04 (`noble`) or 26.04 (`resolute`) | **Remote Linux servers only** (never laptops) |
 | `HostGrid` (`v0.3.0`, `GPL-3.0-only`) *(optional Day-2 Linux fleet)* | Docker Engine + Compose v2 (control plane) · zero-dep Go `1.27` binary or POSIX `sh` (monitored Linux hosts) | Control plane server + remote Linux fleet |
+| `@sinfallas/mcp-nginx-proxy-manager` (`v1.0.0`, MIT) *(optional Nginx Proxy Manager Edge Fleet)* | Node.js `>= 20.19.0` (or local Docker / Streamable HTTP) | SRE / AI workstation or NOC host |
 
 === "Profile A — Developer + AI Agent"
 
@@ -2327,13 +2689,22 @@ Drop only the blocks you need into your IDE's MCP configuration (`~/.gemini/conf
       "env": {
         "HOSTGRID_MCP_TOKEN": "<viewer-or-operator-jwt>"
       }
+    },
+    "nginx-proxy-manager": {
+      "command": "npx",
+      "args": ["-y", "@sinfallas/mcp-nginx-proxy-manager@1.0.0", "serve", "--stdio"],
+      "env": {
+        "NPM_INVENTORY_FILE": "$HOME/.config/mcp-nginx-proxy-manager/npm-fleet.yaml",
+        "NPM_TOOLSET_PROFILE": "sre-ro",
+        "NPM_ALLOW_WRITES": "false"
+      }
     }
   }
 }
 ```
 
 !!! tip "Keep Context Lean (`QA-AI-TOKEN-ECON-01`)"
-    Use `--toolset auto` on `qa-11x`, `sre-ro` on `proxmox-rest`, and `noc-l1` / `secops-audit` on `mikrotik-rest` to expose only the tools relevant to your active task instead of loading all `96` tools at once. For `hostgrid-mcp` (`GPL-3.0-only`), prefer a `viewer` JWT by default (or connect over HTTPS to `POST /api/v1/mcp`; see [HostGrid Security & MCP](../hostgrid/security-and-mcp.md)).
+    Use `--toolset auto` on `qa-11x`, `sre-ro` on `proxmox-rest` and `nginx-proxy-manager`, and `noc-l1` / `secops-audit` on `mikrotik-rest` to expose only the tools relevant to your active task instead of loading all `135` tools at once. For `hostgrid-mcp` (`GPL-3.0-only`), prefer a `viewer` JWT by default (or connect over HTTPS to `POST /api/v1/mcp`; see [HostGrid Security & MCP](../hostgrid/security-and-mcp.md)).
 
 !!! info "Offline Direct-`node` Installs & Native Plugins"
     For zero-latency offline startup (without `npx` cache overhead), install pinned packages into an isolated prefix (e.g., `npm --prefix "$HOME/.local/lib/qa-11x-ui" install --no-save @sinfallas/qa-11x-ui@1.1.1`) and point `"command": "node"` directly to `dist/server/index.js`. See [`qa-11x-ui` Installation & Multi-Agent Setup](../qa-11x/repos/qa-11x-ui.md#installation-methods-choose-one) for complete snippets across Antigravity (native plugin), VS Code, Claude Code/Desktop, Cursor, Windsurf, Codex CLI, Gemini CLI, OpenCode, Cline/Roo Code, and Zed.
@@ -2348,13 +2719,13 @@ When an AI agent opens any workspace in this ecosystem, execute this exact 4-ste
 2. **Detect Available Tooling:**
    - Git: run `mygit context --recent 5 --with-diff-stat --json` (set `MYGIT_READ_ONLY=1` in read-only subagents).
    - Code QA: call `inspect_project_config` and announce `[QA-11X | Tier: <tier> | Path: <DOCS_ONLY|MICRO_CHANGE|FULL_11X>]`.
-   - Infra / Fleet: route exclusively to the owning MCP (`ops-11x`, `proxmox-rest`, or `mikrotik-rest`) — never shell out to SSH or raw `docker run` in parallel subagents.
+   - Infra / Fleet: route exclusively to the owning MCP (`ops-11x`, `proxmox-rest`, `mikrotik-rest`, `nginx-proxy-manager`, or `hostgrid-mcp`) — never shell out to SSH or raw `docker run` in parallel subagents.
 3. **Verify Before Mutating:** Query `inspect_ast_blast_radius` before editing code; run `dry_run=true` / `plan_*` tools before any infrastructure or fleet proposal.
 4. **Respect Human Closure Gates:**
    - **Code (`QA-GIT-GATE-01`):** Certify in serialized Rule Zero Docker (`QA_MAX_CONCURRENT_CONTAINERS=1`), clean L1 caches, create a local Conventional Commit, and **stop** (never run `mygit up`/`push` or cloud deploys without explicit user approval).
    - **Infrastructure (`OPS-DEPLOY-GATE-01` & Safe Mode):** Emit signed verdicts, runbooks, or single-use Safe Mode proposals; never bypass double/triple locks.
 
-Next: [QA-11X 9 Satellites (Plain-Language & Ownership Guide)](../qa-11x/repos/qa-11x-ecosystem.md) · [Ops-11X Pieces & Ownership Guide](../ops-11x/index.md) · [HostGrid Day-2 Linux Fleet](../hostgrid/index.md) · [Decoupled QA↔Ops Architecture](index.md) · [Frozen Contracts](contracts.md) · [MCP Catalog (`96` Tools)](../mcp/index.md) · [AI Agent Playbook](../mcp/agent-playbook.md).
+Next: [QA-11X 9 Satellites (Plain-Language & Ownership Guide)](../qa-11x/repos/qa-11x-ecosystem.md) · [Ops-11X Pieces & Ownership Guide](../ops-11x/index.md) · [HostGrid Day-2 Linux Fleet](../hostgrid/index.md) · [Nginx Proxy Manager MCP (39)](../nginx-proxy-manager-mcp/index.md) · [Decoupled QA↔Ops Architecture](index.md) · [Frozen Contracts](contracts.md) · [MCP Catalog (`135` Tools)](../mcp/index.md) · [AI Agent Playbook](../mcp/agent-playbook.md).
 
 ---
 
@@ -2382,7 +2753,7 @@ Summary: **QA-11X** and **Ops-11X** are designed as strictly decoupled sibling f
 ## Bidirectional Contract Bridge
 
 1. **QA-11X -> Ops-11X:** Signed `pr_verdict_attestation.json` (`schema_version: 1`) + certified `dist/fleet.lock.json` (`schema_version: "1.0"`) with `.sha256`, `.hmac`, and detached Wave 5 `.cosign.bundle` sidecars verified offline by `ops-11x gate` (`engine/deploy_gate.py`, `contracts/v1.1.0-freeze.json`).
-2. **Ops-11X & Fleet MCPs -> QA-11X:** `SEC-06` redacted `*.sarif` (`2.1.0`) hardening, CIS, CVE, and drift findings from `ops-11x`, [Proxmox MCP](../proxmox-mcp/index.md) ([HostGrid](../hostgrid/index.md) federation), [HostGrid](../hostgrid/index.md) (`export_host_report`), and [MikroTik MCP](../mikrotik-mcp/index.md) (`RoSGrid` federation) plus `ops_deploy_verdict.json` (`"1.0.0"`) ingested natively by [`qa-11x-hub`](../qa-11x/repos/qa-11x-hub.md), [`qa-11x-ui`](../qa-11x/repos/qa-11x-ui.md), and [`qa-11x-compliance-bundle`](../qa-11x/repos/qa-11x-compliance-bundle.md).
+2. **Ops-11X & Fleet MCPs -> QA-11X:** `SEC-06` redacted `*.sarif` (`2.1.0`) hardening, CIS, CVE, and drift findings from `ops-11x`, [Proxmox MCP](../proxmox-mcp/index.md) ([HostGrid](../hostgrid/index.md) federation), [HostGrid](../hostgrid/index.md) (`export_host_report`), [Nginx Proxy Manager MCP](../nginx-proxy-manager-mcp/index.md) (`npm_export_compliance_sarif`, `0600`), and [MikroTik MCP](../mikrotik-mcp/index.md) (`RoSGrid` federation) plus `ops_deploy_verdict.json` (`"1.0.0"`) ingested natively by [`qa-11x-hub`](../qa-11x/repos/qa-11x-hub.md), [`qa-11x-ui`](../qa-11x/repos/qa-11x-ui.md), and [`qa-11x-compliance-bundle`](../qa-11x/repos/qa-11x-compliance-bundle.md).
 3. **Shared Architecture Language:** FINOS CALM `1.2` (`architecture/*.calm.json`) verified offline with `--network none`.
 
 Continue to [Ecosystem Map & Easy Install](ecosystem-map-and-setup.md) · [Frozen Contracts](contracts.md) · [End-to-End Flow](end-to-end-flow.md) · [Local Sovereignty](local-sovereignty.md).
@@ -2508,15 +2879,15 @@ Every repository in the 11X Family — QA-11X, Ops-11X, and `docs-11x` — uphol
 
 <!-- Section: MCP & AI Agents | Title: Catalog & Token Economy | URL: https://docs-11x.tecnoconsultores.net/mcp/ -->
 Source: https://docs-11x.tecnoconsultores.net/mcp/
-Summary: The 11X Family provides **6 hardened Model Context Protocol (MCP) servers** engineered for deterministic verification, s
+Summary: The 11X Family provides **7 hardened Model Context Protocol (MCP) servers** engineered for deterministic verification, s
 
 # MCP Catalog & AI Token Economy
 
-The 11X Family provides **6 hardened Model Context Protocol (MCP) servers** engineered for deterministic verification, strict workspace confinement, and minimal context-window overhead (`QA-AI-TOKEN-ECON-01`).
+The 11X Family provides **7 hardened Model Context Protocol (MCP) servers** engineered for deterministic verification, strict workspace confinement, and minimal context-window overhead (`QA-AI-TOKEN-ECON-01`).
 
 ---
 
-## 1. MCP Server Inventory (`96` Total Model-Visible Tools)
+## 1. MCP Server Inventory (`135` Total Model-Visible Tools)
 
 | MCP Server | Package / Version | Model Tools | Resources / App Tools | Purpose |
 | :--- | :--- | :---: | :--- | :--- |
@@ -2526,6 +2897,7 @@ The 11X Family provides **6 hardened Model Context Protocol (MCP) servers** engi
 | **Proxmox MCP** | [`@sinfallas/mcp-proxmox-rest`](https://www.npmjs.com/package/@sinfallas/mcp-proxmox-rest) (`v1.2.0`, Official MCP Registry `io.github.tecno-consultores/mcp-proxmox-rest`) | **`28`** (`23` RO/plan/export + `5` Safe Mode) | `5` toolset profiles + bundled `SKILL.md` | Zero-SSH PVE 8/9 + PBS 3/4 + **PDM RO (`:8443`)** fleet diagnostics, **official PVE/PBS API & Admin Guide grounding** (air-gap local node `:8006`), `30` live CIS rules, multi-component CVEs, Ed25519 drift, VMware migration, **OIDC JWKS + OWASP OSHP + Prometheus `/metrics`**, **default live Safe Mode**, **4 curated Semaphore playbooks**, SARIF 2.1.0 |
 | **QA-11X UI** | [`@sinfallas/qa-11x-ui`](https://www.npmjs.com/package/@sinfallas/qa-11x-ui) (`v1.1.1`, Official MCP Registry `io.github.tecno-consultores/qa-11x-ui`) | **`1`** (`open_qa11x_studio`) | `1` UI resource + `5` app-only tools | Read-only `SEP-1865` visual studio (`< 2 MiB`) for Antigravity / VS Code / MCP Apps |
 | **HostGrid MCP** | [`hostgrid-mcp`](../hostgrid/security-and-mcp.md) (`v0.3.0`, embedded in `tecno-consultores/HostGrid`, **`GPL-3.0-only`**) | **`10`** (`9` RO + `1` `propose_patch_plan`) | HTTP `POST /api/v1/mcp` + stdio `python3 -m app.mcp --stdio` | Service-layer RBAC Day-2 Linux fleet posture, drift, CVEs/EOL, WORM verification, SARIF export & governed patch plan drafts (human Maker-Checker + Step-Up MFA required to apply) |
+| **Nginx Proxy Manager MCP** | [`@sinfallas/mcp-nginx-proxy-manager`](../nginx-proxy-manager-mcp/index.md) (`v1.0.0`, MIT, Official MCP Registry `io.github.tecno-consultores/mcp-nginx-proxy-manager`) | **`39`** (`sre-ro` `24` default) | `4` profiles + `4` `npm://` resources + `4` `sop_*` prompts | Zero-SSH Nginx Proxy Manager `v2.11–v2.17+` edge reverse-proxy & TLS fleet governance, `S1`–`S8` guardrails, Hybrid Safe Mode HMAC plans, `20` `NPM-SEC` checks, Ed25519 drift, NVD CVEs, `0600` SARIF 2.1.0, official docs grounding & hardened Streamable HTTP |
 
 ---
 
@@ -2537,7 +2909,7 @@ To prevent context-window saturation across multi-repo coding sessions:
 - **Bounded Root Governance:** Every repository enforces `AGENTS.md <= 8 KB` and `llms.txt <= 4 KB`, plus progressive-disclosure skills loaded only on demand (`0` prompt overhead until matched).
 - **AST-First Navigation:** Query `inspect_ast_blast_radius` (`graphify-out/graph.json`) before running `grep` or targeted `40–80L` reads.
 
-Explore: [Ecosystem Map & Easy Install](../integration/ecosystem-map-and-setup.md) · [QA-11X MCP Tools (20)](qa-11x-tools.md) · [Ops-11X MCP Tools (8)](ops-11x-tools.md) · [MikroTik MCP (29)](../mikrotik-mcp/index.md) · [Proxmox MCP (28)](../proxmox-mcp/index.md) · [HostGrid MCP (10)](../hostgrid/security-and-mcp.md) · [mygit CLI](../mygit/index.md) · [AI Agent Playbook](agent-playbook.md) · [Skills Index (16)](skills/index.md).
+Explore: [Ecosystem Map & Easy Install](../integration/ecosystem-map-and-setup.md) · [QA-11X MCP Tools (20)](qa-11x-tools.md) · [Ops-11X MCP Tools (8)](ops-11x-tools.md) · [Nginx Proxy Manager MCP (39)](../nginx-proxy-manager-mcp/index.md) · [MikroTik MCP (29)](../mikrotik-mcp/index.md) · [Proxmox MCP (28)](../proxmox-mcp/index.md) · [HostGrid MCP (10)](../hostgrid/security-and-mcp.md) · [mygit CLI](../mygit/index.md) · [AI Agent Playbook](agent-playbook.md) · [Skills Index (16)](skills/index.md).
 
 ---
 
@@ -3358,7 +3730,7 @@ This playbook defines the operational protocol for AI coding agents (Antigravity
 - **3-Layer Context Search:** `inspect_ast_blast_radius` -> targeted `grep` -> `40–80L` reads (never dump full files blindly).
 - **Zero Parallel Subagent `docker run`:** Parallel subagents may read or edit disjoint files concurrently, but **only the coordinator (or serialized `run_ephemeral_qa`) executes Docker QA** (`QA_MAX_CONCURRENT_CONTAINERS=1`).
 - **Dual-UX `--json` Consumption:** Always pass `--json` to 11X CLIs (`PASS <= 2 KB`, `FAIL <= 8 KB`) and `mygit` (`mygit context --recent 5 --with-diff-stat --json`, `mygit diff-summary --json`) to avoid noisy terminal logs.
-- **Standalone Fleet MCP Discipline:** For network, virtualization, or Day-2 Linux fleet operations, use read-only defaults in [MikroTik MCP](../mikrotik-mcp/index.md) (`29` tools, double-lock Safe Mode 60s), [Proxmox MCP](../proxmox-mcp/index.md) (`28` tools, triple-lock Safe Mode), and [HostGrid MCP](../hostgrid/security-and-mcp.md) (`10` tools, `9` RO + RBAC-gated `propose_patch_plan`) — never SSH directly from coding agents.
+- **Standalone Fleet MCP Discipline:** For network, virtualization, edge reverse-proxy, or Day-2 Linux fleet operations, use read-only defaults in [MikroTik MCP](../mikrotik-mcp/index.md) (`29` tools, double-lock Safe Mode 60s), [Proxmox MCP](../proxmox-mcp/index.md) (`28` tools, triple-lock Safe Mode), [Nginx Proxy Manager MCP](../nginx-proxy-manager-mcp/index.md) (`39` tools, `sre-ro` default `24`, `S1`–`S8` guardrails + Hybrid Safe Mode), and [HostGrid MCP](../hostgrid/security-and-mcp.md) (`10` tools, `9` RO + RBAC-gated `propose_patch_plan`) — never SSH directly from coding agents.
 - **Objective Technical Critique:** Skip sycophantic praise; verify premises against AST, files, and budgets; cite defects or simpler designs directly.
 - **Closure Gate (`QA-GIT-GATE-01`):** Always verify fresh Docker output after the last edit, purge L1 caches (`clean_workspace_11x`), create clean local `git commit`(s), and **STOP** (never auto-`git push` or auto-deploy).
 
@@ -4703,11 +5075,11 @@ Download the complete **docs-11x** technical documentation or individual pillar 
 
 | Volume | Scope | PDF (Print / Desktop) | ePUB 3 (eReaders) |
 | :--- | :--- | :---: | :---: |
-| **Complete Reference Manual** | All 5 pillars (`QA-11X`, `Ops-11X` + `HostGrid`, `Integration`, `MCP & AI Agents`, `mygit CLI`) | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-complete-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-complete-en.epub) |
+| **Complete Reference Manual** | All 5 pillars (`QA-11X`, `Ops-11X` + `HostGrid` + `NPM MCP`, `Integration`, `MCP & AI Agents`, `mygit CLI`) | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-complete-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-complete-en.epub) |
 | **QA-11X Standard & 10 Repos** | Rule Zero Docker, 13-layer pyramid, 15 stacks, 46 STIG/OWASP rules, all 10 repos | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-qa-11x-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-qa-11x-en.epub) |
-| **Ops-11X Sovereign Infrastructure & HostGrid** | 5 Constitutional Laws, 4 distribution layers, blueprints, Launchpad `.deb`, and [HostGrid `v0.3.0`](hostgrid/index.md) Day-2 Linux fleet | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-ops-11x-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-ops-11x-en.epub) |
+| **Ops-11X Sovereign Infrastructure, HostGrid & NPM MCP** | 5 Constitutional Laws, 4 distribution layers, blueprints, Launchpad `.deb`, [HostGrid `v0.3.0`](hostgrid/index.md) Day-2 Linux fleet, and [Nginx Proxy Manager MCP `v1.0.0`](nginx-proxy-manager-mcp/index.md) (`39` tools) | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-ops-11x-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-ops-11x-en.epub) |
 | **Ecosystem Map & QA↔Ops Integration** | 5-pillar interconnection map, easy-install recipes, frozen contracts, E2E flow | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-integration-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-integration-en.epub) |
-| **MCP Servers & AI Agents** | Catalog (`96` tools across `6` servers), QA-11X, Ops-11X, Proxmox MCP, MikroTik MCP, HostGrid MCP, and 16 skills | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-mcp-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-mcp-en.epub) |
+| **MCP Servers & AI Agents** | Catalog (`135` tools across `7` servers), QA-11X, Ops-11X, Nginx Proxy Manager MCP, Proxmox MCP, MikroTik MCP, HostGrid MCP, and 16 skills | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-mcp-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-mcp-en.epub) |
 | **`mygit` CLI Complete Guide** | Installation, multi-forge mirroring, parallel worktrees, SemVer releases, AI mode | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-mygit-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-mygit-en.epub) |
 
 ---
@@ -4716,11 +5088,11 @@ Download the complete **docs-11x** technical documentation or individual pillar 
 
 | Volume | Scope | PDF (Print / Desktop) | ePUB 3 (eReaders) |
 | :--- | :--- | :---: | :---: |
-| **Manual de Referencia Completo** | Los 5 pilares (`QA-11X`, `Ops-11X` + `HostGrid`, `Integración`, `MCP & Agentes IA`, `mygit CLI`) | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-complete-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-complete-es.epub) |
+| **Manual de Referencia Completo** | Los 5 pilares (`QA-11X`, `Ops-11X` + `HostGrid` + `NPM MCP`, `Integración`, `MCP & Agentes IA`, `mygit CLI`) | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-complete-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-complete-es.epub) |
 | **Estándar QA-11X y 10 Repos** | Regla Cero, pirámide de 13 capas, 15 stacks, 46 reglas STIG/OWASP, 10 repos | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-qa-11x-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-qa-11x-es.epub) |
-| **Ops-11X Infraestructura Soberana y HostGrid** | 5 Leyes Constitucionales, 4 capas, blueprints, Launchpad `.deb` y [HostGrid `v0.3.0`](hostgrid/index.md) para flotas Linux Día 2 | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-ops-11x-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-ops-11x-es.epub) |
+| **Ops-11X Infraestructura Soberana, HostGrid y NPM MCP** | 5 Leyes Constitucionales, 4 capas, blueprints, Launchpad `.deb`, [HostGrid `v0.3.0`](hostgrid/index.md) Día 2 y [Nginx Proxy Manager MCP `v1.0.0`](nginx-proxy-manager-mcp/index.md) (`39` tools) | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-ops-11x-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-ops-11x-es.epub) |
 | **Mapa del Ecosistema e Integración** | Mapa de 5 pilares, recetas de instalación fácil, contratos congelados, flujo E2E | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-integration-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-integration-es.epub) |
-| **Servidores MCP y Agentes IA** | Catálogo (`96` tools en `6` servidores), QA-11X, Ops-11X, Proxmox MCP, MikroTik MCP, HostGrid MCP y 16 skills | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-mcp-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-mcp-es.epub) |
+| **Servidores MCP y Agentes IA** | Catálogo (`135` tools en `7` servidores), QA-11X, Ops-11X, Nginx Proxy Manager MCP, Proxmox MCP, MikroTik MCP, HostGrid MCP y 16 skills | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-mcp-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-mcp-es.epub) |
 | **Guía Completa de `mygit` CLI** | Instalación, espejado multi-forja, worktrees paralelos, releases SemVer, modo IA | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-mygit-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-mygit-es.epub) |
 
 ---

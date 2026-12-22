@@ -1,0 +1,106 @@
+# Fleet Setup, Streamable HTTP & 9-Subcommand CLI
+
+`@sinfallas/mcp-nginx-proxy-manager` runs as a local `stdio` MCP server, a hardened Stateless Streamable HTTP service (`POST /mcp`), or a standalone 9-subcommand CLI lifecycle tool (`Node >= 20.19.0`, MIT).
+
+- **npmjs:** [`@sinfallas/mcp-nginx-proxy-manager@1.0.0`](https://www.npmjs.com/package/@sinfallas/mcp-nginx-proxy-manager)
+- **Official MCP Registry:** [`io.github.tecno-consultores/mcp-nginx-proxy-manager`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.tecno-consultores/mcp-nginx-proxy-manager)
+- **GitHub Releases:** [`tecno-consultores/mcp-nginx-proxy-manager/releases/tag/v1.0.0`](https://github.com/tecno-consultores/mcp-nginx-proxy-manager/releases/tag/v1.0.0)
+
+---
+
+## 1. Quick Start (`stdio` & `0600` Multi-Instance Inventory)
+
+=== "Single-Instance (`stdio`, Read-Only Default)"
+
+    ```json
+    {
+      "mcpServers": {
+        "nginx-proxy-manager": {
+          "command": "npx",
+          "args": ["-y", "@sinfallas/mcp-nginx-proxy-manager@1.0.0", "serve", "--stdio"],
+          "env": {
+            "NPM_URL": "http://127.0.0.1:81",
+            "NPM_EMAIL": "mcp-agent@example.com",
+            "NPM_PASSWORD": "<from-secret-manager>",
+            "NPM_TOOLSET_PROFILE": "sre-ro",
+            "NPM_ALLOW_WRITES": "false"
+          }
+        }
+      }
+    }
+    ```
+
+=== "Multi-Instance `0600` Fleet Inventory (Split Credentials)"
+
+    Generate a `chmod 0600` template (`*_env` references only — cleartext secrets inside YAML/JSON are rejected fail-closed):
+
+    ```bash
+    npx -y @sinfallas/mcp-nginx-proxy-manager init-inventory \
+      --output ~/.config/mcp-nginx-proxy-manager/npm-fleet.yaml
+    ```
+
+    ```yaml
+    # chmod 0600 required — store only *_env variable names, never cleartext secrets.
+    default_instance: homelab
+    instances:
+      homelab:
+        url: https://npm.example.com
+        email: agent@example.com
+        password_env: NPM_HOMELAB_PASSWORD
+        allow_writes: false
+        protected_domains:
+          - npm.example.com
+    ```
+
+    Verify configuration, file permissions, live `/api` probes, and docs grounding before opening your IDE:
+
+    ```bash
+    NPM_INVENTORY_FILE=~/.config/mcp-nginx-proxy-manager/npm-fleet.yaml \
+      NPM_HOMELAB_PASSWORD="<from-secret-manager>" \
+      npx -y @sinfallas/mcp-nginx-proxy-manager doctor --live
+    ```
+
+---
+
+## 2. Hardened Stateless Streamable HTTP (`serve --http`)
+
+`serve --http` binds to `127.0.0.1:3000` (`POST /mcp`) by default and **fails closed with exit code `6`** unless at least one authentication mechanism is configured:
+
+| Security Control | Configuration & Behavior |
+| :--- | :--- |
+| **Authentication (Fail-Closed Exit `6`)** | Choose: (1) Static Bearer `MCP_HTTP_TOKEN` (`>= 32` chars, constant-time `timingSafeEqual`), (2) `chmod 0600` RBAC YAML `MCP_RBAC_TOKENS_FILE` referencing `token_env` with scopes (`npm:read` / `npm:mutate`), or (3) local asymmetric **`ES256`/`RS256`** PEM JWT (`MCP_JWT_PUBLIC_KEY_FILE`, `MCP_JWT_ALG`, `MCP_JWT_ISSUER`, `MCP_JWT_AUDIENCE`). |
+| **OAuth Metadata & Headers** | Serves RFC 9728 `/.well-known/oauth-protected-resource` and emits OWASP OSHP security headers on every response. |
+| **Origin, Host & Rate Guards** | Enforces `MCP_HTTP_ALLOWED_HOSTS` and `MCP_HTTP_ALLOWED_CIDRS` allowlists, rejects invalid media types (`415`) and oversized bodies (`413`), and rate-limits at **`60` reads/min** and **`15` mutations/min** (`429`). |
+| **Health & Telemetry** | Private-only `/healthz` and authenticated Prometheus `/metrics` (RED metrics + `npm_certificate_expiry_timestamp_seconds`). |
+| **Tamper-Safe Audit Log** | Writes symlink-safe `0600` (`O_NOFOLLOW`) NDJSON audit records to `MCP_HTTP_AUDIT_LOG_PATH`. |
+
+```bash
+MCP_HTTP_HOST=127.0.0.1 \
+MCP_HTTP_PORT=3000 \
+MCP_HTTP_TOKEN="$(openssl rand -hex 32)" \
+MCP_HTTP_AUDIT_LOG_PATH=~/.config/mcp-nginx-proxy-manager/audit.ndjson \
+NPM_INVENTORY_FILE=~/.config/mcp-nginx-proxy-manager/npm-fleet.yaml \
+NPM_HOMELAB_PASSWORD="<from-secret-manager>" \
+  npx -y @sinfallas/mcp-nginx-proxy-manager serve --http
+```
+
+---
+
+## 3. Complete `9`-Subcommand CLI Reference
+
+| Subcommand | Purpose |
+| :--- | :--- |
+| `serve [--stdio \| --http] [--host <ip>] [--port <n>] [--check]` | Launch `stdio` or hardened Stateless Streamable HTTP MCP server, or validate config fail-closed (`--check`). |
+| `doctor [--live] [--offline]` | Audit config, `0600` files, guardrails, optional live `/api` probes, and `docs_reachable` (`true \| false \| 'skipped_offline'`). |
+| `init-inventory [--output <path>]` | Print or write a `chmod 0600` split-credential fleet YAML template. |
+| `install-skill [--dir <path>]` | Print or install the bundled `< 20 KB` zero-trust operator `SKILL.md` runbook. |
+| `mcp-config` (`print-config`) | Print a ready-to-paste zero-trust MCP client JSON configuration snippet. |
+| `export-compliance --output-dir <dir> [--instance <id>] [--offline-baseline]` | Run the `20`-check audit and write local `0600` SARIF 2.1.0 + `.sha256` sidecar. |
+| `upgrade` | Print safe package upgrade instructions. |
+| `uninstall` | Print clean removal steps for package, inventory, and client configuration. |
+| `completion [bash\|zsh\|fish]` | Emit shell completion scripts for Bash, Zsh, or Fish. |
+
+!!! warning "CLI Hygiene (`QA-CLI-TTY-01` & Zero Cleartext Secret Flags)"
+    Running the bare binary on an interactive TTY prints help and exits `0` immediately (anti-hang). Passing cleartext secret CLI flags (`--password`, `--secret`, `--token`, `--totp-secret`, `--cf-secret`, `--api-token`) is rejected fail-closed with **exit code `6`** — always supply secrets via environment variables or a secret manager.
+
+Back to [NPM MCP Overview](index.md) · [MCP Catalog (`135` Tools)](../mcp/index.md) · [Ecosystem Map & `mcp_config.json`](../integration/ecosystem-map-and-setup.md).
