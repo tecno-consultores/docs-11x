@@ -618,8 +618,8 @@ def test_req_011_to_req_014_proxmox_mcp_and_mygit_consolidation() -> None:
         "mygit/ai-agents/playbook.md",
     )
     for docs_root, mikrotik_url in (
-        (DOCS_ROOT, "https://mcp-mikrotik-rest.tecnoconsultores.net/"),
-        (DOCS_ES_ROOT, "https://mcp-mikrotik-rest.tecnoconsultores.net/es/"),
+        (DOCS_ROOT, "https://ops-11x.tecnoconsultores.net/mikrotik"),
+        (DOCS_ES_ROOT, "https://ops-11x.tecnoconsultores.net/es/mikrotik"),
     ):
         for rel in (*proxmox_pages, *mikrotik_pages, *mygit_pages):
             page = docs_root / rel
@@ -636,6 +636,9 @@ def test_req_011_to_req_014_proxmox_mcp_and_mygit_consolidation() -> None:
         assert "@sinfallas/mcp-mikrotik-rest" in mcp_text
         assert "86" in mcp_text
         assert mikrotik_url in mk_index
+        assert "mcp-mikrotik-rest.tecnoconsultores.net" not in mk_index
+        assert "mcp-mikrotik-rest.tecnoconsultores.net" not in home_text
+        assert "mcp-proxmox-rest.tecnoconsultores.net" not in home_text
 
     llms_bytes = (DOCS_ROOT / "llms.txt").stat().st_size
     assert llms_bytes <= 4096
@@ -820,10 +823,10 @@ def test_req_019_proposals_inbox_isolation_and_v250_proxmox_sync(
         for f in val_mod._check_dir_proposals_leak(site_dir, "site")
     )
 
-    # mygit v2.5.0 & Proxmox MCP product website links synced across EN & ES
+    # mygit v2.5.0 & Proxmox MCP unified ops-11x product portal links synced across EN & ES
     for docs_root, proxmox_url in (
-        (DOCS_ROOT, "https://mcp-proxmox-rest.tecnoconsultores.net/"),
-        (DOCS_ES_ROOT, "https://mcp-proxmox-rest.tecnoconsultores.net/es/"),
+        (DOCS_ROOT, "https://ops-11x.tecnoconsultores.net/proxmox"),
+        (DOCS_ES_ROOT, "https://ops-11x.tecnoconsultores.net/es/proxmox"),
     ):
         home = (docs_root / "index.md").read_text(encoding="utf-8")
         install = (
@@ -839,6 +842,7 @@ def test_req_019_proposals_inbox_isolation_and_v250_proxmox_sync(
         assert "make qa-bats" in sec
         assert "make docs-serve" not in sec
         assert proxmox_url in proxmox
+        assert "mcp-proxmox-rest.tecnoconsultores.net" not in proxmox
 
 
 def test_req_020_qa11x_v324_and_ecosystem_cross_reference_parity() -> None:

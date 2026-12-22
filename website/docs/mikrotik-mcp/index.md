@@ -1,6 +1,6 @@
 # MikroTik MCP (`@sinfallas/mcp-mikrotik-rest`)
 
-- **Repository:** [`tecno-consultores/mcp-mikrotik-rest`](https://github.com/tecno-consultores/mcp-mikrotik-rest) · **Product Portal:** [mcp-mikrotik-rest.tecnoconsultores.net](https://mcp-mikrotik-rest.tecnoconsultores.net/) · **npmjs:** [`@sinfallas/mcp-mikrotik-rest@2.0.0`](https://www.npmjs.com/package/@sinfallas/mcp-mikrotik-rest) (`Node >= 20.19.0`, MIT) · **Official MCP Registry:** [`io.github.tecno-consultores/mcp-mikrotik-rest`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.tecno-consultores/mcp-mikrotik-rest)
+- **Repository:** [`tecno-consultores/mcp-mikrotik-rest`](https://github.com/tecno-consultores/mcp-mikrotik-rest) · **Product Portal:** [ops-11x.tecnoconsultores.net/mikrotik](https://ops-11x.tecnoconsultores.net/mikrotik) · **npmjs:** [`@sinfallas/mcp-mikrotik-rest@2.0.0`](https://www.npmjs.com/package/@sinfallas/mcp-mikrotik-rest) (`Node >= 20.19.0`, MIT) · **Official MCP Registry:** [`io.github.tecno-consultores/mcp-mikrotik-rest`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.tecno-consultores/mcp-mikrotik-rest)
 
 Zero-trust standalone Model Context Protocol (MCP `2025-03-26` + `2026` extensions) server and CLI lifecycle manager for **MikroTik RouterOS v7.13+** fleets over the native HTTPS REST API (`/rest/*`).
 

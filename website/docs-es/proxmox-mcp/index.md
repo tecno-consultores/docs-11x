@@ -1,6 +1,6 @@
 # Proxmox MCP (`@sinfallas/mcp-proxmox-rest`)
 
-- **Repositorio:** [`tecno-consultores/mcp-proxmox-rest`](https://github.com/tecno-consultores/mcp-proxmox-rest) · **Portal de Producto:** [mcp-proxmox-rest.tecnoconsultores.net/es/](https://mcp-proxmox-rest.tecnoconsultores.net/es/) · **npmjs:** [`@sinfallas/mcp-proxmox-rest@1.2.0`](https://www.npmjs.com/package/@sinfallas/mcp-proxmox-rest) · **Official MCP Registry:** [`io.github.tecno-consultores/mcp-proxmox-rest`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.tecno-consultores/mcp-proxmox-rest)
+- **Repositorio:** [`tecno-consultores/mcp-proxmox-rest`](https://github.com/tecno-consultores/mcp-proxmox-rest) · **Portal de Producto:** [ops-11x.tecnoconsultores.net/es/proxmox](https://ops-11x.tecnoconsultores.net/es/proxmox) · **npmjs:** [`@sinfallas/mcp-proxmox-rest@1.2.0`](https://www.npmjs.com/package/@sinfallas/mcp-proxmox-rest) · **Official MCP Registry:** [`io.github.tecno-consultores/mcp-proxmox-rest`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.tecno-consultores/mcp-proxmox-rest)
 
 Servidor Model Context Protocol (MCP) standalone *zero-trust* y gestor CLI de ciclo de vida para flotas **Proxmox VE 8.x/9.x** (`:8006`), **Proxmox Backup Server (PBS) 3.x/4.x** (`:8007`) y **Proxmox Datacenter Manager (PDM)** solo lectura (`kind: 'pdm'`, puerto HTTPS por defecto `:8443`, `PDMAPIToken`) sobre sus APIs HTTPS REST nativas (`/api2/json`).
 

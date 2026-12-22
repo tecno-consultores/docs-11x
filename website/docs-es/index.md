@@ -4,7 +4,7 @@ Bienvenido al manual técnico bilingüe unificado de la **Familia 11X de Tecno C
 
 !!! info "Portales de Producto vs. Manual Técnico"
     - **¿Empiezas aquí?** Lee el [Mapa del Ecosistema e Instalación Fácil (Humanos y Agentes IA)](integration/ecosystem-map-and-setup.md) — diagrama de interconexión, matriz de decisión, recetas por perfil y `mcp_config.json` unificado.
-    - **Portales de Producto y Observatorio:** [qa-11x.tecnoconsultores.net/es/](https://qa-11x.tecnoconsultores.net/es/) · [ops-11x.tecnoconsultores.net/es/](https://ops-11x.tecnoconsultores.net/es/) · [mcp-mikrotik-rest.tecnoconsultores.net/es/](https://mcp-mikrotik-rest.tecnoconsultores.net/es/) · [mcp-proxmox-rest.tecnoconsultores.net/es/](https://mcp-proxmox-rest.tecnoconsultores.net/es/)
+    - **Portales de Producto y Observatorio:** [qa-11x.tecnoconsultores.net/es/](https://qa-11x.tecnoconsultores.net/es/) · [ops-11x.tecnoconsultores.net/es/](https://ops-11x.tecnoconsultores.net/es/) · [ops-11x.tecnoconsultores.net/es/mikrotik](https://ops-11x.tecnoconsultores.net/es/mikrotik) · [ops-11x.tecnoconsultores.net/es/proxmox](https://ops-11x.tecnoconsultores.net/es/proxmox)
     - **Endpoints para Agentes IA:** [`/llms.txt`](https://docs-11x.tecnoconsultores.net/llms.txt) (índice `<= 4 KB`) · [`/llms-full.txt`](https://docs-11x.tecnoconsultores.net/llms-full.txt) (corpus Markdown completo)
     - **Lectura Offline:** [Descargas (PDF y ePUB 3)](downloads.md) — manual completo + 5 guías por pilar en EN y ES con sumas SHA-256.
 
