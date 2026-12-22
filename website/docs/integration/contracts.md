@@ -20,8 +20,9 @@ All `v1.x` evolution strictly obeys **additive-only SemVer**: zero breaking chan
 | 10 | `bundle-manifest.json` / OSCAL / `provenance.intoto.jsonl` | `qa-11x-compliance-bundle` | `1` / `1.1.3` / v1 | Deterministic `mtime=0`, zero source, multi-framework `--frameworks`, `.cosign.bundle` |
 | 11 | `results.json` -> `index.json` -> `dist/leaderboard.json` | `qa-11x-lab` -> `bench` | `"1.2.0"` -> `"1.0.0"` | `R4` 64-hex `arm_fingerprints`, `selftest_passed`, `claude\|codex\|custom` |
 
-### 5 Additive Wave 4–5 Extensions
+### Additive Wave 4–5 & Audit Hardening Extensions
 - `sarif-baseline.schema.json` (`"1.0"`) · `mutation-summary.v1.schema.json` (`"1.0"`, `I8`) · Multi-framework OSCAL (`iso27001,soc2,eu-cra,dora` + OpenVEX `v0.2.0`) · `squawk-migrations.sarif` & `opengrep.sarif` (`I4`) · Offline detached `.cosign.bundle` sidecars (`I1`).
+- **`QA-LAB-11X-STD` (`schema_version: "1.0.0"`, frozen `2026-12-22`):** Standardized trimodal + adversarial trap offline laboratory across all `9` QA-11X repositories (`44` scenarios total, preserving `qa-11x-lab/scenarios/01..23`) via `tests/lab/scenarios/NN-*/expected-findings.json` + `run-lab.{py,mjs}` with `--scenario`, `--json` (`<= 2 KB` PASS), `forbid_silent_skip: true`, `zero_footprint_sha256: true`, and `/tmp`-only `graph.fixture.json` materialization.
 
 ---
 

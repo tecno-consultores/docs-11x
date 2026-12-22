@@ -1,7 +1,7 @@
 # `qa-11x-fleet-sync` — Multi-Arch OCI Fleet & Fail-Closed Rotator
 
 - **Repository:** [`tecno-consultores/qa-11x-fleet-sync`](https://github.com/tecno-consultores/qa-11x-fleet-sync)
-- **Version:** `v1.1.1` · **Stack:** Pure Python stdlib (`dependencies = []`) + Bash wrapper (`scripts/fleet-sync.sh`) · Live Ubuntu PPA [`ppa:sinfallas/stuff`](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff) (`noble`, `resolute`) · MIT License
+- **Version:** `v1.1.2` *(deb manifest `1.1.2-1`)* · **Stack:** Pure Python stdlib (`dependencies = []`) + Bash wrapper (`scripts/fleet-sync.sh`) · Live Ubuntu PPA [`ppa:sinfallas/stuff`](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff) (`noble`, `resolute`) · MIT License
 
 ---
 
@@ -48,6 +48,6 @@ sudo apt update && sudo apt install qa-11x-fleet-sync
 
 ## Security & Fail-Closed Guardrails
 
-- **Anti-SSRF (`SEC-SSRF-01`):** HTTPS-only, blocks credentials in URL, localhost, metadata IPs, RFC1918, CGNAT `100.64.0.0/10`, and IPv6-mapped IPv4; pins TCP connections to validated IP with TLS SNI, caps redirects (`<= 5`), strips cross-origin `Authorization`, and caps responses (`<= 8 MiB`).
-- **Fail-Closed Rotation (`R2`):** Certification cache (`0700` dir / `0600` file, 24h TTL) binds `manifest_sha256` and optional `FLEET_SIGNING_KEY` HMAC. `rotate --apply` skips historical paths (`CHANGELOG*.md`, `manifest.json`, `graphify-out/**`) and re-anchors `manifest_sha256` atomically.
+- **Anti-SSRF & Registry Scoping (`SEC-SSRF-01`, `v1.1.2`):** HTTPS-only, blocks credentials in URL, localhost, metadata IPs, RFC1918, CGNAT `100.64.0.0/10`, and IPv6-mapped IPv4; pins TCP connections to validated IP with TLS SNI, caps redirects (`<= 5`), binds Docker Hub Basic Auth strictly to Docker Hub target hosts, keys bearer token caches by `target_host`, strips cross-origin `Authorization`, regex-validates OCI `config.digest`, enforces `root:*` user guard & safe trap in `fleet-sync.sh`, and caps responses (`<= 8 MiB`).
+- **Fail-Closed Rotation (`R2`) & Offline Lab:** Certification cache (`0700` dir / `0600` file, 24h TTL, verified by 3-phase TTL & atomic concurrency tests) binds `manifest_sha256` and optional `FLEET_SIGNING_KEY` HMAC. `rotate --apply` skips historical paths (`CHANGELOG*.md`, `manifest.json`, `graphify-out/**`) and re-anchors `manifest_sha256` atomically. Ships `.agents/boundaries.json` and a `5`-scenario `QA-LAB-11X-STD` offline lab (including a `127.0.0.1` loopback 0-byte SSRF trap).
 - **Offline Cosign (`I1`):** Rejects private keys inside Git worktrees or symlinks (`QA-COSIGN-KEY-IN-REPO`, `exit 1`) and writes detached `.cosign.bundle` sidecars without mutating `fleet.lock.json`. All `fleet_sync.cli` commands support `--limit <N>` (default `20`) and `--full` (`QA-AI-TOKEN-ECON-01`).

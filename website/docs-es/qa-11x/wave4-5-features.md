@@ -53,6 +53,7 @@ Las Olas 4 y 5 amplían el ecosistema `v1.0.0` congelado mediante contratos adit
 ## 6. OpenVEX y OSCAL Multi-Marco (EU CRA / ISO 27001 / SOC 2 / DORA)
 
 - **OpenVEX (`v0.2.0`):** Registra justificaciones `not_affected` en `.openvex.json` en lugar de líneas amplias en `.trivyignore`. `scripts/auditar-infra.sh` incluye `.openvex.json` en su clave SHA-256 de caché y pasa `--vex .openvex.json` a Trivy.
-- **OSCAL Multi-Marco (`qa-11x-compliance-bundle v1.1.0+`, vigente `v1.2.1`):**
+- **OSCAL Multi-Marco (`qa-11x-compliance-bundle v1.1.0+`, vigente `v1.2.2`):**
   - El valor predeterminado `--frameworks stig,asvs` se mantiene idéntico bit a bit a `v1.0.0`.
   - La opción `--frameworks iso27001,soc2,eu-cra,dora` (o `--frameworks all`) enriquece los resultados NIST OSCAL `1.1.3` y enlaza documentos OpenVEX `v0.2.0` directamente con controles **EU Cyber Resilience Act (EU-CRA)** e **ISO/IEC 27001:2022 A.8.8**.
+  - `v1.2.2` endurece la verificación de archivos con un límite de extracción en streaming de `64 KiB` (anti-gzip-bomb) y aplica escaneo de secretos `SEC-06` sobre `bundle-manifest.json` y los sidecars `.cosign.bundle`.

@@ -9,6 +9,12 @@ All notable changes to `tecno-consultores/docs-11x` are documented in this file 
 
 ## [Unreleased]
 
+### Changed
+- **QA-11X Suite Audit Hardening (`v3.24.1` / Suite `v1.2.2`) & `QA-LAB-11X-STD` (`"1.0.0"`) Bilingual Docs Sync (EN + ES):**
+  - Updated all 19 EN/ES mirrored pages (`qa-11x/{index,quickstart,security,architecture-pyramid,wave4-5-features}`, all 9 `qa-11x/repos/*` pages, `index`, `mcp/{index,qa-11x-tools}`, and `integration/{contracts,ecosystem-map-and-setup}`) verified directly against `/home/sinfallas/qa11x/` (`9/9` repos clean on `main`).
+  - Documented `@sinfallas/mcp-qa-11x@3.24.1` (`321` SHA-256 artifacts, `SEC-10` live `.env` `>0600` guard, expanded `SENSITIVE_HOME_SUBDIRS`, fail-closed `TRIVY_OFFLINE_DB_MISSING`, `ENTERPRISE_HOLLOW_GATE`, `QA11X_REFERENCE_DATE`, CALM auto-discovery + `"architecture/calm.json": "declined"` + duplicate-key/dangling-control checks, Playwright SPA L07 equivalence, `<30%` L08 mutation scope guard, `0` AST cycles), `@sinfallas/qa-11x-ui@1.1.2` (strict SHA-256 CSP, `MAX_JSON_DEPTH = 128`, quoted JSON `SEC-06` redaction, 3-viewport + `127.0.0.1` SEP-1865 E2E), `qa-11x-hub v1.2.2` (intra-network TLSv1.3 `APSC-DV-001850`, noting Docker Hub live digests remain `1.2.1` pending multi-arch push), `qa-11x-ecosystem v1.2.2`, `qa-11x-compliance-bundle v1.2.2`, `qa-11x-ci-adapters v1.1.2`, `qa-11x-fleet-sync v1.1.2`, `qa-11x-bench v1.0.2`, `qa-11x-lab 1.3.2`, and the frozen additive **`QA-LAB-11X-STD`** (`"1.0.0"`, `44` offline scenarios across 9 repos).
+  - Regenerated `website/docs/llms.txt` (`<= 4,096 B`) and `website/docs/llms-full.txt`, certified offline via Rule Zero Docker QA, and archived `propuestas/2026-12-22-qa11x-suite-v3241-and-qa-lab-std.md` into `propuestas/implementados-no-tocar/`.
+
 ### Added
 - **Nginx Proxy Manager MCP (`@sinfallas/mcp-nginx-proxy-manager` `v1.0.0`, MIT) Bilingual Onboarding inside `Ops-11X` (`SPEC-DOCS-11X-V150`, `REQ-037..REQ-041`, EN + ES):**
   - Added 4 mirrored EN and 4 ES technical documentation pages under `website/docs/nginx-proxy-manager-mcp/` and `website/docs-es/nginx-proxy-manager-mcp/` (`index`, `tools-and-profiles`, `guardrails-secops-and-docs`, `setup-http-and-cli`), nested under the `Ops-11X` tab right after `HostGrid` in `zensical.toml` and `zensical.es.toml` (`7` top-level tabs, `76` EN / `76` ES pages).

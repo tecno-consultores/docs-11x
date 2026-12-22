@@ -37,7 +37,10 @@ Security in QA-11X is mechanically enforced across **22 DISA ASD STIG V6R5 / OWA
 
 Executed offline via `mcp-qa-11x audit --mode security` or MCP `audit_security_stig_owasp`:
 
-- **Core Security (`17`):** `SEC-01` through `SEC-17` (including `SEC-06` SARIF/secret redaction, `SEC-14` WORM HMAC chain, `SEC-15` prod secrets, `SEC-16` Pre-Auth challenge continuity, and `SEC-17` Unicode/BiDi/Variation-Selector smuggling & `.mcp.json` poisoning).
+- **Core Security (`17`):** `SEC-01` through `SEC-17` (including `SEC-06` SARIF/secret redaction, `SEC-10` live `.env` file permission enforcement flagging `mode > 0600` as `HIGH` even when gitignored, `SEC-14` WORM HMAC chain, `SEC-15` prod secrets, `SEC-16` Pre-Auth challenge continuity, and `SEC-17` Unicode/BiDi/Variation-Selector smuggling & `.mcp.json` poisoning).
+- **Hardening Guardrails (`v3.24.1`):**
+  - Expanded `SENSITIVE_HOME_SUBDIRS` path-boundary denylist (`.docker`, `.config/gh`, `.npmrc`, `.netrc`, `.gemini`) alongside fail-closed `TRIVY_OFFLINE_DB_MISSING` when air-gapped Trivy vulnerability DBs are absent.
+  - Deterministic clock pinning via `QA11X_REFERENCE_DATE` for reproducible SARIF baseline and `.qa-11x-ignore` TTL audits, plus `ENTERPRISE_HOLLOW_GATE` detection when `enterprise` repositories declare empty test/security gates.
 - **CI/CD Supply Chain (`4`):** `SEC-CI-ACTION-REF` (SHA-40 pinning), `SEC-CI-ARTIPACKED-01` (`persist-credentials: false`), `SEC-CI-INJECT-01` (unsafe expression interpolation), `SEC-CI-PR-TARGET-01` (`pull_request_target` ban).
 - **Specialized Domains (`3`):** `SEC-MOB-01` (OWASP MASVS v2.1), `SEC-RSC-01` (React Server Components DAL), `SEC-WS-PUBSUB-01` (multi-tenant KeyDB WebSocket Pub/Sub).
 - **QA & Container Invariants (`19`):** `QA-CI-ESCAPE-01`, `QA-CLI-TTY-01`, `QA-CONTRACT-SDK-01`, `QA-COV-01`, `QA-DOCKER-LOCK-01`, `QA-DOCKER-LOOP-01`, `QA-DOCKER-TTY-01`, `QA-HEALTH-01`, `QA-IGNORE-EXPIRED`, `QA-IGNORE-FORBIDDEN`, `QA-IGNORE-NO-TRIGGER`, `QA-KARATE-IDEMP`, `QA-MAKE-CURDIR-01`, `QA-MYPY-01`, `QA-PG17-RLS`, `QA-PLAYWRIGHT-PIN-01`, `QA-SMOKE-01`, `QA-SSR-HYDRATION-01`, `QA-STRYKER-CFG-01`.
@@ -55,6 +58,8 @@ Enterprise repositories declare trust boundaries in `architecture/<project>.calm
 5. `vault-aes-256-gcm` (`QA-VAULT-FIPS-SSRF`)
 6. `git-closure-human-gate` (`QA-GIT-GATE-01`)
 7. `cli-tty-anti-hang-guard` (`QA-CLI-TTY-01`)
+
+Since `v3.24.1`, `validate_calm_architecture` supports automatic `architecture/*.calm.json` discovery, explicit `"architecture/calm.json": "declined"` opt-out in `.qa-11x.json` governance docs, JSON duplicate-key detection, and `[UNREFERENCED_CONTROL]` / `[DANGLING_CONTROL_TARGET]` parity checks.
 
 ---
 

@@ -846,10 +846,16 @@ def test_req_019_proposals_inbox_isolation_and_v250_proxmox_sync(
 
 
 def test_req_020_qa11x_v324_and_ecosystem_cross_reference_parity() -> None:
-    """REQ-020: QA-11X v3.24.0 (46 rules), satellite versions, and 16 skills stay synced EN/ES."""
+    """REQ-020: QA-11X v3.24.1 (46 rules), satellite versions, QA-LAB-11X-STD, and 16 skills stay synced EN/ES."""
     for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
         home = (docs_root / "index.md").read_text(encoding="utf-8")
         qa_sec = (docs_root / "qa-11x" / "security.md").read_text(encoding="utf-8")
+        qa_pyr = (docs_root / "qa-11x" / "architecture-pyramid.md").read_text(
+            encoding="utf-8"
+        )
+        contracts = (docs_root / "integration" / "contracts.md").read_text(
+            encoding="utf-8"
+        )
         eco = (docs_root / "qa-11x" / "repos" / "qa-11x-ecosystem.md").read_text(
             encoding="utf-8"
         )
@@ -865,20 +871,31 @@ def test_req_020_qa11x_v324_and_ecosystem_cross_reference_parity() -> None:
         lab = (docs_root / "qa-11x" / "repos" / "qa-11x-lab.md").read_text(
             encoding="utf-8"
         )
+        hub = (docs_root / "qa-11x" / "repos" / "qa-11x-hub.md").read_text(
+            encoding="utf-8"
+        )
         skills = (docs_root / "mcp" / "skills" / "index.md").read_text(encoding="utf-8")
 
-        assert "v3.24.0" in home
+        assert "v3.24.1" in home
         assert "3.23.2" not in home
+        assert "v3.24.0" not in home
         assert "`16`" in home
         assert "46" in qa_sec
         assert "QA-IGNORE-FORBIDDEN" in qa_sec
-        for token in ("3.24.0", "v2.0.0", "v1.3.1", "v1.1.1", "v1.2.1", "v1.0.1"):
+        assert "TRIVY_OFFLINE_DB_MISSING" in qa_sec
+        assert "QA11X_REFERENCE_DATE" in qa_sec
+        assert "QA-LAB-11X-STD" in qa_pyr
+        assert "QA-LAB-11X-STD" in contracts
+        for token in ("3.24.1", "v2.0.0", "1.3.2", "v1.1.2", "v1.2.2", "v1.0.2"):
             assert token in eco
         assert "v1.5.0" not in eco
         assert "v2.0.0" in web
-        assert "v1.1.1" in ci_ad
-        assert "v1.0.1" in bench
-        assert "v1.3.1" in lab
+        assert "v1.1.2" in ci_ad
+        assert "v1.0.2" in bench
+        assert "1.3.2" in lab
+        assert "v1.2.2" in hub
+        assert "sinfallas/qa-11x-hub-api:1.2.1" in hub
+        assert "TLSv1.3" in hub
         assert "mikrotik://skill/noc-operator" in skills
         assert "mcp-proxmox-rest" in skills
 
@@ -1131,7 +1148,7 @@ def test_req_028_ops_mikrotik_proxmox_docs_sync_parity() -> None:
 
 
 def test_req_029_qa11x_ui_dual_install_and_multi_agent_parity() -> None:
-    """@sinfallas/qa-11x-ui v1.1.1 dual install methods and multi-agent setup EN/ES parity."""
+    """@sinfallas/qa-11x-ui v1.1.2 dual install methods and multi-agent setup EN/ES parity."""
     for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
         ui = (docs_root / "qa-11x" / "repos" / "qa-11x-ui.md").read_text(
             encoding="utf-8"
@@ -1141,7 +1158,9 @@ def test_req_029_qa11x_ui_dual_install_and_multi_agent_parity() -> None:
         )
 
         assert "@sinfallas/qa-11x-ui@latest" not in ui
-        assert "@sinfallas/qa-11x-ui@1.1.1" in ui
+        assert "@sinfallas/qa-11x-ui@1.1.2" in ui
+        assert "@sinfallas/qa-11x-ui@1.1.1" not in ui
+        assert "MAX_JSON_DEPTH = 128" in ui
         assert "$HOME/.local/lib/qa-11x-ui" in ui
         assert ".antigravity-plugin/plugin.json" in ui
         assert "QA11X_WORKSPACE_ROOTS" in ui

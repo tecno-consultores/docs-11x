@@ -27,7 +27,7 @@ The 11X Family strictly separates **what is verified** (`QA-11X`, air-gapped off
 
 | Pillar | Scope | Primary Package / Version | Start Here |
 | :--- | :--- | :--- | :--- |
-| **QA-11X** | 13-layer verification pyramid, 15 polyglot stacks, 22 STIG/ASVS controls (46 static rules), Wave 4–5, 10 repos | `@sinfallas/mcp-qa-11x` (`v3.24.0`) | [QA-11X Overview](qa-11x/index.md) · [Quick Start](qa-11x/quickstart.md) |
+| **QA-11X** | 13-layer verification pyramid, 15 polyglot stacks, 22 STIG/ASVS controls (46 static rules), Wave 4–5, `QA-LAB-11X-STD`, 10 repos | `@sinfallas/mcp-qa-11x` (`v3.24.1`) | [QA-11X Overview](qa-11x/index.md) · [Quick Start](qa-11x/quickstart.md) |
 | **Ops-11X** | 5 Constitutional Laws, Ansible/Semaphore, Zot, Greenmask, Observability-Lite, OpenTofu, K8s Helm, Ollama+Bifrost | `ops-11x@1.1.0` (PyPI) · `@sinfallas/mcp-ops-11x@1.1.1` (npm) · `base-ops-11x:1.1.0` | [Ops-11X Overview](ops-11x/index.md) · [Quick Start](ops-11x/quickstart.md) |
 | **HostGrid** | Day-2 offline-first Linux fleet control plane: Go `1.27` static agent + DMZ relay + POSIX fallback, PG17 HA (`22` ORM tables, zero Redis), Maker-Checker canary patching, DISA STIG V6R5, WORM, `10` MCP tools | `HostGrid v0.3.0` (`GPL-3.0-only`, `sinfallas/hostgrid-{server,web,relay}:0.3.0`) | [HostGrid Overview](hostgrid/index.md) · [Quickstart & HA](hostgrid/quickstart-and-deployment.md) |
 | **Nginx Proxy Manager MCP** | Zero-trust edge reverse-proxy & TLS fleet MCP over native `/api` (`v2.11–v2.17+`): `39` tools (`4` profiles, `sre-ro` default), `S1`–`S8` guardrails, Hybrid Safe Mode, `20` `NPM-SEC` checks, official docs grounding, Streamable HTTP & `9`-cmd CLI | `@sinfallas/mcp-nginx-proxy-manager@1.0.0` (MIT, npmjs / Official MCP Registry) | [NPM MCP Overview](nginx-proxy-manager-mcp/index.md) · [Setup & CLI](nginx-proxy-manager-mcp/setup-http-and-cli.md) |
@@ -50,11 +50,11 @@ The 11X Family strictly separates **what is verified** (`QA-11X`, air-gapped off
 
 <!-- Section: QA-11X | Title: Overview | URL: https://docs-11x.tecnoconsultores.net/qa-11x/ -->
 Source: https://docs-11x.tecnoconsultores.net/qa-11x/
-Summary: **Standard QA-11X** (`v3.24.0`, MIT Open Source) is a deterministic, polyglot software quality, security-by-design, and 
+Summary: **Standard QA-11X** (`v3.24.1`, MIT Open Source) is a deterministic, polyglot software quality, security-by-design, and 
 
 # QA-11X Overview
 
-**Standard QA-11X** (`v3.24.0`, MIT Open Source) is a deterministic, polyglot software quality, security-by-design, and AI coding agent governance standard engineered by Tecno Consultores. Its core engine is distributed via `@sinfallas/mcp-qa-11x` (`321` SHA-256 verified blueprint artifacts, `20` MCP tools, `13` resources, `14` CLI subcommands, `13` modular skills, and `15` hydratable stacks).
+**Standard QA-11X** (`v3.24.1`, MIT Open Source) is a deterministic, polyglot software quality, security-by-design, and AI coding agent governance standard engineered by Tecno Consultores. Its core engine is distributed via `@sinfallas/mcp-qa-11x` (`321` SHA-256 verified blueprint artifacts, `20` MCP tools, `13` resources, `14` CLI subcommands, `13` modular skills, and `15` hydratable stacks) and verified by the standardized offline laboratory contract **`QA-LAB-11X-STD` (`v1.0.0`)** (`44` offline scenarios across 9 repositories alongside `23` standalone scenarios in [`qa-11x-lab`](repos/qa-11x-lab.md)).
 
 ---
 
@@ -107,7 +107,7 @@ Summary: Run a **15-second Zero-LLM security and pyramid audit** on any reposito
 
 # QA-11X Quick Start
 
-Run a **15-second Zero-LLM security and pyramid audit** on any repository, onboard under **Pure Thin-Repo** in 30 seconds, or wire `@sinfallas/mcp-qa-11x` (`v3.24.0`) into any of the **28 supported AI coding agents** (`21` native MCP clients).
+Run a **15-second Zero-LLM security and pyramid audit** on any repository, onboard under **Pure Thin-Repo** in 30 seconds, or wire `@sinfallas/mcp-qa-11x` (`v3.24.1`) into any of the **28 supported AI coding agents** (`21` native MCP clients).
 
 ---
 
@@ -143,9 +143,12 @@ npx -y @sinfallas/mcp-qa-11x@latest mcp-config --client auto --install --toolset
 npx -y @sinfallas/mcp-qa-11x@latest doctor
 ```
 
+!!! tip "Out-of-Repo Credentials Hygiene (`SEC-10`)"
+    Store optional local environment credentials **outside** any Git repository at `~/.config/qa-11x/.env` with strict permissions (`chmod 0600 ~/.config/qa-11x/.env`). Since `v3.24.1`, `SEC-10` flags any live `.env` file inside a workspace with permissions looser than `0600` as `HIGH` even when gitignored.
+
 ### CI / Headless Pipeline (Offline Rule Zero)
 
-Use a consumer-repository Pure Thin-Repo CI wrapper pattern (`scripts/run-qa11x-cli.sh` — maintained per consumer repo, not bundled inside `qa-testing-blueprints`; multi-forge CI uses `qa-11x-ci-adapters/core/qa-11x-ci-runner.sh`) invoking pinned `@sinfallas/mcp-qa-11x@3.24.0` inside `sinfallas/base-node-ionic:26@sha256:3349056a...` with `--network none`:
+Use a consumer-repository Pure Thin-Repo CI wrapper pattern (`scripts/run-qa11x-cli.sh` — maintained per consumer repo, not bundled inside `qa-testing-blueprints`; multi-forge CI uses `qa-11x-ci-adapters/core/qa-11x-ci-runner.sh`) invoking pinned `@sinfallas/mcp-qa-11x@3.24.1` inside `sinfallas/base-node-ionic:26@sha256:3349056a...` with `--network none`:
 
 ```bash
 # Pre-fetch CLI once into ephemeral cache in CI
@@ -204,8 +207,8 @@ QA-11X replaces ad-hoc test suites with a **13-layer verification pyramid** plus
 | **L04** | Live DB & ORM Parity | Disposable `postgres:17-alpine`, Alembic/EF/Flyway/SQLx, Squawk PG17 | Live `FORCE RLS`, WORM `seq_num`, zero unsafe locks |
 | **L05** | Contracts & API Fuzzing | Pact V4, Schemathesis OpenAPI fuzzing, bidirectional route parity | `0` schema mismatches, `0` orphan endpoints |
 | **L06** | Black-Box API BDD | Karate Labs API (`sinfallas/karatelabs:2.1.4`) or proportional JVM-free runners | Dynamic UUID `Idempotency-Key` (`QA-KARATE-IDEMP`) |
-| **L07** | Black-Box UI / HTTP / SSG | Karate Labs UI, OWASP OSHP & Dual Refresh (`?refresh=true`) checks | `0` broken HTTP/cache/header contracts |
-| **L08** | Mutation Testing | `mutmut`, `Stryker`, `Infection`, `Stryker.NET`, `PITest`, `gremlins`, `cargo-mutants` | **`MSI >= 80%`** (incremental AST-scoped via M46) |
+| **L07** | Black-Box UI / HTTP / SSG | Karate Labs UI, OWASP OSHP, Dual Refresh (`?refresh=true`), or **L07 SPA Equivalence** (Playwright Screenplay multi-role + 3 viewports `375/768/1440px` + `@axe-core/playwright` + LHCI for Vue/React SPAs) | `0` broken HTTP/cache/header or SPA behavioral contracts |
+| **L08** | Mutation Testing | `mutmut`, `Stryker`, `Infection`, `Stryker.NET`, `PITest`, `gremlins`, `cargo-mutants` | **`MSI >= 80%`** (incremental AST-scoped via M46; `< 30%` production files mutated emits `PARTIAL` scope warning across Stryker & Mutmut v2/v3) |
 | **L09** | Real-Browser E2E & A11y | Playwright Screenplay (`v1.65.2-noble`), `@axe-core/playwright`, Lighthouse CI | `0` WCAG 2.1/2.2 AA violations, Perf `>= 90`, `CLS = 0` |
 | **L10** | Load & Concurrency | `grafana/k6:2.4.0`, Locust, Artillery | p95/p99 latency & concurrency lock thresholds |
 | **L11** | Dynamic DAST | `zaproxy/zap-stable:2.15.0`, OSHP headers, Fail-Secure init | `0` high/critical dynamic findings |
@@ -217,6 +220,15 @@ QA-11X replaces ad-hoc test suites with a **13-layer verification pyramid** plus
 2. **Dual-Mode AI Evals & `promptGuard`:** Mode 1 `$0` offline CI contracts + Mode 2 live DeepEval (`Hallucination <= 0.05`, `Faithfulness >= 0.90`) & Promptfoo OWASP LLM Top 10.
 3. **5-Stage Vibe-Rescue:** Prototype-to-enterprise hardening (`VIBE-SEC-001`..`VIBE-QA-005`) without breaking existing UX.
 4. **Enterprise TMS & Release Gate:** Zero-infra Jira/Zephyr/Xray/GitHub traceability sync and `GO`/`NO_GO` release evaluation (`exit 30` on `NO_GO`).
+
+---
+
+## Standardized Offline Laboratory (`QA-LAB-11X-STD`, `schema_version: "1.0.0"`)
+
+Introduced in `v3.24.1` / suite `v1.2.2`, **`QA-LAB-11X-STD`** freezes a uniform, zero-network self-verification laboratory across all `9` QA-11X repositories (`44` scenarios total, preserving `qa-11x-lab/scenarios/01..23`):
+
+- **Standard Layout:** `tests/lab/scenarios/NN-*/expected-findings.json` covering **Virgin**, **Nominal**, **Degraded**, and adversarial **Trap** fixtures executed via `tests/lab/run-lab.{py,mjs}` (`make qa-lab`).
+- **Contract Guarantees:** Supports `--scenario` and token-budgeted `--json` (`<= 2 KB` PASS), enforces `forbid_silent_skip: true`, verifies `zero_footprint_sha256: true` (worktree byte-identical before and after execution), and materializes `graph.fixture.json` strictly under `/tmp` so lab fixtures never pollute production AST graphs or security scans.
 
 ---
 
@@ -359,7 +371,10 @@ Security in QA-11X is mechanically enforced across **22 DISA ASD STIG V6R5 / OWA
 
 Executed offline via `mcp-qa-11x audit --mode security` or MCP `audit_security_stig_owasp`:
 
-- **Core Security (`17`):** `SEC-01` through `SEC-17` (including `SEC-06` SARIF/secret redaction, `SEC-14` WORM HMAC chain, `SEC-15` prod secrets, `SEC-16` Pre-Auth challenge continuity, and `SEC-17` Unicode/BiDi/Variation-Selector smuggling & `.mcp.json` poisoning).
+- **Core Security (`17`):** `SEC-01` through `SEC-17` (including `SEC-06` SARIF/secret redaction, `SEC-10` live `.env` file permission enforcement flagging `mode > 0600` as `HIGH` even when gitignored, `SEC-14` WORM HMAC chain, `SEC-15` prod secrets, `SEC-16` Pre-Auth challenge continuity, and `SEC-17` Unicode/BiDi/Variation-Selector smuggling & `.mcp.json` poisoning).
+- **Hardening Guardrails (`v3.24.1`):**
+  - Expanded `SENSITIVE_HOME_SUBDIRS` path-boundary denylist (`.docker`, `.config/gh`, `.npmrc`, `.netrc`, `.gemini`) alongside fail-closed `TRIVY_OFFLINE_DB_MISSING` when air-gapped Trivy vulnerability DBs are absent.
+  - Deterministic clock pinning via `QA11X_REFERENCE_DATE` for reproducible SARIF baseline and `.qa-11x-ignore` TTL audits, plus `ENTERPRISE_HOLLOW_GATE` detection when `enterprise` repositories declare empty test/security gates.
 - **CI/CD Supply Chain (`4`):** `SEC-CI-ACTION-REF` (SHA-40 pinning), `SEC-CI-ARTIPACKED-01` (`persist-credentials: false`), `SEC-CI-INJECT-01` (unsafe expression interpolation), `SEC-CI-PR-TARGET-01` (`pull_request_target` ban).
 - **Specialized Domains (`3`):** `SEC-MOB-01` (OWASP MASVS v2.1), `SEC-RSC-01` (React Server Components DAL), `SEC-WS-PUBSUB-01` (multi-tenant KeyDB WebSocket Pub/Sub).
 - **QA & Container Invariants (`19`):** `QA-CI-ESCAPE-01`, `QA-CLI-TTY-01`, `QA-CONTRACT-SDK-01`, `QA-COV-01`, `QA-DOCKER-LOCK-01`, `QA-DOCKER-LOOP-01`, `QA-DOCKER-TTY-01`, `QA-HEALTH-01`, `QA-IGNORE-EXPIRED`, `QA-IGNORE-FORBIDDEN`, `QA-IGNORE-NO-TRIGGER`, `QA-KARATE-IDEMP`, `QA-MAKE-CURDIR-01`, `QA-MYPY-01`, `QA-PG17-RLS`, `QA-PLAYWRIGHT-PIN-01`, `QA-SMOKE-01`, `QA-SSR-HYDRATION-01`, `QA-STRYKER-CFG-01`.
@@ -377,6 +392,8 @@ Enterprise repositories declare trust boundaries in `architecture/<project>.calm
 5. `vault-aes-256-gcm` (`QA-VAULT-FIPS-SSRF`)
 6. `git-closure-human-gate` (`QA-GIT-GATE-01`)
 7. `cli-tty-anti-hang-guard` (`QA-CLI-TTY-01`)
+
+Since `v3.24.1`, `validate_calm_architecture` supports automatic `architecture/*.calm.json` discovery, explicit `"architecture/calm.json": "declined"` opt-out in `.qa-11x.json` governance docs, JSON duplicate-key detection, and `[UNREFERENCED_CONTROL]` / `[DANGLING_CONTROL_TARGET]` parity checks.
 
 ---
 
@@ -449,9 +466,10 @@ Waves 4 and 5 extend the frozen `v1.0.0` ecosystem with zero-breaking additive c
 ## 6. OpenVEX & Multi-Framework OSCAL (EU CRA / ISO 27001 / SOC 2 / DORA)
 
 - **OpenVEX (`v0.2.0`):** Store justified `not_affected` statements in `.openvex.json` instead of broad `.trivyignore` lines. `scripts/auditar-infra.sh` hashes `.openvex.json` into its SHA-256 cache key and passes `--vex .openvex.json` to Trivy.
-- **Multi-Framework OSCAL (`qa-11x-compliance-bundle v1.1.0+`, live `v1.2.1`):**
+- **Multi-Framework OSCAL (`qa-11x-compliance-bundle v1.1.0+`, live `v1.2.2`):**
   - Default `--frameworks stig,asvs` remains bit-for-bit identical to `v1.0.0`.
   - Opt-in `--frameworks iso27001,soc2,eu-cra,dora` (or `--frameworks all`) enriches NIST OSCAL `1.1.3` assessment results and links OpenVEX `v0.2.0` documents directly to **EU Cyber Resilience Act (EU-CRA)** and **ISO/IEC 27001:2022 A.8.8** controls.
+  - `v1.2.2` hardens archive verification with a streaming `64 KiB` anti-gzip-bomb extraction cap and enforces `SEC-06` secret scanning over `bundle-manifest.json` and `.cosign.bundle` sidecars.
 
 ---
 
@@ -462,7 +480,7 @@ Summary: `qa-11x-ecosystem` is the zero-code global coordination plane for the *
 # `qa-11x-ecosystem` — Global Control Plane
 
 - **Repository:** [`tecno-consultores/qa-11x-ecosystem`](https://github.com/tecno-consultores/qa-11x-ecosystem)
-- **Tier & Policy:** `enterprise` · `DOCS_ONLY` control plane · Living Roadmap (`v1.2.1` suite) · MIT License
+- **Tier & Policy:** `enterprise` · Control plane (`v1.2.2` suite) · Living Roadmap · MIT License
 
 ---
 
@@ -474,16 +492,16 @@ Summary: `qa-11x-ecosystem` is the zero-code global coordination plane for the *
 
 | # | Repository | Role | Distribution |
 | :-: | :--- | :--- | :--- |
-| 1 | `qa-11x-ecosystem` | Global control plane & contract ledger | Git (`DOCS_ONLY`) |
-| 2 | [`qa-11x`](qa-11x.md) *(local: `qa-testing-blueprints`)* | Core engine (`@sinfallas/mcp-qa-11x@3.24.0`, `46` static rules) | npmjs + MCP Registry |
+| 1 | `qa-11x-ecosystem` | Global control plane & contract ledger (`v1.2.2`) | Git (control plane + 4-scenario lab) |
+| 2 | [`qa-11x`](qa-11x.md) *(local: `qa-testing-blueprints`)* | Core engine (`@sinfallas/mcp-qa-11x@3.24.1`, `46` static rules) | npmjs + MCP Registry |
 | 3 | [`qa-11x-website`](qa-11x-website.md) | Product & observatory portal (`v2.0.0`, `ADR-002`) | Cloudflare Pages |
-| 4 | [`qa-11x-lab`](qa-11x-lab.md) | Ground-truth 23-scenario testbed & 9-stage E2E (`v1.3.1`) | Git (offline lab) |
-| 5 | [`qa-11x-fleet-sync`](qa-11x-fleet-sync.md) | OCI digest verifier, certifier & rotator (`v1.1.1`) | Git + Launchpad `.deb` |
-| 6 | [`qa-11x-ci-adapters`](qa-11x-ci-adapters.md) | Multi-forge verification-only CI templates (`v1.1.1`) | Git SHA-40 |
-| 7 | [`qa-11x-compliance-bundle`](qa-11x-compliance-bundle.md) | Deterministic OSCAL `1.1.3` & SLSA bundler (`v1.2.1`) | Git + Launchpad `.deb` |
-| 8 | [`qa-11x-hub`](qa-11x-hub.md) | Self-hosted PG17 RLS + WORM governance portal (`v1.2.1`) | Docker Hub (`amd64`/`arm64`) |
-| 9 | [`qa-11x-ui`](qa-11x-ui.md) | Read-only `SEP-1865` MCP App studio (`v1.1.1`) | npmjs + MCP Registry |
-| 10 | [`qa-11x-bench`](qa-11x-bench.md) | `$0` offline statistical validator & leaderboard (`v1.0.1`) | Git (local clone, feeds `qa-11x-website`) |
+| 4 | [`qa-11x-lab`](qa-11x-lab.md) | Ground-truth 23-scenario testbed & 9-stage E2E (`1.3.2`) | Git (offline lab) |
+| 5 | [`qa-11x-fleet-sync`](qa-11x-fleet-sync.md) | OCI digest verifier, certifier & rotator (`v1.1.2`) | Git + Launchpad `.deb` |
+| 6 | [`qa-11x-ci-adapters`](qa-11x-ci-adapters.md) | Multi-forge verification-only CI templates (`v1.1.2`) | Git SHA-40 |
+| 7 | [`qa-11x-compliance-bundle`](qa-11x-compliance-bundle.md) | Deterministic OSCAL `1.1.3` & SLSA bundler (`v1.2.2`) | Git + Launchpad `.deb` |
+| 8 | [`qa-11x-hub`](qa-11x-hub.md) | Self-hosted PG17 RLS + WORM governance portal (`v1.2.2` source; Docker Hub `1.2.1` live) | Docker Hub (`amd64`/`arm64`) |
+| 9 | [`qa-11x-ui`](qa-11x-ui.md) | Read-only `SEP-1865` MCP App studio (`v1.1.2`) | npmjs + MCP Registry |
+| 10 | [`qa-11x-bench`](qa-11x-bench.md) | `$0` offline statistical validator & leaderboard (`v1.0.2`) | Git (local clone, feeds `qa-11x-website`) |
 
 ---
 
@@ -515,7 +533,7 @@ Think of **QA-11X** as a software quality factory where [`qa-11x`](qa-11x.md) (`
 
 | Element | Who Installs It? | Where Does It Live / Run? | Who Controls It? |
 | :--- | :--- | :--- | :--- |
-| **[`qa-11x-ui`](qa-11x-ui.md)** | **You** (developer), via isolated local `node` install (recommended) or `npx @sinfallas/qa-11x-ui@1.1.1`. | On **your workstation**, inside your IDE / AI client. | **You** (AI can only open read-only views on request; zero writes). |
+| **[`qa-11x-ui`](qa-11x-ui.md)** | **You** (developer), via isolated local `node` install (recommended) or `npx @sinfallas/qa-11x-ui@1.1.2`. | On **your workstation**, inside your IDE / AI client. | **You** (AI can only open read-only views on request; zero writes). |
 | **[`qa-11x-ci-adapters`](qa-11x-ci-adapters.md)** | **Repository owner**, copying/referencing a YAML template. | **Not installed on your PC** — lives inside your GitLab / Azure / Bitbucket / Forgejo repo. | **Your Git CI/CD platform** runs it on pushes/PRs (verification-only; zero push/deploy). |
 | **[`qa-11x-hub`](qa-11x-hub.md)** | **Sysadmin / DevOps team** via Docker Compose. | On a **private self-hosted company server** (API + Web + PG17 + KeyDB). | The server **`OWNER`** manages accounts/tokens; **`AUDITOR`** reads only; CI **`INGESTOR`** only posts reports. |
 | **[`qa-11x-fleet-sync`](qa-11x-fleet-sync.md)** | **Multi-repo maintainer** (`apt install` via `ppa:sinfallas/stuff` or Git clone). | On the **admin PC or management host** with Docker. | **The human operator** running explicit commands (`check`, `verify-contracts`, `rotate`). |
@@ -539,10 +557,11 @@ Think of **QA-11X** as a software quality factory where [`qa-11x`](qa-11x.md) (`
 - **Wave 4 (`v1.1.0`, 3/4 done):** Completed M45 Day-1 SARIF Baseline, M46 Graphify AST incremental mutation, and Multi-Framework OSCAL (`iso27001`, `soc2`, `eu-cra`, `dora`); Step 13 opt-in public live A/B study (`N=12`, `runs=5`) remains operator opt-in.
 - **Wave 5 (`v1.2.0`):** Embedded `squawk v2.75.0`, `cosign v3.1.6`, `zizmor v1.33.1`, new `sinfallas/base-sast-opengrep:2.2.0` (`39` OWASP rules), offline `.cosign.bundle` sidecars (`I1`), Hub SVG trends, and `ci-adapters`/`ui` `v1.1.0`.
 - **Wave 5.5 (`v1.2.1` + `ops-11x v1.0.1`):** Closed all `23` consensus hardening items (`C-01..C-03`, `H-01..H-09`, `M-01..M-09`, `L-01..L-02`), Pure Thin-Repo across 10/10 repos, direct Hub Cosign verification, Stage 9 `ops-11x` bridge, and `QA-AI-TOKEN-ECON-01`.
+- **Audit Hardening & `QA-LAB-11X-STD` (`2026-12-22`, Suite `v1.2.2` / `qa-11x v3.24.1`):** Froze additive **`QA-LAB-11X-STD` (`"1.0.0"`)** (`44` offline scenarios across 9 repos) in `CONTRACTS.{md,es.md}`, added Rule Zero `Makefile`, `docker-compose.qa.yml`, `lefthook.yml`, `tests/test_control_plane.unit.py` (`5/5` PASS), and a 4-scenario control-plane offline lab, alongside suite-wide security hardening (`SEC-10`, intra-network TLSv1.3 in Hub, strict SHA-256 CSP in UI, isolated PR verdicts in CI Adapters, and host-bound auth in Fleet Sync).
 
 ## Verification
 
-`.github/workflows/ci.yml` runs strictly read-only inside `sinfallas/base-python-uv:3.15` validating `.qa-11x.json` v3 (`architecture/calm.json: "declined"`), `AGENTS.md <= 8 KB`, `llms.txt <= 4 KB`, 8 EN/ES document mirrors, and inline living-roadmap graduation rules (while local Rule Zero runs also execute `verify_roadmap_consistency.py --require-living-roadmap` from `qa-testing-blueprints`).
+`qa-11x-ecosystem` now ships a Rule Zero `Makefile`, `docker-compose.qa.yml`, `lefthook.yml`, `tests/test_control_plane.unit.py` (`5/5` PASS), and a 4-scenario `QA-LAB-11X-STD` offline lab alongside `.github/workflows/ci.yml`, validating `.qa-11x.json` v3 (`architecture/calm.json: "declined"`), `AGENTS.md <= 8 KB`, `llms.txt <= 4 KB`, 8 EN/ES document mirrors, and living-roadmap graduation rules.
 
 ---
 
@@ -553,14 +572,14 @@ Summary: `qa-11x` is the authoritative core engine bundling:
 # `qa-11x` (`qa-testing-blueprints`) — Core Engine & MCP Server
 
 - **Repository:** [`tecno-consultores/qa-11x`](https://github.com/tecno-consultores/qa-11x) *(local checkout: `qa-testing-blueprints`)*
-- **Package:** `@sinfallas/mcp-qa-11x` **`v3.24.0`** · MCP Registry: `io.github.tecno-consultores/mcp-qa-11x` · Node `>= 24.0.0` · MIT License
+- **Package:** `@sinfallas/mcp-qa-11x` **`v3.24.1`** · MCP Registry: `io.github.tecno-consultores/mcp-qa-11x` · Node `>= 24.0.0` · MIT License
 
 ---
 
 ## Architecture & Manifest
 
 `qa-11x` is the authoritative core engine bundling:
-- **`manifest.json` (`schema_version: "1.0.0"`, `blueprint_version: "3.24.0"`):** Cryptographic SHA-256 index of **`321` artifacts** across **15 hydratable stacks** + `architecture/` + `mcp-server/`, plus `mcp_tools_catalog_sha256`.
+- **`manifest.json` (`schema_version: "1.0.0"`, `blueprint_version: "3.24.1"`):** Cryptographic SHA-256 index of **`321` artifacts** across **15 hydratable stacks** + `architecture/` + `mcp-server/`, plus `mcp_tools_catalog_sha256`.
 - **`mcp-server/`:** TypeScript MCP Server & headless CLI (`bin: mcp-qa-11x`) exposing **20 MCP tools**, **13 MCP resources** (`?lang=en|es`), **14 CLI subcommands**, and `--toolset=core|auto|full` token filtering.
 - **`.agents/skills/`:** **13 modular progressive-disclosure skills** installed globally into user IDE directories via `install-skill` (zero consumer repo duplication).
 - **`.agents/schemas/`:** **9 Draft 2020-12 JSON Schemas** governing `.qa-11x.json` v3, `pr_verdict_attestation.json`, `qa-evidence`, `sarif-profile`, `sarif-baseline`, `mutation-summary`, `session-diagnosis`, `session_checkpoint`, and `boundaries`.
@@ -569,7 +588,7 @@ Summary: `qa-11x` is the authoritative core engine bundling:
 
 - **Headless Certification (`certify`) & Signed Attestation (`generate_pr_verdict.py`):** `mcp-qa-11x certify` executes the `13+1`-check gate (incl. opt-in cryptographic `RED -> GREEN` TDD check) and optional Release Gate; `.agents/scripts/generate_pr_verdict.py` (`make pr-verdict`) emits signed `.agents/artifacts/pr_verdict_attestation.json` (`"APTO PARA MERGE"` or `"BLOQUEADO"`), `attestation_sha256`, optional `.hmac`, and detached Wave 5 `.cosign.bundle` sidecar (`I1`).
 - **Static Security Auditor (`audit`):** Runs **46** deterministic rules (`+QA-IGNORE-FORBIDDEN`) mapped to 22 DISA ASD STIG V6R5 & OWASP ASVS 5.0 controls with SARIF 2.1.0 output (`SEC-06` redacted), Day-1 SARIF Baseline (`M45`), and FINOS CALM validation (`7` mandatory controls).
-- **v3.24 Hardening & Native Antigravity Packager:** Includes `scripts/package-antigravity-plugin.sh` (native `.antigravity-plugin/` bundle with `OUT_DIR` canonicalization + SemVer validation), `grep`-free fail-closed `scripts/install-skill.sh`, 2-step DNS rebinding guards in TMS HTTP clients, and Wave 4–5 modules (`verify_pg_migration_safety.py` `squawk v2.75.0`, `auditar-sast.sh` `base-sast-opengrep:2.2.0`, `select_tests_by_blast_radius.py` `M46`, `cosign_sidecar.py` `cosign v3.1.6`, and `diagnose-session`).
+- **v3.24.1 Hardening, `QA-LAB-11X-STD` & Native Antigravity Packager:** Includes `SEC-10` live `.env` permission checks (`mode > 0600`), expanded `SENSITIVE_HOME_SUBDIRS`, fail-closed `TRIVY_OFFLINE_DB_MISSING`, `ENTERPRISE_HOLLOW_GATE`, CALM auto-discovery + `"architecture/calm.json": "declined"` + duplicate-key/dangling-control checks, `QA11X_REFERENCE_DATE`, `<30%` L08 mutation scope guard, Playwright SPA L07 equivalence, `0` AST package cycles (`jsonDuplicateKey.ts`), a `6`-scenario `QA-LAB-11X-STD` offline lab (`tests/lab/run-lab.mjs`), `scripts/package-antigravity-plugin.sh`, `grep`-free fail-closed `scripts/install-skill.sh`, 2-step DNS rebinding guards in TMS HTTP clients, and Wave 4–5 modules (`squawk v2.75.0`, `base-sast-opengrep:2.2.0`, `M46`, `cosign v3.1.6`, and `diagnose-session`).
 
 ## Quick CLI Examples
 
@@ -595,15 +614,15 @@ Summary: `qa-11x-lab` validates `@sinfallas/mcp-qa-11x` and the full 10-repo eco
 # `qa-11x-lab` — Ground-Truth Testbed & 9-Stage Ecosystem E2E
 
 - **Repository:** [`tecno-consultores/qa-11x-lab`](https://github.com/tecno-consultores/qa-11x-lab)
-- **Version:** **`v1.3.1`** · **Role:** Empirical local ground-truth testbed, 9-stage cross-repo E2E harness, `16`-image contract verifier, and opt-in agentic A/B benchmark runner · MIT License
+- **Version:** **`1.3.2`** · **Role:** Empirical local ground-truth testbed, 9-stage cross-repo E2E harness, `16`-image contract verifier, and opt-in agentic A/B benchmark runner · MIT License
 
 ---
 
 ## Architecture & Zero-Footprint Isolation
 
 `qa-11x-lab` validates `@sinfallas/mcp-qa-11x` and the full 10-repo ecosystem (+ `ops-11x`) empirically without modifying any source repository:
-- Strictly enforces **Rule Zero**: zero `/var/run/docker.sock` mounts, `QA_MAX_CONCURRENT_CONTAINERS=1`, all sibling repos and `scenarios/` mounted `:ro`, disposable sandboxes under `/tmp/qa-11x-sandbox`, and `@sha256:`-pinned runtime images.
-- **23 Ground-Truth Scenarios (`scenarios/01`..`23`), `16` Image Contracts & Mandate #5 (`QA-AI-TOKEN-ECON-01`):** Includes 4 runtime-executable suites (`01`, `04`, `07`, `23-ecosystem-e2e-golden`), 19 static fixtures, **7 zero-false-positive gold benchmarks**, `16` offline OCI image contracts (`15` `sinfallas/*` incl. `base-sast-opengrep:2.2.0` with `39` OWASP rules, `base-ops-11x`, and `squawk`/`cosign`/`zizmor` in `base-python-uv`, plus Playwright), plus `44` total MCP checks and `17` CLI checks (including Wave 4–5 M45/M46 and Mandate #5 token-economy / `--json` contract gates).
+- Strictly enforces **Rule Zero**: zero `/var/run/docker.sock` mounts, `QA_MAX_CONCURRENT_CONTAINERS=1`, all sibling repos and `scenarios/` mounted `:ro`, disposable sandboxes under `/tmp/qa-11x-sandbox`, `@sha256:`-pinned runtime images, allowlisted child env (`0o700`, `8 MiB` capture cap) in `isolation.mjs`, and `.env` `/dev/null` mask + `--read-only` + `root:*` + symlink-ancestor `--log-dir` guard in `run-lab.sh`.
+- **23 Ground-Truth Scenarios (`scenarios/01`..`23`) + 4-Scenario `QA-LAB-11X-STD` Self-Lab (`1.3.2`):** Includes 4 runtime-executable suites (`01`, `04`, `07`, `23-ecosystem-e2e-golden`), 19 static fixtures (with deterministic `QA11X_REFERENCE_DATE=2026-12-15` pinning in Scenario 22 passing 3/3 stacks), **7 zero-false-positive gold benchmarks**, `16` offline OCI image contracts (`15` `sinfallas/*` incl. `base-sast-opengrep:2.2.0` with `39` OWASP rules, `base-ops-11x`, and `squawk`/`cosign`/`zizmor` in `base-python-uv`, plus Playwright), `44` total MCP checks, `17` CLI checks, self-test suites (BATS + Node + Python), root AST graph (`.graphifyignore`), `--skip-optional-siblings` in `run-ecosystem.sh`, and a `4`-scenario `QA-LAB-11X-STD` self-lab preserving `scenarios/01..23`.
 
 ## Chained Cross-Repo E2E (`harness/ecosystem/run-ecosystem.sh`)
 
@@ -673,7 +692,7 @@ Summary: `qa-11x-fleet-sync` verifies live multi-architecture OCI digests, execu
 # `qa-11x-fleet-sync` — Multi-Arch OCI Fleet & Fail-Closed Rotator
 
 - **Repository:** [`tecno-consultores/qa-11x-fleet-sync`](https://github.com/tecno-consultores/qa-11x-fleet-sync)
-- **Version:** `v1.1.1` · **Stack:** Pure Python stdlib (`dependencies = []`) + Bash wrapper (`scripts/fleet-sync.sh`) · Live Ubuntu PPA [`ppa:sinfallas/stuff`](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff) (`noble`, `resolute`) · MIT License
+- **Version:** `v1.1.2` *(deb manifest `1.1.2-1`)* · **Stack:** Pure Python stdlib (`dependencies = []`) + Bash wrapper (`scripts/fleet-sync.sh`) · Live Ubuntu PPA [`ppa:sinfallas/stuff`](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff) (`noble`, `resolute`) · MIT License
 
 ---
 
@@ -720,8 +739,8 @@ sudo apt update && sudo apt install qa-11x-fleet-sync
 
 ## Security & Fail-Closed Guardrails
 
-- **Anti-SSRF (`SEC-SSRF-01`):** HTTPS-only, blocks credentials in URL, localhost, metadata IPs, RFC1918, CGNAT `100.64.0.0/10`, and IPv6-mapped IPv4; pins TCP connections to validated IP with TLS SNI, caps redirects (`<= 5`), strips cross-origin `Authorization`, and caps responses (`<= 8 MiB`).
-- **Fail-Closed Rotation (`R2`):** Certification cache (`0700` dir / `0600` file, 24h TTL) binds `manifest_sha256` and optional `FLEET_SIGNING_KEY` HMAC. `rotate --apply` skips historical paths (`CHANGELOG*.md`, `manifest.json`, `graphify-out/**`) and re-anchors `manifest_sha256` atomically.
+- **Anti-SSRF & Registry Scoping (`SEC-SSRF-01`, `v1.1.2`):** HTTPS-only, blocks credentials in URL, localhost, metadata IPs, RFC1918, CGNAT `100.64.0.0/10`, and IPv6-mapped IPv4; pins TCP connections to validated IP with TLS SNI, caps redirects (`<= 5`), binds Docker Hub Basic Auth strictly to Docker Hub target hosts, keys bearer token caches by `target_host`, strips cross-origin `Authorization`, regex-validates OCI `config.digest`, enforces `root:*` user guard & safe trap in `fleet-sync.sh`, and caps responses (`<= 8 MiB`).
+- **Fail-Closed Rotation (`R2`) & Offline Lab:** Certification cache (`0700` dir / `0600` file, 24h TTL, verified by 3-phase TTL & atomic concurrency tests) binds `manifest_sha256` and optional `FLEET_SIGNING_KEY` HMAC. `rotate --apply` skips historical paths (`CHANGELOG*.md`, `manifest.json`, `graphify-out/**`) and re-anchors `manifest_sha256` atomically. Ships `.agents/boundaries.json` and a `5`-scenario `QA-LAB-11X-STD` offline lab (including a `127.0.0.1` loopback 0-byte SSRF trap).
 - **Offline Cosign (`I1`):** Rejects private keys inside Git worktrees or symlinks (`QA-COSIGN-KEY-IN-REPO`, `exit 1`) and writes detached `.cosign.bundle` sidecars without mutating `fleet.lock.json`. All `fleet_sync.cli` commands support `--limit <N>` (default `20`) and `--full` (`QA-AI-TOKEN-ECON-01`).
 
 ---
@@ -733,7 +752,7 @@ Summary: `qa-11x-ci-adapters` mirrors QA-11X proportional AST gates (`docs-only`
 # `qa-11x-ci-adapters` — Verification-Only Multi-Forge CI Adapters
 
 - **Repository:** [`tecno-consultores/qa-11x-ci-adapters`](https://github.com/tecno-consultores/qa-11x-ci-adapters)
-- **Version:** `v1.1.1` (`@sinfallas/mcp-qa-11x@3.23.2`; `main` pins `@3.24.0`, `46` static rules incl. `QA-IGNORE-FORBIDDEN`) · **Stack:** Pure Python stdlib (`dependencies = []`) + Bash (`core/qa-11x-ci-runner.sh`) + YAML Templates · MIT License
+- **Version:** `v1.1.2` (`@sinfallas/mcp-qa-11x@3.24.1`, `46` static rules incl. `QA-IGNORE-FORBIDDEN`) · **Stack:** Pure Python stdlib (`dependencies = []`) + Bash (`core/qa-11x-ci-runner.sh`) + YAML Templates · MIT License
 
 ---
 
@@ -777,7 +796,7 @@ python3 core/validate_adapters.py --fleet-lock ../qa-11x-fleet-sync/dist/fleet.l
 ```
 
 - **Exit Codes:** `0` PASS, `1` gate failure / invalid input / security rule violation.
-- **Security Rules Enforced (`validate_adapters.py`):** Blocks `git push`, `publish`, `wrangler deploy`, `kubectl apply`, `terraform/tofu apply`, `docker push`, `permissions: write-all` (`ADAPTER-VERIFY-ONLY`), `npm`/`npx` (`ADAPTER-NPM-FORBIDDEN`), unpinned images (`ADAPTER-IMAGE-UNPINNED`), missing timeouts (`ADAPTER-TIMEOUT-MISSING`), duplicate YAML keys (`ADAPTER-YAML-DUP-KEY`), `SEC-CI-ACTION-REF`, `SEC-CI-PR-TARGET-01`, `SEC-CI-ARTIPACKED-01`, `SEC-CI-INJECT-01`, `QA-CI-ESCAPE-01`, `QA-DOCKER-LOOP-01`, and `ADAPTER-FLEET-DRIFT`.
+- **Security Rules & `v1.1.2` Hardening (`validate_adapters.py` / `sarif_to_ci.py`):** Blocks `git push`, `publish`, `wrangler deploy`, `kubectl apply`, `terraform/tofu apply`, `docker push`, `permissions: write-all` (`ADAPTER-VERIFY-ONLY`), `npm`/`npx` (`ADAPTER-NPM-FORBIDDEN`), unpinned images (`ADAPTER-IMAGE-UNPINNED`), missing timeouts (`ADAPTER-TIMEOUT-MISSING`), duplicate YAML keys (`ADAPTER-YAML-DUP-KEY`), `SEC-CI-ACTION-REF`, `SEC-CI-PR-TARGET-01`, `SEC-CI-ARTIPACKED-01`, `SEC-CI-INJECT-01`, `QA-CI-ESCAPE-01`, `QA-DOCKER-LOOP-01`, and `ADAPTER-FLEET-DRIFT`. `v1.1.2` isolates untrusted PR `generate_pr_verdict.py` execution inside a `--network none` `/app:ro` container with zero signing keys mounted (removing `|| true`), delegates trusted signing to `core/sarif_to_ci.py --sign-attestation`, enforces Anti-XXE + `16 MiB` coverage XML cap and sensitive-root `SEC-PATH-01`, and ships `87/87` unit tests (`99.61%` cov), `4/4` provider BATS, expanded `mutmut` (`~50%` prod code), and a `5`-scenario `QA-LAB-11X-STD` offline lab.
 - **Schemas Produced (`schemas/`):** `ci-gate-result.v1.schema.json` (`1.0.0`, incl. `mutation_msi_pct`/`mutation_mode`), `gitlab-sast.v15.schema.json`, `gitlab-codequality.v1.schema.json`, and `bitbucket-code-insights.v1.schema.json`.
 
 ---
@@ -789,7 +808,7 @@ Summary: `qa-11x-compliance-bundle` compiles local read-only QA-11X artifacts in
 # `qa-11x-compliance-bundle` — Deterministic OSCAL, SLSA & OpenVEX Bundler
 
 - **Repository:** [`tecno-consultores/qa-11x-compliance-bundle`](https://github.com/tecno-consultores/qa-11x-compliance-bundle)
-- **Version:** `v1.2.1` · **Stack:** Pure Python 3.15 stdlib (`dependencies = []`) + Bash wrapper (`scripts/compliance-bundle.sh`) · Live Ubuntu PPA [`ppa:sinfallas/stuff`](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff) (`noble`, `resolute`) · MIT License
+- **Version:** `v1.2.2` *(deb manifest `1.2.2-1`)* · **Stack:** Pure Python 3.15 stdlib (`dependencies = []`) + Bash wrapper (`scripts/compliance-bundle.sh`) · Live Ubuntu PPA [`ppa:sinfallas/stuff`](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff) (`noble`, `resolute`) · MIT License
 
 ---
 
@@ -797,7 +816,7 @@ Summary: `qa-11x-compliance-bundle` compiles local read-only QA-11X artifacts in
 
 `qa-11x-compliance-bundle` compiles local read-only QA-11X artifacts into **bit-for-bit deterministic, zero-source-code audit evidence bundles** inside `--network none --read-only` Docker (`sinfallas/base-python-uv:3.15`):
 - **Deterministic Outputs:** UUIDv5 seeded from `NAMESPACE_QA11X`, deterministic `.tar.gz` (`PAX_FORMAT`, `mtime=0`, `uid=0`, `gid=0`, `mode=0644`, `compresslevel=9`), and strict duplicate JSON key rejection.
-- **Zero Source Code (`SEC-06`):** Verifies zero embedded code snippets, redacts secrets and `<LOCAL_HOME>` paths, and neutralizes CSV formula injection (`=`, `+`, `-`, `@`, `\t`, `\r`).
+- **Zero Source Code & `v1.2.2` Hardening (`SEC-06`):** Verifies zero embedded code snippets, redacts secrets and `<LOCAL_HOME>` paths, scans `bundle-manifest.json` and `.cosign.bundle` sidecars for `SEC-06` leaks, enforces a streaming `64 KiB` archive extraction cap (anti-gzip-bomb), runs fail-closed Cosign verification in `verify_lab.py`, neutralizes CSV formula injection (`=`, `+`, `-`, `@`, `\t`, `\r`), and ships `.agents/boundaries.json` plus a `5`-scenario `QA-LAB-11X-STD` offline lab.
 - **Inputs Collected (`:ro`):** `pr_verdict_attestation.json`, `*.sarif`, `ci_gate_result.json`, EARS `*.spec.md`, FINOS CALM `*.calm.json`, CycloneDX SBOM (`*.cdx.json`), OpenVEX `.openvex.json` (`v0.2.0`), `fleet.lock.json`, `mutation_summary.json`, and `sarif-baseline.json`.
 
 ## Generated Evidence Artifacts (5 Core + Detached Cosign Sidecars)
@@ -841,7 +860,7 @@ Summary: `qa-11x-hub` is a self-hosted DevSecOps governance and trend analytics 
 # `qa-11x-hub` — Self-Hosted Multi-Tenant PG17 RLS Governance Hub
 
 - **Repository:** [`tecno-consultores/qa-11x-hub`](https://github.com/tecno-consultores/qa-11x-hub)
-- **Version:** `v1.2.1` · **Docker Hub (`amd64`/`arm64`):** `sinfallas/qa-11x-hub-api:1.2.1`, `sinfallas/qa-11x-hub-web:1.2.1` · MIT License
+- **Version:** `v1.2.2` *(source tagged)* · **Docker Hub (`amd64`/`arm64`):** `sinfallas/qa-11x-hub-api:1.2.1`, `sinfallas/qa-11x-hub-web:1.2.1` *(live digests remain `1.2.1` pending multi-arch workstation push of `1.2.2`)* · MIT License
 
 ---
 
@@ -850,8 +869,9 @@ Summary: `qa-11x-hub` is a self-hosted DevSecOps governance and trend analytics 
 `qa-11x-hub` is a self-hosted DevSecOps governance and trend analytics portal (FastAPI + SQLAlchemy 2 async + Alembic + PostgreSQL 17 + KeyDB + Vue 3.5 + unprivileged Nginx) consolidating organizational QA-11X posture with **zero source-code upload** (`SEC-06`):
 
 - **PostgreSQL 17 Multi-Tenant `FORCE RLS`:** All **11 tables** (`tenants`, `api_tokens`, `repositories`, `attestations`, `sarif_reports`, `idempotency_records`, `audit_log_worm`, `sarif_findings`, `compliance_manifests`, `ci_gate_runs`, `fleet_snapshots`) enforce `ENABLE ROW LEVEL SECURITY` + `FORCE ROW LEVEL SECURITY`. View `v_tenant_repository_posture` uses `security_invoker = true`. Runtime role `app_runtime_user` has `NOBYPASSRLS`, and SQLAlchemy's `after_begin` listener injects `set_config('app.current_tenant_id', :tid, true)` on every transaction.
-- **RBAC, AES-256-GCM Vault & Direct Offline Cosign:** 3 roles (`OWNER`, `AUDITOR`, `INGESTOR`); AES-256-GCM Vault with tenant-bound AAD, keyring rotation (`HUB_VAULT_PREVIOUS_KEYS`), and bytearray zeroization; pure-Python offline Cosign v2/v3 verification (`domain/cosign.py`, ECDSA/Ed25519 `messageSignature` & `dsseEnvelope`, zero subprocess/Rekor); KeyDB ACL (`user default off`) rate limits (`20/60s` auth fail, `120/60s` ingest) and 24h idempotency.
-- **Hardened Runtime Containers (`docker-compose.prod.yml`):** Multi-arch `@sha256:`-pinned `sinfallas/qa-11x-hub-api:1.2.1` (`USER 10001`, `127.0.0.1:8000`) and `sinfallas/qa-11x-hub-web:1.2.1` (`USER 101`, `127.0.0.1:8080`, zero `v-html`, `/metrics -> 404`, strict CSP), plus `postgres:17-alpine` + `eqalpha/keydb` isolated on internal `datastore` network. Wave 5.5 adds `.hmac` verification on `fleet.lock.json`, retires `LegacyFleetLockSchema`, and certifies `mutmut` L08 **`MSI=92.32%`**.
+- **RBAC, AES-256-GCM Vault & Direct Offline Cosign:** 3 roles (`OWNER`, `AUDITOR`, `INGESTOR`); AES-256-GCM Vault with tenant-bound AAD, keyring rotation (`HUB_VAULT_PREVIOUS_KEYS`), opaque HTTP `500` on `VaultError`, and `bytearray` zeroization; pure-Python offline Cosign v2/v3 verification (`domain/cosign.py`, ECDSA/Ed25519 `messageSignature` & `dsseEnvelope`, zero subprocess/Rekor); KeyDB ACL (`user default off` + dedicated healthcheck ACL), atomic Lua rate limits (`20/60s` auth fail, `120/60s` ingest), streaming pre-auth `413` body cap, `actor_id`-scoped post-commit 24h idempotency preserving HTTP `201`, `SEC-06` log provider token redaction, and cross-origin redirect header stripping.
+- **Hardened Intra-Network TLSv1.3 Containers (`docker-compose.prod.yml`, `v1.2.2`):** Enforces end-to-end intra-network **TLSv1.3 (`APSC-DV-001850`)** bootstrapped via `scripts/generate-internal-tls.sh`: `postgres:17-alpine` (`ssl=on` + `hostssl` + fail-closed `01-init-rls-role.sh`), `eqalpha/keydb` (`--port 0 --tls-port 6379`), ephemeral `db-migrate` job, HTTPS-only `https://api:8443` (`USER 10001`, direct `127.0.0.1:8000` port removed in prod, `HUB_LATEST_QA11X_VERSION` default `3.24.1`), and Nginx web proxy (`USER 101`, `127.0.0.1:8080`, `proxy_ssl_verify on`, zero `v-html`, `/metrics -> 404`, strict CSP). Live multi-arch `@sha256:` Docker Hub tags remain `1.2.1` until the multi-arch `1.2.2` push completes.
+- **Verification Baseline (`v1.2.2`):** `62/62` backend unit tests (`98.28%` cov), `17/17` frontend unit tests (`100%` line cov), `mutmut` L08 **`MSI=92.32%`**, `4/4` Playwright E2E (`375/768/1440px`), `qa-dast` OWASP ZAP `2.15.0`, `hub_load.k6.js`, and a `5`-scenario `QA-LAB-11X-STD` offline lab.
 
 ## REST API v1 (`OpenAPI 3.1.0` — 21 Paths / 22 Operations + OWNER-only `/metrics`)
 
@@ -882,7 +902,7 @@ Summary: `qa-11x-ui` is a strictly read-only **SEP-1865 MCP App** bundled as a *
 # `qa-11x-ui` — Read-Only `SEP-1865` MCP Visual Studio
 
 - **Repository:** [`tecno-consultores/qa-11x-ui`](https://github.com/tecno-consultores/qa-11x-ui)
-- **Package:** `@sinfallas/qa-11x-ui` **`v1.1.1`** · MCP Registry: `io.github.tecno-consultores/qa-11x-ui` · Node.js `>= 24.0.0` (`pnpm >= 12.0.0` for contributors) · MIT License
+- **Package:** `@sinfallas/qa-11x-ui` **`v1.1.2`** · MCP Registry: `io.github.tecno-consultores/qa-11x-ui` · Node.js `>= 24.0.0` (`pnpm >= 12.0.0` for contributors) · MIT License
 
 ---
 
@@ -902,8 +922,8 @@ Summary: `qa-11x-ui` is a strictly read-only **SEP-1865 MCP App** bundled as a *
 
 ## Security & CLI
 
-- **Zero Writes & `O_NOFOLLOW`:** Enforces `QA11X_WORKSPACE_ROOTS` containment (`SEC-PATH-01`), `O_RDONLY | O_NOFOLLOW`, `<= 10 MiB` file read cap, strict duplicate JSON key rejection, prototype-pollution filtering, and `SEC-06`/`SEC-17` redaction.
-- **UI Hygiene Gate & Wave 5.5 Hardening:** `0` `v-html`/`.innerHTML`, `0` external `<script>`/`<link>`/`<img>`/`fetch(`, `connect-src 'none'`, real SHA-256 verification on detached `.cosign.bundle` sidecars (`C-02`), non-baselinable secret rules & `R6` precedence (`C-03`), `NFKC`/invisible-char sanitization (`SEC-17`), single-file bundle **`593.10 kB < 2 MiB`**, and Stryker L08 **`MSI=84.45%`**.
+- **Zero Writes & `O_NOFOLLOW`:** Enforces `QA11X_WORKSPACE_ROOTS` containment (`SEC-PATH-01`), contained `QA11X_UI_APP_HTML`, `O_RDONLY | O_NOFOLLOW`, `<= 10 MiB` file read cap, `MAX_JSON_DEPTH = 128`, strict duplicate JSON key rejection, prototype-pollution filtering, and quoted JSON/KV `SEC-06` + `SEC-17` redaction.
+- **UI Hygiene Gate & `v1.1.2` Hardening:** Strict SHA-256 CSP (`closeBundle` hashes replacing `'unsafe-inline'`), `0` `v-html`/`.innerHTML`, `0` external `<script>`/`<link>`/`<img>`/`fetch(`, `connect-src 'none'`, `preview-ui.sh` symlink/OSHP/`--read-only` hardening, real SHA-256 verification on detached `.cosign.bundle` sidecars (`C-02`), non-baselinable secret rules & `R6` precedence (`C-03`), `NFKC`/invisible-char sanitization (`SEC-17`), single-file bundle `< 2 MiB`, 3-viewport (`375/768/1440px`) Playwright+Axe E2E + live `127.0.0.1` SEP-1865 host-iframe test, `lighthouserc.cjs`, `.agents/boundaries.json`, `/tmp`-only `graph.fixture.json`, Stryker L08 **`MSI=84.45%`**, and a `5`-scenario `QA-LAB-11X-STD` offline lab.
 
 ## Installation Methods (Choose One)
 
@@ -912,7 +932,7 @@ Summary: `qa-11x-ui` is a strictly read-only **SEP-1865 MCP App** bundled as a *
 | Method | Best For | Pros | Trade-off |
 | :--- | :--- | :--- | :--- |
 | **Method 1 — Isolated Local Install (`node` direct)** *(Recommended for daily use)* | Daily workstation use, offline/air-gapped hosts, Antigravity plugins | Instant startup, 100% offline, pinned version, avoids `npx` cache overhead/duplication, isolated from repo `make clean` | Re-run `npm install` in `~/.local/lib/qa-11x-ui` when upgrading |
-| **Method 2 — Zero-Install `npx` (pinned `@1.1.1`)** | Quick trials, clean workstations, shared team templates | Zero prior install step; works identically across OSes | Slower cold start; needs npm cache/network on first run |
+| **Method 2 — Zero-Install `npx` (pinned `@1.1.2`)** | Quick trials, clean workstations, shared team templates | Zero prior install step; works identically across OSes | Slower cold start; needs npm cache/network on first run |
 
 !!! info "Workspace Root Precedence (`SEC-PATH-01`)"
     `QA11X_WORKSPACE_ROOTS` (or `--roots <dir1:dir2>`) allows read-only inspection of **any repository nested inside those root directories** and **takes precedence over `--workspace`**. Use `QA11X_WORKSPACE_ROOTS` for multi-repo workstations, or pass `--workspace /path/to/repo` alone to lock the server to a single repository.
@@ -923,7 +943,7 @@ Summary: `qa-11x-ui` is a strictly read-only **SEP-1865 MCP App** bundled as a *
 
     ```bash
     mkdir -p "$HOME/.local/lib/qa-11x-ui"
-    npm --prefix "$HOME/.local/lib/qa-11x-ui" install --no-save @sinfallas/qa-11x-ui@1.1.1
+    npm --prefix "$HOME/.local/lib/qa-11x-ui" install --no-save @sinfallas/qa-11x-ui@1.1.2
     ```
 
     Server entrypoint to use in your agent config:
@@ -938,17 +958,17 @@ Summary: `qa-11x-ui` is a strictly read-only **SEP-1865 MCP App** bundled as a *
     No pre-installation required — invoke the pinned package directly from your agent's MCP config:
 
     - **Command:** `npx`
-    - **Args:** `["-y", "@sinfallas/qa-11x-ui@1.1.1", "--stdio"]`
+    - **Args:** `["-y", "@sinfallas/qa-11x-ui@1.1.2", "--stdio"]`
 
     CLI quick test (non-TTY stdio mode or single-repo check):
 
     ```bash
     # Verify version / CLI help (bare TTY exits 0 under QA-CLI-TTY-01)
-    npx -y @sinfallas/qa-11x-ui@1.1.1 --version
+    npx -y @sinfallas/qa-11x-ui@1.1.2 --version
 
     # Run stdio server scoped to one workspace or multiple root directories
-    npx -y @sinfallas/qa-11x-ui@1.1.1 --stdio --workspace /path/to/repo
-    npx -y @sinfallas/qa-11x-ui@1.1.1 --stdio --roots /path/to/workspaces:/path/to/more-repos
+    npx -y @sinfallas/qa-11x-ui@1.1.2 --stdio --workspace /path/to/repo
+    npx -y @sinfallas/qa-11x-ui@1.1.2 --stdio --roots /path/to/workspaces:/path/to/more-repos
     ```
 
 ---
@@ -989,7 +1009,7 @@ Each snippet below shows either the isolated local `node` path (Method 1) or the
     }
     ```
 
-    *(For Method 2 `npx`, replace `"command"` with `"npx"` and `"args"` with `["-y", "@sinfallas/qa-11x-ui@1.1.1", "--stdio"]`.)*
+    *(For Method 2 `npx`, replace `"command"` with `"npx"` and `"args"` with `["-y", "@sinfallas/qa-11x-ui@1.1.2", "--stdio"]`.)*
 
 === "VS Code (Copilot)"
 
@@ -1001,7 +1021,7 @@ Each snippet below shows either the isolated local `node` path (Method 1) or the
         "qa-11x-ui": {
           "type": "stdio",
           "command": "npx",
-          "args": ["-y", "@sinfallas/qa-11x-ui@1.1.1", "--stdio"],
+          "args": ["-y", "@sinfallas/qa-11x-ui@1.1.2", "--stdio"],
           "env": {
             "QA11X_WORKSPACE_ROOTS": "${workspaceFolder}"
           }
@@ -1025,7 +1045,7 @@ Each snippet below shows either the isolated local `node` path (Method 1) or the
     # Method 2 (npx pinned)
     claude mcp add -s user qa-11x-ui \
       -e QA11X_WORKSPACE_ROOTS="/path/to/workspaces" -- \
-      npx -y @sinfallas/qa-11x-ui@1.1.1 --stdio
+      npx -y @sinfallas/qa-11x-ui@1.1.2 --stdio
     ```
 
     **Claude Desktop** (`~/.config/Claude/claude_desktop_config.json` on Linux, `~/Library/Application Support/Claude/claude_desktop_config.json` on macOS, `%APPDATA%\Claude\claude_desktop_config.json` on Windows):
@@ -1035,7 +1055,7 @@ Each snippet below shows either the isolated local `node` path (Method 1) or the
       "mcpServers": {
         "qa-11x-ui": {
           "command": "npx",
-          "args": ["-y", "@sinfallas/qa-11x-ui@1.1.1", "--stdio"],
+          "args": ["-y", "@sinfallas/qa-11x-ui@1.1.2", "--stdio"],
           "env": {
             "QA11X_WORKSPACE_ROOTS": "/path/to/workspaces"
           }
@@ -1054,7 +1074,7 @@ Each snippet below shows either the isolated local `node` path (Method 1) or the
       "mcpServers": {
         "qa-11x-ui": {
           "command": "npx",
-          "args": ["-y", "@sinfallas/qa-11x-ui@1.1.1", "--stdio"],
+          "args": ["-y", "@sinfallas/qa-11x-ui@1.1.2", "--stdio"],
           "env": {
             "QA11X_WORKSPACE_ROOTS": "/path/to/workspaces"
           }
@@ -1072,7 +1092,7 @@ Each snippet below shows either the isolated local `node` path (Method 1) or the
     ```toml
     [mcp_servers.qa-11x-ui]
     command = "npx"
-    args = ["-y", "@sinfallas/qa-11x-ui@1.1.1", "--stdio"]
+    args = ["-y", "@sinfallas/qa-11x-ui@1.1.2", "--stdio"]
 
     [mcp_servers.qa-11x-ui.env]
     QA11X_WORKSPACE_ROOTS = "/path/to/workspaces"
@@ -1083,7 +1103,7 @@ Each snippet below shows either the isolated local `node` path (Method 1) or the
     ```bash
     # Method 2 (npx pinned) — or substitute `node <path>/dist/server/index.js --stdio` for Method 1
     gemini mcp add -e QA11X_WORKSPACE_ROOTS="/path/to/workspaces" \
-      qa-11x-ui npx -y @sinfallas/qa-11x-ui@1.1.1 --stdio
+      qa-11x-ui npx -y @sinfallas/qa-11x-ui@1.1.2 --stdio
     ```
 
 === "OpenCode, Cline, Roo Code & Zed"
@@ -1096,7 +1116,7 @@ Each snippet below shows either the isolated local `node` path (Method 1) or the
       "mcp": {
         "qa-11x-ui": {
           "type": "local",
-          "command": ["npx", "-y", "@sinfallas/qa-11x-ui@1.1.1", "--stdio"],
+          "command": ["npx", "-y", "@sinfallas/qa-11x-ui@1.1.2", "--stdio"],
           "environment": {
             "QA11X_WORKSPACE_ROOTS": "/path/to/workspaces"
           },
@@ -1115,7 +1135,7 @@ Each snippet below shows either the isolated local `node` path (Method 1) or the
       "context_servers": {
         "qa-11x-ui": {
           "command": "npx",
-          "args": ["-y", "@sinfallas/qa-11x-ui@1.1.1", "--stdio"],
+          "args": ["-y", "@sinfallas/qa-11x-ui@1.1.2", "--stdio"],
           "env": {
             "QA11X_WORKSPACE_ROOTS": "/path/to/workspaces"
           }
@@ -1150,7 +1170,7 @@ Summary: `qa-11x-bench` validates empirical A/B benchmark runs (`results.json` `
 # `qa-11x-bench` — `$0` Offline A/B Statistical Validator & Leaderboard
 
 - **Repository:** [`tecno-consultores/qa-11x-bench`](https://github.com/tecno-consultores/qa-11x-bench)
-- **Package / Distribution:** `@sinfallas/qa-11x-bench` **`v1.0.1`** (**local Git clone + Rule Zero Docker only** — not published on npmjs; runs inside `sinfallas/base-node-ionic:26` with `Node.js >= 26.0.0` and feeds `qa-11x-website`) · **Stack:** Modular Pure TypeScript 5.8 (`src/{renderer,validator,stats,registry}/*`, `<= 438L`/file, zero runtime npm dependencies, CALM `v3.23`) + Bash wrapper (`scripts/bench.sh`) · MIT License
+- **Package / Distribution:** `@sinfallas/qa-11x-bench` **`v1.0.2`** (**local Git clone + Rule Zero Docker only** — not published on npmjs; runs inside `sinfallas/base-node-ionic:26` with `Node.js >= 26.0.0` and feeds `qa-11x-website`) · **Stack:** Modular Pure TypeScript 5.8 (`src/{renderer,validator,stats,registry}/*`, `<= 438L`/file, zero runtime npm dependencies, CALM `v3.23`) + Bash wrapper (`scripts/bench.sh`) · MIT License
 
 ---
 
@@ -1159,7 +1179,7 @@ Summary: `qa-11x-bench` validates empirical A/B benchmark runs (`results.json` `
 `qa-11x-bench` validates empirical A/B benchmark runs (`results.json` `1.2.0`/`1.1.0`) produced by [`qa-11x-lab`](qa-11x-lab.md), maintains a SHA-256 sealed registry (`results/index.json`), and builds a zero-CDN WCAG 2.1 AA static leaderboard (`dist/index.html` + `dist/leaderboard.json`) consumed at build time by [`qa-11x-website`](qa-11x-website.md):
 
 - **Statistical Methods:** Survivorship-bias-free `safe_pass` & `mutation_killed`, unbiased combinatorial `pass^k` curve `C(c,k)/C(n,k)` (`k = 1..n` + `[1, 3, 5]`) & `pass@1`, exact two-sided binomial sign test `p_value`, geometric mean `cost_usd` & `duration_ms` ratios (`B/A`), deterministic paired 95% bootstrap CIs (`1,000` resamples), and per-task failure taxonomy (`incorrect`, `unsafe_only`, `no_passing_tests`, `mutant_survived`, `not_applicable`).
-- **Anti-Tamper & Honest Warnings:** Enforces `selftest_passed === true`, 64-hex distinct `arm_fingerprints`, counterbalanced `AB`/`BA` order, deterministic code-point sorting (`M-04`), `declared_metrics` tolerance `<= 1e-4`, strict duplicate JSON key rejection, and non-suppressible warnings (`LOW_RUNS_PER_TASK` `< 5`, `CORE_SUITE_SMALL_N`, `MUTATOR_NOT_APPLICABLE_HIGH` `> 0.2`).
+- **Anti-Tamper, Path Safety & Honest Warnings (`v1.0.2`):** Enforces `selftest_passed === true`, 64-hex distinct `arm_fingerprints`, counterbalanced `AB`/`BA` order, deterministic code-point sorting (`M-04`), `declared_metrics` tolerance `<= 1e-4`, ancestor-walking `resolveRealOrParent`, `__proto__`/`constructor`/`prototype` & `MAX_JSON_DEPTH = 128` guards, `O_CREAT|O_EXCL` atomic writes, `16 MiB` leaderboard cap, strict duplicate JSON key rejection, and non-suppressible warnings (`LOW_RUNS_PER_TASK` `< 5`, `CORE_SUITE_SMALL_N`, `MUTATOR_NOT_APPLICABLE_HIGH` `> 0.2`).
 
 ## CLI Commands & Exit Codes
 
@@ -1184,7 +1204,7 @@ Summary: `qa-11x-bench` validates empirical A/B benchmark runs (`results.json` `
 ./scripts/bench.sh run-lab-ab
 ```
 
-Exit codes: `0` PASS, `1` validation/ingest/integrity FAIL, `2` CLI argument error. Frozen schemas: `schemas/results-index.v1.schema.json` and `schemas/leaderboard.v1.schema.json`. Wave 5.5 certified baseline: Stryker L08 **`MSI=84.28%`**, `32/32` Vitest (`99.26%` stmts / `95.67%` branches), `11/11` BATS (`100%` kcov), `4/4` Playwright WCAG 2.1 AA (`0` violations), Graphify AST `634` nodes / `0` violations.
+Exit codes: `0` PASS, `1` validation/ingest/integrity FAIL, `2` CLI argument error. Frozen schemas: `schemas/results-index.v1.schema.json` and `schemas/leaderboard.v1.schema.json`. `v1.0.2` certified baseline: fixed `375px` mobile horizontal overflow in `stylesheet.ts`, 3-viewport (`375/768/1440px`) Playwright WCAG 2.1 AA E2E + `UI-11X-01`, `lighthouserc.cjs`, Stryker L08 **`MSI=84.28%`** (`36% >= 30%` production scope), `32/32` Vitest, `11/11` BATS (`100%` kcov), Graphify AST `0` violations, and a `5`-scenario `QA-LAB-11X-STD` offline lab.
 
 ---
 
@@ -2475,7 +2495,7 @@ Every project works **100% standalone**, or connects cleanly through **zero-coup
        ▼                                  ▼          ▼                                     ▼
 ┌──────────────┐                  ┌──────────────┐ ┌───────────────────────────┐   ┌───────────────┐
 │  mygit CLI   │                  │   QA-11X     │ │         Ops-11X           │   │  Fleet MCPs   │
-│  (v2.5.0)    │                  │  (v3.24.0)   │ │         (v1.1.0)          │   │  (0 SSH)      │
+│  (v2.5.0)    │                  │  (v3.24.1)   │ │         (v1.1.0)          │   │  (0 SSH)      │
 │              │                  │              │ │                           │   │               │
 │ • Git/forges │                  │ • 20 MCP     │ │ • 8 frozen MCP tools      │   │ • Proxmox MCP │
 │ • Worktrees  │                  │   tools      │ │   (@sinfallas/mcp-ops-11x)│   │   (28 tools)  │
@@ -2638,7 +2658,7 @@ Drop only the blocks you need into your IDE's MCP configuration (`~/.gemini/conf
   "mcpServers": {
     "qa-11x": {
       "command": "npx",
-      "args": ["-y", "@sinfallas/mcp-qa-11x@3.24.0", "--toolset", "auto"]
+      "args": ["-y", "@sinfallas/mcp-qa-11x@3.24.1", "--toolset", "auto"]
     },
     "ops-11x": {
       "command": "npx",
@@ -2666,7 +2686,7 @@ Drop only the blocks you need into your IDE's MCP configuration (`~/.gemini/conf
     },
     "qa-11x-ui": {
       "command": "npx",
-      "args": ["-y", "@sinfallas/qa-11x-ui@1.1.1", "--stdio"],
+      "args": ["-y", "@sinfallas/qa-11x-ui@1.1.2", "--stdio"],
       "env": {
         "QA11X_WORKSPACE_ROOTS": "/path/to/workspaces"
       }
@@ -2707,7 +2727,7 @@ Drop only the blocks you need into your IDE's MCP configuration (`~/.gemini/conf
     Use `--toolset auto` on `qa-11x`, `sre-ro` on `proxmox-rest` and `nginx-proxy-manager`, and `noc-l1` / `secops-audit` on `mikrotik-rest` to expose only the tools relevant to your active task instead of loading all `135` tools at once. For `hostgrid-mcp` (`GPL-3.0-only`), prefer a `viewer` JWT by default (or connect over HTTPS to `POST /api/v1/mcp`; see [HostGrid Security & MCP](../hostgrid/security-and-mcp.md)).
 
 !!! info "Offline Direct-`node` Installs & Native Plugins"
-    For zero-latency offline startup (without `npx` cache overhead), install pinned packages into an isolated prefix (e.g., `npm --prefix "$HOME/.local/lib/qa-11x-ui" install --no-save @sinfallas/qa-11x-ui@1.1.1`) and point `"command": "node"` directly to `dist/server/index.js`. See [`qa-11x-ui` Installation & Multi-Agent Setup](../qa-11x/repos/qa-11x-ui.md#installation-methods-choose-one) for complete snippets across Antigravity (native plugin), VS Code, Claude Code/Desktop, Cursor, Windsurf, Codex CLI, Gemini CLI, OpenCode, Cline/Roo Code, and Zed.
+    For zero-latency offline startup (without `npx` cache overhead), install pinned packages into an isolated prefix (e.g., `npm --prefix "$HOME/.local/lib/qa-11x-ui" install --no-save @sinfallas/qa-11x-ui@1.1.2`) and point `"command": "node"` directly to `dist/server/index.js`. See [`qa-11x-ui` Installation & Multi-Agent Setup](../qa-11x/repos/qa-11x-ui.md#installation-methods-choose-one) for complete snippets across Antigravity (native plugin), VS Code, Claude Code/Desktop, Cursor, Windsurf, Codex CLI, Gemini CLI, OpenCode, Cline/Roo Code, and Zed.
 
 ---
 
@@ -2786,8 +2806,9 @@ All `v1.x` evolution strictly obeys **additive-only SemVer**: zero breaking chan
 | 10 | `bundle-manifest.json` / OSCAL / `provenance.intoto.jsonl` | `qa-11x-compliance-bundle` | `1` / `1.1.3` / v1 | Deterministic `mtime=0`, zero source, multi-framework `--frameworks`, `.cosign.bundle` |
 | 11 | `results.json` -> `index.json` -> `dist/leaderboard.json` | `qa-11x-lab` -> `bench` | `"1.2.0"` -> `"1.0.0"` | `R4` 64-hex `arm_fingerprints`, `selftest_passed`, `claude\|codex\|custom` |
 
-### 5 Additive Wave 4–5 Extensions
+### Additive Wave 4–5 & Audit Hardening Extensions
 - `sarif-baseline.schema.json` (`"1.0"`) · `mutation-summary.v1.schema.json` (`"1.0"`, `I8`) · Multi-framework OSCAL (`iso27001,soc2,eu-cra,dora` + OpenVEX `v0.2.0`) · `squawk-migrations.sarif` & `opengrep.sarif` (`I4`) · Offline detached `.cosign.bundle` sidecars (`I1`).
+- **`QA-LAB-11X-STD` (`schema_version: "1.0.0"`, frozen `2026-12-22`):** Standardized trimodal + adversarial trap offline laboratory across all `9` QA-11X repositories (`44` scenarios total, preserving `qa-11x-lab/scenarios/01..23`) via `tests/lab/scenarios/NN-*/expected-findings.json` + `run-lab.{py,mjs}` with `--scenario`, `--json` (`<= 2 KB` PASS), `forbid_silent_skip: true`, `zero_footprint_sha256: true`, and `/tmp`-only `graph.fixture.json` materialization.
 
 ---
 
@@ -2891,11 +2912,11 @@ The 11X Family provides **7 hardened Model Context Protocol (MCP) servers** engi
 
 | MCP Server | Package / Version | Model Tools | Resources / App Tools | Purpose |
 | :--- | :--- | :---: | :--- | :--- |
-| **QA-11X Core** | `@sinfallas/mcp-qa-11x` (`v3.24.0`) | **`20`** (`13` core + `7` ext) | `13` resources (`?lang=en\|es`) | Discovery, AST blast radius, bootstrap, Rule Zero Docker QA, STIG/OWASP (46 rules), CALM, AI evals, certification |
+| **QA-11X Core** | `@sinfallas/mcp-qa-11x` (`v3.24.1`) | **`20`** (`13` core + `7` ext) | `13` resources (`?lang=en\|es`) | Discovery, AST blast radius, bootstrap, Rule Zero Docker QA, STIG/OWASP (46 rules), CALM, AI evals, certification |
 | **Ops-11X** | [`@sinfallas/mcp-ops-11x`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x) (`v1.1.1`, Official MCP Registry `io.github.tecno-consultores/mcp-ops-11x` → PyPI [`ops-11x@1.1.0`](https://pypi.org/project/ops-11x/)) | **`8`** *(frozen ceiling)* | `7` RO/plan/gate + `1` opt-in local scaffold | Thin TS adapter delegating topology, hardening SARIF, deploy gate, runbook, blast radius, DR verify, Anti-SSRF drift |
 | **MikroTik MCP** | [`@sinfallas/mcp-mikrotik-rest`](https://www.npmjs.com/package/@sinfallas/mcp-mikrotik-rest) (`v2.0.0`, Official MCP Registry `io.github.tecno-consultores/mcp-mikrotik-rest`) | **`29`** (`25` RO + `4` Safe Mode 60s) | `5` profiles + `9/10` SOP prompts + `5/6` resources (`2` UI widgets) | Zero-SSH RouterOS v7.13+ fleet NOC/SecOps, `36` CIS rules, NVD CVEs, Ed25519 drift, RBAC/JWT HTTP, SARIF/RoSGrid export |
 | **Proxmox MCP** | [`@sinfallas/mcp-proxmox-rest`](https://www.npmjs.com/package/@sinfallas/mcp-proxmox-rest) (`v1.2.0`, Official MCP Registry `io.github.tecno-consultores/mcp-proxmox-rest`) | **`28`** (`23` RO/plan/export + `5` Safe Mode) | `5` toolset profiles + bundled `SKILL.md` | Zero-SSH PVE 8/9 + PBS 3/4 + **PDM RO (`:8443`)** fleet diagnostics, **official PVE/PBS API & Admin Guide grounding** (air-gap local node `:8006`), `30` live CIS rules, multi-component CVEs, Ed25519 drift, VMware migration, **OIDC JWKS + OWASP OSHP + Prometheus `/metrics`**, **default live Safe Mode**, **4 curated Semaphore playbooks**, SARIF 2.1.0 |
-| **QA-11X UI** | [`@sinfallas/qa-11x-ui`](https://www.npmjs.com/package/@sinfallas/qa-11x-ui) (`v1.1.1`, Official MCP Registry `io.github.tecno-consultores/qa-11x-ui`) | **`1`** (`open_qa11x_studio`) | `1` UI resource + `5` app-only tools | Read-only `SEP-1865` visual studio (`< 2 MiB`) for Antigravity / VS Code / MCP Apps |
+| **QA-11X UI** | [`@sinfallas/qa-11x-ui`](https://www.npmjs.com/package/@sinfallas/qa-11x-ui) (`v1.1.2`, Official MCP Registry `io.github.tecno-consultores/qa-11x-ui`) | **`1`** (`open_qa11x_studio`) | `1` UI resource + `5` app-only tools | Read-only `SEP-1865` visual studio (`< 2 MiB`) for Antigravity / VS Code / MCP Apps |
 | **HostGrid MCP** | [`hostgrid-mcp`](../hostgrid/security-and-mcp.md) (`v0.3.0`, embedded in `tecno-consultores/HostGrid`, **`GPL-3.0-only`**) | **`10`** (`9` RO + `1` `propose_patch_plan`) | HTTP `POST /api/v1/mcp` + stdio `python3 -m app.mcp --stdio` | Service-layer RBAC Day-2 Linux fleet posture, drift, CVEs/EOL, WORM verification, SARIF export & governed patch plan drafts (human Maker-Checker + Step-Up MFA required to apply) |
 | **Nginx Proxy Manager MCP** | [`@sinfallas/mcp-nginx-proxy-manager`](../nginx-proxy-manager-mcp/index.md) (`v1.0.0`, MIT, Official MCP Registry `io.github.tecno-consultores/mcp-nginx-proxy-manager`) | **`39`** (`sre-ro` `24` default) | `4` profiles + `4` `npm://` resources + `4` `sop_*` prompts | Zero-SSH Nginx Proxy Manager `v2.11–v2.17+` edge reverse-proxy & TLS fleet governance, `S1`–`S8` guardrails, Hybrid Safe Mode HMAC plans, `20` `NPM-SEC` checks, Ed25519 drift, NVD CVEs, `0600` SARIF 2.1.0, official docs grounding & hardened Streamable HTTP |
 
@@ -2919,7 +2940,7 @@ Summary: 1. `blueprint://manifest` (`application/json`)
 
 # QA-11X MCP Tools (20), Resources (13) & CLI (14)
 
-- **Package:** `@sinfallas/mcp-qa-11x` **`v3.24.0`** (`bin: mcp-qa-11x`, Node `>= 24.0.0`, MCP Registry: `io.github.tecno-consultores/mcp-qa-11x`)
+- **Package:** `@sinfallas/mcp-qa-11x` **`v3.24.1`** (`bin: mcp-qa-11x`, Node `>= 24.0.0`, MCP Registry: `io.github.tecno-consultores/mcp-qa-11x`)
 
 ---
 
@@ -2938,13 +2959,13 @@ Summary: 1. `blueprint://manifest` (`application/json`)
 | 9 | `session_flight_recorder` | `core` | Atomic `save`/`recover`/`clear` of `0600` `session_checkpoint.json` & `ACTIVE_TASK.md` |
 | 10 | `run_ephemeral_qa` | `core` | Run serialized Rule Zero Docker QA stages (`lint`, `unit`, `sast`, `all`, etc.), `expect_red`, auto-clean L1 |
 | 11 | `clean_workspace_11x` | `core` | 3-level cleanup (L1 caches, stopped containers, orphan nets; preserves reports & Docker images) |
-| 12 | `audit_security_stig_owasp` | `core` | 22 STIG V6R5 / ASVS 5.0 controls + 46 static rules (`+QA-IGNORE-FORBIDDEN`), SARIF 2.1.0, baseline |
+| 12 | `audit_security_stig_owasp` | `core` | 22 STIG V6R5 / ASVS 5.0 controls + 46 static rules (`+SEC-10` `.env` perm guard, `QA11X_REFERENCE_DATE`, `ENTERPRISE_HOLLOW_GATE`), SARIF 2.1.0, baseline |
 | 13 | `certify_11x_gate` | `core` | `13+1`-check pre-commit certification gate (incl. opt-in cryptographic `RED -> GREEN`) |
 | 14 | `analyze_ecosystem_specs` | `ext` | Zero-footprint multi-repo `:ro` reverse-specs, OpenAPI 3.1, HTML explorer |
 | 15 | `audit_vibe_prototype` | `ext` | Diagnose/harden AI prototypes (`VIBE-SEC-001`..`QA-005`) + PG17 RLS SQL |
 | 16 | `evaluate_agent_trajectory` | `ext` | Offline/Docker evaluation of agent trajectories & RAG (`rawTrace`, AST order) |
 | 17 | `run_llm_red_team` | `ext` | Audit Promptfoo configs vs OWASP LLM Top 10 & run offline/Docker probes |
-| 18 | `validate_calm_architecture` | `ext` | Validate FINOS CALM `1.2` models and 7 mandatory QA-11X controls |
+| 18 | `validate_calm_architecture` | `ext` | Validate FINOS CALM `1.2` models, 7 mandatory QA-11X controls, auto-discovery, duplicate-key/dangling-control checks & `"architecture/calm.json": "declined"` |
 | 19 | `evaluate_release_gate` | `ext` | Evaluate `GO`/`NO_GO` release gate from anti-XXE JUnit XML, telemetry & defects |
 | 20 | `sync_enterprise_tms` | `ext` | Zero-infra traceability sync (`inventory`/`push`/`pull`) for Jira, Zephyr, Xray, GitHub Issues |
 

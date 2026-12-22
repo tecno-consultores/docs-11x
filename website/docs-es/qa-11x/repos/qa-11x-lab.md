@@ -1,15 +1,15 @@
 # `qa-11x-lab` — Banco de Pruebas Ground-Truth y E2E de 9 Etapas
 
 - **Repositorio:** [`tecno-consultores/qa-11x-lab`](https://github.com/tecno-consultores/qa-11x-lab)
-- **Versión:** **`v1.3.1`** · **Rol:** Banco de pruebas empírico local, arnés E2E inter-repositorio de 9 etapas, verificador de `16` contratos de imagen y ejecutor opt-in de benchmarks A/B · Licencia MIT
+- **Versión:** **`1.3.2`** · **Rol:** Banco de pruebas empírico local, arnés E2E inter-repositorio de 9 etapas, verificador de `16` contratos de imagen y ejecutor opt-in de benchmarks A/B · Licencia MIT
 
 ---
 
 ## Arquitectura y Aislamiento Zero-Footprint
 
 `qa-11x-lab` valida `@sinfallas/mcp-qa-11x` y todo el ecosistema de 10 repositorios (+ `ops-11x`) empíricamente sin modificar ningún repositorio fuente:
-- Aplica estrictamente **Regla Cero**: cero montajes de `/var/run/docker.sock`, `QA_MAX_CONCURRENT_CONTAINERS=1`, todos los repositorios hermanos y `scenarios/` montados `:ro`, sandboxes efímeros bajo `/tmp/qa-11x-sandbox` e imágenes pineadas con `@sha256:`.
-- **23 Escenarios Ground-Truth (`scenarios/01`..`23`), `16` Contratos de Imagen y Mandato #5 (`QA-AI-TOKEN-ECON-01`):** Incluye 4 suites ejecutables en runtime (`01`, `04`, `07`, `23-ecosystem-e2e-golden`), 19 fixtures estáticos, **7 benchmarks dorados con cero falsos positivos**, `16` contratos offline de imágenes OCI (`15` `sinfallas/*` incl. `base-sast-opengrep:2.2.0` con `39` reglas OWASP, `base-ops-11x` y `squawk`/`cosign`/`zizmor` en `base-python-uv`, más Playwright), más `44` checks MCP totales y `17` checks CLI (incluyendo compuertas Wave 4–5 M45/M46 y Mandato #5 de economía de tokens / contrato `--json`).
+- Aplica estrictamente **Regla Cero**: cero montajes de `/var/run/docker.sock`, `QA_MAX_CONCURRENT_CONTAINERS=1`, todos los repositorios hermanos y `scenarios/` montados `:ro`, sandboxes efímeros bajo `/tmp/qa-11x-sandbox`, imágenes pineadas con `@sha256:`, entorno hijo con allowlist (`0o700`, tope de captura `8 MiB`) en `isolation.mjs` y máscara `/dev/null` para `.env` + `--read-only` + guardia `root:*` + validación de ancestros symlink en `--log-dir` dentro de `run-lab.sh`.
+- **23 Escenarios Ground-Truth (`scenarios/01`..`23`) + Auto-Lab `QA-LAB-11X-STD` de 4 Escenarios (`1.3.2`):** Incluye 4 suites ejecutables en runtime (`01`, `04`, `07`, `23-ecosystem-e2e-golden`), 19 fixtures estáticos (con reloj determinista `QA11X_REFERENCE_DATE=2026-12-15` en el Escenario 22 aprobando 3/3 stacks), **7 benchmarks dorados con cero falsos positivos**, `16` contratos offline de imágenes OCI (`15` `sinfallas/*` incl. `base-sast-opengrep:2.2.0` con `39` reglas OWASP, `base-ops-11x` y `squawk`/`cosign`/`zizmor` en `base-python-uv`, más Playwright), `44` checks MCP totales, `17` checks CLI, suites de autoprueba (BATS + Node + Python), grafo AST raíz (`.graphifyignore`), `--skip-optional-siblings` en `run-ecosystem.sh` y un auto-laboratorio `QA-LAB-11X-STD` de `4` escenarios preservando `scenarios/01..23`.
 
 ## E2E Encadenado Inter-Repositorio (`harness/ecosystem/run-ecosystem.sh`)
 

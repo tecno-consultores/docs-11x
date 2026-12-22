@@ -1,6 +1,6 @@
 # Herramientas MCP QA-11X (20), Recursos (13) y CLI (14)
 
-- **Paquete:** `@sinfallas/mcp-qa-11x` **`v3.24.0`** (`bin: mcp-qa-11x`, Node `>= 24.0.0`, MCP Registry: `io.github.tecno-consultores/mcp-qa-11x`)
+- **Paquete:** `@sinfallas/mcp-qa-11x` **`v3.24.1`** (`bin: mcp-qa-11x`, Node `>= 24.0.0`, MCP Registry: `io.github.tecno-consultores/mcp-qa-11x`)
 
 ---
 
@@ -19,13 +19,13 @@
 | 9 | `session_flight_recorder` | `core` | `save`/`recover`/`clear` atómico de `session_checkpoint.json` (`0600`) y `ACTIVE_TASK.md` |
 | 10 | `run_ephemeral_qa` | `core` | Ejecuta etapas Docker QA serializadas Rule Zero (`lint`, `unit`, `sast`, `all`, etc.), `expect_red`, auto-limpia L1 |
 | 11 | `clean_workspace_11x` | `core` | Limpieza 3 niveles (cachés L1, contenedores detenidos, redes huérfanas; preserva reportes e imágenes) |
-| 12 | `audit_security_stig_owasp` | `core` | 22 controles STIG V6R5 / ASVS 5.0 + 46 reglas estáticas (`+QA-IGNORE-FORBIDDEN`), SARIF 2.1.0 y línea base |
+| 12 | `audit_security_stig_owasp` | `core` | 22 controles STIG V6R5 / ASVS 5.0 + 46 reglas estáticas (`+SEC-10` permisos `.env`, `QA11X_REFERENCE_DATE`, `ENTERPRISE_HOLLOW_GATE`), SARIF 2.1.0 y línea base |
 | 13 | `certify_11x_gate` | `core` | Compuerta pre-commit de `13+1` chequeos (incl. `RED -> GREEN` criptográfico opt-in) |
 | 14 | `analyze_ecosystem_specs` | `ext` | Especificaciones inversas multi-repo `:ro` cero huella, OpenAPI 3.1 y explorador HTML |
 | 15 | `audit_vibe_prototype` | `ext` | Diagnostica/endurece prototipos IA (`VIBE-SEC-001`..`QA-005`) + SQL RLS PG17 |
 | 16 | `evaluate_agent_trajectory` | `ext` | Evalúa trayectorias de agentes y RAG offline/Docker (`rawTrace`, orden AST) |
 | 17 | `run_llm_red_team` | `ext` | Audita configuraciones Promptfoo vs OWASP LLM Top 10 y sondas offline/Docker |
-| 18 | `validate_calm_architecture` | `ext` | Valida modelos FINOS CALM `1.2` y 7 controles obligatorios QA-11X |
+| 18 | `validate_calm_architecture` | `ext` | Valida modelos FINOS CALM `1.2`, 7 controles QA-11X, autodescubrimiento, claves duplicadas/controles colgantes y `"architecture/calm.json": "declined"` |
 | 19 | `evaluate_release_gate` | `ext` | Evalúa `GO`/`NO_GO` desde JUnit XML anti-XXE, telemetría y defectos |
 | 20 | `sync_enterprise_tms` | `ext` | Sincronización de trazabilidad sin infra (`inventory`/`push`/`pull`) Jira/Zephyr/Xray/GitHub |
 

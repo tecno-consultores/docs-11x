@@ -14,8 +14,8 @@ QA-11X reemplaza las suites ad-hoc por una **pirámide de verificación de 13 ca
 | **L04** | BD Viva y Paridad ORM | `postgres:17-alpine` efímero, Alembic/EF/Flyway/SQLx, Squawk PG17 | `FORCE RLS` vivo, WORM `seq_num`, cero bloqueos inseguros |
 | **L05** | Contratos y Fuzzing API | Pact V4, fuzzing OpenAPI con Schemathesis, paridad bidireccional de rutas | `0` discrepancias de esquema, `0` endpoints huérfanos |
 | **L06** | BDD Caja Negra de API | Karate Labs API (`sinfallas/karatelabs:2.1.4`) o runners proporcionales sin JVM | UUID dinámico en `Idempotency-Key` (`QA-KARATE-IDEMP`) |
-| **L07** | Caja Negra UI / HTTP / SSG | Karate Labs UI, contratos OWASP OSHP y Refresco Dual (`?refresh=true`) | `0` contratos HTTP/caché/cabeceras rotos |
-| **L08** | Pruebas de Mutación | `mutmut`, `Stryker`, `Infection`, `Stryker.NET`, `PITest`, `gremlins`, `cargo-mutants` | **`MSI >= 80%`** (incremental por grafo AST con M46) |
+| **L07** | Caja Negra UI / HTTP / SSG | Karate Labs UI, contratos OWASP OSHP, Refresco Dual (`?refresh=true`) o **Equivalencia L07 SPA** (Playwright Screenplay multi-rol + 3 viewports `375/768/1440px` + `@axe-core/playwright` + LHCI para SPAs Vue/React) | `0` contratos HTTP/caché/cabeceras o SPA rotos |
+| **L08** | Pruebas de Mutación | `mutmut`, `Stryker`, `Infection`, `Stryker.NET`, `PITest`, `gremlins`, `cargo-mutants` | **`MSI >= 80%`** (incremental por grafo AST con M46; `< 30%` de archivos productivos mutados emite advertencia `PARTIAL` en Stryker y Mutmut v2/v3) |
 | **L09** | E2E Navegador Real y A11y | Playwright Screenplay (`v1.65.2-noble`), `@axe-core/playwright`, Lighthouse CI | `0` violaciones WCAG 2.1/2.2 AA, Perf `>= 90`, `CLS = 0` |
 | **L10** | Carga y Concurrencia | `grafana/k6:2.4.0`, Locust, Artillery | Umbrales p95/p99 y bloqueos de concurrencia |
 | **L11** | DAST Dinámico | `zaproxy/zap-stable:2.15.0`, cabeceras OSHP, inicio Fail-Secure | `0` hallazgos dinámicos altos/críticos |
@@ -27,6 +27,15 @@ QA-11X reemplaza las suites ad-hoc por una **pirámide de verificación de 13 ca
 2. **Evaluaciones IA Dual-Mode y `promptGuard`:** Modo 1 contratos CI offline `$0` + Modo 2 vivo DeepEval (`Hallucination <= 0.05`, `Faithfulness >= 0.90`) y Promptfoo OWASP LLM Top 10.
 3. **Vibe-Rescue en 5 Etapas:** Endurecimiento de prototipos IA a estándar empresarial (`VIBE-SEC-001`..`VIBE-QA-005`) sin romper su UX.
 4. **TMS Empresarial y Release Gate:** Sincronización sin infraestructura con Jira/Zephyr/Xray/GitHub y compuerta `GO`/`NO_GO` (`exit 30` en `NO_GO`).
+
+---
+
+## Laboratorio Offline Estandarizado (`QA-LAB-11X-STD`, `schema_version: "1.0.0"`)
+
+Introducido en `v3.24.1` / suite `v1.2.2`, **`QA-LAB-11X-STD`** congela un laboratorio de autoverificación offline uniforme en los `9` repositorios QA-11X (`44` escenarios en total, preservando `qa-11x-lab/scenarios/01..23`):
+
+- **Estructura Estándar:** `tests/lab/scenarios/NN-*/expected-findings.json` con fixtures **Virgin**, **Nominal**, **Degraded** y **Trap** adversariales ejecutados vía `tests/lab/run-lab.{py,mjs}` (`make qa-lab`).
+- **Garantías del Contrato:** Soporta `--scenario` y `--json` acotado (`<= 2 KB` PASS), exige `forbid_silent_skip: true`, verifica `zero_footprint_sha256: true` (árbol de trabajo idéntico byte a byte antes y después) y materializa `graph.fixture.json` estrictamente bajo `/tmp` para evitar contaminar grafos AST o escaneos de seguridad productivos.
 
 ---
 

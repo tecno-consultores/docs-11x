@@ -1,6 +1,6 @@
 # QA-11X Overview
 
-**Standard QA-11X** (`v3.24.0`, MIT Open Source) is a deterministic, polyglot software quality, security-by-design, and AI coding agent governance standard engineered by Tecno Consultores. Its core engine is distributed via `@sinfallas/mcp-qa-11x` (`321` SHA-256 verified blueprint artifacts, `20` MCP tools, `13` resources, `14` CLI subcommands, `13` modular skills, and `15` hydratable stacks).
+**Standard QA-11X** (`v3.24.1`, MIT Open Source) is a deterministic, polyglot software quality, security-by-design, and AI coding agent governance standard engineered by Tecno Consultores. Its core engine is distributed via `@sinfallas/mcp-qa-11x` (`321` SHA-256 verified blueprint artifacts, `20` MCP tools, `13` resources, `14` CLI subcommands, `13` modular skills, and `15` hydratable stacks) and verified by the standardized offline laboratory contract **`QA-LAB-11X-STD` (`v1.0.0`)** (`44` offline scenarios across 9 repositories alongside `23` standalone scenarios in [`qa-11x-lab`](repos/qa-11x-lab.md)).
 
 ---
 

@@ -53,6 +53,7 @@ Waves 4 and 5 extend the frozen `v1.0.0` ecosystem with zero-breaking additive c
 ## 6. OpenVEX & Multi-Framework OSCAL (EU CRA / ISO 27001 / SOC 2 / DORA)
 
 - **OpenVEX (`v0.2.0`):** Store justified `not_affected` statements in `.openvex.json` instead of broad `.trivyignore` lines. `scripts/auditar-infra.sh` hashes `.openvex.json` into its SHA-256 cache key and passes `--vex .openvex.json` to Trivy.
-- **Multi-Framework OSCAL (`qa-11x-compliance-bundle v1.1.0+`, live `v1.2.1`):**
+- **Multi-Framework OSCAL (`qa-11x-compliance-bundle v1.1.0+`, live `v1.2.2`):**
   - Default `--frameworks stig,asvs` remains bit-for-bit identical to `v1.0.0`.
   - Opt-in `--frameworks iso27001,soc2,eu-cra,dora` (or `--frameworks all`) enriches NIST OSCAL `1.1.3` assessment results and links OpenVEX `v0.2.0` documents directly to **EU Cyber Resilience Act (EU-CRA)** and **ISO/IEC 27001:2022 A.8.8** controls.
+  - `v1.2.2` hardens archive verification with a streaming `64 KiB` anti-gzip-bomb extraction cap and enforces `SEC-06` secret scanning over `bundle-manifest.json` and `.cosign.bundle` sidecars.

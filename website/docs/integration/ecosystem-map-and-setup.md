@@ -18,7 +18,7 @@ Every project works **100% standalone**, or connects cleanly through **zero-coup
        ▼                                  ▼          ▼                                     ▼
 ┌──────────────┐                  ┌──────────────┐ ┌───────────────────────────┐   ┌───────────────┐
 │  mygit CLI   │                  │   QA-11X     │ │         Ops-11X           │   │  Fleet MCPs   │
-│  (v2.5.0)    │                  │  (v3.24.0)   │ │         (v1.1.0)          │   │  (0 SSH)      │
+│  (v2.5.0)    │                  │  (v3.24.1)   │ │         (v1.1.0)          │   │  (0 SSH)      │
 │              │                  │              │ │                           │   │               │
 │ • Git/forges │                  │ • 20 MCP     │ │ • 8 frozen MCP tools      │   │ • Proxmox MCP │
 │ • Worktrees  │                  │   tools      │ │   (@sinfallas/mcp-ops-11x)│   │   (28 tools)  │
@@ -181,7 +181,7 @@ Drop only the blocks you need into your IDE's MCP configuration (`~/.gemini/conf
   "mcpServers": {
     "qa-11x": {
       "command": "npx",
-      "args": ["-y", "@sinfallas/mcp-qa-11x@3.24.0", "--toolset", "auto"]
+      "args": ["-y", "@sinfallas/mcp-qa-11x@3.24.1", "--toolset", "auto"]
     },
     "ops-11x": {
       "command": "npx",
@@ -209,7 +209,7 @@ Drop only the blocks you need into your IDE's MCP configuration (`~/.gemini/conf
     },
     "qa-11x-ui": {
       "command": "npx",
-      "args": ["-y", "@sinfallas/qa-11x-ui@1.1.1", "--stdio"],
+      "args": ["-y", "@sinfallas/qa-11x-ui@1.1.2", "--stdio"],
       "env": {
         "QA11X_WORKSPACE_ROOTS": "/path/to/workspaces"
       }
@@ -250,7 +250,7 @@ Drop only the blocks you need into your IDE's MCP configuration (`~/.gemini/conf
     Use `--toolset auto` on `qa-11x`, `sre-ro` on `proxmox-rest` and `nginx-proxy-manager`, and `noc-l1` / `secops-audit` on `mikrotik-rest` to expose only the tools relevant to your active task instead of loading all `135` tools at once. For `hostgrid-mcp` (`GPL-3.0-only`), prefer a `viewer` JWT by default (or connect over HTTPS to `POST /api/v1/mcp`; see [HostGrid Security & MCP](../hostgrid/security-and-mcp.md)).
 
 !!! info "Offline Direct-`node` Installs & Native Plugins"
-    For zero-latency offline startup (without `npx` cache overhead), install pinned packages into an isolated prefix (e.g., `npm --prefix "$HOME/.local/lib/qa-11x-ui" install --no-save @sinfallas/qa-11x-ui@1.1.1`) and point `"command": "node"` directly to `dist/server/index.js`. See [`qa-11x-ui` Installation & Multi-Agent Setup](../qa-11x/repos/qa-11x-ui.md#installation-methods-choose-one) for complete snippets across Antigravity (native plugin), VS Code, Claude Code/Desktop, Cursor, Windsurf, Codex CLI, Gemini CLI, OpenCode, Cline/Roo Code, and Zed.
+    For zero-latency offline startup (without `npx` cache overhead), install pinned packages into an isolated prefix (e.g., `npm --prefix "$HOME/.local/lib/qa-11x-ui" install --no-save @sinfallas/qa-11x-ui@1.1.2`) and point `"command": "node"` directly to `dist/server/index.js`. See [`qa-11x-ui` Installation & Multi-Agent Setup](../qa-11x/repos/qa-11x-ui.md#installation-methods-choose-one) for complete snippets across Antigravity (native plugin), VS Code, Claude Code/Desktop, Cursor, Windsurf, Codex CLI, Gemini CLI, OpenCode, Cline/Roo Code, and Zed.
 
 ---
 

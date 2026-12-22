@@ -1,15 +1,15 @@
 # `qa-11x-lab` — Ground-Truth Testbed & 9-Stage Ecosystem E2E
 
 - **Repository:** [`tecno-consultores/qa-11x-lab`](https://github.com/tecno-consultores/qa-11x-lab)
-- **Version:** **`v1.3.1`** · **Role:** Empirical local ground-truth testbed, 9-stage cross-repo E2E harness, `16`-image contract verifier, and opt-in agentic A/B benchmark runner · MIT License
+- **Version:** **`1.3.2`** · **Role:** Empirical local ground-truth testbed, 9-stage cross-repo E2E harness, `16`-image contract verifier, and opt-in agentic A/B benchmark runner · MIT License
 
 ---
 
 ## Architecture & Zero-Footprint Isolation
 
 `qa-11x-lab` validates `@sinfallas/mcp-qa-11x` and the full 10-repo ecosystem (+ `ops-11x`) empirically without modifying any source repository:
-- Strictly enforces **Rule Zero**: zero `/var/run/docker.sock` mounts, `QA_MAX_CONCURRENT_CONTAINERS=1`, all sibling repos and `scenarios/` mounted `:ro`, disposable sandboxes under `/tmp/qa-11x-sandbox`, and `@sha256:`-pinned runtime images.
-- **23 Ground-Truth Scenarios (`scenarios/01`..`23`), `16` Image Contracts & Mandate #5 (`QA-AI-TOKEN-ECON-01`):** Includes 4 runtime-executable suites (`01`, `04`, `07`, `23-ecosystem-e2e-golden`), 19 static fixtures, **7 zero-false-positive gold benchmarks**, `16` offline OCI image contracts (`15` `sinfallas/*` incl. `base-sast-opengrep:2.2.0` with `39` OWASP rules, `base-ops-11x`, and `squawk`/`cosign`/`zizmor` in `base-python-uv`, plus Playwright), plus `44` total MCP checks and `17` CLI checks (including Wave 4–5 M45/M46 and Mandate #5 token-economy / `--json` contract gates).
+- Strictly enforces **Rule Zero**: zero `/var/run/docker.sock` mounts, `QA_MAX_CONCURRENT_CONTAINERS=1`, all sibling repos and `scenarios/` mounted `:ro`, disposable sandboxes under `/tmp/qa-11x-sandbox`, `@sha256:`-pinned runtime images, allowlisted child env (`0o700`, `8 MiB` capture cap) in `isolation.mjs`, and `.env` `/dev/null` mask + `--read-only` + `root:*` + symlink-ancestor `--log-dir` guard in `run-lab.sh`.
+- **23 Ground-Truth Scenarios (`scenarios/01`..`23`) + 4-Scenario `QA-LAB-11X-STD` Self-Lab (`1.3.2`):** Includes 4 runtime-executable suites (`01`, `04`, `07`, `23-ecosystem-e2e-golden`), 19 static fixtures (with deterministic `QA11X_REFERENCE_DATE=2026-12-15` pinning in Scenario 22 passing 3/3 stacks), **7 zero-false-positive gold benchmarks**, `16` offline OCI image contracts (`15` `sinfallas/*` incl. `base-sast-opengrep:2.2.0` with `39` OWASP rules, `base-ops-11x`, and `squawk`/`cosign`/`zizmor` in `base-python-uv`, plus Playwright), `44` total MCP checks, `17` CLI checks, self-test suites (BATS + Node + Python), root AST graph (`.graphifyignore`), `--skip-optional-siblings` in `run-ecosystem.sh`, and a `4`-scenario `QA-LAB-11X-STD` self-lab preserving `scenarios/01..23`.
 
 ## Chained Cross-Repo E2E (`harness/ecosystem/run-ecosystem.sh`)
 

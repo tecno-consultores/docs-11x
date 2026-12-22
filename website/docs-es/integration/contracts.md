@@ -20,8 +20,9 @@ Toda evolución `v1.x` obedece estrictamente **SemVer solo aditivo**: cero cambi
 | 10 | `bundle-manifest.json` / OSCAL / `provenance.intoto.jsonl` | `qa-11x-compliance-bundle` | `1` / `1.1.3` / v1 | Determinista `mtime=0`, cero código fuente, `--frameworks` multi-marco, `.cosign.bundle` |
 | 11 | `results.json` -> `index.json` -> `dist/leaderboard.json` | `qa-11x-lab` -> `bench` | `"1.2.0"` -> `"1.0.0"` | `R4` `arm_fingerprints` 64-hex, `selftest_passed`, `claude\|codex\|custom` |
 
-### 5 Extensiones Aditivas Wave 4–5
+### Extensiones Aditivas Wave 4–5 y Endurecimiento de Auditoría
 - `sarif-baseline.schema.json` (`"1.0"`) · `mutation-summary.v1.schema.json` (`"1.0"`, `I8`) · OSCAL multi-marco (`iso27001,soc2,eu-cra,dora` + OpenVEX `v0.2.0`) · `squawk-migrations.sarif` y `opengrep.sarif` (`I4`) · Sidecars offline `.cosign.bundle` (`I1`).
+- **`QA-LAB-11X-STD` (`schema_version: "1.0.0"`, congelado `2026-12-22`):** Laboratorio offline estandarizado trimodal + trampas adversariales en los `9` repositorios QA-11X (`44` escenarios en total, preservando `qa-11x-lab/scenarios/01..23`) mediante `tests/lab/scenarios/NN-*/expected-findings.json` + `run-lab.{py,mjs}` con `--scenario`, `--json` (`<= 2 KB` PASS), `forbid_silent_skip: true`, `zero_footprint_sha256: true` y materialización solo en `/tmp` de `graph.fixture.json`.
 
 ---
 

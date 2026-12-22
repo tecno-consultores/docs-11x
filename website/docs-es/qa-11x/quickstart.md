@@ -1,6 +1,6 @@
 # Inicio Rápido de QA-11X
 
-Ejecuta una **auditoría de seguridad y pirámide sin LLM en 15 segundos** sobre cualquier repositorio, adopta **Pure Thin-Repo** en 30 segundos o conecta `@sinfallas/mcp-qa-11x` (`v3.24.0`) en cualquiera de los **28 agentes IA de programación soportados** (`21` clientes MCP nativos).
+Ejecuta una **auditoría de seguridad y pirámide sin LLM en 15 segundos** sobre cualquier repositorio, adopta **Pure Thin-Repo** en 30 segundos o conecta `@sinfallas/mcp-qa-11x` (`v3.24.1`) en cualquiera de los **28 agentes IA de programación soportados** (`21` clientes MCP nativos).
 
 ---
 
@@ -36,9 +36,12 @@ npx -y @sinfallas/mcp-qa-11x@latest mcp-config --client auto --install --toolset
 npx -y @sinfallas/mcp-qa-11x@latest doctor
 ```
 
+!!! tip "Higiene de Credenciales Fuera del Repositorio (`SEC-10`)"
+    Guarda cualquier archivo local de credenciales **fuera** de tus repositorios Git en `~/.config/qa-11x/.env` con permisos estrictos (`chmod 0600 ~/.config/qa-11x/.env`). Desde `v3.24.1`, `SEC-10` marca como `HIGH` cualquier archivo `.env` activo en el workspace con permisos superiores a `0600`, incluso si está en `.gitignore`.
+
 ### Pipeline CI / Headless (Regla Cero Offline)
 
-Utiliza el patrón de wrapper CI Pure Thin-Repo por repositorio consumidor (`scripts/run-qa11x-cli.sh` — mantenido en cada repo consumidor, no empaquetado dentro de `qa-testing-blueprints`; en CI multi-forja usa `qa-11x-ci-adapters/core/qa-11x-ci-runner.sh`) invocando `@sinfallas/mcp-qa-11x@3.24.0` pineado dentro de `sinfallas/base-node-ionic:26@sha256:3349056a...` con `--network none`:
+Utiliza el patrón de wrapper CI Pure Thin-Repo por repositorio consumidor (`scripts/run-qa11x-cli.sh` — mantenido en cada repo consumidor, no empaquetado dentro de `qa-testing-blueprints`; en CI multi-forja usa `qa-11x-ci-adapters/core/qa-11x-ci-runner.sh`) invocando `@sinfallas/mcp-qa-11x@3.24.1` pineado dentro de `sinfallas/base-node-ionic:26@sha256:3349056a...` con `--network none`:
 
 ```bash
 # Precargar CLI una sola vez en caché efímera en CI

@@ -1,7 +1,7 @@
 # `qa-11x-compliance-bundle` — Empaquetador Determinista OSCAL, SLSA y OpenVEX
 
 - **Repositorio:** [`tecno-consultores/qa-11x-compliance-bundle`](https://github.com/tecno-consultores/qa-11x-compliance-bundle)
-- **Versión:** `v1.2.1` · **Stack:** Python 3.15 stdlib puro (`dependencies = []`) + wrapper Bash (`scripts/compliance-bundle.sh`) · PPA Ubuntu en vivo [`ppa:sinfallas/stuff`](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff) (`noble`, `resolute`) · Licencia MIT
+- **Versión:** `v1.2.2` *(manifiesto deb `1.2.2-1`)* · **Stack:** Python 3.15 stdlib puro (`dependencies = []`) + wrapper Bash (`scripts/compliance-bundle.sh`) · PPA Ubuntu en vivo [`ppa:sinfallas/stuff`](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff) (`noble`, `resolute`) · Licencia MIT
 
 ---
 
@@ -9,7 +9,7 @@
 
 `qa-11x-compliance-bundle` compila artefactos QA-11X locales en modo solo lectura en **paquetes de evidencia bit-a-bit deterministas y sin código fuente** dentro de Docker `--network none --read-only` (`sinfallas/base-python-uv:3.15`):
 - **Salidas Deterministas:** UUIDv5 determinista desde `NAMESPACE_QA11X`, `.tar.gz` reproducible (`PAX_FORMAT`, `mtime=0`, `uid=0`, `gid=0`, `mode=0644`, `compresslevel=9`) y rechazo estricto de claves JSON duplicadas.
-- **Cero Código Fuente (`SEC-06`):** Verifica ausencia de fragmentos de código, redacta secretos y rutas `<LOCAL_HOME>`, y neutraliza inyección de fórmulas CSV (`=`, `+`, `-`, `@`, `\t`, `\r`).
+- **Cero Código Fuente y Endurecimiento `v1.2.2` (`SEC-06`):** Verifica ausencia de fragmentos de código, redacta secretos y rutas `<LOCAL_HOME>`, escanea `bundle-manifest.json` y sidecars `.cosign.bundle` contra fugas `SEC-06`, impone un tope de extracción en streaming de `64 KiB` (anti-gzip-bomb), aplica verificación Cosign fail-closed en `verify_lab.py`, neutraliza inyección de fórmulas CSV (`=`, `+`, `-`, `@`, `\t`, `\r`) e incluye `.agents/boundaries.json` junto a un laboratorio offline `QA-LAB-11X-STD` de `5` escenarios.
 - **Entradas Recolectadas (`:ro`):** `pr_verdict_attestation.json`, `*.sarif`, `ci_gate_result.json`, specs EARS `*.spec.md`, FINOS CALM `*.calm.json`, SBOM CycloneDX (`*.cdx.json`), OpenVEX `.openvex.json` (`v0.2.0`), `fleet.lock.json`, `mutation_summary.json` y `sarif-baseline.json`.
 
 ## Artefactos de Evidencia Generados (5 Centrales + Sidecars Cosign)
