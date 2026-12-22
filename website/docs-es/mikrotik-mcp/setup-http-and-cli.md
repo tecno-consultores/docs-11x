@@ -36,13 +36,13 @@ Expone un endpoint NOC compartido endurecido (`127.0.0.1:3000` por defecto) con 
 | :--- | :--- | :--- |
 | **Bearer Estático** | `MCP_HTTP_BEARER_TOKEN` | `>= 32` caracteres, comparación en tiempo constante. |
 | **RBAC Multi-Operador** | `MCP_HTTP_SCOPED_TOKENS_FILE` (`0600` YAML/JSON) | Solo referencias `token_env`; roles (`viewer`\|`operator`\|`secops`\|`admin`), `allowed_tags`, `allowed_roles`, `toolset_profile`. |
-| **JWT Asimétrico Local** | `MCP_HTTP_JWT_PUBKEY_PATH` (PEM `ES256`/`RS256`) | Verificación offline exigiendo `MCP_HTTP_JWT_ISSUER`, `MCP_HTTP_JWT_AUDIENCE`, scopes `mikrotik:*` y `mcp_role`/`mikrotik_role`; rechaza `alg: "none"` y `HS*`. |
+| **JWT Asimétrico Local** | `MCP_HTTP_JWT_PUBKEY_PATH` (PEM `ES256`/`RS256`) | Verificación offline exigiendo `MCP_HTTP_JWT_ISSUER`, `MCP_HTTP_JWT_AUDIENCE`, scopes `mikrotik:*` y `mcp_role`/`mikrotik_role` con **coherencia cruzada `mcp_role <-> scope` (`v2.0.1`)**; rechaza `alg: "none"` y `HS*`. |
 
 ### Controles HTTP y de Observabilidad Clave
-- **Guardias de Red y Proxy:** Evalúa `MCP_HTTP_ALLOWED_CIDRS` antes de revelar rutas; enlaces no-loopback o tras proxy exigen `MCP_HTTP_PUBLIC_URL` / `MCP_HTTP_ALLOWED_HOSTS`; `MCP_HTTP_TRUST_PROXY=true` requiere `MCP_HTTP_TRUSTED_PROXY_CIDRS` + `MCP_HTTP_TRUSTED_PROXY_HOPS` (`1..10`).
+- **Guardias de Red y Proxy:** Evalúa `MCP_HTTP_ALLOWED_CIDRS` antes de revelar rutas; enlaces no-loopback o tras proxy imponen validación estricta `isHostPermittedForBind` del encabezado `Host:` frente a `MCP_HTTP_PUBLIC_URL` (HTTP `400` en discrepancia) / `MCP_HTTP_ALLOWED_HOSTS`; `MCP_HTTP_TRUST_PROXY=true` requiere `MCP_HTTP_TRUSTED_PROXY_CIDRS` + `MCP_HTTP_TRUSTED_PROXY_HOPS` (`1..10`).
 - **Rate Limits, Límite de Cuerpo y Log de Auditoría:** `415` pre-parseo para `Content-Type` no JSON, tope de `1 MiB` (`413`), límites atómicos normalizados a IPv6 `/64` (`60` lecturas/min, `15` mutaciones/min), `MCP_HTTP_REQUEST_TIMEOUT_MS` (`504`) y logs NDJSON `0600` a prueba de symlinks (`MCP_HTTP_AUDIT_LOG_PATH`, `MCP_HTTP_AUDIT_MAX_BYTES` por defecto `10485760`) con `principal_id` y rotación `.1`.
-- **Trazas OTLP Cero Secretos:** `MCP_OTLP_ENDPOINT` opt-in (con `MCP_OTLP_HEADERS` opcional separado por comas `k=v`, nunca registrado en logs) exporta **21** atributos saneados + `traceparent` W3C sin credenciales.
-- **Contenedor Endurecido Local:** Construible localmente con `docker build -t mcp-mikrotik-rest:local .` (`UID 10001`, `--read-only`, `HEALTHCHECK /healthz`; no se publica imagen en Docker Hub/GHCR).
+- **Trazas OTLP Cero Secretos (DNS-Pinned):** `MCP_OTLP_ENDPOINT` opt-in (con `MCP_OTLP_HEADERS` opcional separado por comas `k=v`, nunca registrado en logs) exporta **21** atributos saneados + `traceparent` W3C sin credenciales mediante agente `undici` con fijación DNS (`otlpExporter.ts`).
+- **Contenedor Local Endurecido y Laboratorio Ground-Truth (`v2.0.1` @ `dc9a509`):** Construible localmente con `docker build -t mcp-mikrotik-rest:local .` (`UID 10001`, `--read-only`, `HEALTHCHECK /healthz`; publicador nativo `pnpm` sobre digest Node 26 unificado). Certificado bajo QA-11X Enterprise (`305/305` Vitest al `99.51%` líneas / `97.24%` ramas, `42/42` BATS, DAST `14/14`, Caos `5/5`, LLM Red Team `5/5`, CALM `5/5/7`) y verificado externamente por [`tecno-consultores/mcp-mikrotik-lab`](https://github.com/tecno-consultores/mcp-mikrotik-lab) (`v1.0.0`, `7/7` escenarios).
 
 ---
 

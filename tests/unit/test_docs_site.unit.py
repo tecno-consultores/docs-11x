@@ -539,8 +539,11 @@ def test_req_007_run_qa11x_cli_uses_pnpm_not_npm() -> None:
 
 
 def test_req_002_ops11x_four_piece_distribution_parity() -> None:
-    """REQ-002: Ops-11X EN/ES docs stay synced on v1.1.0 (PyPI, npm, Docker, PPA 1.1.0-1)."""
-    pinned_digest = (
+    """REQ-002: Ops-11X EN/ES docs stay synced on v1.1.2 (PyPI, npm, Docker) & PPA 1.1.0-1."""
+    pinned_digest_112 = (
+        "sha256:ff909ad94c7c6cab4ecc79324eec116913370c0cc1977744df4749ce5a10c192"
+    )
+    pinned_digest_ppa = (
         "sha256:c3e143310386beddc7fc923368b740a9dca31f93c7fca9b65788fd432ff9a3e8"
     )
     for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
@@ -560,25 +563,27 @@ def test_req_002_ops11x_four_piece_distribution_parity() -> None:
         )
 
         for token in (
-            "ops-11x@1.1.0",
-            "@sinfallas/mcp-ops-11x@1.1.1",
+            "ops-11x@1.1.2",
+            "@sinfallas/mcp-ops-11x@1.1.2",
             "io.github.tecno-consultores/mcp-ops-11x",
-            "sinfallas/base-ops-11x:1.1.0",
+            "sinfallas/base-ops-11x:1.1.2",
             "ppa:sinfallas/stuff",
             "contracts/v1.1.0-freeze.json",
         ):
             assert token in ops_index
         assert "uv tool install ops-11x" in ops_quick
-        assert pinned_digest in ops_quick
+        assert pinned_digest_112 in ops_quick
         assert "base-ops-11x:1.0.2" not in ops_quick
         assert "0a3ca53f" not in ops_pkg
-        assert pinned_digest in ops_pkg
+        assert pinned_digest_ppa in ops_pkg
         assert "1.1.0-1" in ops_pkg
-        assert "ops-11x@1.1.0" in ops_engine
+        assert "ops-11x@1.1.2" in ops_engine
+        assert "OPS-IMG-SYNTHETIC-DIGEST" in ops_engine
         assert "execFileSync" not in ops_engine
         assert "OPS11X_PYTHON_BIN" in mcp_ops
         assert "engineBridge.ts" in mcp_ops
-        assert "v1.1.1" in mcp_ops
+        assert "v1.1.2" in mcp_ops
+        assert "dr_receipt_path" in mcp_ops
         assert "io.github.tecno-consultores/mcp-ops-11x" in mcp_ops
         assert "execFileSync" not in mcp_ops
         assert '"mcpServers"' in mcp_ops
@@ -836,8 +841,8 @@ def test_req_019_proposals_inbox_isolation_and_v250_proxmox_sync(
             encoding="utf-8"
         )
         proxmox = (docs_root / "proxmox-mcp" / "index.md").read_text(encoding="utf-8")
-        assert "mygit-cli@2.5.0" in home
-        assert "mygit.git@v2.5.0" in install
+        assert "mygit-cli@2.5.2" in home
+        assert "mygit.git@v2.5.2" in install
         assert "`2.5.x`" in sec
         assert "make qa-bats" in sec
         assert "make docs-serve" not in sec
@@ -1013,7 +1018,7 @@ def test_req_026_proxmox_mcp_v110_ga_parity() -> None:
             encoding="utf-8"
         )
 
-        assert "v1.2.0" in mcp_idx
+        assert "v1.2.1" in mcp_idx
         assert "io.github.tecno-consultores/mcp-proxmox-rest" in mcp_idx
         assert "PDMAPIToken" in p_idx
         assert "doctor --live" in p_idx
@@ -1024,7 +1029,7 @@ def test_req_026_proxmox_mcp_v110_ga_parity() -> None:
         assert "PROXMOX_OIDC_JWKS_URL" in p_dep
         assert "--offline-baseline" in p_dep
         assert "scripts/publicar-mcp.sh" in p_dep
-        assert "@sinfallas/mcp-proxmox-rest@1.2.0" in eco
+        assert "@sinfallas/mcp-proxmox-rest@1.2.1" in eco
         assert "@sinfallas/mcp-proxmox-rest@1.0.0" not in eco
         assert "init-inventory --output ~/.config/mcp-proxmox-rest/proxmox.yaml" in eco
 
@@ -1142,7 +1147,7 @@ def test_req_028_ops_mikrotik_proxmox_docs_sync_parity() -> None:
         assert "bin.sha256sums" in ops_q
         assert "mcp-server/src/server.ts" in contracts
         assert "engine/__init__.py" in contracts
-        assert "@sinfallas/mcp-ops-11x@1.1.1" in eco
+        assert "@sinfallas/mcp-ops-11x@1.1.2" in eco
         assert "--dir ~/.gemini/skills/mcp-proxmox-rest" in eco
         assert "python3.15" in mcp_ops
 
@@ -1195,8 +1200,8 @@ def test_req_030_proxmox_mcp_v120_docs_grounding_and_qa11x_parity() -> None:
         assert "`135`" in home
         assert "`135`" in mcp_idx
         assert "`135`" in dl
-        assert "v1.2.0" in mcp_idx
-        assert "@sinfallas/mcp-proxmox-rest@1.2.0" in p_idx
+        assert "v1.2.1" in mcp_idx
+        assert "@sinfallas/mcp-proxmox-rest@1.2.1" in p_idx
         assert "proxmox_search_docs" in p_idx
         assert "proxmox_get_doc_topic" in p_idx
         assert "proxmox_search_docs" in p_tools
@@ -1212,9 +1217,9 @@ def test_req_030_proxmox_mcp_v120_docs_grounding_and_qa11x_parity() -> None:
         assert "GET /metrics" in p_dep
         assert "mcp_proxmox_http_requests_total" in p_dep
         assert "docs_reachable" in p_dep
-        assert "81.14%" in p_dep
+        assert "80.54%" in p_dep
         assert "docker-compose.chaos.yml" in p_dep
-        assert "@sinfallas/mcp-proxmox-rest@1.2.0" in eco
+        assert "@sinfallas/mcp-proxmox-rest@1.2.1" in eco
         assert "@sinfallas/mcp-proxmox-rest@1.1.0" not in eco
         assert "`135`" in eco
 
@@ -1264,7 +1269,7 @@ def test_req_031_to_req_036_hostgrid_onboarding_and_compact_llms() -> None:
         assert portal_url in hg_idx
         assert portal_url in home
         assert "GPL-3.0-only" in hg_idx
-        assert "bbc1296" in hg_idx
+        assert "99a7810" in hg_idx
         assert "22/22" in hg_idx
         assert "22/22" in hg_arch
         assert "19/19" not in hg_arch
@@ -1275,7 +1280,7 @@ def test_req_031_to_req_036_hostgrid_onboarding_and_compact_llms() -> None:
         assert "hostgrid-mcp" in hg_sec
         assert "propose_patch_plan" in hg_sec
         assert "HOSTGRID_MCP_TOKEN" in hg_sec
-        assert "sinfallas/hostgrid-server:0.3.0" in hg_qs
+        assert "sinfallas/hostgrid-server:0.3.1" in hg_qs
         assert "make qa-perf-fleet" in hg_qs
         assert "../hostgrid/index.md" in ops_idx
         assert "hostgrid-mcp" in mcp_idx
@@ -1378,3 +1383,104 @@ def test_req_037_to_req_041_nginx_proxy_manager_mcp_onboarding() -> None:
     assert len(llms_txt.encode("utf-8")) <= 4096
     assert "https://docs-11x.tecnoconsultores.net/nginx-proxy-manager-mcp/" in llms_txt
     assert "`setup-http-and-cli`" in llms_txt
+
+
+def test_req_042_qa11x_17_env_matrix_and_14_testing_categories_parity() -> None:
+    """QA-11X 17-environment testing tools matrix and detailed 14-category guide exist EN/ES."""
+    environments = (
+        "(`python/`)",
+        "(`fastapi/`)",
+        "(`node-backend/`)",
+        "(`vue3/`)",
+        "(`react-frontend/`)",
+        "(`php/`)",
+        "(`bash-scripts/`)",
+        "(`mobile-appium/`)",
+        "(`ai-evals/`)",
+        "(`vibe-rescue/`)",
+        "(`dotnet/`)",
+        "(`java/`)",
+        "(`go/`)",
+        "(`flutter/`)",
+        "(`rust/`)",
+        "(`architecture/`)",
+        "(`mcp-server/`)",
+    )
+    categories_en = (
+        "Linting / Formatting",
+        "Unit Tests / Mocking",
+        "Coverage",
+        "Dependency Audit",
+        "Static Security (SAST)",
+        "Mutation",
+        "BDD / Black-Box",
+        "Concurrency / Stress",
+        "Profiling / Complexity",
+        "DAST (Dynamic)",
+        "Chaos Engineering",
+        "Observability (Metrics)",
+        "IaC / Docker Audit",
+        "Local Git Hooks",
+    )
+    for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
+        bp = (docs_root / "qa-11x" / "blueprints.md").read_text(encoding="utf-8")
+        pyr = (docs_root / "qa-11x" / "architecture-pyramid.md").read_text(
+            encoding="utf-8"
+        )
+        for env_marker in environments:
+            assert env_marker in bp, f"Missing {env_marker} in {docs_root}"
+        for category in categories_en:
+            assert category in bp, f"Missing {category} in {docs_root}"
+        assert "blueprints.md#3-" in pyr
+        assert "blueprints.md#4-" in pyr
+
+
+def test_req_043_ops11x_hardening_releases_and_5_ground_truth_labs_parity() -> None:
+    """Ops-11X v1.1.2, HostGrid v0.3.1, Proxmox v1.2.1, MikroTik v2.0.1, mygit v2.5.2 & 5 labs synced EN/ES."""
+    labs = (
+        "mcp-proxmox-lab",
+        "mcp-mikrotik-lab",
+        "ops-11x-lab",
+        "hostgrid-lab",
+        "mygit-lab",
+    )
+    for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
+        dl = (docs_root / "downloads.md").read_text(encoding="utf-8")
+        eco = (docs_root / "integration" / "ecosystem-map-and-setup.md").read_text(
+            encoding="utf-8"
+        )
+        qa_lab = (docs_root / "qa-11x" / "repos" / "qa-11x-lab.md").read_text(
+            encoding="utf-8"
+        )
+        ops_sec = (docs_root / "ops-11x" / "security-and-dr.md").read_text(
+            encoding="utf-8"
+        )
+        hg_sec = (docs_root / "hostgrid" / "security-and-mcp.md").read_text(
+            encoding="utf-8"
+        )
+        px_dep = (docs_root / "proxmox-mcp" / "deployment-and-semaphore.md").read_text(
+            encoding="utf-8"
+        )
+        mk_http = (docs_root / "mikrotik-mcp" / "setup-http-and-cli.md").read_text(
+            encoding="utf-8"
+        )
+        mg_sec = (docs_root / "mygit" / "reference" / "testing-security.md").read_text(
+            encoding="utf-8"
+        )
+
+        for lab_name in labs:
+            assert lab_name in dl
+            assert lab_name in eco
+            assert lab_name in qa_lab
+        assert "OPS11X_REQUIRE_HMAC=true" in ops_sec
+        assert "--dr-receipt" in ops_sec
+        assert "HOSTGRID_AUDIT_HMAC_KEY" in hg_sec
+        assert "NOSUPERUSER NOBYPASSRLS" in hg_sec
+        assert "not addr.is_global" in hg_sec
+        assert "OidcJwksVerifier" in px_dep
+        assert "O_NOFOLLOW" in px_dep
+        assert "isHostPermittedForBind" in mk_http
+        assert "undici" in mk_http
+        assert "90.49" in mg_sec
+        assert "_PinnedHTTP(S)Connection" in mg_sec
+        assert "npm_" in mg_sec

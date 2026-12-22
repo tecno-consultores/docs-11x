@@ -32,4 +32,4 @@ npx -y @sinfallas/mcp-qa-11x@latest blast-radius --changed-since main --git-sign
 npx -y @sinfallas/mcp-qa-11x@latest certify --strict --release-gate
 ```
 
-See also: [QA-11X MCP Tools (20) & 14 CLI Subcommands](../../mcp/qa-11x-tools.md) · [15 Polyglot Blueprints](../blueprints.md) · [13 Skills Index](../../mcp/skills/index.md).
+See also: [QA-11X MCP Tools (20) & 14 CLI Subcommands](../../mcp/qa-11x-tools.md) · [15 Polyglot Blueprints & 17-Environment Testing Matrix](../blueprints.md#3-testing-tools-matrix-17-environments) · [14 Testing Categories Guide](../blueprints.md#4-detailed-guide-to-the-14-testing-categories) · [13 Skills Index](../../mcp/skills/index.md).

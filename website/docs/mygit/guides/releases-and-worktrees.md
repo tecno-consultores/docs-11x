@@ -75,7 +75,7 @@ mygit wt clean --merged --dry-run
 mygit wt clean --merged
 ```
 
-### Worktree File-Seeding Guardrails
-- Relative files configured in `[worktree].copy_files` or passed via `--copy-file` are validated against path traversal (`..`, absolute paths, escaping symlinks -> exit code `2`).
-- Files matching `[safety].secret_path_globs` (such as `.env`, `*.pem`, `*.key`) are blocked with exit code `6` unless `--allow-risky` is explicitly passed.
+### Worktree File-Seeding Guardrails (`v2.5.2`)
+- Relative files configured in `[worktree].copy_files` or passed via `--copy-file` are opened with **`O_NOFOLLOW`** + regular-file verification and validated against path traversal (`..`, absolute paths, escaping symlinks -> exit code `2`).
+- Files matching `[safety].secret_path_globs` (such as `.env`, `*.pem`, `*.key`) or containing embedded credential signatures (including **`npm_` tokens**, GitHub/GitLab/AWS tokens, and PEM keys) are blocked with exit code `6` unless `--allow-risky` is explicitly passed.
 - Legacy aliases `wt-list`, `wt-add`, and `wt-rm` remain supported for compatibility.

@@ -1,14 +1,14 @@
 # Visión General de Ops-11X y sus 5 Leyes Constitucionales
 
 - **Repositorio:** [`tecno-consultores/ops-11x`](https://github.com/tecno-consultores/ops-11x) · **Portal de Producto:** [ops-11x.tecnoconsultores.net/es/](https://ops-11x.tecnoconsultores.net/es/)
-- **Artefactos Publicados:** PyPI [`ops-11x@1.1.0`](https://pypi.org/project/ops-11x/) · npmjs [`@sinfallas/mcp-ops-11x@1.1.1`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x) (Official MCP Registry [`io.github.tecno-consultores/mcp-ops-11x`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.tecno-consultores/mcp-ops-11x)) · Docker Hub [`sinfallas/base-ops-11x:1.1.0`](https://hub.docker.com/r/sinfallas/base-ops-11x) (`linux/amd64`) · Launchpad [`ppa:sinfallas/stuff`](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff) (`1.1.0-1`)
+- **Artefactos Publicados:** PyPI [`ops-11x@1.1.2`](https://pypi.org/project/ops-11x/) · npmjs [`@sinfallas/mcp-ops-11x@1.1.2`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x) (Official MCP Registry [`io.github.tecno-consultores/mcp-ops-11x`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.tecno-consultores/mcp-ops-11x)) · Docker Hub [`sinfallas/base-ops-11x:1.1.2`](https://hub.docker.com/r/sinfallas/base-ops-11x) (`linux/amd64`) · Launchpad [`ppa:sinfallas/stuff`](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff) (`1.1.0-1`)
 - **Contratos Congelados:** `contracts/v1.1.0-freeze.json` (`v1.0.0` histórico intacto) · **Nivel:** `enterprise` · **Licencia:** MIT
 
 ---
 
 ## Infraestructura Soberana y Entrega Segura
 
-**Ops-11X** es el producto hermano independiente de **QA-11X**: mientras `qa-11x` gobierna **qué** se entrega (verificación offline sin credenciales de producción), `ops-11x` gobierna **dónde y cómo** se aprovisiona, endurece, despliega, respalda, observa y revierte la infraestructura en GitLab autoalojado, Ubuntu LTS / Debian Stable, Proxmox VE, AWS y Azure. Opera 100% independiente o conectado a `qa-11x` únicamente por contratos congelados JSON/SARIF (`0` acoplamiento de código). Para **auditoría continua de postura Día 2 en flotas Linux, CVEs/EOL conscientes de distro y parcheo canario gobernado**, consulta el plano de control independiente **[HostGrid (`v0.3.0`, `GPL-3.0-only`)](../hostgrid/index.md)**. Para **gobierno de flotas de proxy inverso y TLS perimetral** de confianza cero sobre `/api`, consulta **[`@sinfallas/mcp-nginx-proxy-manager` (`v1.0.0`, MIT, `39` tools)](../nginx-proxy-manager-mcp/index.md)**.
+**Ops-11X** es el producto hermano independiente de **QA-11X**: mientras `qa-11x` gobierna **qué** se entrega (verificación offline sin credenciales de producción), `ops-11x` gobierna **dónde y cómo** se aprovisiona, endurece, despliega, respalda, observa y revierte la infraestructura en GitLab autoalojado, Ubuntu LTS / Debian Stable, Proxmox VE, AWS y Azure. Opera 100% independiente o conectado a `qa-11x` únicamente por contratos congelados JSON/SARIF (`0` acoplamiento de código). Para **auditoría continua de postura Día 2 en flotas Linux, CVEs/EOL conscientes de distro y parcheo canario gobernado**, consulta el plano de control independiente **[HostGrid (`v0.3.1`, `GPL-3.0-only`)](../hostgrid/index.md)**. Para **gobierno de flotas de proxy inverso y TLS perimetral** de confianza cero sobre `/api`, consulta **[`@sinfallas/mcp-nginx-proxy-manager` (`v1.0.0`, MIT, `39` tools)](../nginx-proxy-manager-mcp/index.md)**.
 
 ---
 
@@ -21,7 +21,7 @@
         │ (stdio JSON-RPC)                             │ (CLI directo)
         ▼                                              ▼
 ┌─────────────────────────────────┐     ┌────────────────────────────────────────┐
-│ @sinfallas/mcp-ops-11x@1.1.1    │────▶│ ops-11x@1.1.0 (PyPI · Python >= 3.12)  │
+│ @sinfallas/mcp-ops-11x@1.1.2    │────▶│ ops-11x@1.1.2 (PyPI · Python >= 3.12)  │
 │ (npmjs · Node >= 22 · TS fino)  │ vía │ Motor central de reglas y CLI unificado│
 │ 8/8 tools · Zod + guardia rutas │bridge│ 0 deps externas · fuente única verdad │
 │ 0 reglas duplicadas             │     └──────────────────┬─────────────────────┘
@@ -31,7 +31,7 @@
                                                            ▲
                                                            │ consume tfplan / SARIF / Squawk / DR
                                         ┌──────────────────┴─────────────────────┐
-                                        │ sinfallas/base-ops-11x:1.1.0 (Docker)  │
+                                        │ sinfallas/base-ops-11x:1.1.2 (Docker)  │
                                         │ UID 10001 · --network none · 15 tools  │
                                         │ tofu, tflint, sops, age, conftest,     │
                                         │ trivy, restic, zstd, cosign, squawk,   │
@@ -45,18 +45,18 @@
 
 | Pieza / Registro | Versión / Pin Publicado | Dónde Corre | Responsabilidad y Relación |
 | :--- | :--- | :--- | :--- |
-| **PyPI (`ops-11x`)** | [`ops-11x@1.1.0`](https://pypi.org/project/ops-11x/) (`Python >= 3.12` stdlib, CI `3.12` + `3.15`) | Equipo local o CI | **Fuente única de verdad** de toda la lógica, esquemas y CLI unificado (`inspect`, `audit`, `blast-radius`, `gate`, `runbook`, `bootstrap`, `dr-verify`, `drift`, `version`). Prerrequisito obligatorio del adaptador MCP en Node. |
-| **npmjs (`@sinfallas/mcp-ops-11x`)** | [`@sinfallas/mcp-ops-11x@1.1.1`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x) (`Node >= 22`, Official MCP Registry `io.github.tecno-consultores/mcp-ops-11x`) | Host local del agente IA / IDE | Adaptador MCP ligero en TypeScript (`8/8` herramientas congeladas: `7` RO/plan/gate + `1` scaffold local opt-in). Valida esquemas Zod y `OPS11X_WORKSPACE_ROOTS`, y delega cada llamada a `ops-11x` de PyPI mediante `engineBridge.ts` asíncrono. |
-| **Docker Hub (`sinfallas/base-ops-11x`)** | [`sinfallas/base-ops-11x:1.1.0`](https://hub.docker.com/r/sinfallas/base-ops-11x) (`linux/amd64`, `sha256:c3e14331...`) | Cualquier host con Docker (`--network none`) | Caja autocontenida no-root (`UID 10001`) bajo Regla Cero con **15/15 herramientas verificadas por SHA-256** (14 binarios IaC/seguridad + CLI `ops-11x==1.1.0`, `0` CVEs Python, `0` secretos) sin instalar nada en el host. |
+| **PyPI (`ops-11x`)** | [`ops-11x@1.1.2`](https://pypi.org/project/ops-11x/) (`Python >= 3.12` stdlib, CI `3.12` + `3.15`) | Equipo local o CI | **Fuente única de verdad** de toda la lógica (`33` reglas integradas incl. `OPS-IMG-SYNTHETIC-DIGEST`), esquemas y CLI unificado (`inspect`, `audit`, `blast-radius`, `gate`, `runbook`, `bootstrap`, `dr-verify`, `drift`, `version`). Prerrequisito obligatorio del adaptador MCP en Node. |
+| **npmjs (`@sinfallas/mcp-ops-11x`)** | [`@sinfallas/mcp-ops-11x@1.1.2`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x) (`Node >= 22`, Official MCP Registry `io.github.tecno-consultores/mcp-ops-11x`) | Host local del agente IA / IDE | Adaptador MCP ligero en TypeScript (`8/8` herramientas congeladas: `7` RO/plan/gate + `1` scaffold local opt-in). Valida esquemas Zod y `OPS11X_WORKSPACE_ROOTS`, y delega cada llamada a `ops-11x` de PyPI mediante `engineBridge.ts` asíncrono. |
+| **Docker Hub (`sinfallas/base-ops-11x`)** | [`sinfallas/base-ops-11x:1.1.2`](https://hub.docker.com/r/sinfallas/base-ops-11x) (`linux/amd64`, `sha256:ff909ad9...`) | Cualquier host con Docker (`--network none`) | Caja autocontenida no-root (`UID 10001`) bajo Regla Cero con **15/15 herramientas verificadas por SHA-256** (11 pines SHA-256 fijos de binarios + CLI `ops-11x==1.1.2`, `17/17` sondas PASS) sin instalar nada en el host. |
 | **Launchpad PPA (`ppa:sinfallas/stuff`)** | `ops-11x-target-host` y `ops-11x-runner-host` (`1.1.0-1`, `noble`, `resolute`) | **Solo servidores Linux remotos** | Paquetes `.deb` firmados por rol de host para Ubuntu 24.04/26.04 LTS (más payloads Debian 12 en Git): endurece servidores destino (`Conflicts: gitlab-runner`, SSH forced-command) y runners CI dedicados (`0` `docker.sock`). |
 
 !!! info "No Hace Falta Instalar las 4 Piezas en la Misma Máquina"
     - **Estación de trabajo / Agente IA:** Instala `ops-11x` desde PyPI (`uv tool install ops-11x`) para usar el CLI directamente y como prerrequisito de `npx -y @sinfallas/mcp-ops-11x --stdio`.
-    - **CI air-gapped o auditorías sin tocar el host:** Ejecuta directamente `sinfallas/base-ops-11x:1.1.0` con Docker (`--network none`) — las 15 herramientas incluida `ops-11x` ya vienen preinstaladas.
+    - **CI air-gapped o auditorías sin tocar el host:** Ejecuta directamente `sinfallas/base-ops-11x:1.1.2` con Docker (`--network none`) — las 15 herramientas incluida `ops-11x` ya vienen preinstaladas.
     - **Servidores Linux remotos de producción y CI:** Instala los paquetes `.deb` del PPA `ppa:sinfallas/stuff` (`ops-11x-target-host` en destino y `ops-11x-runner-host` en runners — nunca en portátiles ni ambos en el mismo servidor).
 
-!!! warning "Transparencia de Seguridad (`base-ops-11x:1.1.0` -> Hoja de Ruta `v1.1.1`)"
-    `sinfallas/base-ops-11x:1.1.0` (`linux/amd64`, `sha256:c3e143310386beddc7fc923368b740a9dca31f93c7fca9b65788fd432ff9a3e8`) supera `15/15` sondas de binarios con **`0` CVEs Python** y **`0` secretos**, pero arrastra de forma transparente CVEs heredados de Debian `13.8` (`148` en captura Trivy de publicación `2026-12-19`, heredados de `sinfallas/base-python-uv`) y CVEs en binarios Go upstream (`171` en esa captura), rastreados para rebase en `v1.1.1` (`ROADMAP.md`). La publicación `linux/arm64` sigue pendiente de QEMU o builder nativo.
+!!! warning "Transparencia de Seguridad (`base-ops-11x:1.1.2` y Hoja de Ruta Multi-Arch)"
+    `sinfallas/base-ops-11x:1.1.2` (`linux/amd64`, `sha256:ff909ad94c7c6cab4ecc79324eec116913370c0cc1977744df4749ce5a10c192`) sustituye las descargas TOFU de sumas por **11 pines SHA-256 fijos** de binarios y supera `17/17` sondas en runtime (`15/15` herramientas incl. `ops-11x==1.1.2`), mientras que la publicación `linux/arm64` permanece pendiente de QEMU o builder ARM64 nativo.
 
 ---
 
@@ -102,10 +102,10 @@ Cada blueprint, regla del motor, herramienta MCP y runbook impone estas 5 invari
 
 ## Subsistemas del Monorepo
 
-- **`engine/`:** Python `>= 3.12` stdlib puro publicado como [`ops-11x@1.1.0`](https://pypi.org/project/ops-11x/) en PyPI (`dependencies = []`, CI `3.12` + `3.15`, `28` módulos, `32` reglas integradas, `CC <= 5`, `mypy --strict`, `>= 95%` ramas, mutación escalonada `mutmut` `10/27` PR + `27/27` nightly).
-- **`mcp-server/`:** Adaptador TypeScript fino [`@sinfallas/mcp-ops-11x@1.1.1`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x) en npmjs y Official MCP Registry (`io.github.tecno-consultores/mcp-ops-11x`, `Node >= 22`, `8/8` herramientas congeladas, `tools/list <= 5 KB`, `OPS11X_WORKSPACE_ROOTS`, `confirm_local_write`, `--test-coverage-branches=95`), delegando el 100% de las reglas a `ops-11x` de PyPI vía `engineBridge.ts` asíncrono.
-- **`docker/base-ops-11x/`:** Imagen endurecida no-root [`sinfallas/base-ops-11x:1.1.0`](https://hub.docker.com/r/sinfallas/base-ops-11x) (`linux/amd64`, `UID 10001`, `--network none`, `15/15` herramientas verificadas con SHA-256 incluida la CLI `ops-11x==1.1.0`, `0` CVEs Python, `0` secretos; CVEs OS/Go y `linux/arm64` en `v1.1.1`).
-- **`blueprints/`:** Ansible/Semaphore (`11` roles), Compose prod endurecido, `observability-lite` (`928 MiB`), GitLab CD (`7` plantillas), OpenTofu (`5` módulos + `3` políticas OPA), K8s Helm Capa 2 (`restricted`) + ArgoCD/Flux y Sovereign AI Gateway (`Ollama` + `Bifrost`).
-- **`packaging/deb-payloads/`:** Payloads `.deb` verificados y publicados en vivo en [`ppa:sinfallas/stuff`](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff) (`ops-11x-target-host` y `ops-11x-runner-host` para Ubuntu `24.04`/`26.04` LTS, más payloads Debian 12 en Git).
+- **`engine/`:** Python `>= 3.12` stdlib puro publicado como [`ops-11x@1.1.2`](https://pypi.org/project/ops-11x/) en PyPI (`dependencies = []`, CI `3.12` + `3.15`, `28` módulos, `33` reglas integradas incl. `OPS-IMG-SYNTHETIC-DIGEST`, `CC <= 5`, `mypy --strict`, `260/260` pytest al `98.61%` de ramas, **`82.62%` mutmut MSI** sobre 5,162 mutantes, CALM `16/16/5`).
+- **`mcp-server/`:** Adaptador TypeScript fino [`@sinfallas/mcp-ops-11x@1.1.2`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x) en npmjs y Official MCP Registry (`io.github.tecno-consultores/mcp-ops-11x`, `Node >= 22`, `8/8` herramientas congeladas, `tools/list <= 5 KB`, `OPS11X_WORKSPACE_ROOTS`, `confirm_local_write`, `dr_receipt_path`, `10/10` pruebas Node al `99.51%` líneas / `96.12%` ramas), delegando el 100% de las reglas a `ops-11x` de PyPI vía `engineBridge.ts` asíncrono.
+- **`docker/base-ops-11x/`:** Imagen endurecida no-root [`sinfallas/base-ops-11x:1.1.2`](https://hub.docker.com/r/sinfallas/base-ops-11x) (`linux/amd64`, `UID 10001`, `--network none`, `11` pines SHA-256 fijos de binarios, `15/15` herramientas verificadas incluida `ops-11x==1.1.2`, `17/17` sondas PASS; `linux/arm64` pendiente de builder).
+- **`blueprints/`:** Ansible/Semaphore (`11` roles, cero digests sintéticos `@sha256:`), Compose prod endurecido (`5` healthchecks reales), `observability-lite` (`928 MiB`), GitLab CD (`7` plantillas), OpenTofu (`5` módulos + `3` políticas OPA), K8s Helm Capa 2 (`restricted`) + ArgoCD/Flux y Sovereign AI Gateway (`Ollama` + `Bifrost`).
+- **`packaging/deb-payloads/` y `ops-11x-lab`:** Payloads `.deb` manuales verificados en [`ppa:sinfallas/stuff`](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff) (`ops-11x-target-host` y `ops-11x-runner-host` `1.1.0-1` para Ubuntu `24.04`/`26.04` LTS, `37/37` BATS + `95.1%` kcov) y laboratorio Ground-Truth independiente [`tecno-consultores/ops-11x-lab`](https://github.com/tecno-consultores/ops-11x-lab) (`v1.0.0`, `6/6` escenarios).
 
 Siguiente: [Inicio Rápido y CLI](quickstart.md) · [Motor, Reglas y Esquemas](engine-and-rules.md) · [Empaquetado Launchpad `.deb`](packaging-launchpad.md) · [HostGrid Flotas Linux Día 2](../hostgrid/index.md) · [Nginx Proxy Manager MCP (39)](../nginx-proxy-manager-mcp/index.md) · [Herramientas MCP Ops-11X (8)](../mcp/ops-11x-tools.md).

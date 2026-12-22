@@ -2,7 +2,7 @@
 
 `@sinfallas/mcp-mikrotik-rest` expone **29 herramientas NOC y SecOps** (`25` solo lectura por defecto + `4` mutaciones opt-in fail-closed). Cada herramienta declara JSON Schema **`outputSchema`** estricto, **`outputValidator`** en tiempo de ejecución, **`annotations`** MCP explícitas y sobres duales `content` + `structuredContent`.
 
-> **Nota sobre Anotaciones MCP (`v2.0.0`):** Aunque `25` herramientas se exponen por defecto en modo solo lectura, `3` de ellas (`mikrotik_diff_config`, `mikrotik_export_compliance_sarif` y `mikrotik_plan_poe_aware_upgrade`) declaran `readOnlyHint: false` e `idempotentHint: false` (más `openWorldHint: true` en las dos últimas) al admitir parámetros opt-in de escritura local, exportación a flash o consulta de actualizaciones.
+> **Anotaciones MCP y Sanitización de Prompts (`v2.0.1`):** Aunque `25` herramientas se exponen por defecto en modo solo lectura, `3` de ellas (`mikrotik_diff_config`, `mikrotik_export_compliance_sarif` y `mikrotik_plan_poe_aware_upgrade`) declaran `readOnlyHint: false` e `idempotentHint: false` (más `openWorldHint: true` en las dos últimas) al admitir parámetros opt-in de escritura local, exportación a flash o consulta de actualizaciones. Todas las entradas de prompts SOP pasan por el **sanitizador Unicode `SEC-17` por rangos** (`src/mcp/prompts.ts`, eliminando controles BiDi, Unicode Tags, Variation Selectors e inyecciones de delimitadores).
 
 ---
 
@@ -54,8 +54,8 @@ Configurable globalmente (`MIKROTIK_TOOLSET_PROFILE`, por defecto `full`) o por 
 | `mikrotik_export_compliance_sarif` | Exporta localmente (`0600`) **SARIF 2.1.0** o **RoSGrid Federation Bundle v1** con digest SHA-256 (cero envío externo). |
 | `mikrotik_router_triage_snapshot` | Instantánea NOC en una sola llamada (salud, logs críticos, drops L1, estado de routing y `alerts[]` sintetizadas). |
 | `mikrotik_diff_config` | Instantánea REST declarativa dual y diff firmado (`SHA-256` + firma **Ed25519** separada `<baseline>.sig`). |
-| `mikrotik_search_docs` | Búsqueda con lista blanca SSRF en la documentación oficial de MikroTik RouterOS v7 (`manual.mikrotik.com`). |
-| `mikrotik_get_doc_topic` | Recupera y limpia una página oficial específica de documentación de MikroTik (`manual.mikrotik.com`). |
+| `mikrotik_search_docs` | Búsqueda SSRF con lista blanca y agente `undici` con fijación DNS en la documentación oficial de MikroTik RouterOS v7 (`manual.mikrotik.com`). |
+| `mikrotik_get_doc_topic` | Recupera y limpia una página oficial específica de documentación de MikroTik (`manual.mikrotik.com`) vía agente `undici` DNS-pinned. |
 
 ### Mutaciones Opt-In Fail-Closed Safe Mode (`4` Herramientas — Ocultas por Defecto)
 

@@ -1,6 +1,6 @@
 # Proxmox MCP (`@sinfallas/mcp-proxmox-rest`)
 
-- **Repositorio:** [`tecno-consultores/mcp-proxmox-rest`](https://github.com/tecno-consultores/mcp-proxmox-rest) · **Portal de Producto:** [ops-11x.tecnoconsultores.net/es/proxmox](https://ops-11x.tecnoconsultores.net/es/proxmox) · **npmjs:** [`@sinfallas/mcp-proxmox-rest@1.2.0`](https://www.npmjs.com/package/@sinfallas/mcp-proxmox-rest) · **Official MCP Registry:** [`io.github.tecno-consultores/mcp-proxmox-rest`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.tecno-consultores/mcp-proxmox-rest)
+- **Repositorio:** [`tecno-consultores/mcp-proxmox-rest`](https://github.com/tecno-consultores/mcp-proxmox-rest) · **Portal de Producto:** [ops-11x.tecnoconsultores.net/es/proxmox](https://ops-11x.tecnoconsultores.net/es/proxmox) · **npmjs:** [`@sinfallas/mcp-proxmox-rest@1.2.1`](https://www.npmjs.com/package/@sinfallas/mcp-proxmox-rest) · **Official MCP Registry:** [`io.github.tecno-consultores/mcp-proxmox-rest`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.tecno-consultores/mcp-proxmox-rest)
 
 Servidor Model Context Protocol (MCP) standalone *zero-trust* y gestor CLI de ciclo de vida para flotas **Proxmox VE 8.x/9.x** (`:8006`), **Proxmox Backup Server (PBS) 3.x/4.x** (`:8007`) y **Proxmox Datacenter Manager (PDM)** solo lectura (`kind: 'pdm'`, puerto HTTPS por defecto `:8443`, `PDMAPIToken`) sobre sus APIs HTTPS REST nativas (`/api2/json`).
 
@@ -24,8 +24,8 @@ Servidor Model Context Protocol (MCP) standalone *zero-trust* y gestor CLI de ci
 
 ## 2. Seguridad y Arquitectura de Ejecución
 
-1. **Inventario `0600` con Credenciales Separadas:** `PROXMOX_INVENTORY_FILE` exige permisos POSIX `0600`, rechaza *symlinks* y campos de secretos en texto plano (`token_secret`, `password`, `api_token`) con salida *fail-closed* `6`, y resuelve secretos únicamente desde `process.env[token_secret_env]`.
-2. **Solo HTTPS, Lista Blanca SSRF y TLS TOFU:** Rechaza `http://`, credenciales embebidas en URL, caracteres de control y destinos fuera de `PROXMOX_ALLOWED_CIDRS`; verifica huella SHA-256 de 64 hex cuando está configurada.
+1. **Inventario `0600` con Credenciales Separadas (`O_NOFOLLOW`):** `PROXMOX_INVENTORY_FILE` exige permisos POSIX `0600` mediante `O_RDONLY | O_NOFOLLOW` + `fstatSync` atómico (`fileGuard.ts`), rechaza *symlinks* y campos de secretos en texto plano (`token_secret`, `password`, `api_token`) con salida *fail-closed* `6`, y resuelve secretos únicamente desde `process.env[token_secret_env]`.
+2. **Solo HTTPS, Lista Blanca SSRF IPv6 de 128 Bits y TLS 1.3 TOFU Real:** Rechaza `http://`, credenciales embebidas en URL, caracteres de control y destinos fuera de `PROXMOX_ALLOWED_CIDRS` mediante filtro canónico IPv6/IPv4 de 128 bits (`ipv6Canonical.ts`); verifica huella SHA-256 de 64 hex con `buildConnector` real de `undici` cuando está configurada.
 3. **Circuit Breaker de 3 Fases por Destino:** Aísla nodos PVE/PBS caídos (`CLOSED -> OPEN -> HALF_OPEN`) mediante `TargetClientPool` sin bloquear el triaje del resto de la flota.
 4. **Redacción Recursiva de Secretos (`SEC-06`):** Limpia `34` patrones de claves sensibles más `PVEAPIToken`, `PBSAPIToken`, `Bearer`, cookies y bloques PEM en toda salida de tool, log UPID, error o artefacto SARIF.
 5. **Solo Lectura por Defecto (`PROXMOX_ALLOW_WRITES=false`):** Toda mutación exige triple bloqueo explícito (flag global + `allow_writes: true` por destino + alcance RBAC).
@@ -80,4 +80,4 @@ mcp-proxmox-rest serve --stdio --check
 
 - [Tools, Perfiles y Safe Mode](tools-and-profiles.md) — Catálogo completo de las `28` tools (incluidas `proxmox_search_docs` y `proxmox_get_doc_topic`), `5` perfiles, triple bloqueo de escritura y polling UPID acotado.
 - [Auditoría CIS, CVEs, Drift y Migración VMware](cis-cve-and-migration.md) — `30` directivas CIS PVE+PBS, matching CVE offline/NVD, drift firmado Ed25519, blast radius y preparación VMware→Proxmox.
-- [Despliegue, Semaphore REST y SARIF 2.1.0](deployment-and-semaphore.md) — Contenedor hardened UID `10001`, autenticación HTTP JWT/OIDC con cabeceras OWASP OSHP y `/metrics` Prometheus, conector Semaphore REST opt-in, exportaciones de cumplimiento, `9` subcomandos CLI (`doctor --live` + `docs_reachable`) y métricas QA-11X Enterprise `v1.2.0`.
+- [Despliegue, Semaphore REST y SARIF 2.1.0](deployment-and-semaphore.md) — Contenedor hardened UID `10001`, autenticación HTTP JWT/OIDC con cabeceras OWASP OSHP, *rate-limit*, auditoría NDJSON y `/metrics` Prometheus, conector Semaphore REST opt-in, exportaciones de cumplimiento, `9` subcomandos CLI (`doctor --live` + `docs_reachable`), métricas QA-11X Enterprise `v1.2.1` y `mcp-proxmox-lab` (`v1.0.0`, `6/6`).

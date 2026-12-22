@@ -1,6 +1,6 @@
 # HostGrid Quickstart, CLI Reference & HA Deployment
 
-HostGrid requires **only Docker Engine + Docker Compose v2** on the operator/control-plane host — zero host installations of Go, Python, Node.js, OpenSSL, or GNU `make` are needed when invoking `./scripts/make-in-docker.sh <target>`.
+HostGrid requires **only Docker Engine + Docker Compose v2** on the operator/control-plane host — zero host installations of Go, Python, Node.js, OpenSSL, or GNU `make` are needed when invoking socketless `./scripts/make-in-docker.sh <target>` (zero `/var/run/docker.sock` mount).
 
 ---
 
@@ -23,6 +23,7 @@ For multi-worker production HA on PostgreSQL 17 (zero Redis), set inside `deploy
 - `HOSTGRID_RATE_LIMIT_BACKEND=postgres`
 - `HOSTGRID_UVICORN_WORKERS=2` *(auto-disables the embedded worker so `--profile worker` handles outbox/jobs exclusively)*
 - `HOSTGRID_VAULT_KEYRING_JSON=...` *(mandatory fail-fast in production)*
+- `HOSTGRID_AUDIT_HMAC_KEY=...` *(mandatory `>= 32` chars in production for HMAC-SHA256 WORM chain)*
 
 ### Step 2 — Generate Internal PKI (TLS 1.3 / mTLS + Ed25519)
 
@@ -31,12 +32,12 @@ For multi-worker production HA on PostgreSQL 17 (zero Redis), set inside `deploy
   PKI_ARGS="--server-san DNS:controlplane.internal --relay-san DNS:relay.dmz"
 ```
 
-### Step 3 — Launch Control Plane (Docker Hub Images `:0.3.0`)
+### Step 3 — Launch Control Plane (Docker Hub Images `:0.3.1`)
 
-Published multi-arch (`linux/amd64`, `linux/arm64`) images:
-- [`sinfallas/hostgrid-server:0.3.0`](https://hub.docker.com/r/sinfallas/hostgrid-server)
-- [`sinfallas/hostgrid-web:0.3.0`](https://hub.docker.com/r/sinfallas/hostgrid-web)
-- [`sinfallas/hostgrid-relay:0.3.0`](https://hub.docker.com/r/sinfallas/hostgrid-relay)
+Published multi-arch (`linux/amd64`, `linux/arm64`, Trivy `0 HIGH/CRITICAL`) images with verified digests:
+- [`sinfallas/hostgrid-server:0.3.1`](https://hub.docker.com/r/sinfallas/hostgrid-server) (`sha256:1b0a0d1aebf9728277a258e35bbeae38c69013ea5681956584dc7df8dde362ad`)
+- [`sinfallas/hostgrid-web:0.3.1`](https://hub.docker.com/r/sinfallas/hostgrid-web) (`sha256:309d053c68f3afc0be2771f38780d0a62ca00094bcfc0cd9ae88fb6a0b495066`)
+- [`sinfallas/hostgrid-relay:0.3.1`](https://hub.docker.com/r/sinfallas/hostgrid-relay) (`sha256:b4a5ea7ffee58e0e345dffe62f7dfc497d8832b969c181f2080dab633cb30886`)
 
 ```bash
 # Base Control Plane + PostgreSQL 17 + Web Console + dedicated HA Worker + DMZ Relay
@@ -87,7 +88,7 @@ sudo ./deploy/install-host.sh --role relay --binary ./dist/relay/hostgrid-relay-
 | **`run`** | Pull daemon (read-only default): runs initial scan, heartbeats, scheduled scans, and 60s `patch-jobs` polling. Pass `--allow-mutation=true --patch-interval 2m` to apply approved canary waves, or `--patch-interval 0` to disable polling. |
 | **`patch`** | On-demand governed patch runner (`apt`, `dnf`, `yum`, `zypper`, `apk`): read-only precheck + `Dry-Run` + rollback prefetch by default; requires explicit `--allow-mutation` to apply approved waves with Safe Mode rollback. |
 | **`rotate-credential`** | Autonomous host credential rotation against the Control Plane without re-enrollment. |
-| **`version`** | Prints static binary version (`hostgrid-agent 0.3.0`). |
+| **`version`** | Prints static binary version (`hostgrid-agent 0.3.1`). |
 
 ### `hostgrid-relay` & `agentless/collect_posix.sh`
 
@@ -118,7 +119,7 @@ Every verification layer runs offline inside serialized non-root Docker containe
 | Target | Pyramid Layer & Verification Scope |
 | :--- | :--- |
 | `make qa-lint` | L01–L02: `gofmt`, `go vet`, `golangci-lint` (`CC <= 5`), `ruff`, `mypy --strict`, `tsc`, `eslint`, `shellcheck`, Compose validation, and secret scan. |
-| `make qa-unit` | L03: `pytest` (`>= 95%`), `go test` (`agent/` + `relay/`), `vitest` (`>= 95%` lines/stmts/funcs, `>= 90%` branches), and BATS/kcov. |
+| `make qa-unit` | L03: `104` `pytest` (`95.22%`), Go `9/9` pkgs (`agent/` + `relay/`), `72/72` `vitest` (`98.92%`, `>= 95%` branches), and `30/30` BATS/kcov. |
 | `make qa-parity` | L04: Live PostgreSQL 17 integration, Alembic `0001..0008` upgrade/downgrade (`22/22` tables), and WORM immutability trigger proof. |
 | `make qa-contracts` | L05: AST topology boundaries, `0` orphan UI views, API ↔ UI parity, and ORM ↔ Alembic parity. |
 | `make qa-bdd` | L06: Karate Labs black-box API & UI business-flow contracts against ephemeral Control Plane. |
@@ -128,7 +129,7 @@ Every verification layer runs offline inside serialized non-root Docker containe
 | `make test-patching-real` | Real unmocked Debian `apt-get` upgrade, Safe Mode failure detection, and `dpkg -i` rollback (`2.0.0 → 1.0.0`). |
 | `make qa-perf-fleet` | L10: k6 concurrent fleet ingestion (`20` agents × `250` packages, `2` Uvicorn workers, PG `UNLOGGED` rate limiter, WORM check). |
 | `make scan-trivy` | L11: Trivy IaC, FS, and OCI scan (`0 HIGH/CRITICAL`). |
-| `make qa-chaos` | L12: Prometheus observability + Pumba network chaos + load + WORM integrity verification. |
-| `make certify` | Strict local QA-11X Enterprise certification gate + `make sbom` (Ed25519-signed CycloneDX 1.5). |
+| `make qa-chaos` | L12: Prometheus observability + non-root **Socketless Chaos Proxy** (`UID 10001`, zero `/var/run/docker.sock`) + load + HMAC WORM integrity verification. |
+| `make certify` | Strict local QA-11X Enterprise certification gate (CALM `10/10/7`) + `make sbom` (Ed25519-signed CycloneDX 1.5), complemented by standalone Ground-Truth lab [`tecno-consultores/hostgrid-lab`](https://github.com/tecno-consultores/hostgrid-lab) (`v1.0.0`, `7/7` scenarios). |
 
 Back to: [HostGrid Overview](index.md) · [Ops-11X Overview](../ops-11x/index.md) · [Ecosystem Map & Easy Install](../integration/ecosystem-map-and-setup.md).

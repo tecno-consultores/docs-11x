@@ -23,14 +23,14 @@ Arrancar `mcp-proxmox-rest serve --http` **falla en cerrado (exit code `6`)** si
 | :--- | :--- | :--- |
 | `PROXMOX_HTTP_TOKEN` | Token bearer estático | Mínimo `32` caracteres, comparación en tiempo constante (`timingSafeEqual`). |
 | `PROXMOX_RBAC_TOKENS_FILE` | YAML RBAC `0600` | `role` por principal (`viewer`, `secops`, `operator`, `admin`), `scopes` y `toolset_profile`. |
-| `PROXMOX_JWT_PUBLIC_KEY_FILE` (+ `PROXMOX_JWT_ISSUER`, `PROXMOX_JWT_AUDIENCE`, opcional `PROXMOX_JWT_ALG` por defecto `ES256`) | PEM local `ES256`/`RS256` | Verificación offline con tolerancia de reloj `<= 30s`; sin llamadas JWKS externas. |
-| `PROXMOX_OIDC_JWKS_URL`, `PROXMOX_JWT_ISSUER`, `PROXMOX_JWT_AUDIENCE`, `PROXMOX_JWT_ALG` (`RS256`\|`ES256`) | OIDC JWKS Multi-Tenant | Lista blanca SSRF solo HTTPS (`validateTargetUrl`), selección de clave por `kid`, caché acotada en memoria con TTL (`<= 3600s`), tolerancia de reloj `<= 30s`, fail-closed estricto (`OFFLINE_BLOCKED` → HTTP `401`) cuando `PROXMOX_OFFLINE=true`, y publicación `authorization_servers` RFC 9728 en `/.well-known/oauth-protected-resource`. |
+| `PROXMOX_JWT_PUBLIC_KEY_FILE` (+ `PROXMOX_JWT_ISSUER`, `PROXMOX_JWT_AUDIENCE`, opcional `PROXMOX_JWT_ALG` por defecto `ES256`) | PEM local `ES256`/`RS256` | Verificación offline imponiendo RSA `>= 2048` / EC `P-256`, rechazo de cabecera `crit`, `nbf` numérico y tolerancia `<= 30s`; sin llamadas JWKS externas. |
+| `PROXMOX_OIDC_JWKS_URL`, `PROXMOX_JWT_ISSUER`, `PROXMOX_JWT_AUDIENCE`, `PROXMOX_JWT_ALG` (`RS256`\|`ES256`) | OIDC JWKS Multi-Tenant | Singleton persistente `OidcJwksVerifier` (`v1.2.1`: cooldown anti-flood 30s, tope 256 KiB, SSRF IPv6 128 bits/DNS, RSA `>= 2048` / EC `P-256`), selección por `kid`, caché acotada (`<= 3600s`), tolerancia `<= 30s`, fail-closed (`OFFLINE_BLOCKED` → HTTP `401`) con `PROXMOX_OFFLINE=true` y publicación `authorization_servers` RFC 9728 en `/.well-known/oauth-protected-resource`. |
 
-Endpoints HTTP, cabeceras OWASP OSHP y telemetría RED (`v1.2.0`):
-- **Cabeceras OWASP OSHP en Todas las Respuestas:** `Strict-Transport-Security`, `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` y `X-Frame-Options: DENY`.
+Endpoints HTTP, cabeceras OWASP OSHP, *rate-limit* y telemetría RED (`v1.2.1`):
+- **Cabeceras OWASP OSHP y Endurecimiento HTTP:** Emite `Strict-Transport-Security`, `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` y `X-Frame-Options: DENY` en todas las respuestas, junto a *rate-limiting* por cliente (`429`), validación pre-parseo `Content-Type` (`415`), timeouts anti-Slowloris, manejo limpio `413` (`> 1 MiB`) y auditoría NDJSON `0600` (`fileGuard` con `O_NOFOLLOW`).
 - `POST /mcp` — Endpoint JSON-RPC Streamable HTTP autenticado (`401` con cabecera `WWW-Authenticate` RFC 9728; `403` ante `Host` o CIDR no permitido; `413` en payloads `> 1 MiB`).
 - `GET /metrics` — Endpoint autenticado de telemetría RED en formato Prometheus `0.0.4` exponiendo `mcp_proxmox_http_requests_total`, `mcp_proxmox_http_errors_total`, `mcp_proxmox_http_request_duration_ms_sum` y `mcp_proxmox_http_request_duration_ms_count`.
-- `GET /healthz` — Sonda ligera de disponibilidad JSON.
+- `GET /healthz` — Sonda real de disponibilidad conectada al `HEALTHCHECK` de Dockerfile/Compose.
 - `GET /.well-known/oauth-protected-resource` — Metadatos de recurso protegido OAuth RFC 9728.
 - Variables HTTP y de firma adicionales: `PROXMOX_HTTP_HOST`, `PROXMOX_HTTP_PORT`, `PROXMOX_HTTP_ALLOWED_HOSTS`, `PROXMOX_HTTP_ALLOWED_CIDRS` y `PROXMOX_PLAN_SIGNING_SECRET`.
 
@@ -79,8 +79,8 @@ La invocación interactiva sin argumentos muestra ayuda concisa y sale con `0` e
 
 ---
 
-## 6. Distribución, Official MCP Registry y QA-11X Enterprise (`v1.2.0` GA)
+## 6. Distribución, Official MCP Registry y QA-11X Enterprise (`v1.2.1` GA)
 
-- **Official MCP Registry (`server.json`):** Publicado en vivo como [`io.github.tecno-consultores/mcp-proxmox-rest`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.tecno-consultores/mcp-proxmox-rest) (`v1.2.0`) junto a [`@sinfallas/mcp-proxmox-rest@1.2.0`](https://www.npmjs.com/package/@sinfallas/mcp-proxmox-rest) en npmjs.
+- **Official MCP Registry (`server.json`):** Publicado en vivo como [`io.github.tecno-consultores/mcp-proxmox-rest`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.tecno-consultores/mcp-proxmox-rest) (`v1.2.1`) junto a [`@sinfallas/mcp-proxmox-rest@1.2.1`](https://www.npmjs.com/package/@sinfallas/mcp-proxmox-rest) en npmjs.
 - **Pipeline de Lanzamiento 100% Local en Docker Regla Cero:** Publicado exclusivamente desde un contenedor Docker local non-root endurecido mediante `scripts/publicar-mcp.sh` (`pnpm publish` dentro de `sinfallas/base-node-ionic:26` + `mcp-publisher v1.8.16` verificado por SHA-256 para el Official MCP Registry), sin pipelines de publicación en CI/CD en la nube (`.github/workflows/release.yml` eliminado; solo QA de PR corre en `.github/workflows/qa-11x-pr.yml`).
-- **Certificación QA-11X Enterprise (`v1.2.0`):** `41/41` requisitos EARS `PASS`, `84/84` pruebas (`21` suites), `99.89%` líneas / `97.87%` ramas / `99.65%` funciones, `81.14%` Stryker MSI, `0` advertencias ESLint (`CC <= 5`), `0` hallazgos STIG/OWASP, `0` hallazgos Trivy HIGH/CRITICAL, FINOS CALM `8/7/3`, perfil Compose chaos L12 (`docker-compose.chaos.yml`), fixtures trimodales L13 y smoke aislado de tarball `.tgz` `--prod`.
+- **Certificación QA-11X Enterprise (`v1.2.1` @ `2dacfec`):** `93/93` pruebas Vitest (`99.7%` líneas / `97.73%` ramas), **`80.54%` Stryker MSI**, `7/7` BATS, DAST PASS (`test/dast-audit.mjs`), Tool-Poisoning Modo 1 `$0` + LLM Red Team Promptfoo `5/5`, `0` ciclos AST (`src/proxmox -> security/policy.ts`), `0` advertencias ESLint (`CC <= 5`), `0` hallazgos STIG/OWASP, `0` hallazgos Trivy HIGH/CRITICAL, FINOS CALM `8/7/3`, perfil Compose chaos L12 (`docker-compose.chaos.yml`), fixtures trimodales L13 y laboratorio Ground-Truth independiente [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) (`v1.0.0`, `6/6` escenarios).

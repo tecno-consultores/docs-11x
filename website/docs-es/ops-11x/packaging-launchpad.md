@@ -3,7 +3,7 @@
 Bajo **Soberanía Local (`QA-GIT-GATE-01`)**, Ops-11X (al igual que `qa-11x-fleet-sync` y `qa-11x-compliance-bundle`) distribuye **payloads verificados y contratos `MANIFEST.json`** para firma GPG y publicación estrictamente manual en **Launchpad.net** (`ppa:sinfallas/stuff`). Nunca existen publicadores APT automáticos ni llaves GPG en el repositorio o CI.
 
 !!! warning "Solo Servidores Linux Remotos (No para Estaciones de Desarrollo)"
-    `ops-11x-target-host` y `ops-11x-runner-host` son **paquetes de endurecimiento por rol de servidor** destinados exclusivamente a **hosts destino de producción remotos** y **servidores dedicados de runners GitLab CI**. **No** los instales en tu equipo local ni en la estación del agente IA — en local usa [`ops-11x@1.1.0` en PyPI](quickstart.md) (`uv tool install ops-11x`), [`@sinfallas/mcp-ops-11x@1.1.1`](../mcp/ops-11x-tools.md) o la caja Docker offline `sinfallas/base-ops-11x:1.1.0`.
+    `ops-11x-target-host` y `ops-11x-runner-host` son **paquetes de endurecimiento por rol de servidor** destinados exclusivamente a **hosts destino de producción remotos** y **servidores dedicados de runners GitLab CI**. **No** los instales en tu equipo local ni en la estación del agente IA — en local usa [`ops-11x@1.1.2` en PyPI](quickstart.md) (`uv tool install ops-11x`), [`@sinfallas/mcp-ops-11x@1.1.2`](../mcp/ops-11x-tools.md) o la caja Docker offline `sinfallas/base-ops-11x:1.1.2`.
 
 ---
 

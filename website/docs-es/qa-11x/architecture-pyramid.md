@@ -1,6 +1,6 @@
 # Arquitectura y Pirámide de Calidad (13 Capas)
 
-QA-11X reemplaza las suites ad-hoc por una **pirámide de verificación de 13 capas** más **4 meta-compuertas transversales**, diseñada para eliminar regresiones silenciosas, falsos verdes por mocks y deriva de requisitos en los 15 stacks.
+QA-11X reemplaza las suites ad-hoc por una **pirámide de verificación de 13 capas** más **4 meta-compuertas transversales**, diseñada para eliminar regresiones silenciosas, falsos verdes por mocks y deriva de requisitos en los 15 stacks. Para ver el mapa exacto de herramientas en los 17 entornos y la explicación detallada de cada uno de los 14 tipos de pruebas, consulta la [Matriz de Herramientas de Pruebas (17 Entornos)](blueprints.md#3-matriz-de-herramientas-de-pruebas-17-entornos) y la [Guía Detallada de los 14 Tipos de Pruebas](blueprints.md#4-guia-detallada-de-los-14-tipos-de-pruebas).
 
 ---
 

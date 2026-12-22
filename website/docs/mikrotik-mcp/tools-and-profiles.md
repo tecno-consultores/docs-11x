@@ -2,7 +2,7 @@
 
 `@sinfallas/mcp-mikrotik-rest` exposes **29 NOC and SecOps tools** (`25` read-only by default + `4` opt-in fail-closed mutation tools). Every tool declares strict JSON Schema **`outputSchema`**, runtime **`outputValidator`**, explicit MCP **`annotations`**, and dual `content` + `structuredContent` envelopes.
 
-> **MCP Annotations Note (`v2.0.0`):** While `25` tools are exposed by default in read-only mode, `3` of them (`mikrotik_diff_config`, `mikrotik_export_compliance_sarif`, and `mikrotik_plan_poe_aware_upgrade`) declare `readOnlyHint: false` and `idempotentHint: false` (plus `openWorldHint: true` on the latter two) because they support opt-in local file writes, flash exports, or update checks.
+> **MCP Annotations & Prompt Hardening (`v2.0.1`):** While `25` tools are exposed by default in read-only mode, `3` of them (`mikrotik_diff_config`, `mikrotik_export_compliance_sarif`, and `mikrotik_plan_poe_aware_upgrade`) declare `readOnlyHint: false` and `idempotentHint: false` (plus `openWorldHint: true` on the latter two) because they support opt-in local file writes, flash exports, or update checks. All SOP prompt inputs pass through a range-table **`SEC-17` Unicode prompt sanitizer** (`src/mcp/prompts.ts`, stripping BiDi overrides, Unicode Tags, Variation Selectors, and delimiter injections).
 
 ---
 
@@ -54,8 +54,8 @@ Configure globally (`MIKROTIK_TOOLSET_PROFILE`, default `full`) or per HTTP RBAC
 | `mikrotik_export_compliance_sarif` | Export local `0600` **SARIF 2.1.0** or **RoSGrid Federation Bundle v1** with SHA-256 digest (zero outbound push). |
 | `mikrotik_router_triage_snapshot` | Single-call NOC triage snapshot (health, critical logs, L1 drops, routing state, synthesized `alerts[]`). |
 | `mikrotik_diff_config` | Dual-mode declarative REST snapshot & signed golden diff (`SHA-256` + detached **Ed25519** `<baseline>.sig`). |
-| `mikrotik_search_docs` | SSRF-allowlisted search against official MikroTik RouterOS v7 docs (`manual.mikrotik.com`). |
-| `mikrotik_get_doc_topic` | Retrieve and clean a specific official MikroTik documentation topic (`manual.mikrotik.com`). |
+| `mikrotik_search_docs` | DNS-pinned `undici` SSRF-allowlisted search against official MikroTik RouterOS v7 docs (`manual.mikrotik.com`). |
+| `mikrotik_get_doc_topic` | Retrieve and clean a specific official MikroTik documentation topic (`manual.mikrotik.com`) over DNS-pinned `undici` `Agent`. |
 
 ### Opt-In Fail-Closed Safe Mode Mutations (`4` Tools — Unregistered by Default)
 

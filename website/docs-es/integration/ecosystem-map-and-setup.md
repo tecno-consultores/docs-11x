@@ -18,7 +18,7 @@ Cada proyecto funciona **100% de forma independiente**, o se integra limpiamente
        ▼                                  ▼          ▼                                     ▼
 ┌──────────────┐                  ┌──────────────┐ ┌───────────────────────────┐   ┌───────────────┐
 │  mygit CLI   │                  │   QA-11X     │ │         Ops-11X           │   │  MCPs Flota   │
-│  (v2.5.0)    │                  │  (v3.24.1)   │ │         (v1.1.0)          │   │  (0 SSH)      │
+│  (v2.5.2)    │                  │  (v3.24.1)   │ │         (v1.1.2)          │   │  (0 SSH)      │
 │              │                  │              │ │                           │   │               │
 │ • Git/forjas │                  │ • 20 tools   │ │ • 8 tools MCP congeladas  │   │ • Proxmox MCP │
 │ • Worktrees  │                  │   MCP        │ │   (@sinfallas/mcp-ops-11x)│   │   (28 tools)  │
@@ -48,7 +48,7 @@ Cada proyecto funciona **100% de forma independiente**, o se integra limpiamente
 | Puente de Integración | Contrato / Transporte Intercambiado | Frontera Dura de Seguridad |
 | :--- | :--- | :--- |
 | **`mygit` ↔ Forjas Git** | SSH (`BatchMode=yes`), HTTPS REST, `--json` compacto | `MYGIT_READ_ONLY=1` en subagentes de solo lectura; `mygit up`/`push` exige autorización humana explícita (`QA-GIT-GATE-01`). |
-| **`QA-11X` → `Ops-11X`** | `pr_verdict_attestation.json` + `dist/fleet.lock.json` (`.sha256` / `.hmac` / `.cosign.bundle`) | Verificado offline por `ops-11x gate` (`backup_verified=False` fail-closed por defecto); cero credenciales prod dentro de `QA-11X`. |
+| **`QA-11X` → `Ops-11X`** | `pr_verdict_attestation.json` + `dist/fleet.lock.json` (`.sha256` / `.hmac` / `.cosign.bundle`) | Verificado offline por `ops-11x gate` (Cosign *fail-closed*, `OPS11X_REQUIRE_HMAC=true` por defecto, `--dr-receipt` criptográfico obligatorio); cero credenciales prod dentro de `QA-11X`. |
 | **`Ops-11X` → `QA-11X`** | `*.sarif` (`2.1.0`) redactado (`SEC-06`) + `ops_deploy_verdict.json` | Ingerido por `qa-11x-hub`, `qa-11x-ui` y `qa-11x-compliance-bundle` sin subir código fuente. |
 | **`Proxmox MCP` → `Semaphore` / `Hub`** | HTTPS REST (`/api2/json`), plantillas Semaphore REST filtradas, SARIF local `0600` + Bundle [HostGrid](../hostgrid/index.md) | Cero SSH; solo lectura por defecto (`PROXMOX_ALLOW_WRITES=false`); Safe Mode triple bloqueo; Semaphore exige recibo `--check` previo. |
 | **`HostGrid` ↔ `Proxmox` / `Hub`** | Agentes pull TLS 1.3/mTLS, `hostgrid-mcp` (`10` tools, RBAC), SARIF 2.1.0 local + Bundle de Federación v1 | `GPL-3.0-only` independiente; agente solo lectura por defecto; `propose_patch_plan` nunca aplica sin Dry-Run + Maker-Checker + Step-Up MFA + `--allow-mutation`. |
@@ -65,11 +65,11 @@ Usa esta tabla de enrutamiento (tanto para ingenieros como para agentes IA):
 | :--- | :--- | :--- |
 | Consultar estado/diffs/historial Git, gestionar worktrees paralelos, espejar forjas o crear releases SemVer | **[`mygit CLI`](../mygit/index.md)** | `mygit context --json` · `mygit diff-summary --json` · `mygit wt` · `mygit release` |
 | Ejecutar lint, tipado, tests (`>= 95%`), SAST/STIG (`46` reglas), blast radius AST, CALM o certificar antes de commit | **[`QA-11X`](../qa-11x/index.md)** | `@sinfallas/mcp-qa-11x` (`20` tools, `13` skills) · `make qa-ci` |
-| Auditar IaC (Compose/GitLab/OpenTofu/K8s/AI Gateway), evaluar deploy gate, blast radius Squawk DDL, simulacro DR o drift Anti-SSRF | **[`Ops-11X`](../ops-11x/index.md)** | CLI `ops-11x` (PyPI) · `@sinfallas/mcp-ops-11x` (`8` tools) · `sinfallas/base-ops-11x:1.1.0` |
+| Auditar IaC (Compose/GitLab/OpenTofu/K8s/AI Gateway), evaluar deploy gate, blast radius Squawk DDL, simulacro DR o drift Anti-SSRF | **[`Ops-11X`](../ops-11x/index.md)** | CLI `ops-11x` (PyPI `1.1.2`) · `@sinfallas/mcp-ops-11x` (`8` tools) · `sinfallas/base-ops-11x:1.1.2` |
 | Diagnosticar flotas Proxmox VE 8/9, PBS 3/4 y PDM solo lectura (`:8443`), Ceph/ZFS, `30` reglas CIS, CVEs, migración VMware→Proxmox, consultar docs oficiales de la API PVE/PBS o lanzar plantillas Semaphore | **[`Proxmox MCP`](../proxmox-mcp/index.md)** | `@sinfallas/mcp-proxmox-rest` (`28` tools, `5` perfiles) |
 | Diagnosticar flotas MikroTik RouterOS v7.13+, BGP/OSPF, upgrades L2/PoE, `36` reglas CIS, CVEs NVD o aplicar cambios Safe Mode 60s | **[`MikroTik MCP`](../mikrotik-mcp/index.md)** | `@sinfallas/mcp-mikrotik-rest` (`29` tools, `5` perfiles) |
 | Endurecer hosts destino Ubuntu 24.04/26.04 LTS o servidores dedicados de runners GitLab CI | **[`PPA Launchpad Ops-11X`](../ops-11x/packaging-launchpad.md)** | `ppa:sinfallas/stuff` (`ops-11x-target-host` / `ops-11x-runner-host`) |
-| Auditar postura Día 2 en flotas Linux (offline/air-gapped/legacy), rastrear CVEs/EOL distro-aware o aplicar parcheo canario Maker-Checker | **[`HostGrid`](../hostgrid/index.md)** | `sinfallas/hostgrid-{server,web,relay}:0.3.0` (`GPL-3.0-only`) · `hostgrid-mcp` (`10` tools) |
+| Auditar postura Día 2 en flotas Linux (offline/air-gapped/legacy), rastrear CVEs/EOL distro-aware o aplicar parcheo canario Maker-Checker | **[`HostGrid`](../hostgrid/index.md)** | `sinfallas/hostgrid-{server,web,relay}:0.3.1` (`GPL-3.0-only`) · `hostgrid-mcp` (`10` tools) |
 | Auditar o gobernar flotas de proxy inverso Nginx Proxy Manager (`v2.11–v2.17+`), certificados TLS Let's Encrypt, `20` reglas `NPM-SEC` o drift firmado | **[`Nginx Proxy Manager MCP`](../nginx-proxy-manager-mcp/index.md)** | `@sinfallas/mcp-nginx-proxy-manager@1.0.0` (`39` tools, `4` perfiles, `sre-ro` por defecto) |
 | Inspeccionar compuertas QA, grafo AST, forense de sesiones y SARIF visualmente en tu IDE (`SEP-1865`, RO) | **[`QA-11X UI`](../qa-11x/repos/qa-11x-ui.md)** | `@sinfallas/qa-11x-ui` (`1` tool modelo + `5` solo-app) |
 | Consolidar postura QA/seguridad/cumplimiento multi-repo en un panel autoalojado | **[`QA-11X Hub`](../qa-11x/repos/qa-11x-hub.md)** | `docker compose -f docker-compose.prod.yml up -d` (`sinfallas/qa-11x-hub-{api,web}:1.2.1`) |
@@ -91,7 +91,7 @@ Usa esta tabla de enrutamiento (tanto para ingenieros como para agentes IA):
 | `@sinfallas/mcp-proxmox-rest` | Node.js `>= 20.19.0` (o Docker Compose local) | Estación SRE / agente IA o host NOC |
 | `@sinfallas/mcp-mikrotik-rest` | Node.js `>= 20.19.0` (o Dockerfile local) | Estación NOC / SecOps / agente IA |
 | `ops-11x-target-host` / `runner-host` | Ubuntu 24.04 (`noble`) o 26.04 (`resolute`) | **Solo servidores Linux remotos** (nunca portátiles) |
-| `HostGrid` (`v0.3.0`, `GPL-3.0-only`) *(flota Linux Día 2 opcional)* | Docker Engine + Compose v2 (control plane) · binario Go `1.27` sin dependencias o POSIX `sh` (hosts Linux monitoreados) | Servidor de control plane + flota Linux remota |
+| `HostGrid` (`v0.3.1`, `GPL-3.0-only`) *(flota Linux Día 2 opcional)* | Docker Engine + Compose v2 (control plane) · binario Go `1.27` sin dependencias o POSIX `sh` (hosts Linux monitoreados) | Servidor de control plane + flota Linux remota |
 | `@sinfallas/mcp-nginx-proxy-manager` (`v1.0.0`, MIT) *(Flota Perimetral Nginx Proxy Manager opcional)* | Node.js `>= 20.19.0` (o Docker local / Streamable HTTP) | Estación SRE / agente IA o host NOC |
 
 === "Perfil A — Desarrollador + Agente IA"
@@ -127,7 +127,7 @@ Usa esta tabla de enrutamiento (tanto para ingenieros como para agentes IA):
 
     # 2. Verificar CLI y caja Docker offline (15 herramientas IaC/seguridad verificadas por SHA-256 sin instalar nada en el host)
     ops-11x version --json
-    docker run --rm --network none --cap-drop=ALL sinfallas/base-ops-11x:1.1.0 \
+    docker run --rm --network none --cap-drop=ALL sinfallas/base-ops-11x:1.1.2 \
       -c 'tofu version && sops --version && gitleaks version && ops-11x version --json'
     ```
 
@@ -185,14 +185,14 @@ Incluye únicamente los bloques que necesites en la configuración MCP de tu IDE
     },
     "ops-11x": {
       "command": "npx",
-      "args": ["-y", "@sinfallas/mcp-ops-11x@1.1.1", "--stdio"],
+      "args": ["-y", "@sinfallas/mcp-ops-11x@1.1.2", "--stdio"],
       "env": {
         "OPS11X_WORKSPACE_ROOTS": "/ruta/a/client-ops"
       }
     },
     "proxmox-rest": {
       "command": "npx",
-      "args": ["-y", "@sinfallas/mcp-proxmox-rest@1.2.0", "serve", "--stdio"],
+      "args": ["-y", "@sinfallas/mcp-proxmox-rest@1.2.1", "serve", "--stdio"],
       "env": {
         "PROXMOX_INVENTORY_FILE": "$HOME/.config/mcp-proxmox-rest/proxmox.yaml",
         "PROXMOX_TOOLSET_PROFILE": "sre-ro",
@@ -201,7 +201,7 @@ Incluye únicamente los bloques que necesites en la configuración MCP de tu IDE
     },
     "mikrotik-rest": {
       "command": "npx",
-      "args": ["-y", "@sinfallas/mcp-mikrotik-rest@2.0.0", "serve", "--read-only"],
+      "args": ["-y", "@sinfallas/mcp-mikrotik-rest@2.0.1", "serve", "--read-only"],
       "env": {
         "MIKROTIK_INVENTORY_FILE": "~/.config/mcp-mikrotik-rest/routers.yaml",
         "MIKROTIK_TOOLSET_PROFILE": "noc-l1"
@@ -267,5 +267,19 @@ Cuando un agente IA abra cualquier espacio de trabajo de este ecosistema, debe s
 4. **Respetar las Compuertas de Cierre Humano:**
    - **Código (`QA-GIT-GATE-01`):** Certificar en Docker Rule Zero serializado (`QA_MAX_CONCURRENT_CONTAINERS=1`), limpiar cachés L1, crear un Conventional Commit local y **detenerse** (nunca ejecutar `mygit up`/`push` ni despliegues sin autorización explícita).
    - **Infraestructura (`OPS-DEPLOY-GATE-01` y Safe Mode):** Emitir veredictos firmados, runbooks o propuestas Safe Mode de un solo uso; nunca eludir los doble/triple bloqueos.
+
+---
+
+## 6. Laboratorios Ground-Truth Hermanos Publicados (`v1.0.0`, `32` Escenarios)
+
+Junto a [`qa-11x-lab`](../qa-11x/repos/qa-11x-lab.md), el ecosistema publica **5 laboratorios Ground-Truth independientes bajo Regla Cero** (`@v1.0.0`, paridad 1:1 con `qa-11x-lab`: `--network none --read-only --cap-drop=ALL`, montaje `:ro` del repo auditado, cero `/var/run/docker.sock`, Dual-UX `--json <= 2 KB`, cero ANSI y Zero-Footprint):
+
+| Repositorio de Laboratorio | Destino Upstream Verificado | Escenarios (`run-lab.sh --json all`) |
+| :--- | :--- | :---: |
+| [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) (`v1.0.0`) | `mcp-proxmox-rest` (`v1.2.1`) | **`6/6` PASS** |
+| [`tecno-consultores/mcp-mikrotik-lab`](https://github.com/tecno-consultores/mcp-mikrotik-lab) (`v1.0.0`) | `mcp-mikrotik-rest` (`v2.0.1`) | **`7/7` PASS** |
+| [`tecno-consultores/ops-11x-lab`](https://github.com/tecno-consultores/ops-11x-lab) (`v1.0.0`) | `ops-11x` (`v1.1.2`) | **`6/6` PASS** |
+| [`tecno-consultores/hostgrid-lab`](https://github.com/tecno-consultores/hostgrid-lab) (`v1.0.0`) | `HostGrid` (`v0.3.1`) | **`7/7` PASS** |
+| [`sinfallas/mygit-lab`](https://github.com/sinfallas/mygit-lab) (`v1.0.0`) | `mygit` (`v2.5.2`) | **`6/6` PASS** |
 
 Siguiente: [9 Satélites QA-11X (Guía Sencilla y Quién los Controla)](../qa-11x/repos/qa-11x-ecosystem.md) · [Piezas de Ops-11X y Quién las Controla](../ops-11x/index.md) · [HostGrid Flotas Linux Día 2](../hostgrid/index.md) · [Nginx Proxy Manager MCP (39)](../nginx-proxy-manager-mcp/index.md) · [Arquitectura Desacoplada QA↔Ops](index.md) · [Contratos Congelados](contracts.md) · [Catálogo MCP (`135` Herramientas)](../mcp/index.md) · [Playbook para Agentes IA](../mcp/agent-playbook.md).

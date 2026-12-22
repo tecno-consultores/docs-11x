@@ -1,6 +1,6 @@
 # MikroTik MCP (`@sinfallas/mcp-mikrotik-rest`)
 
-- **Repository:** [`tecno-consultores/mcp-mikrotik-rest`](https://github.com/tecno-consultores/mcp-mikrotik-rest) · **Product Portal:** [ops-11x.tecnoconsultores.net/mikrotik](https://ops-11x.tecnoconsultores.net/mikrotik) · **npmjs:** [`@sinfallas/mcp-mikrotik-rest@2.0.0`](https://www.npmjs.com/package/@sinfallas/mcp-mikrotik-rest) (`Node >= 20.19.0`, MIT) · **Official MCP Registry:** [`io.github.tecno-consultores/mcp-mikrotik-rest`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.tecno-consultores/mcp-mikrotik-rest)
+- **Repository:** [`tecno-consultores/mcp-mikrotik-rest`](https://github.com/tecno-consultores/mcp-mikrotik-rest) · **Product Portal:** [ops-11x.tecnoconsultores.net/mikrotik](https://ops-11x.tecnoconsultores.net/mikrotik) · **npmjs:** [`@sinfallas/mcp-mikrotik-rest@2.0.1`](https://www.npmjs.com/package/@sinfallas/mcp-mikrotik-rest) (`Node >= 20.19.0`, MIT) · **Official MCP Registry:** [`io.github.tecno-consultores/mcp-mikrotik-rest`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.tecno-consultores/mcp-mikrotik-rest)
 
 Zero-trust standalone Model Context Protocol (MCP `2025-03-26` + `2026` extensions) server and CLI lifecycle manager for **MikroTik RouterOS v7.13+** fleets over the native HTTPS REST API (`/rest/*`).
 
@@ -24,7 +24,7 @@ Zero-trust standalone Model Context Protocol (MCP `2025-03-26` + `2026` extensio
 ## 2. Zero-Trust Security Architecture
 
 1. **Split-Credential `0600` Inventory:** `MIKROTIK_INVENTORY_FILE` (YAML/JSON) enforces `0600` permissions, rejects plaintext `password` fields and **13** secret CLI flags (`--password`, `--token`, `--bearer`, `--secret`, `--api-key`, etc.) fail-closed with exit code `2`, resolving credentials solely via `password_env` / `token_env`.
-2. **HTTPS-Only, SSRF Allowlist & TLS TOFU:** Enforces TLS 1.2+ with per-router `tls_fingerprint_sha256` pinning (never `NODE_TLS_REJECT_UNAUTHORIZED=0`), shared IPv4/IPv6 CIDR SSRF validation (`src/security/ipCidr.ts`), and strict air-gap mode (`MIKROTIK_OFFLINE=true`).
+2. **HTTPS-Only, DNS-Pinned `undici` SSRF & TLS TOFU:** Enforces TLS 1.2+ with per-router `tls_fingerprint_sha256` pinning (never `NODE_TLS_REJECT_UNAUTHORIZED=0`), shared IPv4/IPv6 CIDR SSRF validation (`src/security/ipCidr.ts`) + DNS-pinned `undici` `Agent` in `ssrfGuard.ts` and `otlpExporter.ts` (`v2.0.1`, eliminating DNS-rebinding TOCTOU), and strict air-gap mode (`MIKROTIK_OFFLINE=true`).
 3. **5-Barrier Read-Only Guard (`mikrotik_query_readonly`):** Blocks **35** sensitive REST paths, **35** mutating verbs + **12** prefixes, enforces `.proplist`/`.query`/`offset` pagination across **11** anti-OOM tables, and scrubs **30** sensitive key patterns (`27` key substrings + `3` bounded tokens `cak`/`cookie`/`set_cookie`, `camelCase`, Buffer, PEM, cookies, `tcp-md5-key`).
 4. **Per-Router Circuit Breaker:** `RouterCircuitBreaker` (`CLOSED -> OPEN -> HALF_OPEN`) isolates unreachable routers without stalling fleet triage.
 5. **Double-Lock Safe Mode 60s Default-Off:** Mutations are unregistered by default (`--read-only`); enabling them requires both `MIKROTIK_ENABLE_MUTATIONS=true` and per-router `allow_writes: true`, plus single-use 5-minute proposals and 60s LIFO rollback.

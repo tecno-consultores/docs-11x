@@ -75,7 +75,7 @@ mygit wt clean --merged --dry-run
 mygit wt clean --merged
 ```
 
-### Barreras de seguridad al copiar archivos en worktrees
-- Los archivos relativos configurados en `[worktree].copy_files` o pasados con `--copy-file` se validan contra *path traversal* (`..`, rutas absolutas o enlaces simbólicos que escapen del repositorio -> código de salida `2`).
-- Los archivos que coincidan con `[safety].secret_path_globs` (como `.env`, `*.pem`, `*.key`) se bloquean con código de salida `6` salvo que se pase explícitamente `--allow-risky`.
+### Barreras de seguridad al copiar archivos en worktrees (`v2.5.2`)
+- Los archivos relativos configurados en `[worktree].copy_files` o pasados con `--copy-file` se abren con **`O_NOFOLLOW`** + verificación de archivo regular y se validan contra *path traversal* (`..`, rutas absolutas o enlaces simbólicos que escapen del repositorio -> código de salida `2`).
+- Los archivos que coincidan con `[safety].secret_path_globs` (como `.env`, `*.pem`, `*.key`) o contengan firmas de credenciales incrustadas (incluidos **tokens `npm_`**, GitHub/GitLab/AWS y claves PEM) se bloquean con código de salida `6` salvo que se pase explícitamente `--allow-risky`.
 - Los alias heredados `wt-list`, `wt-add` y `wt-rm` siguen soportados por compatibilidad.

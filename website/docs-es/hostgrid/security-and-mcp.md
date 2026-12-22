@@ -7,9 +7,9 @@ HostGrid está endurecido para entornos regulados y *air-gapped*, combinando con
 ## 1. Controles DISA STIG V6R5 y Arranque Fail-Fast en Producción
 
 - **Autenticación y Bloqueo:** Contraseñas mínimas de `>= 15` caracteres, verificación Argon2id en tiempo constante con historial de reutilización (`HOSTGRID_PASSWORD_HISTORY_DEPTH=5`), bloqueo automático tras `3` intentos fallidos (`15` minutos, HTTP `423 Locked`) y auditoría `AU-2` de eventos de fallo.
-- **Ciclo de Vida de Sesiones:** Tokens JWT de `15` minutos con renovación deslizante (`POST /api/v1/auth/refresh`), revocación en servidor (`revoked_tokens`, incremento de `token_version` al cambiar/restablecer contraseña) y cierre automático tras `15` minutos de inactividad en la Consola Web.
+- **Ciclo de Vida de Sesiones:** Tokens JWT de `15` minutos con TTL absoluto de sesión (`sat`), renovación deslizante (`POST /api/v1/auth/refresh`), revocación en servidor (`revoked_tokens`, incremento de `token_version` al cambiar/restablecer contraseña), purga total de almacenamiento en `logout()` y cierre automático por inactividad de **`10` minutos para roles privilegiados (`admin`/`approver`)** / `15` minutos estándar.
 - **MFA TOTP Offline y Step-Up MFA:** TOTP RFC 6238 en 2 pasos con protección anti-replay (`mfa_last_totp_step`), código QR SVG offline (ISO/IEC 18004, cero llamadas externas), `8` códigos de recuperación de un solo uso (regenerables en `/api/v1/auth/mfa/recovery-codes/regenerate`) y **Step-Up MFA** obligatorio (`X-HostGrid-StepUp-Code`) para aprobaciones/ejecución de parches y rotación Vault.
-- **Fail-Fast en Producción y OSHP:** Con `HOSTGRID_ENV=production`, el servidor aborta el arranque si detecta SQLite o `HOSTGRID_VAULT_KEYRING_JSON` vacío. Tanto FastAPI como Nginx emiten cabeceras OWASP OSHP, aplican *rate limiting* por ventana deslizante (`429` + `Retry-After`) y restringen el proxy upstream a `proxy_ssl_protocols TLSv1.3;`.
+- **Arranque Fail-Fast, Anti-Spoofing Proxy y SSRF (`v0.3.1`):** Con `HOSTGRID_ENV=production`, el servidor aborta si detecta SQLite, ausencia de `HOSTGRID_VAULT_KEYRING_JSON` o `HOSTGRID_AUDIT_HMAC_KEY` (`>= 32` car.), o `HOSTGRID_UVICORN_WORKERS > 1` con `HOSTGRID_RATE_LIMIT_BACKEND=memory`. El *rate limiting* resuelve `XFF` *rightmost trusted-hop* (`HOSTGRID_TRUSTED_PROXY_CIDRS`), ignora `X-Forwarded-Proto` si `trust_proxy_headers=False` y los webhooks aplican guardia SSRF `not addr.is_global` (desenvolviendo IPv4-mapped IPv6 y bloqueando CGNAT/metadatos cloud). FastAPI y Nginx emiten cabeceras OWASP OSHP y restringen el proxy upstream a `proxy_ssl_protocols TLSv1.3;`.
 
 ---
 
@@ -17,25 +17,25 @@ HostGrid está endurecido para entornos regulados y *air-gapped*, combinando con
 
 | Control | Evidencia de Implementación |
 | :--- | :--- |
-| **Bitácora WORM en PostgreSQL** | La migración `0006` instala el trigger `trg_audit_logs_worm_immutable` (`BEFORE UPDATE OR DELETE` en `audit_logs`); cada asiento se encadena por SHA-256 bajo `pg_advisory_xact_lock` y se verifica con `verify_worm_audit`. |
+| **Bitácora WORM en PostgreSQL (HMAC)** | La migración `0006` instala el trigger `trg_audit_logs_worm_immutable` (`BEFORE UPDATE OR DELETE` en `audit_logs`); el runtime usa el rol `hostgrid_app` (`NOSUPERUSER NOBYPASSRLS`) y `v0.3.1` encadena cada asiento con **HMAC-SHA256** (`HOSTGRID_AUDIT_HMAC_KEY`) bajo `pg_advisory_xact_lock`, verificable con `verify_worm_audit`. |
 | **Keyring Vault AES-256-GCM** | `VaultCryptoEnvelope` cifra secretos de webhooks y credenciales sensibles con claves versionadas (`kid`), enlace AAD, ceroización de buffers en memoria (`ephemeral_secret_buffer`) y rotación en vivo vía `/api/v1/vault/rotate-secrets`. |
 | **Integridad `.bundle` Air-Gapped** | Soporta firmas asimétricas Ed25519 y derivación **HKDF-SHA256** para HMAC por host (`salt=hostgrid-bundle-hmac-v1`). |
-| **Herramientas Portables y Parsers** | Los tarballs de Lynis exigen firma Ed25519 + SHA-256 antes de ejecutarse en `/opt/hostgrid/tools/`. El parser offline OVAL XML usa `defusedxml` (anti-XXE). |
-| **SBOM CycloneDX 1.5 e Imágenes Base** | `make sbom` genera SBOM CycloneDX 1.5 exactos desde lockfiles congelados (`uv.lock`, `package-lock.json`, `go.mod`) firmados con Ed25519. Las bases multi-arch endurecidas (`main @ bbc1296`: `golang:1.27.5-alpine3.25`, `alpine:3.25.1`, `python:3.12.16-alpine3.25`, `nginx:1.30.9-alpine` + `apk upgrade --no-cache`) reportan `0 HIGH/CRITICAL` en Trivy OCI. |
+| **Herramientas Portables y Parsers** | Los tarballs de Lynis imponen verificación **Ed25519 *fail-closed*** (`HOSTGRID_TOOL_BUNDLE_PUBKEY_B64`), sumas SHA-256 y tope anti-tar-bomb en streaming (`MAX_TAR_MEMBERS=2000` + techo de bytes descomprimidos) con timeout sincronizado de `180s` en subida/proxy antes de ejecutarse en `/opt/hostgrid/tools/`. El parser offline OVAL XML usa `defusedxml` (anti-XXE). |
+| **SBOM CycloneDX 1.5 e Imágenes Base** | `make sbom` genera SBOM CycloneDX 1.5 exactos desde lockfiles congelados (`uv.lock`, `package-lock.json`, `go.mod`) firmados con Ed25519. Las imágenes multi-arch `v0.3.1` (`99a7810`: `golang:1.27.5-alpine3.25`, `alpine:3.25.1`, `python:3.12.16-alpine3.25`, `nginx:1.30.9-alpine` + `apk upgrade --no-cache`) reportan `0 HIGH/CRITICAL` en Trivy OCI y cero montajes `/var/run/docker.sock`. |
 
 ---
 
 ## 3. Logging Dual y SIEM Post-Commit (RFC 5424 / RFC 5425)
 
 1. **Logging de Contenedores:** `deploy/docker-compose.yml` usa rotación `json-file` (`10m × 5`) por defecto para arrancar sin colector Syslog local. El overlay `deploy/docker-compose.syslog.yml` habilita reenvío real RFC 5424 (`driver: syslog`, `syslog-format: rfc5424`, `tag: hostgrid/{{.Name}}`).
-2. **Sink SIEM Post-Commit (`HOSTGRID_SYSLOG_SIEM_URL`):** `append_audit_log` se engancha al evento `after_commit` de SQLAlchemy para enviar asientos WORM **únicamente tras `COMMIT` confirmado en PostgreSQL** (descartando rollbacks). Soporta `udp://`, `tcp://` y **TLS 1.3 RFC 5425 *octet-counted*** (`tls://host:port` + `HOSTGRID_SYSLOG_CA_CERT`).
+2. **Sink SIEM Post-Commit (`HOSTGRID_SYSLOG_SIEM_URL`):** `append_audit_log` se engancha al evento `after_commit` de SQLAlchemy con vaciado asíncrono no bloqueante (`threading.Condition` en `syslog_sink.py`) para enviar asientos WORM **únicamente tras `COMMIT` confirmado en PostgreSQL** (descartando rollbacks). Soporta `udp://`, `tcp://` y **TLS 1.3 RFC 5425 *octet-counted*** (`tls://host:port` + `HOSTGRID_SYSLOG_CA_CERT`).
 3. **Métricas de Observabilidad:** Expone telemetría Prometheus `0.0.4` en `/metrics` (protegido por token) y `/api/v1/ops/metrics` (`viewer+`), incluyendo `hostgrid_syslog_dropped_total` y gauges de colas outbox/jobs agregados entre workers mediante `HOSTGRID_METRICS_MULTIPROC_DIR`.
 
 ---
 
 ## 4. `hostgrid-mcp` (`10` Tools — JSON-RPC 2.0 sobre RBAC)
 
-HostGrid integra un **servidor MCP autenticado** (`serverInfo: hostgrid-mcp`, `v0.3.0`, `GPL-3.0-only`) conectado directamente a los servicios de dominio (`server/app/mcp/tools.py`).
+HostGrid integra un **servidor MCP autenticado** (`serverInfo: hostgrid-mcp`, `v0.3.1`, `GPL-3.0-only`) conectado directamente a los servicios de dominio (`server/app/mcp/tools.py`).
 
 ### Transportes y Autenticación
 

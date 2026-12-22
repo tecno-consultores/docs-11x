@@ -33,3 +33,15 @@ make verify-all              # Suite completa ground-truth
 
 ### Benchmark Agéntico A/B Opt-In (`benchmarks/agentic/run.mjs`)
 Emite `results.json` (`schema_version: "1.2.0"`, `arm_fingerprints` 64-hex, `claude|codex|custom`, `--suite core` `N=8` o `extended` `N=12`) consumido por [`qa-11x-bench`](qa-11x-bench.md).
+
+## Laboratorios Ground-Truth Hermanos Canónicos (`v1.0.0`, `32` Escenarios)
+
+Cinco laboratorios hermanos independientes replican con paridad 1:1 el patrón Regla Cero de `qa-11x-lab` (`QA_MAX_CONCURRENT_CONTAINERS=1`, UID no-root, `--network none --read-only --cap-drop=ALL`, montaje `:ro` del destino, `0` `/var/run/docker.sock`, Dual-UX `--json <= 2 KB`, `0` ANSI, CALM VALID / ShellCheck `0` / Trivy `0`, compuertas negativas `exit 2` ante argumentos inválidos o `CONCURRENT=2`) sobre el ecosistema Ops-11X y CLI:
+
+| Repositorio de Laboratorio | Destino Hermano | Escenarios (`run-lab.sh --json all`) |
+| :--- | :--- | :---: |
+| [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) (`v1.0.0`) | `mcp-proxmox-rest` (`v1.2.1`) | **`6/6` PASS** |
+| [`tecno-consultores/mcp-mikrotik-lab`](https://github.com/tecno-consultores/mcp-mikrotik-lab) (`v1.0.0`) | `mcp-mikrotik-rest` (`v2.0.1`) | **`7/7` PASS** |
+| [`tecno-consultores/ops-11x-lab`](https://github.com/tecno-consultores/ops-11x-lab) (`v1.0.0`) | `ops-11x` (`v1.1.2`) | **`6/6` PASS** |
+| [`tecno-consultores/hostgrid-lab`](https://github.com/tecno-consultores/hostgrid-lab) (`v1.0.0`) | `HostGrid` (`v0.3.1`) | **`7/7` PASS** |
+| [`sinfallas/mygit-lab`](https://github.com/sinfallas/mygit-lab) (`v1.0.0`) | `mygit` (`v2.5.2`) | **`6/6` PASS** |

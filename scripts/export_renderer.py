@@ -89,8 +89,8 @@ VOLUMES: tuple[VolumeSpec, ...] = (
         slug="ops-11x",
         title_en="Ops-11X Sovereign Infrastructure, HostGrid & NPM MCP",
         title_es="Ops-11X Infraestructura Soberana, HostGrid y NPM MCP",
-        subtitle_en="5 Constitutional Laws, 4 distribution layers, sovereign blueprints, Launchpad .deb hosts, HostGrid v0.3.0 Day-2 Linux fleet, and Nginx Proxy Manager MCP v1.0.0 (39 tools).",
-        subtitle_es="5 Leyes Constitucionales, 4 capas de distribución, blueprints soberanos, hosts Launchpad .deb, HostGrid v0.3.0 para flotas Linux Día 2 y Nginx Proxy Manager MCP v1.0.0 (39 tools).",
+        subtitle_en="5 Constitutional Laws, 4 distribution layers (v1.1.2), sovereign blueprints, Launchpad .deb hosts, HostGrid v0.3.1 Day-2 Linux fleet, and Nginx Proxy Manager MCP v1.0.0 (39 tools).",
+        subtitle_es="5 Leyes Constitucionales, 4 capas de distribución (v1.1.2), blueprints soberanos, hosts Launchpad .deb, HostGrid v0.3.1 para flotas Linux Día 2 y Nginx Proxy Manager MCP v1.0.0 (39 tools).",
         prefixes=("ops-11x/", "hostgrid/", "nginx-proxy-manager-mcp/"),
     ),
     VolumeSpec(

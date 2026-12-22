@@ -1,6 +1,6 @@
 # 13-Layer Architecture & Quality Pyramid
 
-QA-11X replaces ad-hoc test suites with a **13-layer verification pyramid** plus **4 transversal meta-gates**, engineered to prevent silent regressions, false-green mocks, and spec drift across all 15 stacks.
+QA-11X replaces ad-hoc test suites with a **13-layer verification pyramid** plus **4 transversal meta-gates**, engineered to prevent silent regressions, false-green mocks, and spec drift across all 15 stacks. For the exact tool mapping across all 17 matrix environments and a detailed explanation of each of the 14 testing categories, see [Testing Tools Matrix (17 Environments)](blueprints.md#3-testing-tools-matrix-17-environments) and [Detailed Guide to the 14 Testing Categories](blueprints.md#4-detailed-guide-to-the-14-testing-categories).
 
 ---
 
