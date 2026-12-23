@@ -68,8 +68,8 @@ def test_req_001_bilingual_zensical_theme_overrides_and_parity() -> None:
         es["markdown_extensions"]["pymdownx"]["highlight"]["anchor_linenums"] is False
     )
 
-    assert len(en["nav"]) == 7
-    assert len(es["nav"]) == 7
+    assert len(en["nav"]) == 8
+    assert len(es["nav"]) == 8
     assert en["nav"][0] == {"Home": "index.md"}
     assert es["nav"][0] == {"Inicio": "index.md"}
     assert en["nav"][-1] == {"Downloads": "downloads.md"}
@@ -110,8 +110,8 @@ def test_req_002_all_10_repos_13_skills_ops_and_phase2_slugs() -> None:
     val_mod = _load_script_module("validate_docs_req002", VALIDATE_SCRIPT)
     findings, stats = val_mod.validate_portal(ZENSICAL_TOML, ZENSICAL_ES_TOML)
     assert findings == [], f"Unexpected findings: {findings}"
-    assert stats["en_pages"] == 79
-    assert stats["es_pages"] == 79
+    assert stats["en_pages"] == 84
+    assert stats["es_pages"] == 84
     assert stats["phase2_slugs"] == 27
 
     for slug in val_mod.REQUIRED_PHASE2_SLUGS:
@@ -973,7 +973,15 @@ def test_req_024_downloads_pages_headers_and_print_css() -> None:
         assert "downloads.md" in home
         assert "@media print" in css
         assert "SHA256SUMS.txt" in dl
-        for slug in ("complete", "qa-11x", "ops-11x", "integration", "mcp", "mygit"):
+        for slug in (
+            "complete",
+            "qa-11x",
+            "ops-11x",
+            "integration",
+            "mcp",
+            "mygit",
+            "development",
+        ):
             assert f"docs-11x-{slug}-en.pdf" in dl
             assert f"docs-11x-{slug}-en.epub" in dl
             assert f"docs-11x-{slug}-es.pdf" in dl
@@ -1232,7 +1240,7 @@ def test_req_031_to_req_036_hostgrid_onboarding_and_compact_llms() -> None:
     for cfg_path in (ZENSICAL_TOML, ZENSICAL_ES_TOML):
         cfg = tomllib.loads(cfg_path.read_text(encoding="utf-8"))["project"]
         assert "HostGrid" in cfg["site_description"]
-        assert len(cfg["nav"]) == 7
+        assert len(cfg["nav"]) == 8
 
     for docs_root, portal_url in (
         (DOCS_ROOT, "https://ops-11x.tecnoconsultores.net/hostgrid"),
@@ -1317,7 +1325,7 @@ def test_req_037_to_req_041_nginx_proxy_manager_mcp_onboarding() -> None:
     for cfg_path in (ZENSICAL_TOML, ZENSICAL_ES_TOML):
         cfg = tomllib.loads(cfg_path.read_text(encoding="utf-8"))["project"]
         assert "Nginx Proxy Manager MCP" in cfg["site_description"]
-        assert len(cfg["nav"]) == 7
+        assert len(cfg["nav"]) == 8
 
     for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
         for rel in npm_pages:
@@ -1592,3 +1600,83 @@ def test_req_045_to_req_048_evergreen_docs_policy_and_guard() -> None:
         "https://github.com/tecno-consultores/HostGrid/releases/latest."
     )
     assert check_evergreen_markdown(good_sample, "en/good.md") == []
+
+
+def test_req_049_to_req_052_development_and_laboratories_section() -> None:
+    """REQ-049, REQ-050, REQ-051, REQ-052: Dedicated Development/Desarrollo section, 3-layer labs, export volume, and evergreen safety."""
+    import tomllib
+
+    from scripts import export_renderer as renderer
+
+    en_nav = tomllib.loads(ZENSICAL_TOML.read_text(encoding="utf-8"))["project"]["nav"]
+    es_nav = tomllib.loads(ZENSICAL_ES_TOML.read_text(encoding="utf-8"))["project"][
+        "nav"
+    ]
+    assert "Development" in en_nav[-2]
+    assert "Desarrollo" in es_nav[-2]
+    assert en_nav[-1] == {"Downloads": "downloads.md"}
+    assert es_nav[-1] == {"Descargas": "downloads.md"}
+
+    dev_pages = (
+        "development/index.md",
+        "development/workflow-and-sdd.md",
+        "development/laboratories.md",
+        "development/releases-and-publishing.md",
+        "development/docs-11x-maintenance.md",
+    )
+    for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
+        for rel in dev_pages:
+            raw = (docs_root / rel).read_text(encoding="utf-8")
+            assert renderer.check_export_safety(raw, rel) == []
+
+        dev_idx = (docs_root / "development" / "index.md").read_text(encoding="utf-8")
+        dev_wf = (docs_root / "development" / "workflow-and-sdd.md").read_text(
+            encoding="utf-8"
+        )
+        dev_lab = (docs_root / "development" / "laboratories.md").read_text(
+            encoding="utf-8"
+        )
+        dev_rel = (docs_root / "development" / "releases-and-publishing.md").read_text(
+            encoding="utf-8"
+        )
+        dev_mnt = (docs_root / "development" / "docs-11x-maintenance.md").read_text(
+            encoding="utf-8"
+        )
+        gov = (
+            docs_root / "integration" / "governance-security-and-licenses.md"
+        ).read_text(encoding="utf-8")
+        hg_qs = (docs_root / "hostgrid" / "quickstart-and-deployment.md").read_text(
+            encoding="utf-8"
+        )
+
+        assert "ops-11x-ecosystem" in dev_idx
+        assert "qa-11x-ecosystem" in dev_idx
+        assert "GPL-3.0-only" in dev_idx
+        assert "GPL-2.0-only" in dev_idx
+        assert "session_flight_recorder" in dev_wf
+        assert "verify_spec_conformance.py" in dev_wf
+        assert "mygit wt" in dev_wf
+        for marker in (
+            "LAB_UPSTREAM_DIR",
+            "QA11X_UPSTREAM_DIR",
+            "SANDBOX_DIR",
+            "chaos-proxy",
+            "QA-LAB-11X-STD",
+            "run-ops-lab.sh",
+            "run-image-lab.sh",
+            "run-docs-lab.sh",
+            "live-chr-suite.mjs",
+        ):
+            assert marker in dev_lab
+        assert "`G1`" in dev_rel
+        assert "`G5`" in dev_rel
+        assert "DOCS-VAL-EVERGREEN" in dev_mnt
+        assert "ops-11x-ecosystem" in gov
+        assert "hostgrid-lab" in gov
+        assert "mygit-lab" in gov
+        assert "v1.0.0" not in hg_qs
+
+    llms_txt = (DOCS_ROOT / "llms.txt").read_text(encoding="utf-8")
+    assert len(llms_txt.encode("utf-8")) <= 4096
+    assert "## Development" in llms_txt
+    assert "https://docs-11x.tecnoconsultores.net/development/" in llms_txt

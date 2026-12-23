@@ -130,6 +130,6 @@ Cada capa de verificación corre offline dentro de contenedores Docker no-root s
 | `make qa-perf-fleet` | L10: Ingesta concurrente de flota en k6 (`20` agentes × `250` paquetes, `2` workers Uvicorn, rate limiter PG `UNLOGGED`, verificación WORM). |
 | `make scan-trivy` | L11: Escaneo Trivy IaC, FS y OCI (`0 HIGH/CRITICAL`). |
 | `make qa-chaos` | L12: Observabilidad Prometheus + **Chaos Proxy sin socket** no-root (`UID 10001`, cero `/var/run/docker.sock`) + carga + verificación de integridad WORM HMAC. |
-| `make certify` | Compuerta local estricta QA-11X Enterprise (CALM `10/10/7`) + `make sbom` (CycloneDX 1.5 firmado Ed25519), complementado con el laboratorio Ground-Truth [`tecno-consultores/hostgrid-lab`](https://github.com/tecno-consultores/hostgrid-lab) (`v1.0.0`, `7/7` escenarios). |
+| `make certify` | Compuerta local estricta QA-11X Enterprise (CALM `10/10/7`) + `make sbom` (CycloneDX 1.5 firmado Ed25519), complementado con el laboratorio Ground-Truth [`tecno-consultores/hostgrid-lab`](https://github.com/tecno-consultores/hostgrid-lab) (`7/7` escenarios; ver [Guía de Laboratorios](../development/laboratories.md)). |
 
 Volver a: [Visión General HostGrid](index.md) · [Visión General Ops-11X](../ops-11x/index.md) · [Mapa del Ecosistema e Instalación Fácil](../integration/ecosystem-map-and-setup.md).

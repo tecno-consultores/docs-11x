@@ -10,11 +10,11 @@ Not every repository in the 11X Family shares the same open-source license. Veri
 
 | License (SPDX) | Repositories | Scope & Obligations |
 | :--- | :--- | :--- |
-| **`MIT`** *(Permissive)* | All **10 `QA-11X` repositories** (`qa-11x` / `qa-testing-blueprints`, `qa-11x-ecosystem`, `qa-11x-lab`, `qa-11x-website`, `qa-11x-fleet-sync`, `qa-11x-ci-adapters`, `qa-11x-compliance-bundle`, `qa-11x-hub`, `qa-11x-ui`, `qa-11x-bench`), **`ops-11x`**, **`ops-11x-website`**, **`docs-11x`**, **`mcp-nginx-proxy-manager`**, **`mcp-proxmox-rest`**, **`mcp-mikrotik-rest`** | Permissive commercial and internal use; preserve copyright & MIT notice. |
-| **`GPL-3.0-only`** *(Strong Copyleft)* | **[`HostGrid`](../hostgrid/index.md)** (`tecno-consultores/HostGrid`) | Standalone Day-2 Linux fleet control plane & Go agent; derivative works distributed externally must be licensed under `GPL-3.0-only`. Integrates with `ops-11x` and MCPs strictly over decoupled JSON/SARIF contracts (`0` code coupling). |
-| **`GPL-2.0-only`** *(Copyleft)* | **[`mygit`](../mygit/index.md)** (`sinfallas/mygit`) | Sovereign multi-remote Git CLI & PyPI `mygit-cli` (PEP 639 SPDX expression in `pyproject.toml`); derivative distributions must preserve `GPL-2.0-only`. |
+| **`MIT`** *(Permissive)* | All **10 `QA-11X` repositories** (`qa-11x` / `qa-testing-blueprints`, `qa-11x-ecosystem`, `qa-11x-lab`, `qa-11x-website`, `qa-11x-fleet-sync`, `qa-11x-ci-adapters`, `qa-11x-compliance-bundle`, `qa-11x-hub`, `qa-11x-ui`, `qa-11x-bench`), **`ops-11x-ecosystem`**, **`ops-11x`**, **`ops-11x-lab`**, **`ops-11x-website`**, **`docs-11x`**, **`mcp-nginx-proxy-manager`**, **`mcp-proxmox-rest`**, **`mcp-proxmox-lab`**, **`mcp-mikrotik-rest`**, **`mcp-mikrotik-lab`** | Permissive commercial and internal use; preserve copyright & MIT notice. |
+| **`GPL-3.0-only`** *(Strong Copyleft)* | **[`HostGrid`](../hostgrid/index.md)** (`tecno-consultores/HostGrid`) and **`hostgrid-lab`** (`tecno-consultores/hostgrid-lab`) | Standalone Day-2 Linux fleet control plane, Go agent & Ground-Truth lab; derivative works distributed externally must be licensed under `GPL-3.0-only`. Integrates with `ops-11x` and MCPs strictly over decoupled JSON/SARIF contracts (`0` code coupling). |
+| **`GPL-2.0-only`** *(Copyleft)* | **[`mygit`](../mygit/index.md)** (`sinfallas/mygit`) and **`mygit-lab`** (`sinfallas/mygit-lab`) | Sovereign multi-remote Git CLI, PyPI `mygit-cli` (PEP 639 SPDX expression in `pyproject.toml`), and standalone Ground-Truth lab; derivative distributions must preserve `GPL-2.0-only`. |
 
-*(Standalone Ground-Truth laboratories `ops-11x-lab`, `hostgrid-lab`, `mcp-proxmox-lab`, `mcp-mikrotik-lab`, and `mygit-lab` operate strictly as local read-only Rule Zero verification harnesses for their target repositories.)*
+*(For multi-repo development processes, laboratories, and sovereign release runbooks separated from end-user documentation, see the dedicated [Development](../development/index.md) section.)*
 
 ---
 

@@ -39,6 +39,10 @@ Canonical English links for AI coding agents and documentation tools:
 - **Reference** (`https://docs-11x.tecnoconsultores.net/mygit/reference/<slug>/`): `commands`, `exit-codes`, `testing-security`
 - [AI Coding Agent Playbook](https://docs-11x.tecnoconsultores.net/mygit/ai-agents/playbook/)
 
+## Development
+
+- **[Development](https://docs-11x.tecnoconsultores.net/development/)** (`<slug>/`): `workflow-and-sdd`, `laboratories`, `releases-and-publishing`, `docs-11x-maintenance`
+
 ## Full Documentation Corpus
 
 - [Complete Markdown Reference](https://docs-11x.tecnoconsultores.net/llms-full.txt)

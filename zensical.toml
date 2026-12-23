@@ -125,6 +125,13 @@ nav = [
       { "AI Coding Agent Playbook" = "mygit/ai-agents/playbook.md" },
     ] },
   ] },
+  { "Development" = [
+    { "Control Planes & Governance" = "development/index.md" },
+    { "Workflow, SDD/EARS & Git" = "development/workflow-and-sdd.md" },
+    { "Laboratories (Ground-Truth & Trimodal)" = "development/laboratories.md" },
+    { "Releases & Sovereign Publishing" = "development/releases-and-publishing.md" },
+    { "Maintaining docs-11x & Evergreen" = "development/docs-11x-maintenance.md" },
+  ] },
   { "Downloads" = "downloads.md" },
 ]
 

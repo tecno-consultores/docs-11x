@@ -73,8 +73,8 @@ VOLUMES: tuple[VolumeSpec, ...] = (
         slug="complete",
         title_en="docs-11x Complete Reference Manual",
         title_es="Manual de Referencia Completo docs-11x",
-        subtitle_en="Unified technical documentation for QA-11X, Ops-11X, HostGrid, Nginx Proxy Manager MCP, QA↔Ops Integration, MCP & AI Agents, and mygit CLI.",
-        subtitle_es="Documentación técnica unificada de QA-11X, Ops-11X, HostGrid, Nginx Proxy Manager MCP, Integración QA↔Ops, MCP & Agentes IA y mygit CLI.",
+        subtitle_en="Unified technical documentation for QA-11X, Ops-11X, HostGrid, Nginx Proxy Manager MCP, QA↔Ops Integration, MCP & AI Agents, mygit CLI, and Development & Laboratories.",
+        subtitle_es="Documentación técnica unificada de QA-11X, Ops-11X, HostGrid, Nginx Proxy Manager MCP, Integración QA↔Ops, MCP & Agentes IA, mygit CLI y Desarrollo y Laboratorios.",
         prefixes=(),
     ),
     VolumeSpec(
@@ -116,6 +116,14 @@ VOLUMES: tuple[VolumeSpec, ...] = (
         subtitle_en="Token-efficient Git workflow, multi-forge mirroring, parallel worktrees, SemVer releases, and AI guardrails.",
         subtitle_es="Flujo Git eficiente en tokens, espejado multi-forja, worktrees paralelos, releases SemVer y guardias IA.",
         prefixes=("mygit/",),
+    ),
+    VolumeSpec(
+        slug="development",
+        title_en="11X Development, Laboratories & Sovereign Publishing",
+        title_es="Desarrollo 11X, Laboratorios y Publicación Soberana",
+        subtitle_en="Ecosystem control planes, SDD/EARS workflow, Ground-Truth & trimodal laboratories, pre-release guards G1-G5, 6-channel publishing, and docs-11x evergreen maintenance.",
+        subtitle_es="Planos de control del ecosistema, flujo SDD/EARS, laboratorios Ground-Truth y trimodales, compuertas G1-G5, publicación en 6 canales y mantenimiento evergreen de docs-11x.",
+        prefixes=("development/",),
     ),
 )
 

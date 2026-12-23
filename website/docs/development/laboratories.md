@@ -1,0 +1,183 @@
+# Ground-Truth, Trimodal & Live Laboratories
+
+Beyond unit and integration tests, the 11X Family verifies real-world security boundaries, fail-closed traps, fault recovery, and cross-repository contracts using **three distinct laboratory layers** — all obeying **Rule Zero** (non-root ephemeral Docker, `QA_MAX_CONCURRENT_CONTAINERS=1`, zero `/var/run/docker.sock`, and zero mutation of source repositories).
+
+---
+
+## 1. Three-Layer Laboratory Taxonomy
+
+| Layer | Purpose | Scope Across Ecosystem | Isolation & Execution Model |
+| :--- | :--- | :--- | :--- |
+| **Layer 1 — Standalone Ground-Truth Labs (`*-lab`)** | Independent adversarial & end-to-end verification of a sibling repository without polluting it | **`6` standalone repos** (`qa-11x-lab` + `5` Ops/CLI labs; `55` core scenarios + `9`-stage E2E) | Target repo mounted `:ro`; disposable `/tmp/<lab>-sandbox`; `--network none --read-only --cap-drop=ALL`; Dual-UX `--json <= 2 KB`. |
+| **Layer 2 — Embedded Trimodal Labs (`QA-LAB-11X-STD`)** | Standardized in-repo self-verification (`Virgin` / `Nominal` / `Degraded` / `Trap`) | **`10` repos** (`9` QA-11X repos `44` scenarios + `ops-11x-ecosystem` `4` scenarios) | `tests/lab/scenarios/NN-*/expected-findings.json` + `tests/lab/run-lab.{py,mjs}`; `forbid_silent_skip`, `zero_footprint_sha256`, `/tmp/graph.fixture.json`. |
+| **Layer 3 — Specialized & Live Labs** | Image contract probes, internal-network Compose drills, portal trimodal checks, and real hardware/VM lab fleets | `ops-11x`, `docs-11x`, `qa-11x-hub`, `mcp-mikrotik-rest` (Live CHR `38` scenarios) | Offline `--internal` Docker networks or opt-in isolated lab fleets (`.local-lab/routers.csv` `0600`) — never targeting production hosts. |
+
+---
+
+## 2. Layer 1: The 6 Independent Ground-Truth Laboratories
+
+### Inventory & Licensing
+
+| Laboratory Repository | Verified Upstream Target | Default `TARGET_REL` | License (SPDX) | Scenarios / Scope |
+| :--- | :--- | :--- | :---: | :--- |
+| [`tecno-consultores/qa-11x-lab`](https://github.com/tecno-consultores/qa-11x-lab) | `qa-11x` (`qa-testing-blueprints`) + `10` repos | `../qa-testing-blueprints` (`QA11X_UPSTREAM_DIR`) | `MIT` | **`23`** scenarios (`01`..`23`) + `9`-stage E2E (`E2E-01`/`E2E-02`) + `16` OCI contracts + A/B benchmark + `4`-scenario self-lab |
+| [`tecno-consultores/ops-11x-lab`](https://github.com/tecno-consultores/ops-11x-lab) | `ops-11x` | `../ops-11x` | `MIT` | **`6`** scenarios (`01`..`06`) |
+| [`tecno-consultores/hostgrid-lab`](https://github.com/tecno-consultores/hostgrid-lab) | `HostGrid` | `../HostGrid` | **`GPL-3.0-only`** | **`7`** scenarios (`01`..`07`) |
+| [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) | `mcp-proxmox-rest` | `../mcp-proxmox-rest` | `MIT` | **`6`** scenarios (`01`..`06`) |
+| [`tecno-consultores/mcp-mikrotik-lab`](https://github.com/tecno-consultores/mcp-mikrotik-lab) | `mcp-mikrotik-rest` | `../mcp-mikrotik-rest` | `MIT` | **`7`** scenarios (`01`..`07`) |
+| [`sinfallas/mygit-lab`](https://github.com/sinfallas/mygit-lab) | `mygit` | `../mygit` | **`GPL-2.0-only`** | **`6`** scenarios (`01`..`06`) |
+
+*(Note: `mcp-nginx-proxy-manager` currently verifies its REST protocol via in-repo `tests/fakeNpmServer.ts`; its standalone `mcp-nginx-proxy-manager-lab` repository is scheduled in `ops-11x-ecosystem` Wave 2.)*
+
+### Workspace Layout & Environment Variables
+
+Each laboratory expects its target repository as a sibling directory by default, or configured explicitly via environment variables:
+
+```text
+workspace/
+├── ops-11x/                # Mounted :ro by ops-11x-lab
+├── ops-11x-lab/
+├── HostGrid/               # Mounted :ro by hostgrid-lab
+├── hostgrid-lab/
+├── mcp-proxmox-rest/       # Mounted :ro by mcp-proxmox-lab
+├── mcp-proxmox-lab/
+├── mcp-mikrotik-rest/      # Mounted :ro by mcp-mikrotik-lab
+├── mcp-mikrotik-lab/
+├── mygit/                  # Mounted :ro by mygit-lab
+└── mygit-lab/
+```
+
+| Environment Variable | Applies To | Default | Purpose |
+| :--- | :--- | :--- | :--- |
+| `LAB_UPSTREAM_DIR` | 5 Ops/CLI labs | `<lab-root>/<TARGET_REL>` | Explicit path to the sibling repository under test (mounted `:ro`). |
+| `QA11X_UPSTREAM_DIR` | `qa-11x-lab` | `../qa-testing-blueprints` | Path to local `qa-11x` repo with compiled `mcp-server/dist/index.js`. |
+| `SANDBOX_DIR` | All 6 labs | `/tmp/<lab-name>-sandbox` | Disposable mutable workspace outside the repo root (enforced by `_sandbox-path-guard.sh`). |
+| `QA_MAX_CONCURRENT_CONTAINERS` | All 6 labs | `1` *(hard required)* | Any value other than `1` fails closed immediately with **exit code `2`**. |
+| `QA_NODE_IMAGE` / `QA_PYTHON_IMAGE` | All 6 labs | Pinned `@sha256:<DIGEST>` | Container runtime image; unpinned tags fail closed with **exit code `2`**. |
+
+### Unified Runner CLI (`./harness/run-lab.sh` — 5 Ops/CLI Labs)
+
+Every Ops/CLI laboratory exposes the identical command contract and optional `Makefile` wrapper (`make all`, `make sandbox`, `make clean`, `make help`):
+
+```bash
+# Run all scenarios sequentially with compact JSON output (<= 2 KB PASS, 0 ANSI)
+./harness/run-lab.sh --json all
+
+# Run one targeted scenario against a custom upstream path
+LAB_UPSTREAM_DIR=/path/to/mcp-proxmox-rest \
+  ./harness/run-lab.sh scenario 03-degraded-tls-pin-and-ssrf-trap --json
+
+# Copy immutable scenarios into disposable /tmp/<lab>-sandbox for interactive debugging
+./harness/run-lab.sh sandbox --scenario 01-virgin-inventory
+
+# Purge disposable sandbox cleanly
+./harness/run-lab.sh clean
+```
+
+- **Global Options (`QA-AI-TOKEN-ECON-01`):** `-q`/`--quiet` (Pass-Quiet / Fail-Verbose), `--json` (`PASS <= 2 KB`, `FAIL <= 8 KB`, `0` ANSI), `--tail <N>` (default `40`), `--log-dir <dir>` (`0700`, outside repo root, anti-symlink ancestor check).
+- **Exit Codes:** `0` = PASS · `1` = scenario assertion FAIL or upstream `SEC-01` error · `2` = CLI error, unpinned digest, or `QA_MAX_CONCURRENT_CONTAINERS != 1`.
+- **Automatic `SEC-01` Upstream Secret Shielding:** Before launching the container, `run-lab.sh` verifies every live `.env*` file (excluding `*.example`/`*.sample`/`*.template`) inside the upstream repo has permissions `0600` or `0400`, and bind-mounts `/dev/null:/upstream/<.env*>:ro` so live credentials are never readable inside the lab container.
+
+### `qa-11x-lab` Full Subcommand Reference
+
+Before running `qa-11x-lab`, ensure `mcp-server/dist/index.js` is built inside `${QA11X_UPSTREAM_DIR}` using pinned non-root Docker (`pnpm run build`). Host `make` is optional; `./harness/run-lab.sh` exposes every suite directly:
+
+```bash
+./harness/run-lab.sh all                        # Full ground-truth suite (MCP + CLI + reverse-specs grader)
+./harness/run-lab.sh sandbox                    # Copy scenarios/01..23 into /tmp/qa-11x-sandbox
+./harness/run-lab.sh local                      # All 23 read-only scenarios (Zero-Footprint)
+./harness/run-lab.sh scenario 23-ecosystem-e2e-golden
+./harness/run-lab.sh ecosystem                  # 9-stage E2E-01 + adversarial E2E-02 (< 90s, $0, :ro)
+./harness/run-lab.sh ecosystem --with-live-hub  # Opt-in live qa-11x-hub Compose (PG17+KeyDB+API, internal: true)
+./harness/run-lab.sh resources                  # 13 MCP resources (?lang=en|es), 15 stacks, --toolset, promptGuard
+./harness/run-lab.sh mutations                  # Read-only + mutating MCP tools (bootstrap, reconcile, clean, RED->GREEN)
+./harness/run-lab.sh cli                        # End-to-end CLI suite across all 14 subcommands
+./harness/run-lab.sh images                     # Socketless sequential offline probes across 16 OCI images
+./harness/run-lab.sh graphs                     # Sequential host-orchestrated Graphify AST builds (:ro)
+./harness/run-lab.sh reverse-specs-selftest     # Grader self-test
+./harness/run-lab.sh grade-reverse-specs --scenario 01-ecosystem-python-vue-ionic \
+  --analysis-dir /tmp/qa-11x-sandbox/01-ecosystem-python-vue-ionic/analisis
+./harness/run-lab.sh dual-consumer              # Python <-> TypeScript dual-consumer parity
+./harness/run-lab.sh benchmark-selftest         # $0 offline agentic A/B self-test (results.json 1.2.0)
+./harness/run-lab.sh clean                      # Purge /tmp/qa-11x-sandbox
+```
+
+- **Scenario Split (`01`..`23`):**
+  - **Runtime-executable (`4`):** `01/api-fastapi`, `04-python-cli-and-bash`, `07-compliant-enterprise-11x`, `23-ecosystem-e2e-golden` (real `pytest`/`BATS` suites executed under `--read-only --network none`).
+  - **Positive Gold-Standard Benchmarks (`7`, zero false positives):** `07`, `13`, `16`, `18`, `20`, `22`, `23`.
+  - **Adversarial & Polyglot Trap Fixtures (`16`):** Deliberately seeded synthetic `FAKE_TEST_ONLY_...` defects covering all `15` stacks, zero-new-image frameworks, SDD/Living Roadmap anti-spoofing (`19`), `SEC-17` Unicode smuggling & zizmor (`21`), and vibe-rescue (`06`).
+
+### Socketless Chaos Proxy & Dual-Mode MCP Red-Teaming
+
+- **Socketless Chaos Proxy (`harness/chaos-proxy/server.mjs`):** Included in all `5` Ops/CLI labs (`0` `/var/run/docker.sock`, runs non-root on `127.0.0.1` ephemeral port). Programmatically injects latency (`delayMs`), HTTP error statuses (`status`, e.g., transient `503` for retry/circuit-breaker verification), and abrupt TCP socket resets (`resetSocket`), returning live `{ requests, injectedFaults }` telemetry.
+- **Dual-Mode MCP Security (`hostgrid-lab`, `mcp-proxmox-lab`, `mcp-mikrotik-lab`):**
+  - **Mode 1 (`$0` Offline):** Scans registered MCP tool schemas and descriptions for prompt-injection / tool-poisoning payloads inside `--network none`.
+  - **Mode 2 (Opt-In Red Team):** Validates `ai-evals/promptfooconfig.yaml` OWASP LLM Top 10 suites without coupling paid LLM calls to default CI.
+
+### Complete 32-Scenario Catalog (5 Ops/CLI Labs)
+
+| Lab | Scenarios Verified (`expected-findings.json`) |
+| :--- | :--- |
+| **`ops-11x-lab` (`6`)** | `01-virgin-stateless-topology` · `02-nominal-signed-stateful-deploy` · `03-degraded-cosign-and-hmac-forgery` · `04-degraded-dr-self-attestation-trap` · `05-synthetic-digest-and-iac-hardening-trap` · `06-dockerfile-tofu-and-drift-ssrf-trap` |
+| **`hostgrid-lab` (`7`)** | `01-virgin-bootstrap-and-rbac` · `02-nominal-agent-enrollment-and-worm` · `03-degraded-xff-proto-and-multiworker-trap` · `04-degraded-worm-hmac-tamper-trap` · `05-degraded-ed25519-gzipbomb-and-ssrf-trap` · `06-degraded-session-ttl-and-mcp-poisoning` · `07-socketless-chaos-proxy-and-ha-contracts` |
+| **`mcp-proxmox-lab` (`6`)** | `01-virgin-inventory` · `02-nominal-pve-pbs-semaphore` · `03-degraded-tls-pin-and-ssrf-trap` · `04-oidc-jwks-and-rbac-trap` · `05-safe-mode-3phase-and-chaos-proxy` · `06-mcp-tool-poisoning-and-promptfoo` |
+| **`mcp-mikrotik-lab` (`7`)** | `01-virgin-inventory` · `02-nominal-routeros-v7-capture` · `03-degraded-host-header-and-jwt-trap` · `04-dns-pinning-and-ssrf-trap` · `05-prompt-injection-unicode-trap` · `06-safe-mode-chaos-proxy` · `07-mcp-tool-poisoning-and-promptfoo` |
+| **`mygit-lab` (`6`)** | `01-virgin-repo-context` · `02-nominal-multi-remote-and-worktree` · `03-degraded-ssrf-pre-dns-trap` · `04-worktree-secret-and-symlink-trap` · `05-malicious-git-hooks-and-ssh-trap` · `06-local-forge-http-and-chaos-proxy` |
+
+---
+
+## 3. Layer 2: Standardized In-Repo Trimodal Labs (`QA-LAB-11X-STD`)
+
+Ten repositories (`9` QA-11X repositories totaling `44` scenarios + `ops-11x-ecosystem/tests/lab` with `4` scenarios) embed an offline self-verification laboratory conforming to frozen **`QA-LAB-11X-STD` (`schema_version: "1.0.0"`)**:
+
+- **Repositories:** `qa-testing-blueprints` (`6`), `qa-11x-bench` (`5`), `qa-11x-ci-adapters` (`5`), `qa-11x-compliance-bundle` (`5`), `qa-11x-fleet-sync` (`5`), `qa-11x-hub` (`5`), `qa-11x-ui` (`5`), `qa-11x-ecosystem` (`4`), `qa-11x-lab` (`4` self-lab scenarios preserving `scenarios/01..23`), and `ops-11x-ecosystem` (`4`).
+- **Standard Structure:**
+  ```text
+  tests/lab/
+  ├── run-lab.py  (or run-lab.mjs)
+  └── scenarios/
+      ├── 01-virgin-.../expected-findings.json
+      ├── 02-nominal-.../expected-findings.json
+      ├── 03-degraded-.../expected-findings.json
+      └── 04-trap-.../expected-findings.json
+  ```
+- **Execution & Contract Guarantees:**
+  - Run via `make qa-lab` (or inside pinned non-root Docker with `--network none`: `run-lab.{py,mjs} --json` or `--scenario <id>`).
+  - Enforces `forbid_silent_skip: true`, `zero_footprint_sha256: true` (worktree SHA-256 unchanged before and after run), compact `--json` (`<= 2 KB` PASS), and `/tmp`-only materialization of `graph.fixture.json` so synthetic lab fixtures never contaminate production AST graphs or SAST scans.
+
+### Authoring a New `QA-LAB-11X-STD` or Ground-Truth Scenario
+
+1. Add a numbered directory (`NN-<virgin|nominal|degraded|trap>-<slug>/`) with `expected-findings.json` declaring exact expected exit codes, diagnostic IDs, and forbidden regressions.
+2. Never place real credentials in fixtures; construct synthetic test tokens dynamically or mark strictly synthetic samples per `SEC-06` rules.
+3. Assert both **positive detection** (trap fails closed) and **zero false positives** (clean fixture passes cleanly), plus `zero_footprint_sha256` verification.
+
+---
+
+## 4. Layer 3: Specialized In-Repo & Live Hardware Laboratories
+
+### A. `ops-11x` Trimodal Lab & Base Image Lab
+
+- **`./scripts/run-ops-lab.sh [--json]`:** Host-orchestrated offline trimodal lab executing `8` scenarios (`virgin`, `nominal`, `nominal-proxmox-zot`, `nominal-observability-greenmask`, `nominal-k8s-ai-gateway`, `degraded`, and `dogfood-qa-11x-hub`) over an isolated Docker `--internal` network (`QA_MAX_CONCURRENT_CONTAINERS=1`, non-root, `0 docker.sock`, `0` live mutations).
+- **`./scripts/run-image-lab.sh [--image <ref>] [--dry-run] [--skip-trivy] [--json]`:** Verifies the `sinfallas/base-ops-11x` toolbox image offline (`--network none`), checking `Dockerfile` + `fleet-manifest-entry.json`, non-root `UID != 0`, zero `/var/run/docker.sock`, Trivy `0 HIGH/CRITICAL`, `/opt/ops11x/bin.sha256sums`, and all `15` embedded tool binaries (`tofu`, `tflint`, `sops`, `age`, `conftest`, `trivy`, `restic`, `zstd`, `cosign`, `squawk`, `gitleaks`, `greenmask`, `ansible-playbook`, `ansible-lint`, `ops-11x`).
+
+### B. `docs-11x` Trimodal Portal Lab
+
+- **`./scripts/run-docs-lab.sh [--json]`:** Runs `tests/lab/run_trimodal_lab.py` inside pinned `--network none --read-only` Python Docker against Virgin, Nominal, and Degraded portal fixtures verifying CLI `--json` budgets, EN/ES parity, and fail-closed spec/secret/deploy guards.
+
+### C. `qa-11x-hub` Live Ephemeral Compose Lab
+
+- **`docker-compose.lab-live.yml` + `tests/lab/verify_lab_live.py`:** Boots an ephemeral PostgreSQL 17 (`FORCE RLS` + WORM) + KeyDB + FastAPI hub stack on an `internal: true` Docker network (`QA_OFFLINE=1`), exercised standalone or via `qa-11x-lab/harness/run-lab.sh ecosystem --with-live-hub`.
+
+### D. MikroTik Live CHR Lab Suite (`38` Scenarios — `mcp-mikrotik-rest`)
+
+`scripts/live-chr-suite.mjs` validates all `38` end-to-end RouterOS v7 scenarios — including real 30-second router-clock Safe Mode auto-rollback, `/rest/console/inspect`, WireGuard keypair rollback, `place-before` idempotent firewall restoration, UDP syslog delivery, OTLP spans, HTTP RBAC, and Ed25519 baseline tamper detection — in two modes:
+
+1. **Offline Hermetic Self-Test (`--self-test-mock`):** Runs all `38/38` scenarios offline inside `docker-compose.qa.yml` against `MockRouterOsServer` plus ephemeral local UDP syslog and OTLP collectors (`0` hardware required).
+2. **Real Dedicated CHR Lab Fleet (`--csv .local-lab/routers.csv`):**
+   - Create a private gitignored directory (`mkdir -p -m 0700 .local-lab && chmod 600 .local-lab/routers.csv`).
+   - Supports **6-column** (`router_id,role,host,port,ros_user,ros_password`) or **10-column** (`...,allow_writes,tags,tls_fingerprint_sha256`) CSVs; pass `--write-routers <ids>` for Category C mutation tests and `--offline-external` when the lab container has no Internet egress.
+
+!!! warning "Dedicated Lab CHRs Only"
+    Never include production routers in `.local-lab/routers.csv` or `--write-routers`. Mutation scenarios deliberately exercise live firewall, DNS, static route, and WireGuard rollbacks.
+
+Related: [`qa-11x-lab` Repository Summary](../qa-11x/repos/qa-11x-lab.md) · [Pre-Release Guards & Sovereign Publishing](releases-and-publishing.md).
