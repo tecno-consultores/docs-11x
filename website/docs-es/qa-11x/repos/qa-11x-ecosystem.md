@@ -1,7 +1,7 @@
 # `qa-11x-ecosystem` — Plano de Control Global
 
 - **Repositorio:** [`tecno-consultores/qa-11x-ecosystem`](https://github.com/tecno-consultores/qa-11x-ecosystem)
-- **Nivel y Política:** `enterprise` · Plano de control (suite `v1.2.2`) · Living Roadmap · Licencia MIT
+- **Nivel y Política:** `enterprise` · Plano de control del ecosistema · Living Roadmap · Licencia MIT
 
 ---
 
@@ -13,16 +13,16 @@
 
 | # | Repositorio | Rol | Distribución |
 | :-: | :--- | :--- | :--- |
-| 1 | `qa-11x-ecosystem` | Plano de control global y registro de contratos (`v1.2.2`) | Git (plano de control + lab 4 escenarios) |
-| 2 | [`qa-11x`](qa-11x.md) *(local: `qa-testing-blueprints`)* | Motor central (`@sinfallas/mcp-qa-11x@3.24.1`, `46` reglas estáticas) | npmjs + MCP Registry |
-| 3 | [`qa-11x-website`](qa-11x-website.md) | Portal de producto y observatorio (`v2.0.0`, `ADR-002`) | Cloudflare Pages |
-| 4 | [`qa-11x-lab`](qa-11x-lab.md) | Banco de pruebas Ground-Truth (23 escenarios) y E2E 9 etapas (`1.3.2`) | Git (laboratorio offline) |
-| 5 | [`qa-11x-fleet-sync`](qa-11x-fleet-sync.md) | Verificador OCI, certificador y rotador (`v1.1.2`) | Git + Launchpad `.deb` |
-| 6 | [`qa-11x-ci-adapters`](qa-11x-ci-adapters.md) | Plantillas CI multi-forja solo verificación (`v1.1.2`) | Git SHA-40 |
-| 7 | [`qa-11x-compliance-bundle`](qa-11x-compliance-bundle.md) | Empaquetador determinista OSCAL `1.1.3` y SLSA (`v1.2.2`) | Git + Launchpad `.deb` |
-| 8 | [`qa-11x-hub`](qa-11x-hub.md) | Portal de gobernanza multi-tenant PG17 RLS + WORM (`v1.2.2` fuente; Docker Hub `1.2.1` vigente) | Docker Hub (`amd64`/`arm64`) |
-| 9 | [`qa-11x-ui`](qa-11x-ui.md) | Estudio visual MCP App solo lectura `SEP-1865` (`v1.1.2`) | npmjs + MCP Registry |
-| 10 | [`qa-11x-bench`](qa-11x-bench.md) | Validador estadístico `$0` offline y leaderboard (`v1.0.2`) | Git (clon local, alimenta `qa-11x-website`) |
+| 1 | `qa-11x-ecosystem` | Plano de control global y registro de contratos | Git (plano de control + lab 4 escenarios) |
+| 2 | [`qa-11x`](qa-11x.md) *(local: `qa-testing-blueprints`)* | Motor central (`@sinfallas/mcp-qa-11x`, `46` reglas estáticas) | npmjs + MCP Registry |
+| 3 | [`qa-11x-website`](qa-11x-website.md) | Portal de producto y observatorio (`ADR-002`) | Cloudflare Pages |
+| 4 | [`qa-11x-lab`](qa-11x-lab.md) | Banco de pruebas Ground-Truth (23 escenarios) y E2E 9 etapas | Git (laboratorio offline) |
+| 5 | [`qa-11x-fleet-sync`](qa-11x-fleet-sync.md) | Verificador OCI, certificador y rotador | Git + Launchpad `.deb` |
+| 6 | [`qa-11x-ci-adapters`](qa-11x-ci-adapters.md) | Plantillas CI multi-forja solo verificación | Git SHA-40 |
+| 7 | [`qa-11x-compliance-bundle`](qa-11x-compliance-bundle.md) | Empaquetador determinista OSCAL `1.1.3` y SLSA | Git + Launchpad `.deb` |
+| 8 | [`qa-11x-hub`](qa-11x-hub.md) | Portal de gobernanza multi-tenant PG17 RLS + WORM | Docker Hub (`amd64`/`arm64`) |
+| 9 | [`qa-11x-ui`](qa-11x-ui.md) | Estudio visual MCP App solo lectura `SEP-1865` | npmjs + MCP Registry |
+| 10 | [`qa-11x-bench`](qa-11x-bench.md) | Validador estadístico `$0` offline y leaderboard | Git (clon local, alimenta `qa-11x-website`) |
 
 ---
 
@@ -54,7 +54,7 @@ Piensa en **QA-11X** como una fábrica de control de calidad de software donde [
 
 | Elemento | ¿Quién lo instala? | ¿Dónde se instala / vive? | ¿Quién lo controla? |
 | :--- | :--- | :--- | :--- |
-| **[`qa-11x-ui`](qa-11x-ui.md)** | **Tú** (desarrollador), mediante instalación local aislada con `node` (recomendada) o `npx @sinfallas/qa-11x-ui@1.1.2`. | En **tu propia PC**, dentro de tu editor o cliente IA. | **Tú** (la IA solo abre vistas de solo lectura cuando se lo pides; cero escrituras). |
+| **[`qa-11x-ui`](qa-11x-ui.md)** | **Tú** (desarrollador), mediante instalación local aislada con `node` (recomendada) o `npx @sinfallas/qa-11x-ui@latest`. | En **tu propia PC**, dentro de tu editor o cliente IA. | **Tú** (la IA solo abre vistas de solo lectura cuando se lo pides; cero escrituras). |
 | **[`qa-11x-ci-adapters`](qa-11x-ci-adapters.md)** | **El dueño del repositorio**, copiando o referenciando una plantilla YAML. | **No se instala en tu PC**: vive dentro de tu repo en GitLab / Azure / Bitbucket / Forgejo. | **Tu plataforma CI/CD** lo ejecuta en cada push/PR (solo verificación; cero push/despliegue). |
 | **[`qa-11x-hub`](qa-11x-hub.md)** | **Administrador de sistemas / DevOps** con Docker Compose. | En un **servidor privado autoalojado de la empresa** (API + Web + PG17 + KeyDB). | El **`OWNER`** gestiona cuentas/tokens; **`AUDITOR`** solo consulta; CI **`INGESTOR`** solo envía reportes. |
 | **[`qa-11x-fleet-sync`](qa-11x-fleet-sync.md)** | **Administrador multi-repo** (`apt install` vía `ppa:sinfallas/stuff` o clonando Git). | En la **PC o servidor de administración** con Docker. | **El operador humano** lanzando comandos explícitos (`check`, `verify-contracts`, `rotate`). |
@@ -73,12 +73,12 @@ Piensa en **QA-11X** como una fábrica de control de calidad de software donde [
 
 ## Olas de Evolución (`23 / 24` Pasos Completados)
 
-- **Olas 1–2 (`v0.2.0`):** Congelación de esquemas JSON centrales, cierre de contratos productores `R1`–`R6` y elevación de satélites a `tier: "enterprise"` con laboratorios offline embebidos.
-- **Ola 3 (`v1.0.0`):** Portal unificado (`ADR-001`), E2E encadenado offline de 8 etapas (`scenarios/23-ecosystem-e2e-golden`) y congelación de contratos `v1.0.0`.
-- **Ola 4 (`v1.1.0`, 3/4 completado):** Completados M45 Línea Base SARIF Día 1, M46 mutación incremental Graphify AST y OSCAL Multi-Marco (`iso27001`, `soc2`, `eu-cra`, `dora`); el Paso 13 de estudio A/B público vivo (`N=12`, `runs=5`) permanece opt-in.
-- **Ola 5 (`v1.2.0`):** Integración de `squawk v2.75.0`, `cosign v3.1.6`, `zizmor v1.33.1`, nueva imagen `sinfallas/base-sast-opengrep:2.2.0` (`39` reglas OWASP), sidecars `.cosign.bundle` offline (`I1`), tendencias SVG en Hub y `ci-adapters`/`ui` `v1.1.0`.
-- **Ola 5.5 (`v1.2.1` + `ops-11x v1.0.1`):** Cierre de los `23` bloques de endurecimiento (`C-01..C-03`, `H-01..H-09`, `M-01..M-09`, `L-01..L-02`), Pure Thin-Repo en 10/10 repos, verificación directa de Cosign en Hub, puente Etapa 9 con `ops-11x` y `QA-AI-TOKEN-ECON-01`.
-- **Endurecimiento de Auditoría y `QA-LAB-11X-STD` (`2026-12-22`, Suite `v1.2.2` / `qa-11x v3.24.1`):** Congelación del contrato aditivo **`QA-LAB-11X-STD` (`"1.0.0"`)** (`44` escenarios offline en 9 repos) en `CONTRACTS.{md,es.md}`, incorporación de `Makefile` Rule Zero, `docker-compose.qa.yml`, `lefthook.yml`, `tests/test_control_plane.unit.py` (`5/5` PASS) y laboratorio offline de 4 escenarios, junto al endurecimiento de seguridad en toda la suite (`SEC-10`, TLSv1.3 intra-red en Hub, CSP SHA-256 estricto en UI, veredictos PR aislados en CI Adapters y autenticación acotada por host en Fleet Sync).
+- **Olas 1–2:** Congelación de esquemas JSON centrales, cierre de contratos productores `R1`–`R6` y elevación de satélites a `tier: "enterprise"` con laboratorios offline embebidos.
+- **Ola 3:** Portal unificado (`ADR-001`), E2E encadenado offline de 8 etapas (`scenarios/23-ecosystem-e2e-golden`) y congelación inicial de contratos.
+- **Ola 4 (3/4 completado):** Completados M45 Línea Base SARIF Día 1, M46 mutación incremental Graphify AST y OSCAL Multi-Marco (`iso27001`, `soc2`, `eu-cra`, `dora`); el Paso 13 de estudio A/B público vivo (`N=12`, `runs=5`) permanece opt-in.
+- **Ola 5:** Integración de `squawk`, `cosign v3`, `zizmor`, nueva imagen `sinfallas/base-sast-opengrep` (`39` reglas OWASP), sidecars `.cosign.bundle` offline (`I1`), tendencias SVG en Hub y compuertas ampliadas en `ci-adapters`/`ui`.
+- **Ola 5.5:** Cierre de los `23` bloques de endurecimiento (`C-01..C-03`, `H-01..H-09`, `M-01..M-09`, `L-01..L-02`), Pure Thin-Repo en 10/10 repos, verificación directa de Cosign en Hub, puente Etapa 9 con `ops-11x` y `QA-AI-TOKEN-ECON-01`.
+- **Endurecimiento de Auditoría y `QA-LAB-11X-STD`:** Congelación del contrato aditivo **`QA-LAB-11X-STD`** (`"1.0.0"`, `44` escenarios offline en 9 repos) en `CONTRACTS.{md,es.md}`, incorporación de `Makefile` Rule Zero, `docker-compose.qa.yml`, `lefthook.yml`, `tests/test_control_plane.unit.py` y laboratorio offline de 4 escenarios, junto al endurecimiento de seguridad en toda la suite (`SEC-10`, TLSv1.3 intra-red en Hub, CSP SHA-256 estricto en UI, veredictos PR aislados en CI Adapters y autenticación acotada por host en Fleet Sync).
 
 ## Verificación
 

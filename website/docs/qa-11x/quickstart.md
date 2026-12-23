@@ -1,6 +1,6 @@
 # QA-11X Quick Start
 
-Run a **15-second Zero-LLM security and pyramid audit** on any repository, onboard under **Pure Thin-Repo** in 30 seconds, or wire `@sinfallas/mcp-qa-11x` (`v3.24.1`) into any of the **28 supported AI coding agents** (`21` native MCP clients).
+Run a **15-second Zero-LLM security and pyramid audit** on any repository, onboard under **Pure Thin-Repo** in 30 seconds, or wire [`@sinfallas/mcp-qa-11x`](https://www.npmjs.com/package/@sinfallas/mcp-qa-11x) into any of the **28 supported AI coding agents** (`21` native MCP clients).
 
 ---
 
@@ -37,11 +37,11 @@ npx -y @sinfallas/mcp-qa-11x@latest doctor
 ```
 
 !!! tip "Out-of-Repo Credentials Hygiene (`SEC-10`)"
-    Store optional local environment credentials **outside** any Git repository at `~/.config/qa-11x/.env` with strict permissions (`chmod 0600 ~/.config/qa-11x/.env`). Since `v3.24.1`, `SEC-10` flags any live `.env` file inside a workspace with permissions looser than `0600` as `HIGH` even when gitignored.
+    Store optional local environment credentials **outside** any Git repository at `~/.config/qa-11x/.env` with strict permissions (`chmod 0600 ~/.config/qa-11x/.env`). `SEC-10` flags any live `.env` file inside a workspace with permissions looser than `0600` as `HIGH` even when gitignored.
 
 ### CI / Headless Pipeline (Offline Rule Zero)
 
-Use a consumer-repository Pure Thin-Repo CI wrapper pattern (`scripts/run-qa11x-cli.sh` — maintained per consumer repo, not bundled inside `qa-testing-blueprints`; multi-forge CI uses `qa-11x-ci-adapters/core/qa-11x-ci-runner.sh`) invoking pinned `@sinfallas/mcp-qa-11x@3.24.1` inside `sinfallas/base-node-ionic:26@sha256:3349056a...` with `--network none`:
+Use a consumer-repository Pure Thin-Repo CI wrapper pattern (`scripts/run-qa11x-cli.sh` — maintained per consumer repo, not bundled inside `qa-testing-blueprints`; multi-forge CI uses `qa-11x-ci-adapters/core/qa-11x-ci-runner.sh`) invoking a pinned `@sinfallas/mcp-qa-11x` release inside `sinfallas/base-node-ionic:26@sha256:<DIGEST>` with `--network none`:
 
 ```bash
 # Pre-fetch CLI once into ephemeral cache in CI

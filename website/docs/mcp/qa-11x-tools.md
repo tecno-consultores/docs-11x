@@ -1,6 +1,6 @@
 # QA-11X MCP Tools (20), Resources (13) & CLI (14)
 
-- **Package:** `@sinfallas/mcp-qa-11x` **`v3.24.1`** (`bin: mcp-qa-11x`, Node `>= 24.0.0`, MCP Registry: `io.github.tecno-consultores/mcp-qa-11x`)
+- **Package:** [`@sinfallas/mcp-qa-11x`](https://www.npmjs.com/package/@sinfallas/mcp-qa-11x) (`bin: mcp-qa-11x`, Node `>= 24.0.0`, MCP Registry: `io.github.tecno-consultores/mcp-qa-11x`)
 
 ---
 

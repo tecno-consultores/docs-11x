@@ -34,7 +34,7 @@ El playbook maestro `site.yml` (`hosts: ops11x_targets`) orquesta 11 roles endur
 
 Implementa la **Frontera de Confianza GitLab de 3 Capas** (Repo App -> `ops-11x-templates` solo lectura -> `<cliente>-ops` solo Ops):
 - **3 Perfiles de Build (todos con `moby/buildkit` pineado, cero ejecutor `shell`, cero `docker.sock`):** Perfil A (`gitlab-registry`), Perfil B (`zot-registry`) y Perfil C (`zero-registry-zstd` con `.tar.zst` verificados por SHA-256).
-- **Compuertas y Disparadores:** `ops-11x-qa-gate.yml` (compuerta criptográfica opt-in de veredicto `QA-11X` + `fleet.lock` — en `v1.1.0` se eliminaron ~220 líneas de criptografía Python inline duplicada para delegar directamente al CLI `ops-11x`), `deploy-semaphore-manual.yml` y `deploy-ssh-forced-command.yml` (exigen `$CI_COMMIT_REF_PROTECTED == "true"` y `when: manual`).
+- **Compuertas y Disparadores:** `ops-11x-qa-gate.yml` (compuerta criptográfica opt-in de veredicto `QA-11X` + `fleet.lock` que delega directamente al CLI `ops-11x` sin criptografía Python inline duplicada), `deploy-semaphore-manual.yml` y `deploy-ssh-forced-command.yml` (exigen `$CI_COMMIT_REF_PROTECTED == "true"` y `when: manual`).
 
 ---
 

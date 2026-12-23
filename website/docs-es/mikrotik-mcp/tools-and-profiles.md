@@ -2,7 +2,7 @@
 
 `@sinfallas/mcp-mikrotik-rest` expone **29 herramientas NOC y SecOps** (`25` solo lectura por defecto + `4` mutaciones opt-in fail-closed). Cada herramienta declara JSON Schema **`outputSchema`** estricto, **`outputValidator`** en tiempo de ejecución, **`annotations`** MCP explícitas y sobres duales `content` + `structuredContent`.
 
-> **Anotaciones MCP y Sanitización de Prompts (`v2.0.1`):** Aunque `25` herramientas se exponen por defecto en modo solo lectura, `3` de ellas (`mikrotik_diff_config`, `mikrotik_export_compliance_sarif` y `mikrotik_plan_poe_aware_upgrade`) declaran `readOnlyHint: false` e `idempotentHint: false` (más `openWorldHint: true` en las dos últimas) al admitir parámetros opt-in de escritura local, exportación a flash o consulta de actualizaciones. Todas las entradas de prompts SOP pasan por el **sanitizador Unicode `SEC-17` por rangos** (`src/mcp/prompts.ts`, eliminando controles BiDi, Unicode Tags, Variation Selectors e inyecciones de delimitadores).
+> **Anotaciones MCP y Sanitización de Prompts:** Aunque `25` herramientas se exponen por defecto en modo solo lectura, `3` de ellas (`mikrotik_diff_config`, `mikrotik_export_compliance_sarif` y `mikrotik_plan_poe_aware_upgrade`) declaran `readOnlyHint: false` e `idempotentHint: false` (más `openWorldHint: true` en las dos últimas) al admitir parámetros opt-in de escritura local, exportación a flash o consulta de actualizaciones. Todas las entradas de prompts SOP pasan por el **sanitizador Unicode `SEC-17` por rangos** (`src/mcp/prompts.ts`, eliminando controles BiDi, Unicode Tags, Variation Selectors e inyecciones de delimitadores).
 
 ---
 

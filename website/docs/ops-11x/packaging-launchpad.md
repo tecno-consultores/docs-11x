@@ -3,7 +3,7 @@
 Under **Local Sovereignty (`QA-GIT-GATE-01`)**, Ops-11X (like `qa-11x-fleet-sync` and `qa-11x-compliance-bundle`) ships **verified packaging payloads and `MANIFEST.json` contracts** for strictly manual GPG signing and publication on **Launchpad.net** (`ppa:sinfallas/stuff`). Automated APT publishers and signing keys never live in the repository or CI.
 
 !!! warning "Remote Linux Servers Only (Not for Developer Workstations)"
-    `ops-11x-target-host` and `ops-11x-runner-host` are **host-role hardening packages** intended exclusively for **remote Linux production targets** and **dedicated GitLab CI runner servers**. Do **not** install them on a developer laptop or AI agent workstation — use [`ops-11x@1.1.2` on PyPI](quickstart.md) (`uv tool install ops-11x`), [`@sinfallas/mcp-ops-11x@1.1.2`](../mcp/ops-11x-tools.md), or the offline Docker toolbox `sinfallas/base-ops-11x:1.1.2` locally instead.
+    `ops-11x-target-host` and `ops-11x-runner-host` are **host-role hardening packages** intended exclusively for **remote Linux production targets** and **dedicated GitLab CI runner servers**. Do **not** install them on a developer laptop or AI agent workstation — use [`ops-11x` on PyPI](quickstart.md) (`uv tool install ops-11x`), [`@sinfallas/mcp-ops-11x`](../mcp/ops-11x-tools.md), or the offline Docker toolbox `sinfallas/base-ops-11x` locally instead.
 
 ---
 
@@ -29,22 +29,22 @@ sudo apt install qa-11x-fleet-sync qa-11x-compliance-bundle
 
 Both Ops-11X payloads target **Ubuntu 24.04 LTS (`noble`)** and **Ubuntu 26.04 LTS (`resolute`)** on Launchpad PPA, plus **Debian 12 (`bookworm`)** payloads in Git:
 
-### `ops-11x-target-host` (`1.1.0-1`, Launchpad Git `91a1550`)
+### `ops-11x-target-host` (Launchpad PPA)
 - **Target Machine:** Remote production application/database servers only.
 - **Launchpad `debian/control` Dependencies:** `bash (>= 5.0)`, `ca-certificates`, `coreutils`, `openssh-server`, `passwd`, `python3`, `ufw | nftables`, **`util-linux`** (`flock`) *(in-repo `MANIFEST.json` declares minimal `ca-certificates`, `openssh-server`, `ufw | nftables`)*.
 - **Structural Separation:** Declares **`Conflicts: gitlab-runner`** and **`Breaks: gitlab-runner`**, preventing co-location of build runners on production target hosts at the `dpkg` layer.
-- **`postinst.sh` (`1.1.0-1`):** Creates locked `ops-deploy` system user, keeps `/var/log/ops-11x` owned by `root:ops-deploy`, pre-creates `/var/log/ops-11x/deploy-gate.jsonl` (`0660 root:ops-deploy`), creates `0750`/`0700` directories, and installs hardened `daemon.json` if absent.
+- **`postinst.sh`:** Creates locked `ops-deploy` system user, keeps `/var/log/ops-11x` owned by `root:ops-deploy`, pre-creates `/var/log/ops-11x/deploy-gate.jsonl` (`0660 root:ops-deploy`), creates `0750`/`0700` directories, and installs hardened `daemon.json` if absent.
 - **Installed Files (`4`):**
   - `/usr/local/lib/ops-11x/deploy-gate` (`0755`) — Restricted SSH `ForceCommand` gate (`ops-11x-deploy-gate`) with `flock` serialization, symlink-ancestor rejection, `OPS11X_COMPOSE_ROOTS` compose-root allowlist (`/srv:/opt:/etc/ops-11x`), and opt-in `--remove-orphans` (`OPS11X_REMOVE_ORPHANS=1`).
   - `/etc/ops-11x/authorized_keys.template` (`0640` `root:ops-deploy`).
   - `/etc/ssh/sshd_config.d/90-ops-11x-deploy-gate.conf` (`0644`).
   - `/etc/docker/daemon.json.ops11x` (`0644`).
 
-### `ops-11x-runner-host` (`1.1.0-1`, Launchpad Git `2b7dbd9`)
+### `ops-11x-runner-host` (Launchpad PPA)
 - **Target Machine:** Dedicated remote GitLab CI runner servers only.
 - **Launchpad `debian/control` Dependencies:** `bash (>= 5.0)`, `ca-certificates`, `coreutils`, `zstd` (`Recommends: docker.io | docker-ce-cli, gitlab-runner`, `Conflicts: []`) *(in-repo `MANIFEST.json` declares minimal `zstd`, `ca-certificates`)*.
 - **Installed File (`1`):**
-  - `/etc/ops-11x/runner/config.toml.template` (`0640`, source `files/config.toml.template`) — Hardened isolated Docker executor (`concurrent = 1`, `sinfallas/base-ops-11x@sha256:c3e143310386beddc7fc923368b740a9dca31f93c7fca9b65788fd432ff9a3e8`, `privileged = false`, `cap_drop = ["ALL"]`, `security_opt = ["no-new-privileges:true"]`, `DOCKER_BUILDKIT=1`, `OPS11X_ARTIFACT_COMPRESS=zstd`, `QA_OFFLINE=1`, zero `shell` executor, zero `docker.sock`).
+  - `/etc/ops-11x/runner/config.toml.template` (`0640`, source `files/config.toml.template`) — Hardened isolated Docker executor (`concurrent = 1`, `sinfallas/base-ops-11x@sha256:<DIGEST>`, `privileged = false`, `cap_drop = ["ALL"]`, `security_opt = ["no-new-privileges:true"]`, `DOCKER_BUILDKIT=1`, `OPS11X_ARTIFACT_COMPRESS=zstd`, `QA_OFFLINE=1`, zero `shell` executor, zero `docker.sock`).
 
 !!! tip "Single-Host Fallback"
     For small single-server environments where runner and target must share hardware temporarily, install `ops-11x-runner-host` and deploy `deploy-gate` + `90-ops-11x-deploy-gate.conf` individually without installing `ops-11x-target-host` (`Conflicts: gitlab-runner`).

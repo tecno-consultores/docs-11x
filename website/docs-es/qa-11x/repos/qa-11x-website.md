@@ -1,7 +1,7 @@
 # `qa-11x-website` — Portal de Producto y Observatorio
 
 - **Repositorio:** [`tecno-consultores/qa-11x-website`](https://github.com/tecno-consultores/qa-11x-website)
-- **URL Publicada:** [`https://qa-11x.tecnoconsultores.net/es/`](https://qa-11x.tecnoconsultores.net/es/) · **Versión:** `v2.0.0` (lanzamiento `ADR-002` de `10` rutas; `main` `Unreleased` incluye monograma `11X` Dirección C + sincronización `@3.24.0`) · **Licencia:** MIT
+- **URL Publicada:** [`https://qa-11x.tecnoconsultores.net/es/`](https://qa-11x.tecnoconsultores.net/es/) · **Arquitectura:** Portal observatorio `ADR-002` de `10` rutas (monograma geométrico `11X` Dirección C) · **Licencia:** MIT
 
 ---
 
@@ -12,7 +12,7 @@
 - **Garantías Cero Riesgo en Runtime:** `0` fuentes externas, `0` elementos `<form>`, `0` `v-html` y `0` llamadas `fetch()` en navegador.
 - **Markdown-for-Agents (`_worker.js`):** Prerenderiza HTML con CSS inline junto a gemelos `.md` por ruta, devolviendo `text/markdown` cuando un agente IA envía `Accept: text/markdown`.
 - **Seguridad Edge y Sindicación (`scripts/edge-policy.mjs`):** Publica cabeceras OWASP OSHP en `public/_headers`, hash CSP anti-FOUC, `X-Robots-Tag: noindex, nofollow` en previews, redirecciones `301` por lista blanca, RSS 2.0 (`/rss.xml`, `/es/rss.xml`), JSON Feed 1.1 (`/feed.json`, `/es/feed.json`) y `/.well-known/security.txt`.
-- **Sincronización Offline en Build e Identidad Unificada (`v2.0.0` / `main`):** Las compilaciones offline (`--offline-fallback`) consumen `src/data/upstream-snapshot.json` mediante `scripts/sync-upstream-metadata.mjs` para generar `src/data/metrics.generated.json` (`@sinfallas/mcp-qa-11x@3.24.0`, `46` reglas estáticas incl. `QA-IGNORE-FORBIDDEN`, `321` artefactos SHA-256); el modo online `--fetch` sincroniza directamente desde GitHub raw (`package.json`, `manifest.json`, `server.json`) y la API de descargas de npm junto a `qa-11x-bench/dist/leaderboard.json` (`sync-leaderboard.mjs`). Adopta el monograma geométrico `11X` Dirección C + favicons/OpenGraph `UI-11X-03`, scripts de despliegue local Docker solo-operador (`scripts/deploy.sh`, alias `scripts/publicar-cloudflare.sh`, `scripts/purge-cloudflare-cache.sh`, `scripts/smoke-prod.sh`) y línea base QA certificada (`Node >= 22`, `pnpm@12.18.0`, `16` componentes `.vue`, `35` suites Vitest, `84.90%` Stryker MSI, `17/17` Playwright+Axe, `18/18` LHCI, `4/4` Karate BDD).
+- **Sincronización Offline en Build e Identidad Unificada:** Las compilaciones offline (`--offline-fallback`) consumen `src/data/upstream-snapshot.json` mediante `scripts/sync-upstream-metadata.mjs` para generar `src/data/metrics.generated.json` (`@sinfallas/mcp-qa-11x`, `46` reglas estáticas incl. `QA-IGNORE-FORBIDDEN`, artefactos SHA-256 verificados); el modo online `--fetch` sincroniza directamente desde GitHub raw (`package.json`, `manifest.json`, `server.json`) y la API de descargas de npm junto a `qa-11x-bench/dist/leaderboard.json` (`sync-leaderboard.mjs`). Adopta el monograma geométrico `11X` Dirección C + favicons/OpenGraph `UI-11X-03`, scripts de despliegue local Docker solo-operador (`scripts/deploy.sh`, alias `scripts/publicar-cloudflare.sh`, `scripts/purge-cloudflare-cache.sh`, `scripts/smoke-prod.sh`) y línea base QA certificada (`Node >= 22`, `pnpm`, Vitest `>= 95%`, Stryker `MSI >= 80%`, Playwright+Axe, LHCI y Karate BDD).
 
 ## Relación con `docs-11x` (`ADR-002` Activo)
 

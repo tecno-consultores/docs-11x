@@ -43,7 +43,7 @@ docker compose -f docker-compose.qa.yml down --remove-orphans
 
 ## 4. Abrupt Exit: `Exit Code 137` (OOM Killer)
 
-- **Symptom:** Container exits immediately with status `137`, especially during **Playwright** (`mcr.microsoft.com/playwright:v1.65.2-noble`), **Karate Labs** (`sinfallas/karatelabs:2.1.4`), or mutation testing (`Stryker` / `mutmut`).
+- **Symptom:** Container exits immediately with status `137`, especially during **Playwright** (`mcr.microsoft.com/playwright`, Noble Chromium), **Karate Labs** (`sinfallas/karatelabs`), or mutation testing (`Stryker` / `mutmut`).
 - **Root Cause:** Parallel browser/JVM/mutation workers exceeded container `mem_limit` or Docker Engine memory allocation.
 - **Fix:** Reduce worker concurrency (`--workers=1` for Playwright/Pytest, `concurrency: 1` for Stryker) or increase the Docker Engine memory ceiling while keeping `QA_MAX_CONCURRENT_CONTAINERS=1`.
 
@@ -94,7 +94,7 @@ docker compose -f docker-compose.qa.yml exec -T postgres \
 
 ## 12. Silent Visual Geometry Failures in JSDOM vs. Real Playwright
 
-- **Symptom:** Vitest + `jsdom` tests pass at 100%, yet action buttons or footers overlap and become unclickable in real Chromium (`mcr.microsoft.com/playwright:v1.65.2-noble`).
+- **Symptom:** Vitest + `jsdom` tests pass at 100%, yet action buttons or footers overlap and become unclickable in real Chromium (`mcr.microsoft.com/playwright`, Noble Chromium).
 - **Root Cause:** `jsdom` does not compute CSS layout, flex/grid boxes, `position: fixed`, or real `getBoundingClientRect()` geometry.
 - **Fix:** Use an in-flow flex-column app shell (`<footer>` outside `<main>` to preserve the top-level `contentinfo` landmark and prevent fixed-footer overlap) and verify real bounding boxes + `@axe-core/playwright` across `375px`, `768px`, and `1440px` viewports.
 

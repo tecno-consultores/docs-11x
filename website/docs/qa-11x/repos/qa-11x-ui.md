@@ -1,7 +1,7 @@
 # `qa-11x-ui` — Read-Only `SEP-1865` MCP Visual Studio
 
 - **Repository:** [`tecno-consultores/qa-11x-ui`](https://github.com/tecno-consultores/qa-11x-ui)
-- **Package:** `@sinfallas/qa-11x-ui` **`v1.1.2`** · MCP Registry: `io.github.tecno-consultores/qa-11x-ui` · Node.js `>= 24.0.0` (`pnpm >= 12.0.0` for contributors) · MIT License
+- **Package:** [`@sinfallas/qa-11x-ui`](https://www.npmjs.com/package/@sinfallas/qa-11x-ui) · MCP Registry: `io.github.tecno-consultores/qa-11x-ui` · Node.js `>= 24.0.0` (`pnpm >= 12.0.0` for contributors) · MIT License
 
 ---
 
@@ -22,7 +22,7 @@
 ## Security & CLI
 
 - **Zero Writes & `O_NOFOLLOW`:** Enforces `QA11X_WORKSPACE_ROOTS` containment (`SEC-PATH-01`), contained `QA11X_UI_APP_HTML`, `O_RDONLY | O_NOFOLLOW`, `<= 10 MiB` file read cap, `MAX_JSON_DEPTH = 128`, strict duplicate JSON key rejection, prototype-pollution filtering, and quoted JSON/KV `SEC-06` + `SEC-17` redaction.
-- **UI Hygiene Gate & `v1.1.2` Hardening:** Strict SHA-256 CSP (`closeBundle` hashes replacing `'unsafe-inline'`), `0` `v-html`/`.innerHTML`, `0` external `<script>`/`<link>`/`<img>`/`fetch(`, `connect-src 'none'`, `preview-ui.sh` symlink/OSHP/`--read-only` hardening, real SHA-256 verification on detached `.cosign.bundle` sidecars (`C-02`), non-baselinable secret rules & `R6` precedence (`C-03`), `NFKC`/invisible-char sanitization (`SEC-17`), single-file bundle `< 2 MiB`, 3-viewport (`375/768/1440px`) Playwright+Axe E2E + live `127.0.0.1` SEP-1865 host-iframe test, `lighthouserc.cjs`, `.agents/boundaries.json`, `/tmp`-only `graph.fixture.json`, Stryker L08 **`MSI=84.45%`**, and a `5`-scenario `QA-LAB-11X-STD` offline lab.
+- **UI Hygiene Gate & Hardening:** Strict SHA-256 CSP (`closeBundle` hashes replacing `'unsafe-inline'`), `0` `v-html`/`.innerHTML`, `0` external `<script>`/`<link>`/`<img>`/`fetch(`, `connect-src 'none'`, `preview-ui.sh` symlink/OSHP/`--read-only` hardening, real SHA-256 verification on detached `.cosign.bundle` sidecars (`C-02`), non-baselinable secret rules & `R6` precedence (`C-03`), `NFKC`/invisible-char sanitization (`SEC-17`), single-file bundle `< 2 MiB`, 3-viewport (`375/768/1440px`) Playwright+Axe E2E + live `127.0.0.1` SEP-1865 host-iframe test, `lighthouserc.cjs`, `.agents/boundaries.json`, `/tmp`-only `graph.fixture.json`, Stryker L08 (`MSI >= 80%`), and a `5`-scenario `QA-LAB-11X-STD` offline lab.
 
 ## Installation Methods (Choose One)
 
@@ -31,7 +31,7 @@
 | Method | Best For | Pros | Trade-off |
 | :--- | :--- | :--- | :--- |
 | **Method 1 — Isolated Local Install (`node` direct)** *(Recommended for daily use)* | Daily workstation use, offline/air-gapped hosts, Antigravity plugins | Instant startup, 100% offline, pinned version, avoids `npx` cache overhead/duplication, isolated from repo `make clean` | Re-run `npm install` in `~/.local/lib/qa-11x-ui` when upgrading |
-| **Method 2 — Zero-Install `npx` (pinned `@1.1.2`)** | Quick trials, clean workstations, shared team templates | Zero prior install step; works identically across OSes | Slower cold start; needs npm cache/network on first run |
+| **Method 2 — Zero-Install `npx`** | Quick trials, clean workstations, shared team templates | Zero prior install step; works identically across OSes | Slower cold start; needs npm cache/network on first run |
 
 !!! info "Workspace Root Precedence (`SEC-PATH-01`)"
     `QA11X_WORKSPACE_ROOTS` (or `--roots <dir1:dir2>`) allows read-only inspection of **any repository nested inside those root directories** and **takes precedence over `--workspace`**. Use `QA11X_WORKSPACE_ROOTS` for multi-repo workstations, or pass `--workspace /path/to/repo` alone to lock the server to a single repository.
@@ -42,7 +42,7 @@
 
     ```bash
     mkdir -p "$HOME/.local/lib/qa-11x-ui"
-    npm --prefix "$HOME/.local/lib/qa-11x-ui" install --no-save @sinfallas/qa-11x-ui@1.1.2
+    npm --prefix "$HOME/.local/lib/qa-11x-ui" install --no-save @sinfallas/qa-11x-ui@latest
     ```
 
     Server entrypoint to use in your agent config:
@@ -57,17 +57,17 @@
     No pre-installation required — invoke the pinned package directly from your agent's MCP config:
 
     - **Command:** `npx`
-    - **Args:** `["-y", "@sinfallas/qa-11x-ui@1.1.2", "--stdio"]`
+    - **Args:** `["-y", "@sinfallas/qa-11x-ui@latest", "--stdio"]`
 
     CLI quick test (non-TTY stdio mode or single-repo check):
 
     ```bash
     # Verify version / CLI help (bare TTY exits 0 under QA-CLI-TTY-01)
-    npx -y @sinfallas/qa-11x-ui@1.1.2 --version
+    npx -y @sinfallas/qa-11x-ui@latest --version
 
     # Run stdio server scoped to one workspace or multiple root directories
-    npx -y @sinfallas/qa-11x-ui@1.1.2 --stdio --workspace /path/to/repo
-    npx -y @sinfallas/qa-11x-ui@1.1.2 --stdio --roots /path/to/workspaces:/path/to/more-repos
+    npx -y @sinfallas/qa-11x-ui@latest --stdio --workspace /path/to/repo
+    npx -y @sinfallas/qa-11x-ui@latest --stdio --roots /path/to/workspaces:/path/to/more-repos
     ```
 
 ---
@@ -108,7 +108,7 @@ Each snippet below shows either the isolated local `node` path (Method 1) or the
     }
     ```
 
-    *(For Method 2 `npx`, replace `"command"` with `"npx"` and `"args"` with `["-y", "@sinfallas/qa-11x-ui@1.1.2", "--stdio"]`.)*
+    *(For Method 2 `npx`, replace `"command"` with `"npx"` and `"args"` with `["-y", "@sinfallas/qa-11x-ui@latest", "--stdio"]`.)*
 
 === "VS Code (Copilot)"
 
@@ -120,7 +120,7 @@ Each snippet below shows either the isolated local `node` path (Method 1) or the
         "qa-11x-ui": {
           "type": "stdio",
           "command": "npx",
-          "args": ["-y", "@sinfallas/qa-11x-ui@1.1.2", "--stdio"],
+          "args": ["-y", "@sinfallas/qa-11x-ui@latest", "--stdio"],
           "env": {
             "QA11X_WORKSPACE_ROOTS": "${workspaceFolder}"
           }
@@ -144,7 +144,7 @@ Each snippet below shows either the isolated local `node` path (Method 1) or the
     # Method 2 (npx pinned)
     claude mcp add -s user qa-11x-ui \
       -e QA11X_WORKSPACE_ROOTS="/path/to/workspaces" -- \
-      npx -y @sinfallas/qa-11x-ui@1.1.2 --stdio
+      npx -y @sinfallas/qa-11x-ui@latest --stdio
     ```
 
     **Claude Desktop** (`~/.config/Claude/claude_desktop_config.json` on Linux, `~/Library/Application Support/Claude/claude_desktop_config.json` on macOS, `%APPDATA%\Claude\claude_desktop_config.json` on Windows):
@@ -154,7 +154,7 @@ Each snippet below shows either the isolated local `node` path (Method 1) or the
       "mcpServers": {
         "qa-11x-ui": {
           "command": "npx",
-          "args": ["-y", "@sinfallas/qa-11x-ui@1.1.2", "--stdio"],
+          "args": ["-y", "@sinfallas/qa-11x-ui@latest", "--stdio"],
           "env": {
             "QA11X_WORKSPACE_ROOTS": "/path/to/workspaces"
           }
@@ -173,7 +173,7 @@ Each snippet below shows either the isolated local `node` path (Method 1) or the
       "mcpServers": {
         "qa-11x-ui": {
           "command": "npx",
-          "args": ["-y", "@sinfallas/qa-11x-ui@1.1.2", "--stdio"],
+          "args": ["-y", "@sinfallas/qa-11x-ui@latest", "--stdio"],
           "env": {
             "QA11X_WORKSPACE_ROOTS": "/path/to/workspaces"
           }
@@ -191,7 +191,7 @@ Each snippet below shows either the isolated local `node` path (Method 1) or the
     ```toml
     [mcp_servers.qa-11x-ui]
     command = "npx"
-    args = ["-y", "@sinfallas/qa-11x-ui@1.1.2", "--stdio"]
+    args = ["-y", "@sinfallas/qa-11x-ui@latest", "--stdio"]
 
     [mcp_servers.qa-11x-ui.env]
     QA11X_WORKSPACE_ROOTS = "/path/to/workspaces"
@@ -202,7 +202,7 @@ Each snippet below shows either the isolated local `node` path (Method 1) or the
     ```bash
     # Method 2 (npx pinned) — or substitute `node <path>/dist/server/index.js --stdio` for Method 1
     gemini mcp add -e QA11X_WORKSPACE_ROOTS="/path/to/workspaces" \
-      qa-11x-ui npx -y @sinfallas/qa-11x-ui@1.1.2 --stdio
+      qa-11x-ui npx -y @sinfallas/qa-11x-ui@latest --stdio
     ```
 
 === "OpenCode, Cline, Roo Code & Zed"
@@ -215,7 +215,7 @@ Each snippet below shows either the isolated local `node` path (Method 1) or the
       "mcp": {
         "qa-11x-ui": {
           "type": "local",
-          "command": ["npx", "-y", "@sinfallas/qa-11x-ui@1.1.2", "--stdio"],
+          "command": ["npx", "-y", "@sinfallas/qa-11x-ui@latest", "--stdio"],
           "environment": {
             "QA11X_WORKSPACE_ROOTS": "/path/to/workspaces"
           },
@@ -234,7 +234,7 @@ Each snippet below shows either the isolated local `node` path (Method 1) or the
       "context_servers": {
         "qa-11x-ui": {
           "command": "npx",
-          "args": ["-y", "@sinfallas/qa-11x-ui@1.1.2", "--stdio"],
+          "args": ["-y", "@sinfallas/qa-11x-ui@latest", "--stdio"],
           "env": {
             "QA11X_WORKSPACE_ROOTS": "/path/to/workspaces"
           }

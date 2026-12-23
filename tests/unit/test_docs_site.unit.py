@@ -7,6 +7,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import re
 import shutil
 import stat
 import struct
@@ -539,13 +540,7 @@ def test_req_007_run_qa11x_cli_uses_pnpm_not_npm() -> None:
 
 
 def test_req_002_ops11x_four_piece_distribution_parity() -> None:
-    """REQ-002: Ops-11X EN/ES docs stay synced on v1.1.2 (PyPI, npm, Docker) & PPA 1.1.0-1."""
-    pinned_digest_112 = (
-        "sha256:ff909ad94c7c6cab4ecc79324eec116913370c0cc1977744df4749ce5a10c192"
-    )
-    pinned_digest_ppa = (
-        "sha256:c3e143310386beddc7fc923368b740a9dca31f93c7fca9b65788fd432ff9a3e8"
-    )
+    """REQ-002: Ops-11X EN/ES docs maintain evergreen 4-piece distribution parity."""
     for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
         ops_index = (docs_root / "ops-11x" / "index.md").read_text(encoding="utf-8")
         ops_quick = (docs_root / "ops-11x" / "quickstart.md").read_text(
@@ -563,36 +558,32 @@ def test_req_002_ops11x_four_piece_distribution_parity() -> None:
         )
 
         for token in (
-            "ops-11x@1.1.2",
-            "@sinfallas/mcp-ops-11x@1.1.2",
+            "https://pypi.org/project/ops-11x/",
+            "@sinfallas/mcp-ops-11x",
             "io.github.tecno-consultores/mcp-ops-11x",
-            "sinfallas/base-ops-11x:1.1.2",
+            "sinfallas/base-ops-11x",
             "ppa:sinfallas/stuff",
             "contracts/v1.1.0-freeze.json",
         ):
             assert token in ops_index
         assert "uv tool install ops-11x" in ops_quick
-        assert pinned_digest_112 in ops_quick
+        assert "sinfallas/base-ops-11x@sha256:<DIGEST>" in ops_quick
         assert "base-ops-11x:1.0.2" not in ops_quick
         assert "0a3ca53f" not in ops_pkg
-        assert pinned_digest_ppa in ops_pkg
-        assert "1.1.0-1" in ops_pkg
-        assert "ops-11x@1.1.2" in ops_engine
+        assert "sinfallas/base-ops-11x@sha256:<DIGEST>" in ops_pkg
+        assert "ops-11x-target-host" in ops_pkg
+        assert "https://pypi.org/project/ops-11x/" in ops_engine
         assert "OPS-IMG-SYNTHETIC-DIGEST" in ops_engine
         assert "execFileSync" not in ops_engine
         assert "OPS11X_PYTHON_BIN" in mcp_ops
         assert "engineBridge.ts" in mcp_ops
-        assert "v1.1.2" in mcp_ops
         assert "dr_receipt_path" in mcp_ops
         assert "io.github.tecno-consultores/mcp-ops-11x" in mcp_ops
         assert "execFileSync" not in mcp_ops
         assert '"mcpServers"' in mcp_ops
         assert "contracts/v1.0.0-freeze.json" in contracts
         assert "contracts/v1.1.0-freeze.json" in contracts
-        assert (
-            "2e3544c2a7e87dcfb41138ca75fa44861c5f999d944971fa24f852f5609420a2"
-            in contracts
-        )
+        assert "mcp_tools_catalog_sha256" in contracts
 
 
 def test_req_011_to_req_014_proxmox_mcp_and_mygit_consolidation() -> None:
@@ -841,9 +832,8 @@ def test_req_019_proposals_inbox_isolation_and_v250_proxmox_sync(
             encoding="utf-8"
         )
         proxmox = (docs_root / "proxmox-mcp" / "index.md").read_text(encoding="utf-8")
-        assert "mygit-cli@2.5.2" in home
-        assert "mygit.git@v2.5.2" in install
-        assert "`2.5.x`" in sec
+        assert "`mygit-cli`" in home
+        assert "https://github.com/sinfallas/mygit.git" in install
         assert "make qa-bats" in sec
         assert "make docs-serve" not in sec
         assert proxmox_url in proxmox
@@ -851,7 +841,7 @@ def test_req_019_proposals_inbox_isolation_and_v250_proxmox_sync(
 
 
 def test_req_020_qa11x_v324_and_ecosystem_cross_reference_parity() -> None:
-    """REQ-020: QA-11X v3.24.1 (46 rules), satellite versions, QA-LAB-11X-STD, and 16 skills stay synced EN/ES."""
+    """REQ-020: QA-11X (46 rules), evergreen satellite catalog, QA-LAB-11X-STD, and 16 skills stay synced EN/ES."""
     for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
         home = (docs_root / "index.md").read_text(encoding="utf-8")
         qa_sec = (docs_root / "qa-11x" / "security.md").read_text(encoding="utf-8")
@@ -881,7 +871,7 @@ def test_req_020_qa11x_v324_and_ecosystem_cross_reference_parity() -> None:
         )
         skills = (docs_root / "mcp" / "skills" / "index.md").read_text(encoding="utf-8")
 
-        assert "v3.24.1" in home
+        assert "@sinfallas/mcp-qa-11x" in home
         assert "3.23.2" not in home
         assert "v3.24.0" not in home
         assert "`16`" in home
@@ -891,15 +881,21 @@ def test_req_020_qa11x_v324_and_ecosystem_cross_reference_parity() -> None:
         assert "QA11X_REFERENCE_DATE" in qa_sec
         assert "QA-LAB-11X-STD" in qa_pyr
         assert "QA-LAB-11X-STD" in contracts
-        for token in ("3.24.1", "v2.0.0", "1.3.2", "v1.1.2", "v1.2.2", "v1.0.2"):
+        for token in (
+            "@sinfallas/mcp-qa-11x",
+            "qa-11x-website",
+            "qa-11x-lab",
+            "qa-11x-ci-adapters",
+            "qa-11x-compliance-bundle",
+            "qa-11x-bench",
+        ):
             assert token in eco
         assert "v1.5.0" not in eco
-        assert "v2.0.0" in web
-        assert "v1.1.2" in ci_ad
-        assert "v1.0.2" in bench
-        assert "1.3.2" in lab
-        assert "v1.2.2" in hub
-        assert "sinfallas/qa-11x-hub-api:1.2.1" in hub
+        assert "ADR-002" in web
+        assert "QA-IGNORE-FORBIDDEN" in ci_ad
+        assert "@sinfallas/qa-11x-bench" in bench
+        assert "QA-LAB-11X-STD" in lab
+        assert "sinfallas/qa-11x-hub-api" in hub
         assert "TLSv1.3" in hub
         assert "mikrotik://skill/noc-operator" in skills
         assert "mcp-proxmox-rest" in skills
@@ -1018,7 +1014,7 @@ def test_req_026_proxmox_mcp_v110_ga_parity() -> None:
             encoding="utf-8"
         )
 
-        assert "v1.2.1" in mcp_idx
+        assert "@sinfallas/mcp-proxmox-rest" in mcp_idx
         assert "io.github.tecno-consultores/mcp-proxmox-rest" in mcp_idx
         assert "PDMAPIToken" in p_idx
         assert "doctor --live" in p_idx
@@ -1029,7 +1025,7 @@ def test_req_026_proxmox_mcp_v110_ga_parity() -> None:
         assert "PROXMOX_OIDC_JWKS_URL" in p_dep
         assert "--offline-baseline" in p_dep
         assert "scripts/publicar-mcp.sh" in p_dep
-        assert "@sinfallas/mcp-proxmox-rest@1.2.1" in eco
+        assert "@sinfallas/mcp-proxmox-rest@latest" in eco
         assert "@sinfallas/mcp-proxmox-rest@1.0.0" not in eco
         assert "init-inventory --output ~/.config/mcp-proxmox-rest/proxmox.yaml" in eco
 
@@ -1073,7 +1069,7 @@ def test_req_027_qa11x_10_repo_audit_sync_parity() -> None:
 
         assert "Git / npm (`@sinfallas/qa-11x-bench`)" not in eco
         assert "summary --results-dir" in bench
-        assert "84.28%" in bench
+        assert "MSI >= 80%" in bench
         assert "--cosign-artifact" in ci_ad
         assert "COMPLIANCE_SIGNING_KEY" in comp
         assert "--require-signature" in comp
@@ -1081,7 +1077,7 @@ def test_req_027_qa11x_10_repo_audit_sync_parity() -> None:
         assert "/mcp/skills/" in web
         assert "upstream-snapshot.json" in web
         assert "verify-cosign" in fleet
-        assert "92.32%" in hub
+        assert "MSI >= 80%" in hub
         assert "preview-ui.sh" in ui
         assert "qa-11x-website`, `ops-11x-website`" in sov
         assert '"qa-11x-ui"' in map_doc
@@ -1147,13 +1143,13 @@ def test_req_028_ops_mikrotik_proxmox_docs_sync_parity() -> None:
         assert "bin.sha256sums" in ops_q
         assert "mcp-server/src/server.ts" in contracts
         assert "engine/__init__.py" in contracts
-        assert "@sinfallas/mcp-ops-11x@1.1.2" in eco
+        assert "@sinfallas/mcp-ops-11x@latest" in eco
         assert "--dir ~/.gemini/skills/mcp-proxmox-rest" in eco
         assert "python3.15" in mcp_ops
 
 
 def test_req_029_qa11x_ui_dual_install_and_multi_agent_parity() -> None:
-    """@sinfallas/qa-11x-ui v1.1.2 dual install methods and multi-agent setup EN/ES parity."""
+    """@sinfallas/qa-11x-ui evergreen dual install methods and multi-agent setup EN/ES parity."""
     for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
         ui = (docs_root / "qa-11x" / "repos" / "qa-11x-ui.md").read_text(
             encoding="utf-8"
@@ -1162,8 +1158,8 @@ def test_req_029_qa11x_ui_dual_install_and_multi_agent_parity() -> None:
             encoding="utf-8"
         )
 
-        assert "@sinfallas/qa-11x-ui@latest" not in ui
-        assert "@sinfallas/qa-11x-ui@1.1.2" in ui
+        assert "@sinfallas/qa-11x-ui@latest" in ui
+        assert "@sinfallas/qa-11x-ui@1.1.2" not in ui
         assert "@sinfallas/qa-11x-ui@1.1.1" not in ui
         assert "MAX_JSON_DEPTH = 128" in ui
         assert "$HOME/.local/lib/qa-11x-ui" in ui
@@ -1181,7 +1177,7 @@ def test_req_029_qa11x_ui_dual_install_and_multi_agent_parity() -> None:
 
 
 def test_req_030_proxmox_mcp_v120_docs_grounding_and_qa11x_parity() -> None:
-    """Proxmox MCP v1.2.0 (28 tools, docs grounding, OSHP, /metrics, QA-11X) EN/ES parity."""
+    """Proxmox MCP (28 tools, docs grounding, OSHP, /metrics, QA-11X) evergreen EN/ES parity."""
     for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
         home = (docs_root / "index.md").read_text(encoding="utf-8")
         mcp_idx = (docs_root / "mcp" / "index.md").read_text(encoding="utf-8")
@@ -1200,8 +1196,8 @@ def test_req_030_proxmox_mcp_v120_docs_grounding_and_qa11x_parity() -> None:
         assert "`135`" in home
         assert "`135`" in mcp_idx
         assert "`135`" in dl
-        assert "v1.2.1" in mcp_idx
-        assert "@sinfallas/mcp-proxmox-rest@1.2.1" in p_idx
+        assert "@sinfallas/mcp-proxmox-rest" in mcp_idx
+        assert "@sinfallas/mcp-proxmox-rest" in p_idx
         assert "proxmox_search_docs" in p_idx
         assert "proxmox_get_doc_topic" in p_idx
         assert "proxmox_search_docs" in p_tools
@@ -1217,9 +1213,9 @@ def test_req_030_proxmox_mcp_v120_docs_grounding_and_qa11x_parity() -> None:
         assert "GET /metrics" in p_dep
         assert "mcp_proxmox_http_requests_total" in p_dep
         assert "docs_reachable" in p_dep
-        assert "80.54%" in p_dep
+        assert ">= 80%" in p_dep
         assert "docker-compose.chaos.yml" in p_dep
-        assert "@sinfallas/mcp-proxmox-rest@1.2.1" in eco
+        assert "@sinfallas/mcp-proxmox-rest@latest" in eco
         assert "@sinfallas/mcp-proxmox-rest@1.1.0" not in eco
         assert "`135`" in eco
 
@@ -1269,14 +1265,8 @@ def test_req_031_to_req_036_hostgrid_onboarding_and_compact_llms() -> None:
         assert portal_url in hg_idx
         assert portal_url in home
         assert "GPL-3.0-only" in hg_idx
-        assert "5ef1d44" in hg_idx
-        assert (
-            "https://github.com/tecno-consultores/HostGrid/releases/tag/v0.3.2"
-            in hg_idx
-        )
-        assert (
-            "b79217d83fe82dda8b364f7caec509702f7b0366c1166c7df8156e31d32fb0cb" in hg_idx
-        )
+        assert "https://github.com/tecno-consultores/HostGrid/releases/latest" in hg_idx
+        assert "sinfallas/hostgrid-server" in hg_idx
         assert "22/22" in hg_idx
         assert "22/22" in hg_arch
         assert "19/19" not in hg_arch
@@ -1287,8 +1277,8 @@ def test_req_031_to_req_036_hostgrid_onboarding_and_compact_llms() -> None:
         assert "hostgrid-mcp" in hg_sec
         assert "propose_patch_plan" in hg_sec
         assert "HOSTGRID_MCP_TOKEN" in hg_sec
-        assert "sinfallas/hostgrid-server:0.3.2" in hg_qs
-        assert "hostgrid-agent 0.3.2" in hg_qs
+        assert "sinfallas/hostgrid-server@sha256:<DIGEST>" in hg_qs
+        assert "hostgrid-agent <version>" in hg_qs
         assert "make qa-perf-fleet" in hg_qs
         assert "../hostgrid/index.md" in ops_idx
         assert "hostgrid-mcp" in mcp_idx
@@ -1358,10 +1348,12 @@ def test_req_037_to_req_041_nginx_proxy_manager_mcp_onboarding() -> None:
         )
         dl = (docs_root / "downloads.md").read_text(encoding="utf-8")
 
-        assert "@sinfallas/mcp-nginx-proxy-manager@1.0.0" in npm_idx
+        assert "@sinfallas/mcp-nginx-proxy-manager" in npm_idx
         assert "io.github.tecno-consultores/mcp-nginx-proxy-manager" in npm_idx
-        assert "ce6c4d2" in npm_idx
-        assert "91.10%" in npm_idx
+        assert (
+            "https://github.com/tecno-consultores/mcp-nginx-proxy-manager/releases/latest"
+            in npm_idx
+        )
         assert "sre-ro" in npm_tools
         assert "proxy-ops" in npm_tools
         assert "tls-ops" in npm_tools
@@ -1383,7 +1375,7 @@ def test_req_037_to_req_041_nginx_proxy_manager_mcp_onboarding() -> None:
         assert "../nginx-proxy-manager-mcp/index.md" in playbook
         assert "npm_export_compliance_sarif" in int_idx
         assert '"nginx-proxy-manager"' in eco
-        assert "@sinfallas/mcp-nginx-proxy-manager@1.0.0" in eco
+        assert "@sinfallas/mcp-nginx-proxy-manager@latest" in eco
         assert "`135`" in hg_sec
         assert "nginx-proxy-manager-mcp/index.md" in dl
 
@@ -1558,8 +1550,45 @@ def test_req_044_ecosystem_docs_and_governance_enrichment_parity() -> None:
         assert "ops-11x-website" in ops_idx
         assert "MIKROTIK_HOST" in mk_idx
         assert "live-chr-suite.mjs" in mk_cli
-        assert "7e32358" in mk_cli
+        assert "playwright-core" in mk_cli
         assert "PVE-ZERO-SSH-01" in px_idx
         assert "EXIT_GUARDRAIL" in px_dep
         assert "MyGitError.hint" in mg_cmd
         assert "PEP 639" in mg_sec
+
+
+def test_req_045_to_req_048_evergreen_docs_policy_and_guard() -> None:
+    """REQ-045, REQ-046, REQ-047, REQ-048: DOCS-VAL-EVERGREEN blocks volatile pins/digests/SHAs with zero false positives."""
+    from scripts.evergreen_rules import check_evergreen_markdown
+    from scripts.export_renderer import VOLUMES
+
+    agents_md = (REPO_ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    assert "DOCS-VAL-EVERGREEN" in agents_md
+    assert "Evergreen Documentation Policy" in agents_md
+
+    for vol in VOLUMES:
+        assert not re.search(r"\bv\d+\.\d+\.\d+\b", vol.subtitle_en)
+        assert not re.search(r"\bv\d+\.\d+\.\d+\b", vol.subtitle_es)
+
+    bad_samples = (
+        "Image: `sinfallas/hostgrid-server@sha256:b79217d83fe82dda8b364f7caec509702f7b0366c1166c7df8156e31d32fb0cb`",
+        "Bare hash: `60b980cb5f9d1010933dd7417171a8efce1c4b404b3045aeed453c07388ae9e8`",
+        "Install `npx -y @sinfallas/mcp-qa-11x@3.24.1`",
+        "Run `sinfallas/base-ops-11x:1.1.2`",
+        "Download [Release](https://github.com/tecno-consultores/HostGrid/releases/tag/v0.3.2)",
+        "Tagged at `main @ 5ef1d44`",
+        "See `HostGrid` (`v0.3.2`) for details",
+        "Green CI: https://github.com/tecno-consultores/HostGrid/actions/runs/51206974269",
+    )
+    for sample in bad_samples:
+        findings = check_evergreen_markdown(sample, "en/sample.md")
+        assert findings, f"Expected DOCS-VAL-EVERGREEN finding for: {sample}"
+        assert all(f.code == "DOCS-VAL-EVERGREEN" for f in findings)
+
+    good_sample = (
+        "Use `npx -y @sinfallas/mcp-qa-11x@latest`, `uv tool install mygit-cli`, "
+        "`sinfallas/base-python-uv:3.15@sha256:<DIGEST>`, `contracts/v1.1.0-freeze.json`, "
+        "SARIF 2.1.0, NIST OSCAL v1.1.3, DISA STIG V6R5, and "
+        "https://github.com/tecno-consultores/HostGrid/releases/latest."
+    )
+    assert check_evergreen_markdown(good_sample, "en/good.md") == []

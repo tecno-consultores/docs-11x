@@ -2,9 +2,9 @@
 
 `@sinfallas/mcp-nginx-proxy-manager` funciona como servidor MCP local por `stdio`, servicio Stateless Streamable HTTP endurecido (`POST /mcp`) o herramienta CLI standalone de 9 subcomandos (`Node >= 20.19.0`, MIT).
 
-- **npmjs:** [`@sinfallas/mcp-nginx-proxy-manager@1.0.0`](https://www.npmjs.com/package/@sinfallas/mcp-nginx-proxy-manager)
+- **npmjs:** [`@sinfallas/mcp-nginx-proxy-manager`](https://www.npmjs.com/package/@sinfallas/mcp-nginx-proxy-manager)
 - **Official MCP Registry:** [`io.github.tecno-consultores/mcp-nginx-proxy-manager`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.tecno-consultores/mcp-nginx-proxy-manager)
-- **GitHub Releases:** [`tecno-consultores/mcp-nginx-proxy-manager/releases/tag/v1.0.0`](https://github.com/tecno-consultores/mcp-nginx-proxy-manager/releases/tag/v1.0.0)
+- **GitHub Releases:** [`tecno-consultores/mcp-nginx-proxy-manager/releases/latest`](https://github.com/tecno-consultores/mcp-nginx-proxy-manager/releases/latest)
 
 ---
 
@@ -17,7 +17,7 @@
       "mcpServers": {
         "nginx-proxy-manager": {
           "command": "npx",
-          "args": ["-y", "@sinfallas/mcp-nginx-proxy-manager@1.0.0", "serve", "--stdio"],
+          "args": ["-y", "@sinfallas/mcp-nginx-proxy-manager@latest", "serve", "--stdio"],
           "env": {
             "NPM_URL": "http://127.0.0.1:81",
             "NPM_EMAIL": "mcp-agent@example.com",

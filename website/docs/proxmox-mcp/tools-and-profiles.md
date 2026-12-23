@@ -48,7 +48,7 @@
 | `proxmox_evaluate_change_blast_radius` | `proxmox:read` | Classify quorum, `N+1` RAM, Ceph, and IaC drift impact (`LOW`, `MEDIUM`, `HIGH`, `DESTRUCTIVE`). |
 | `proxmox_audit_vmware_migration` | `proxmox:read` | Verify pre/post VMware→Proxmox checklist (VirtIO/SCSI/EFI, VLAN/SDN, storage headroom, guest-agent, PBS backup). |
 | `proxmox_export_compliance_sarif` | `proxmox:audit` | Write local `0600` SARIF 2.1.0 (`SEC-06` redacted) + Ops/[HostGrid](../hostgrid/index.md) Federation Bundle v1 + `.sha256` sidecars. |
-| `proxmox_plan_remediation` | `proxmox:read` | Build **canonical HMAC-SHA256** signed remediation plan (`v1.2.1`: binds `endpoint`, `method`, `bodySha256`, and single-use atomic `nonce`, `TTL <= 300s`), constant-time `timingSafeEqual` approval code, and `bpg/proxmox` HCL snippet for IaC guests. |
+| `proxmox_plan_remediation` | `proxmox:read` | Build **canonical HMAC-SHA256** signed remediation plan (binds `endpoint`, `method`, `bodySha256`, and single-use atomic `nonce`, `TTL <= 300s`), constant-time `timingSafeEqual` approval code, and `bpg/proxmox` HCL snippet for IaC guests. |
 | `proxmox_export_remediation_bundle` | `proxmox:audit` | Generate dynamic Ansible inventory, **`4` curated Semaphore playbooks** (`CURATED_SEMAPHORE_PLAYBOOKS`) auto-filtered by CIS domain (`PVE-SEC`, `PVE-HA`, `PVE-STOR`, `PBS-BAK`), and OpenTofu `bpg/proxmox` HCL bundle. |
 
 ### Opt-In Fail-Closed Safe Mode Mutations (`5` Tools)

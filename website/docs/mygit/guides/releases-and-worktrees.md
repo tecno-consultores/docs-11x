@@ -34,7 +34,7 @@ mygit rel start feat --worktree --quiet-ok
 
 ```bash
 mygit rel notes
-mygit rel notes --from v2.3.0 --to HEAD --max-bytes 4096 --json
+mygit rel notes --from <prev-tag> --to HEAD --max-bytes 4096 --json
 ```
 
 Groups non-merge Conventional Commits into `Breaking Changes`, `Features`, `Fixes`, `Performance`, `Refactor`, and `Chores` under a strict `--max-bytes` budget. In `--json` mode, duplicate Markdown is omitted by default (pass `--include-markdown` to include it).
@@ -75,7 +75,7 @@ mygit wt clean --merged --dry-run
 mygit wt clean --merged
 ```
 
-### Worktree File-Seeding Guardrails (`v2.5.2`)
+### Worktree File-Seeding Guardrails
 - Relative files configured in `[worktree].copy_files` or passed via `--copy-file` are opened with **`O_NOFOLLOW`** + regular-file verification and validated against path traversal (`..`, absolute paths, escaping symlinks -> exit code `2`).
 - Files matching `[safety].secret_path_globs` (such as `.env`, `*.pem`, `*.key`) or containing embedded credential signatures (including **`npm_` tokens**, GitHub/GitLab/AWS tokens, and PEM keys) are blocked with exit code `6` unless `--allow-risky` is explicitly passed.
 - Legacy aliases `wt-list`, `wt-add`, and `wt-rm` remain supported for compatibility.

@@ -6,7 +6,7 @@ Las Olas 4 y 5 amplían el ecosistema `v1.0.0` congelado mediante contratos adit
 
 ## 1. Seguridad de Migraciones PostgreSQL 17 con Squawk (M47 / Gate 7)
 
-- **Binario:** `squawk v2.75.0` preinstalado en `sinfallas/base-python-uv:3.15@sha256:b7b2fe03...` (cero imágenes nuevas).
+- **Binario:** `squawk` preinstalado en `sinfallas/base-python-uv:3.15@sha256:<DIGEST>` (cero imágenes nuevas).
 - **Ejecución:** Encadenado automáticamente en Gate 7 mediante `.agents/scripts/verify_pg_migration_safety.py`.
 - **Salida:** Emite `.agents/.cache/sarif/squawk-migrations.sarif` (`SARIF 2.1.0`, saneado bajo `I4`/`SEC-06` sin fragmentos SQL).
 - **Códigos de salida:** `0` PASS, `1` bloqueo de tabla o DDL destructivo, `2` error CLI, `20` cuando existen `0` migraciones SQL (`N/A`).
@@ -15,7 +15,7 @@ Las Olas 4 y 5 amplían el ecosistema `v1.0.0` congelado mediante contratos adit
 
 ## 2. SAST Air-Gapped con OpenGrep (M48)
 
-- **Imagen:** `sinfallas/base-sast-opengrep:2.2.0@sha256:25f086e76bad41686d427da3420f4ca557b48133652f8eb22ba49fa0b1e1f7a4` (`LGPL-2.1`, cero telemetría, `--network none`).
+- **Imagen:** `sinfallas/base-sast-opengrep@sha256:<DIGEST>` (`LGPL-2.1`, cero telemetría, `--network none`).
 - **Paquete de Reglas:** `39` reglas limpias `GPL-2.0-only` OWASP/ASVS embebidas en `/opt/opengrep-rules`.
 - **Invocación:** `./scripts/auditar-sast.sh`, `make qa-sast` o MCP `run_ephemeral_qa(stage="sast")`.
 - **Salida:** `.agents/.cache/sarif/opengrep.sarif` saneado e ingerido automáticamente por `certify_11x_gate`, `qa-11x-ci-adapters`, `qa-11x-hub`, `qa-11x-ui` y `qa-11x-compliance-bundle`.
@@ -43,7 +43,7 @@ Las Olas 4 y 5 amplían el ecosistema `v1.0.0` congelado mediante contratos adit
 
 ## 5. Sidecars Desacoplados Cosign v3 Offline (M49)
 
-- **Binario:** `cosign v3.1.6` embebido en `sinfallas/base-python-uv:3.15` (`--tlog-upload=false`, cero dependencia de red Fulcio/Rekor).
+- **Binario:** `cosign v3` embebido en `sinfallas/base-python-uv:3.15` (`--tlog-upload=false`, cero dependencia de red Fulcio/Rekor).
 - **Invariante de Inmutabilidad (`I1`):** Los artefactos raíz (`pr_verdict_attestation.json`, `fleet.lock.json`, `bundle-manifest.json`, `provenance.intoto.jsonl`) permanecen **idénticos byte a byte**; las firmas viven exclusivamente en sidecars `<artefacto>.cosign.bundle`.
 - **Higiene de Claves:** Tanto `cosign_sidecar.py` (`exit 2`) como `qa-11x-fleet-sync` / `qa-11x-compliance-bundle` (`exit 1`) rechazan claves privadas ubicadas dentro de cualquier worktree Git o symlink (`QA-COSIGN-KEY-IN-REPO`).
 - **Verificación Directa en Hub:** [`qa-11x-hub`](repos/qa-11x-hub.md) verifica cabeceras `.cosign.bundle` ECDSA/Ed25519 (`X-QA11X-Cosign-Bundle`) offline en Python puro (`domain/cosign.py`) sin subprocesos.
@@ -53,7 +53,7 @@ Las Olas 4 y 5 amplían el ecosistema `v1.0.0` congelado mediante contratos adit
 ## 6. OpenVEX y OSCAL Multi-Marco (EU CRA / ISO 27001 / SOC 2 / DORA)
 
 - **OpenVEX (`v0.2.0`):** Registra justificaciones `not_affected` en `.openvex.json` en lugar de líneas amplias en `.trivyignore`. `scripts/auditar-infra.sh` incluye `.openvex.json` en su clave SHA-256 de caché y pasa `--vex .openvex.json` a Trivy.
-- **OSCAL Multi-Marco (`qa-11x-compliance-bundle v1.1.0+`, vigente `v1.2.2`):**
-  - El valor predeterminado `--frameworks stig,asvs` se mantiene idéntico bit a bit a `v1.0.0`.
+- **OSCAL Multi-Marco (`qa-11x-compliance-bundle`):**
+  - El valor predeterminado `--frameworks stig,asvs` se mantiene idéntico bit a bit al contrato base `v1.0.0`.
   - La opción `--frameworks iso27001,soc2,eu-cra,dora` (o `--frameworks all`) enriquece los resultados NIST OSCAL `1.1.3` y enlaza documentos OpenVEX `v0.2.0` directamente con controles **EU Cyber Resilience Act (EU-CRA)** e **ISO/IEC 27001:2022 A.8.8**.
-  - `v1.2.2` endurece la verificación de archivos con un límite de extracción en streaming de `64 KiB` (anti-gzip-bomb) y aplica escaneo de secretos `SEC-06` sobre `bundle-manifest.json` y los sidecars `.cosign.bundle`.
+  - La verificación de archivos impone un límite de extracción en streaming de `64 KiB` (anti-gzip-bomb) y aplica escaneo de secretos `SEC-06` sobre `bundle-manifest.json` y los sidecars `.cosign.bundle`.

@@ -34,7 +34,7 @@ mygit rel start feat --worktree --quiet-ok
 
 ```bash
 mygit rel notes
-mygit rel notes --from v2.3.0 --to HEAD --max-bytes 4096 --json
+mygit rel notes --from <prev-tag> --to HEAD --max-bytes 4096 --json
 ```
 
 Agrupa los Conventional Commits (excluyendo commits de *merge*) en `Breaking Changes`, `Features`, `Fixes`, `Performance`, `Refactor` y `Chores` bajo un presupuesto estricto `--max-bytes`. En modo `--json`, el Markdown duplicado se omite por defecto (pasa `--include-markdown` para incluirlo).
@@ -75,7 +75,7 @@ mygit wt clean --merged --dry-run
 mygit wt clean --merged
 ```
 
-### Barreras de seguridad al copiar archivos en worktrees (`v2.5.2`)
+### Barreras de seguridad al copiar archivos en worktrees
 - Los archivos relativos configurados en `[worktree].copy_files` o pasados con `--copy-file` se abren con **`O_NOFOLLOW`** + verificación de archivo regular y se validan contra *path traversal* (`..`, rutas absolutas o enlaces simbólicos que escapen del repositorio -> código de salida `2`).
 - Los archivos que coincidan con `[safety].secret_path_globs` (como `.env`, `*.pem`, `*.key`) o contengan firmas de credenciales incrustadas (incluidos **tokens `npm_`**, GitHub/GitLab/AWS y claves PEM) se bloquean con código de salida `6` salvo que se pase explícitamente `--allow-risky`.
 - Los alias heredados `wt-list`, `wt-add` y `wt-rm` siguen soportados por compatibilidad.

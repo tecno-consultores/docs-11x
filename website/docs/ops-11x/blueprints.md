@@ -34,7 +34,7 @@ Master playbook `site.yml` (`hosts: ops11x_targets`) orchestrates 11 hardened ro
 
 Implements the **3-Layer GitLab Trust Boundary** (App Repo -> read-only `ops-11x-templates` -> Ops-only `<client>-ops`):
 - **3 Build Profiles (all using pinned `moby/buildkit`, zero `shell` executor, zero `docker.sock`):** Profile A (`gitlab-registry`), Profile B (`zot-registry`), Profile C (`zero-registry-zstd` producing SHA-256 verified `.tar.zst` archives).
-- **Gates & Triggers:** `ops-11x-qa-gate.yml` (opt-in cryptographic `QA-11X` verdict + `fleet.lock` gate — in `v1.1.0`, ~220 lines of duplicated inline Python crypto were removed so the component delegates directly to the `ops-11x` CLI), `deploy-semaphore-manual.yml`, and `deploy-ssh-forced-command.yml` (both require `$CI_COMMIT_REF_PROTECTED == "true"` and `when: manual`).
+- **Gates & Triggers:** `ops-11x-qa-gate.yml` (opt-in cryptographic `QA-11X` verdict + `fleet.lock` gate delegating directly to the `ops-11x` CLI with zero duplicated inline Python crypto), `deploy-semaphore-manual.yml`, and `deploy-ssh-forced-command.yml` (both require `$CI_COMMIT_REF_PROTECTED == "true"` and `when: manual`).
 
 ---
 

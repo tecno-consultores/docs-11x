@@ -28,12 +28,12 @@ Toda evolución `v1.x` obedece estrictamente **SemVer solo aditivo**: cero cambi
 
 ## 2. Ledgers Congelados de Ops-11X (`contracts/v1.1.0-freeze.json` + Histórico `v1.0.0`)
 
-`contracts/v1.0.0-freeze.json` se conserva intacto como referencia histórica; **`contracts/v1.1.0-freeze.json`** es el freeze vigente verificado criptográficamente en pruebas unitarias Python y TypeScript (`mcp_tools_ceiling: 8`, `mcp_tools_catalog_sha256: 2e3544c2a7e87dcfb41138ca75fa44861c5f999d944971fa24f852f5609420a2`):
+`contracts/v1.0.0-freeze.json` se conserva intacto como referencia histórica; **`contracts/v1.1.0-freeze.json`** es el freeze vigente verificado criptográficamente en pruebas unitarias Python y TypeScript (`mcp_tools_ceiling: 8`, verificado mediante `mcp_tools_catalog_sha256`):
 - `schemas/client-topology.schema.json` (`"1.0"`)
 - `schemas/ops-deploy-verdict.schema.json` (`"1.0.0"`)
 - `schemas/ops-blast-radius.schema.json` (`"1.0.0"`)
 - `schemas/ops-dr-report.schema.json` (`"1.0.0"`)
-- `docker/base-ops-11x/fleet-manifest-entry.json` (`"1.0"`, `17` probes, `15` herramientas incl. `ops-11x==1.1.2`, SHA-256 `9fce9372250d029052a5a03e1b27a9e4644815271600c06bb66a9b9542b3f5a8`)
+- `docker/base-ops-11x/fleet-manifest-entry.json` (`"1.0"`, `17` probes, `15` herramientas incl. `ops-11x`, verificado por SHA-256 en el ledger congelado)
 - `architecture/ops-11x.calm.json` (`16` nodos, `16` relaciones, `5` controles)
-- `mcp-server/src/server.ts` (`"1.1.2"`, SHA-256 `60b980cb5f9d1010933dd7417171a8efce1c4b404b3045aeed453c07388ae9e8`)
-- `engine/__init__.py` (`"1.1.2"`, SHA-256 `4a1b2e93d39c94d85c9a472827de9b2d9547dc7639e6c7fbcf068f4d81baaba8`)
+- `mcp-server/src/server.ts` (versión sincronizada y sellada por SHA-256 en el ledger congelado)
+- `engine/__init__.py` (versión sincronizada y sellada por SHA-256 en el ledger congelado)

@@ -1,6 +1,6 @@
 # Secure Coding & Engineering Best Practices
 
-This guide distills the engineering philosophy (`docs/qa-philosophy.md`), mandatory day-to-day testing invariants (`docs/02_BUENAS_PRACTICAS_Y_CONSIDERACIONES.md`), and the **22 Secure Coding Patterns** (`docs/04_GUIA_DESARROLLO_SEGURO_Y_MITIGACION_DE_VULNERABILIDADES.md`) enforced across QA-11X (`v3.24.1`).
+This guide distills the engineering philosophy (`docs/qa-philosophy.md`), mandatory day-to-day testing invariants (`docs/02_BUENAS_PRACTICAS_Y_CONSIDERACIONES.md`), and the **22 Secure Coding Patterns** (`docs/04_GUIA_DESARROLLO_SEGURO_Y_MITIGACION_DE_VULNERABILIDADES.md`) enforced across QA-11X.
 
 ---
 

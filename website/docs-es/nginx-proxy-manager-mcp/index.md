@@ -1,6 +1,6 @@
 # Nginx Proxy Manager MCP (`@sinfallas/mcp-nginx-proxy-manager`)
 
-- **Repositorio:** [`tecno-consultores/mcp-nginx-proxy-manager`](https://github.com/tecno-consultores/mcp-nginx-proxy-manager) (`main @ ce6c4d2`, tag [`v1.0.0`](https://github.com/tecno-consultores/mcp-nginx-proxy-manager/releases/tag/v1.0.0)) · **npmjs:** [`@sinfallas/mcp-nginx-proxy-manager@1.0.0`](https://www.npmjs.com/package/@sinfallas/mcp-nginx-proxy-manager) (`Node >= 20.19.0`, MIT)
+- **Repositorio:** [`tecno-consultores/mcp-nginx-proxy-manager`](https://github.com/tecno-consultores/mcp-nginx-proxy-manager) ([GitHub Releases](https://github.com/tecno-consultores/mcp-nginx-proxy-manager/releases/latest)) · **npmjs:** [`@sinfallas/mcp-nginx-proxy-manager`](https://www.npmjs.com/package/@sinfallas/mcp-nginx-proxy-manager) (`Node >= 20.19.0`, MIT)
 - **Official MCP Registry:** [`io.github.tecno-consultores/mcp-nginx-proxy-manager`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.tecno-consultores/mcp-nginx-proxy-manager) · **Nivel:** `enterprise` · **Licencia:** **MIT**
 
 Servidor Model Context Protocol (MCP) standalone de confianza cero y gestor CLI de ciclo de vida de 9 subcomandos para flotas **Nginx Proxy Manager (`v2.11–v2.17+`)** sobre su API REST nativa (`/api`) — solo lectura por defecto, soporte multi-instancia, grounding oficial en `nginxproxymanager.com`, guardrails en capas `S1`–`S8` anti-autobloqueo, Safe Mode Híbrido y Streamable HTTP endurecido.
@@ -14,7 +14,7 @@ Anidado dentro de **Ops-11X** junto a [`HostGrid`](../hostgrid/index.md), `@sinf
 | Dominio Operativo | MCP Standalone de Confianza Cero | Plano de Control / Ejecutor Pesado |
 | :--- | :--- | :--- |
 | **IaC y Compuertas de Despliegue** | [`@sinfallas/mcp-ops-11x`](../mcp/ops-11x-tools.md) (`8` tools) | [`ops-11x`](../ops-11x/index.md) (`opentofu` + `ansible-semaphore-compose`) |
-| **Flota Linux Día 2** | [`hostgrid-mcp`](../hostgrid/security-and-mcp.md) (`10` tools, `GPL-3.0-only`) | [`HostGrid`](../hostgrid/index.md) (`v0.3.0`) |
+| **Flota Linux Día 2** | [`hostgrid-mcp`](../hostgrid/security-and-mcp.md) (`10` tools, `GPL-3.0-only`) | [`HostGrid`](../hostgrid/index.md) |
 | **Proxy Inverso y TLS Perimetral** | **`@sinfallas/mcp-nginx-proxy-manager` (`39` tools, `0` SSH)** | **Flota Nginx Proxy Manager (`/api`, `v2.11–v2.17+`)** |
 | **Flota de Virtualización (Proxmox)** | [`@sinfallas/mcp-proxmox-rest`](../proxmox-mcp/index.md) (`28` tools, `0` SSH) | `ansible-semaphore-compose` + [`HostGrid`](../hostgrid/index.md) |
 | **Flota de Red (MikroTik)** | [`@sinfallas/mcp-mikrotik-rest`](../mikrotik-mcp/index.md) (`29` tools, `0` SSH) | `RoSGrid` |
@@ -35,15 +35,15 @@ Anidado dentro de **Ops-11X** junto a [`HostGrid`](../hostgrid/index.md), `@sinf
 
 ---
 
-## 3. Evidencia de Certificación QA-11X Enterprise (`v1.0.0` GA)
+## 3. Evidencia de Certificación QA-11X Enterprise
 
-| Compuerta de Verificación | Evidencia Verificada (`main @ ce6c4d2`) |
+| Compuerta de Verificación | Evidencia Verificada |
 | :--- | :--- |
 | **Suites Unitarias, Seguridad y Protocolo** | `15/15` archivos de test (`55/55` tests) en Vitest + transporte real `InMemoryTransport` del SDK MCP |
 | **Cobertura (`perFile: true`)** | **`99.59%`** líneas · **`97.39%`** ramas · **`99.63%`** funciones (`>= 95%` en cada archivo) |
 | **Pruebas de Mutación Stryker** | **`91.10%` MSI** (`706/775` mutantes eliminados) en `10` módulos críticos (`fileGuard` `100%`, `outputEnvelope` `100%`, `totp` `97.14%`, `safeMode` `95.15%`) |
 | **Seguridad Estática y Cadena de Suministro** | `0` hallazgos STIG/OWASP (`78` archivos), `0` HIGH/CRITICAL en Trivy (secretos/IaC/CVE) y `pnpm audit` |
-| **Arquitectura y E2E en Vivo** | FINOS CALM válido (`6` nodos, `5` relaciones, `3` controles), E2E vivo en Docker efímero `jc21/nginx-proxy-manager` `v2.17.1` PASS (`scripts/test-live-npm-docker.sh`) y prueba smoke aislada de `.tgz` `--prod` PASS |
+| **Arquitectura y E2E en Vivo** | FINOS CALM válido (`6` nodos, `5` relaciones, `3` controles), E2E vivo en Docker efímero `jc21/nginx-proxy-manager` PASS (`scripts/test-live-npm-docker.sh`) y prueba smoke aislada de `.tgz` `--prod` PASS |
 
 ---
 

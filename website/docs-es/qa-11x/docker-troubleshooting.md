@@ -43,7 +43,7 @@ docker compose -f docker-compose.qa.yml down --remove-orphans
 
 ## 4. Salida Abrupta: `Exit Code 137` (OOM Killer)
 
-- **Síntoma:** El contenedor termina abruptamente con estado `137`, habitualmente en **Playwright** (`mcr.microsoft.com/playwright:v1.65.2-noble`), **Karate Labs** (`sinfallas/karatelabs:2.1.4`) o pruebas de mutación (`Stryker` / `mutmut`).
+- **Síntoma:** El contenedor termina abruptamente con estado `137`, habitualmente en **Playwright** (`mcr.microsoft.com/playwright`, Noble Chromium), **Karate Labs** (`sinfallas/karatelabs`) o pruebas de mutación (`Stryker` / `mutmut`).
 - **Causa raíz:** Workers paralelos de navegador, JVM o mutación superaron el `mem_limit` del contenedor o la memoria del Docker Engine.
 - **Solución:** Reduce la concurrencia de workers (`--workers=1` en Playwright/Pytest, `concurrency: 1` en Stryker) o amplía el tope de memoria del motor Docker manteniendo `QA_MAX_CONCURRENT_CONTAINERS=1`.
 
@@ -94,7 +94,7 @@ docker compose -f docker-compose.qa.yml exec -T postgres \
 
 ## 12. Fallos Silenciosos de Geometría Visual en JSDOM vs. Playwright Real
 
-- **Síntoma:** Las pruebas unitarias Vitest + `jsdom` aprueban al 100 %, pero botones o pies de página se solapan y quedan inaccesibles en Chromium real (`mcr.microsoft.com/playwright:v1.65.2-noble`).
+- **Síntoma:** Las pruebas unitarias Vitest + `jsdom` aprueban al 100 %, pero botones o pies de página se solapan y quedan inaccesibles en Chromium real (`mcr.microsoft.com/playwright`, Noble Chromium).
 - **Causa raíz:** `jsdom` no calcula layout CSS, cajas flex/grid, `position: fixed` ni geometría real `getBoundingClientRect()`.
 - **Solución:** Diseña pies de página en flujo normal dentro de un *app shell* flex-column (`<footer>` fuera de `<main>` para preservar el landmark `contentinfo` y evitar solapamientos) y verifica geometría real + `@axe-core/playwright` en viewports `375px`, `768px` y `1440px`.
 

@@ -13,13 +13,13 @@ QA-11X replaces ad-hoc test suites with a **13-layer verification pyramid** plus
 | **L03** | Hermetic Unit Tests | `pytest`, `vitest`, `pest`, `xUnit`, `JUnit`, `go test -race`, `bats + kcov` | `>= 95.0%` line, branch, and diff coverage (`QA-COV-01`) |
 | **L04** | Live DB & ORM Parity | Disposable `postgres:17-alpine`, Alembic/EF/Flyway/SQLx, Squawk PG17 | Live `FORCE RLS`, WORM `seq_num`, zero unsafe locks |
 | **L05** | Contracts & API Fuzzing | Pact V4, Schemathesis OpenAPI fuzzing, bidirectional route parity | `0` schema mismatches, `0` orphan endpoints |
-| **L06** | Black-Box API BDD | Karate Labs API (`sinfallas/karatelabs:2.1.4`) or proportional JVM-free runners | Dynamic UUID `Idempotency-Key` (`QA-KARATE-IDEMP`) |
+| **L06** | Black-Box API BDD | Karate Labs API (`sinfallas/karatelabs`) or proportional JVM-free runners | Dynamic UUID `Idempotency-Key` (`QA-KARATE-IDEMP`) |
 | **L07** | Black-Box UI / HTTP / SSG | Karate Labs UI, OWASP OSHP, Dual Refresh (`?refresh=true`), or **L07 SPA Equivalence** (Playwright Screenplay multi-role + 3 viewports `375/768/1440px` + `@axe-core/playwright` + LHCI for Vue/React SPAs) | `0` broken HTTP/cache/header or SPA behavioral contracts |
 | **L08** | Mutation Testing | `mutmut`, `Stryker`, `Infection`, `Stryker.NET`, `PITest`, `gremlins`, `cargo-mutants` | **`MSI >= 80%`** (incremental AST-scoped via M46; `< 30%` production files mutated emits `PARTIAL` scope warning across Stryker & Mutmut v2/v3) |
-| **L09** | Real-Browser E2E & A11y | Playwright Screenplay (`v1.65.2-noble`), `@axe-core/playwright`, Lighthouse CI | `0` WCAG 2.1/2.2 AA violations, Perf `>= 90`, `CLS = 0` |
-| **L10** | Load & Concurrency | `grafana/k6:2.4.0`, Locust, Artillery | p95/p99 latency & concurrency lock thresholds |
-| **L11** | Dynamic DAST | `zaproxy/zap-stable:2.15.0`, OSHP headers, Fail-Secure init | `0` high/critical dynamic findings |
-| **L12** | Chaos & Pre-Chaos RED | `gaiaadm/pumba:0.10.1` (isolated compose) + Prometheus `/metrics` (`trace_id`) | Recovery under fault injection with RED telemetry |
+| **L09** | Real-Browser E2E & A11y | Playwright Screenplay (pinned Noble Chromium), `@axe-core/playwright`, Lighthouse CI | `0` WCAG 2.1/2.2 AA violations, Perf `>= 90`, `CLS = 0` |
+| **L10** | Load & Concurrency | `grafana/k6`, Locust, Artillery | p95/p99 latency & concurrency lock thresholds |
+| **L11** | Dynamic DAST | `zaproxy/zap-stable`, OSHP headers, Fail-Secure init | `0` high/critical dynamic findings |
+| **L12** | Chaos & Pre-Chaos RED | `gaiaadm/pumba` or socketless Chaos Proxy (isolated compose) + Prometheus `/metrics` (`trace_id`) | Recovery under fault injection with RED telemetry |
 | **L13** | Trimodal & 3-Phase Clock | Virgin / Nominal / Degraded fixtures + Pending / Active / Expired clock phases | `0` state-blindness defects + 11 UAT Anti-Silo rules |
 
 ### 4 Transversal Meta-Gates
@@ -32,7 +32,7 @@ QA-11X replaces ad-hoc test suites with a **13-layer verification pyramid** plus
 
 ## Standardized Offline Laboratory (`QA-LAB-11X-STD`, `schema_version: "1.0.0"`)
 
-Introduced in `v3.24.1` / suite `v1.2.2`, **`QA-LAB-11X-STD`** freezes a uniform, zero-network self-verification laboratory across all `9` QA-11X repositories (`44` scenarios total, preserving `qa-11x-lab/scenarios/01..23`):
+**`QA-LAB-11X-STD`** freezes a uniform, zero-network self-verification laboratory across all `9` QA-11X repositories (`44` scenarios total, preserving `qa-11x-lab/scenarios/01..23`):
 
 - **Standard Layout:** `tests/lab/scenarios/NN-*/expected-findings.json` covering **Virgin**, **Nominal**, **Degraded**, and adversarial **Trap** fixtures executed via `tests/lab/run-lab.{py,mjs}` (`make qa-lab`).
 - **Contract Guarantees:** Supports `--scenario` and token-budgeted `--json` (`<= 2 KB` PASS), enforces `forbid_silent_skip: true`, verifies `zero_footprint_sha256: true` (worktree byte-identical before and after execution), and materializes `graph.fixture.json` strictly under `/tmp` so lab fixtures never pollute production AST graphs or security scans.

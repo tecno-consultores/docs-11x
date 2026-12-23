@@ -2,7 +2,7 @@
 
 `@sinfallas/mcp-mikrotik-rest` exposes **29 NOC and SecOps tools** (`25` read-only by default + `4` opt-in fail-closed mutation tools). Every tool declares strict JSON Schema **`outputSchema`**, runtime **`outputValidator`**, explicit MCP **`annotations`**, and dual `content` + `structuredContent` envelopes.
 
-> **MCP Annotations & Prompt Hardening (`v2.0.1`):** While `25` tools are exposed by default in read-only mode, `3` of them (`mikrotik_diff_config`, `mikrotik_export_compliance_sarif`, and `mikrotik_plan_poe_aware_upgrade`) declare `readOnlyHint: false` and `idempotentHint: false` (plus `openWorldHint: true` on the latter two) because they support opt-in local file writes, flash exports, or update checks. All SOP prompt inputs pass through a range-table **`SEC-17` Unicode prompt sanitizer** (`src/mcp/prompts.ts`, stripping BiDi overrides, Unicode Tags, Variation Selectors, and delimiter injections).
+> **MCP Annotations & Prompt Hardening:** While `25` tools are exposed by default in read-only mode, `3` of them (`mikrotik_diff_config`, `mikrotik_export_compliance_sarif`, and `mikrotik_plan_poe_aware_upgrade`) declare `readOnlyHint: false` and `idempotentHint: false` (plus `openWorldHint: true` on the latter two) because they support opt-in local file writes, flash exports, or update checks. All SOP prompt inputs pass through a range-table **`SEC-17` Unicode prompt sanitizer** (`src/mcp/prompts.ts`, stripping BiDi overrides, Unicode Tags, Variation Selectors, and delimiter injections).
 
 ---
 

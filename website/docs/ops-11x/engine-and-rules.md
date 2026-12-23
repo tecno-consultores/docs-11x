@@ -1,11 +1,11 @@
 # Python Stdlib Engine, Rule Catalog & Frozen Schemas
 
-Published on **PyPI** as [`ops-11x@1.1.2`](https://pypi.org/project/ops-11x/) (`Python >= 3.12` pure stdlib, `dependencies = []`, CI verified on Python `3.12` + `3.15` in Rule Zero Docker), `ops-11x/engine/` is the **single source of truth** for all infrastructure verification logic (`28` modules, `33` built-in rules, `CC <= 5`, `mypy --strict`, Radon Grade A, Bandit `0`, `260/260` pytest at `98.61%` branch coverage, **`82.62%` mutmut MSI** across 5,162 mutants) with a fail-closed stdlib JSON/YAML-1.2 subset parser (`_yaml_lite.py` rejecting tabs, duplicate keys, anchors, aliases, and custom tags).
+Published on **PyPI** as [`ops-11x`](https://pypi.org/project/ops-11x/) (`Python >= 3.12` pure stdlib, `dependencies = []`, CI verified on Python `3.12` + `3.15` in Rule Zero Docker), `ops-11x/engine/` is the **single source of truth** for all infrastructure verification logic (`28` modules, `33` built-in rules, `CC <= 5`, `mypy --strict`, Radon Grade A, Bandit `0`, `>= 95%` branch coverage, `>= 80%` mutmut MSI) with a fail-closed stdlib JSON/YAML-1.2 subset parser (`_yaml_lite.py` rejecting tabs, duplicate keys, anchors, aliases, and custom tags).
 
 ### Single Engine, Three Consumption Paths (Zero Duplicated Rules)
 1. **Direct Human / CI CLI:** Installed via `uv tool install ops-11x` (or `pip install ops-11x`) exposing `inspect`, `audit`, `blast-radius`, `gate`, `runbook`, `bootstrap`, `dr-verify`, `drift`, and `version`.
-2. **MCP AI Agent Server:** Consumed directly underneath by the thin TypeScript adapter [`@sinfallas/mcp-ops-11x@1.1.2`](../mcp/ops-11x-tools.md) via async `engineBridge.ts` (`execFile` against 8 allowlisted Python modules with minimal env allowlist — zero reimplemented rules in Node).
-3. **Offline Docker Toolbox:** Preinstalled inside [`sinfallas/base-ops-11x:1.1.2`](quickstart.md) (`linux/amd64`, `UID 10001`, `--network none`, `11` hardcoded binary SHA-256 pins, `15/15` verified tools, `17/17` probes PASS) so air-gapped CI jobs require zero host installations.
+2. **MCP AI Agent Server:** Consumed directly underneath by the thin TypeScript adapter [`@sinfallas/mcp-ops-11x`](../mcp/ops-11x-tools.md) via async `engineBridge.ts` (`execFile` against 8 allowlisted Python modules with minimal env allowlist — zero reimplemented rules in Node).
+3. **Offline Docker Toolbox:** Preinstalled inside [`sinfallas/base-ops-11x`](quickstart.md) (`linux/amd64`, `UID 10001`, `--network none`, `11` hardcoded binary SHA-256 pins, `15/15` verified tools, `17/17` probes PASS) so air-gapped CI jobs require zero host installations.
 
 ---
 

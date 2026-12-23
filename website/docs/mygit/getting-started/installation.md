@@ -64,7 +64,7 @@ pip install --no-build-isolation .
 PYTHONPATH=src python3 -m mygit --help
 
 # Install a pinned GitHub release tag with pipx
-pipx install git+https://github.com/sinfallas/mygit.git@v2.5.2
+pipx install git+https://github.com/sinfallas/mygit.git
 ```
 
 ## Keeping `mygit` Up to Date

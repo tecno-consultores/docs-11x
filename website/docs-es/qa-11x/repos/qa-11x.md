@@ -1,14 +1,14 @@
 # `qa-11x` (`qa-testing-blueprints`) — Motor Central y Servidor MCP
 
 - **Repositorio:** [`tecno-consultores/qa-11x`](https://github.com/tecno-consultores/qa-11x) *(carpeta local: `qa-testing-blueprints`)*
-- **Paquete:** `@sinfallas/mcp-qa-11x` **`v3.24.1`** · MCP Registry: `io.github.tecno-consultores/mcp-qa-11x` · Node `>= 24.0.0` · Licencia MIT
+- **Paquete:** [`@sinfallas/mcp-qa-11x`](https://www.npmjs.com/package/@sinfallas/mcp-qa-11x) · MCP Registry: `io.github.tecno-consultores/mcp-qa-11x` · Node `>= 24.0.0` · Licencia MIT
 
 ---
 
 ## Arquitectura y Manifiesto
 
 `qa-11x` es el motor central autoritativo que empaqueta:
-- **`manifest.json` (`schema_version: "1.0.0"`, `blueprint_version: "3.24.1"`):** Índice criptográfico SHA-256 de **`321` artefactos** en **15 stacks hidratables** + `architecture/` + `mcp-server/`, junto a `mcp_tools_catalog_sha256`.
+- **`manifest.json` (`schema_version: "1.0.0"`):** Índice criptográfico SHA-256 de todos los artefactos de blueprints en **15 stacks hidratables** + `architecture/` + `mcp-server/`, junto a `mcp_tools_catalog_sha256`.
 - **`mcp-server/`:** Servidor MCP en TypeScript y CLI headless (`bin: mcp-qa-11x`) con **20 herramientas MCP**, **13 recursos MCP** (`?lang=en|es`), **14 subcomandos CLI** y filtrado de tokens `--toolset=core|auto|full`.
 - **`.agents/skills/`:** **13 skills modulares de carga progresiva** instaladas globalmente en los IDEs mediante `install-skill` (cero duplicación en repositorios consumidores).
 - **`.agents/schemas/`:** **9 esquemas JSON Draft 2020-12** que rigen `.qa-11x.json` v3, `pr_verdict_attestation.json`, `qa-evidence`, `sarif-profile`, `sarif-baseline`, `mutation-summary`, `session-diagnosis`, `session_checkpoint` y `boundaries`.
@@ -17,7 +17,7 @@
 
 - **Certificación Headless (`certify`) y Atestación Firmada (`generate_pr_verdict.py`):** `mcp-qa-11x certify` ejecuta la compuerta de `13+1` chequeos (incl. chequeo opt-in criptográfico TDD `RED -> GREEN`) y Release Gate opcional; `.agents/scripts/generate_pr_verdict.py` (`make pr-verdict`) emite `.agents/artifacts/pr_verdict_attestation.json` firmado (`"APTO PARA MERGE"` o `"BLOQUEADO"`), `attestation_sha256`, `.hmac` opcional y sidecar desacoplado `.cosign.bundle` Wave 5 (`I1`).
 - **Auditor Estático de Seguridad (`audit`):** Evalúa **46** reglas deterministas (`+QA-IGNORE-FORBIDDEN`) mapeadas a 22 controles DISA ASD STIG V6R5 y OWASP ASVS 5.0 con salida SARIF 2.1.0 (redactada bajo `SEC-06`), Línea Base SARIF Día 1 (`M45`) y validación FINOS CALM (`7` controles obligatorios).
-- **Endurecimiento v3.24.1, `QA-LAB-11X-STD` y Empaquetador Antigravity Nativo:** Incluye verificación `SEC-10` de permisos en `.env` activos (`mode > 0600`), lista ampliada `SENSITIVE_HOME_SUBDIRS`, `TRIVY_OFFLINE_DB_MISSING` fail-closed, `ENTERPRISE_HOLLOW_GATE`, autodescubrimiento CALM + `"architecture/calm.json": "declined"` + chequeos de claves duplicadas/controles colgantes, `QA11X_REFERENCE_DATE`, guardia de alcance L08 `<30%`, equivalencia Playwright SPA L07, `0` ciclos AST (`jsonDuplicateKey.ts`), laboratorio offline `QA-LAB-11X-STD` de `6` escenarios (`tests/lab/run-lab.mjs`), `scripts/package-antigravity-plugin.sh`, `scripts/install-skill.sh` fail-closed sin `grep`, guardia DNS rebinding en 2 pasos para clientes HTTP TMS y módulos Wave 4–5 (`squawk v2.75.0`, `base-sast-opengrep:2.2.0`, `M46`, `cosign v3.1.6` y `diagnose-session`).
+- **Endurecimiento Central, `QA-LAB-11X-STD` y Empaquetador Antigravity Nativo:** Incluye verificación `SEC-10` de permisos en `.env` activos (`mode > 0600`), lista ampliada `SENSITIVE_HOME_SUBDIRS`, `TRIVY_OFFLINE_DB_MISSING` fail-closed, `ENTERPRISE_HOLLOW_GATE`, autodescubrimiento CALM + `"architecture/calm.json": "declined"` + chequeos de claves duplicadas/controles colgantes, `QA11X_REFERENCE_DATE`, guardia de alcance L08 `<30%`, equivalencia Playwright SPA L07, `0` ciclos AST (`jsonDuplicateKey.ts`), laboratorio offline `QA-LAB-11X-STD` de `6` escenarios (`tests/lab/run-lab.mjs`), `scripts/package-antigravity-plugin.sh`, `scripts/install-skill.sh` fail-closed sin `grep`, guardia DNS rebinding en 2 pasos para clientes HTTP TMS y módulos Wave 4–5 (`squawk`, `sinfallas/base-sast-opengrep`, `M46`, `cosign v3` y `diagnose-session`).
 
 ## Ejemplos Rápidos de CLI
 

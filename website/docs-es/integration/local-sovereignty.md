@@ -26,4 +26,4 @@ Cada repositorio de la Familia 11X — QA-11X, Ops-11X y `docs-11x` — impone l
 - **100% Listo para Air-Gapped:**
   - `QA_OFFLINE=1` y `--network none` por defecto en todos los contenedores de verificación.
   - Cachés CLI precargadas (patrón de repo consumidor `scripts/run-qa11x-cli.sh --prefetch-dir`, o `qa-11x-ci-adapters/core/qa-11x-ci-runner.sh` en CI multi-forja) y meta-esquemas FINOS CALM `1.2` offline.
-  - OpenGrep SAST air-gapped (`base-sast-opengrep:2.2.0`), Cosign v3 offline (`--tlog-upload=false`), registro OCI Zot (Perfil B) o paquetes `zstd` (Perfil C) y AI Gateway local Ollama + Bifrost.
+  - OpenGrep SAST air-gapped (`sinfallas/base-sast-opengrep`), Cosign v3 offline (`--tlog-upload=false`), registro OCI Zot (Perfil B) o paquetes `zstd` (Perfil C) y AI Gateway local Ollama + Bifrost.

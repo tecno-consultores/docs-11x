@@ -6,7 +6,7 @@ Waves 4 and 5 extend the frozen `v1.0.0` ecosystem with zero-breaking additive c
 
 ## 1. Squawk PostgreSQL 17 Migration Safety (M47 / Gate 7)
 
-- **Binary:** `squawk v2.75.0` pre-installed inside `sinfallas/base-python-uv:3.15@sha256:b7b2fe03...` (zero new container images).
+- **Binary:** `squawk` pre-installed inside `sinfallas/base-python-uv:3.15@sha256:<DIGEST>` (zero new container images).
 - **Execution:** Chained automatically in certification Gate 7 via `.agents/scripts/verify_pg_migration_safety.py`.
 - **Output:** Emits `I4`/`SEC-06` sanitized `.agents/.cache/sarif/squawk-migrations.sarif` (`SARIF 2.1.0`, zero SQL source snippets).
 - **Exit Codes:** `0` PASS, `1` blocking table-lock/destructive violation, `2` CLI error, `20` when `0` SQL migrations exist (`N/A`).
@@ -15,7 +15,7 @@ Waves 4 and 5 extend the frozen `v1.0.0` ecosystem with zero-breaking additive c
 
 ## 2. Air-Gapped OpenGrep SAST (M48)
 
-- **Image:** `sinfallas/base-sast-opengrep:2.2.0@sha256:25f086e76bad41686d427da3420f4ca557b48133652f8eb22ba49fa0b1e1f7a4` (`LGPL-2.1`, zero telemetry, `--network none`).
+- **Image:** `sinfallas/base-sast-opengrep@sha256:<DIGEST>` (`LGPL-2.1`, zero telemetry, `--network none`).
 - **Rule Pack:** `39` clean-room `GPL-2.0-only` OWASP/ASVS security rules baked in `/opt/opengrep-rules`.
 - **Invocation:** `./scripts/auditar-sast.sh`, `make qa-sast`, or MCP `run_ephemeral_qa(stage="sast")`.
 - **Output:** Sanitized `.agents/.cache/sarif/opengrep.sarif` automatically ingested by `certify_11x_gate`, `qa-11x-ci-adapters`, `qa-11x-hub`, `qa-11x-ui`, and `qa-11x-compliance-bundle`.
@@ -43,7 +43,7 @@ Waves 4 and 5 extend the frozen `v1.0.0` ecosystem with zero-breaking additive c
 
 ## 5. Offline Cosign v3 Detached Sidecars (M49)
 
-- **Binary:** `cosign v3.1.6` embedded in `sinfallas/base-python-uv:3.15` (`--tlog-upload=false`, zero Fulcio/Rekor network dependency).
+- **Binary:** `cosign v3` embedded in `sinfallas/base-python-uv:3.15` (`--tlog-upload=false`, zero Fulcio/Rekor network dependency).
 - **Immutability Invariant (`I1`):** Root contract artifacts (`pr_verdict_attestation.json`, `fleet.lock.json`, `bundle-manifest.json`, `provenance.intoto.jsonl`) remain **byte-identical**; signatures live exclusively in detached `<artifact>.cosign.bundle` sidecars.
 - **Key Hygiene:** Both `cosign_sidecar.py` (`exit 2`) and `qa-11x-fleet-sync` / `qa-11x-compliance-bundle` (`exit 1`) reject private keys located inside any Git worktree or symlink (`QA-COSIGN-KEY-IN-REPO`).
 - **Direct Hub Verification:** [`qa-11x-hub`](repos/qa-11x-hub.md) verifies ECDSA/Ed25519 `.cosign.bundle` headers (`X-QA11X-Cosign-Bundle`) offline in pure Python (`domain/cosign.py`) with zero subprocess calls.
@@ -53,7 +53,7 @@ Waves 4 and 5 extend the frozen `v1.0.0` ecosystem with zero-breaking additive c
 ## 6. OpenVEX & Multi-Framework OSCAL (EU CRA / ISO 27001 / SOC 2 / DORA)
 
 - **OpenVEX (`v0.2.0`):** Store justified `not_affected` statements in `.openvex.json` instead of broad `.trivyignore` lines. `scripts/auditar-infra.sh` hashes `.openvex.json` into its SHA-256 cache key and passes `--vex .openvex.json` to Trivy.
-- **Multi-Framework OSCAL (`qa-11x-compliance-bundle v1.1.0+`, live `v1.2.2`):**
-  - Default `--frameworks stig,asvs` remains bit-for-bit identical to `v1.0.0`.
+- **Multi-Framework OSCAL (`qa-11x-compliance-bundle`):**
+  - Default `--frameworks stig,asvs` remains bit-for-bit identical to the `v1.0.0` baseline contract.
   - Opt-in `--frameworks iso27001,soc2,eu-cra,dora` (or `--frameworks all`) enriches NIST OSCAL `1.1.3` assessment results and links OpenVEX `v0.2.0` documents directly to **EU Cyber Resilience Act (EU-CRA)** and **ISO/IEC 27001:2022 A.8.8** controls.
-  - `v1.2.2` hardens archive verification with a streaming `64 KiB` anti-gzip-bomb extraction cap and enforces `SEC-06` secret scanning over `bundle-manifest.json` and `.cosign.bundle` sidecars.
+  - Archive verification enforces a streaming `64 KiB` anti-gzip-bomb extraction cap and `SEC-06` secret scanning over `bundle-manifest.json` and `.cosign.bundle` sidecars.

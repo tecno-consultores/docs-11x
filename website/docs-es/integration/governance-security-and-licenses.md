@@ -12,7 +12,7 @@ No todos los repositorios de la Familia 11X comparten la misma licencia libre. V
 | :--- | :--- | :--- |
 | **`MIT`** *(Permisiva)* | Los **10 repositorios `QA-11X`** (`qa-11x` / `qa-testing-blueprints`, `qa-11x-ecosystem`, `qa-11x-lab`, `qa-11x-website`, `qa-11x-fleet-sync`, `qa-11x-ci-adapters`, `qa-11x-compliance-bundle`, `qa-11x-hub`, `qa-11x-ui`, `qa-11x-bench`), **`ops-11x`**, **`ops-11x-website`**, **`docs-11x`**, **`mcp-nginx-proxy-manager`**, **`mcp-proxmox-rest`**, **`mcp-mikrotik-rest`** | Uso comercial e interno permisivo; conservar aviso de copyright y texto MIT. |
 | **`GPL-3.0-only`** *(Copyleft Fuerte)* | **[`HostGrid`](../hostgrid/index.md)** (`tecno-consultores/HostGrid`) | Plano de control Día 2 para flotas Linux y agente Go; las obras derivadas distribuidas externamente deben licenciarse bajo `GPL-3.0-only`. Se integra con `ops-11x` y los MCPs estrictamente por contratos JSON/SARIF desacoplados (`0` acoplamiento de código). |
-| **`GPL-2.0-only`** *(Copyleft)* | **[`mygit`](../mygit/index.md)** (`sinfallas/mygit`) | CLI Git multi-remoto soberano y paquete PyPI `mygit-cli` (`v2.5.2`, expresión SPDX PEP 639 en `pyproject.toml`); las distribuciones derivadas deben preservar `GPL-2.0-only`. |
+| **`GPL-2.0-only`** *(Copyleft)* | **[`mygit`](../mygit/index.md)** (`sinfallas/mygit`) | CLI Git multi-remoto soberano y paquete PyPI `mygit-cli` (expresión SPDX PEP 639 en `pyproject.toml`); las distribuciones derivadas deben preservar `GPL-2.0-only`. |
 
 *(Los laboratorios Ground-Truth independientes `ops-11x-lab`, `hostgrid-lab`, `mcp-proxmox-lab`, `mcp-mikrotik-lab` y `mygit-lab` operan estrictamente como arneses locales de verificación Regla Cero en solo lectura para sus repositorios destino.)*
 
@@ -31,11 +31,11 @@ No todos los repositorios de la Familia 11X comparten la misma licencia libre. V
 | Línea de Producto | Versión Activa Soportada | Mantenimiento / Notas |
 | :--- | :--- | :--- |
 | **Núcleo QA-11X y `@sinfallas/mcp-qa-11x`** | **`3.24.x`** (`main`, Docker 26+, PG17, KeyDB) | `3.14.x–3.23.x` solo correcciones de seguridad (se recomienda actualizar). |
-| **Suite Satélite QA-11X** (`lab`, `hub`, `ui`, `ci-adapters`, `fleet-sync`, `compliance-bundle`, `bench`) | **`v1.1.x`–`v1.3.x`** (`suite v1.2.2`) | Certificada continuamente offline vía E2E de 9 etapas en `qa-11x-lab`. |
-| **Ops-11X** (`ops-11x` + `@sinfallas/mcp-ops-11x` + `base-ops-11x`) | **`v1.1.2`** | `v1.0.x` reemplazada por `v1.1.2`; contratos `v1.0.0` conservados congelados. |
-| **HostGrid** | **`v0.3.2`** (`GPL-3.0-only`) | Certificado con `hostgrid-lab` (`7/7`). |
-| **MCPs Standalone de Flota** | `mcp-nginx-proxy-manager` **`v1.0.0`** · `mcp-proxmox-rest` **`v1.2.1`** · `mcp-mikrotik-rest` **`v2.0.1`** | Verificados con laboratorios Ground-Truth independientes (`6/6` y `7/7`). |
-| **`mygit` CLI** | **`v2.5.x`** (`v2.5.2`) | `2.0.x–2.4.x` en mantenimiento; `1.4.x` archivada. |
+| **Suite Satélite QA-11X** (`lab`, `hub`, `ui`, `ci-adapters`, `fleet-sync`, `compliance-bundle`, `bench`) | Últimas versiones minor/patch activas | Certificada continuamente offline vía E2E de 9 etapas en `qa-11x-lab`. |
+| **Ops-11X** (`ops-11x` + `@sinfallas/mcp-ops-11x` + `base-ops-11x`) | Última versión activa (`PyPI`, `npmjs`, `Docker Hub`) | Contratos congelados (`contracts/v1.0.0-freeze.json`, `contracts/v1.1.0-freeze.json`) conservados intactos. |
+| **HostGrid** | Última versión activa (`GPL-3.0-only`) | Certificado con `hostgrid-lab` (`7/7`). |
+| **MCPs Standalone de Flota** | `mcp-nginx-proxy-manager` · `mcp-proxmox-rest` · `mcp-mikrotik-rest` (última GA) | Verificados con laboratorios Ground-Truth independientes (`6/6` y `7/7`). |
+| **`mygit` CLI** | Línea `2.x` activa (`PyPI` / `Launchpad PPA`) | `1.4.x` archivada; consulta [GitHub Releases](https://github.com/sinfallas/mygit/releases/latest). |
 
 ---
 
@@ -80,10 +80,10 @@ Los 15 directorios de stacks políglotas dentro de `qa-testing-blueprints` sigue
 | Repositorio / Línea | Estado Actual | Próximos Hitos Planificados |
 | :--- | :--- | :--- |
 | **`qa-11x-ecosystem`** | **`23 / 24` pasos completados** (`Waves 1–3`, `Wave 5`, `Wave 5.5` graduadas; `Wave 4` `3/4` pasos offline completos) | **Wave 4 Paso 13 (`4.1`):** Estudio público A/B agéntico vivo opt-in (`--suite extended`, `N=12`, `runs=5`) en `qa-11x-lab` → `qa-11x-bench` → `qa-11x-website`. |
-| **`qa-11x-lab`** | **`v1.3.2` completo** (`23` escenarios ground-truth + E2E de `9` etapas + auto-lab de `4` escenarios) | **Backlog `v1.4.0+`:** Driver CLI `gemini` nativo opt-in en `benchmarks/agentic/run.mjs` y exportadores estadísticos opcionales PCG32 (`B=10000`) / Holm-Bonferroni. |
-| **`ops-11x`** | **`v1.1.2` GA** (`linux/amd64`, `11` pines SHA-256, `ops-11x-lab` `6/6`) | Publicar digest multi-arquitectura **`linux/arm64`** para `sinfallas/base-ops-11x` al disponer de QEMU o builder ARM64 nativo. |
-| **`mcp-mikrotik-rest`** | **`v2.0.1` GA** (`29` tools, `38` escenarios CHR, `mcp-mikrotik-lab` `7/7`) | **`v2.1.0+`:** Certificados cliente TLS mutuo (`mTLS`) nativos para RouterOS REST y ventanas programadas de mantenimiento multi-router. |
-| **`mcp-proxmox-rest`** | **`v1.2.1` GA** (`28` tools, PDM RO, `mcp-proxmox-lab` `6/6`) | **`v1.3.0+`:** Todos los Hitos 1–6 (`REQ-001..041`) completados; futuras ampliaciones exigen una nueva especificación EARS aprobada. |
+| **`qa-11x-lab`** | **`23` escenarios ground-truth** + E2E de `9` etapas + auto-lab de `4` escenarios | **Backlog:** Driver CLI `gemini` nativo opt-in en `benchmarks/agentic/run.mjs` y exportadores estadísticos opcionales PCG32 (`B=10000`) / Holm-Bonferroni. |
+| **`ops-11x`** | **GA** (`linux/amd64`, `11` pines SHA-256, `ops-11x-lab` `6/6`) | Publicar digest multi-arquitectura **`linux/arm64`** para `sinfallas/base-ops-11x` al disponer de QEMU o builder ARM64 nativo. |
+| **`mcp-mikrotik-rest`** | **GA** (`29` tools, `38` escenarios CHR, `mcp-mikrotik-lab` `7/7`) | **Backlog:** Certificados cliente TLS mutuo (`mTLS`) nativos para RouterOS REST y ventanas programadas de mantenimiento multi-router. |
+| **`mcp-proxmox-rest`** | **GA** (`28` tools, PDM RO, `mcp-proxmox-lab` `6/6`) | **Backlog:** Todos los Hitos 1–6 (`REQ-001..041`) completados; futuras ampliaciones exigen una nueva especificación EARS aprobada. |
 
 ---
 

@@ -1,6 +1,6 @@
 # Desarrollo Seguro y Buenas Prácticas de Ingeniería
 
-Esta guía sintetiza la filosofía de calidad (`docs/qa-philosophy.md`), las invariantes diarias de pruebas (`docs/02_BUENAS_PRACTICAS_Y_CONSIDERACIONES.md`) y los **22 Patrones de Código Seguro** (`docs/04_GUIA_DESARROLLO_SEGURO_Y_MITIGACION_DE_VULNERABILIDADES.md`) exigidos en QA-11X (`v3.24.1`).
+Esta guía sintetiza la filosofía de calidad (`docs/qa-philosophy.md`), las invariantes diarias de pruebas (`docs/02_BUENAS_PRACTICAS_Y_CONSIDERACIONES.md`) y los **22 Patrones de Código Seguro** (`docs/04_GUIA_DESARROLLO_SEGURO_Y_MITIGACION_DE_VULNERABILIDADES.md`) exigidos en QA-11X.
 
 ---
 

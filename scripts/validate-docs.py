@@ -23,6 +23,9 @@ from scripts.brand_rules import (
 from scripts.brand_rules import (
     check_social_brand_icons as _check_social_brand_icons,
 )
+from scripts.evergreen_rules import (
+    check_evergreen_markdown as _check_evergreen_markdown,
+)
 
 SCHEMA_VERSION = "1.0.0"
 MAX_JSON_PASS_BYTES = 2048
@@ -327,6 +330,7 @@ def _check_markdown_tree(docs_root: Path, label: str) -> list[Finding]:
             findings.append(
                 Finding("DOCS-VAL-SEC06", rel, "Unredacted secret pattern detected")
             )
+        findings.extend(_check_evergreen_markdown(raw, rel))
         findings.extend(_check_md_links(md_file, docs_root, raw, anchor_cache))
     return findings
 

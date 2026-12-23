@@ -8,7 +8,7 @@ Run `mygit <command> --help` for full option details, or `mygit capabilities --c
 | :--- | :--- |
 | `mygit up [msg]` / `up-all [msg]` | Runs `[safety]` checks, commits only when dirty, and pushes `HEAD` by default (`--staged`, `--sign`, `--tags`, `--all-remotes`, `--all-branches`, `--dry-run`, `--allow-risky`, `--quiet-ok`). |
 | `mygit sup [msg]` / `sup-all [msg]` | GPG-signed (`-S`) alias of `up` / `up-all`. |
-| `mygit refresh` / `refresh-all [--workers N]` | Runs `git fetch --all --tags --prune` and `git pull --rebase --autostash` with a detached-`HEAD` and missing-upstream pre-check (`v2.5.1`) that aborts cleanly without touching the working tree or triggering `autostash` (parallel `--workers` on `refresh-all`, `--dry-run`, `--quiet-ok`). |
+| `mygit refresh` / `refresh-all [--workers N]` | Runs `git fetch --all --tags --prune` and `git pull --rebase --autostash` with a detached-`HEAD` and missing-upstream pre-check that aborts cleanly without touching the working tree or triggering `autostash` (parallel `--workers` on `refresh-all`, `--dry-run`, `--quiet-ok`). |
 | `mygit unlock` / `unlock-all [--dry-run]` | Deletes stale `*.lock` files strictly inside `.git/` (never touches working-tree lockfiles). |
 | `mygit reset-soft` / `reset-hard --yes` | Resets `HEAD~1` (`reset-hard` requires confirmation or `--yes`). |
 | `mygit config First Last email` | Configures Git `user.name` and `user.email` (`--local` optional). |
@@ -58,5 +58,5 @@ Run `mygit <command> --help` for full option details, or `mygit capabilities --c
 | `mygit agent-init [--format agents-md\|claude\|cursor] [--write PATH] [--check] --json` | Emits, checks, or idempotently writes a compact (`<= 2 KB`) AI instruction block. |
 | `mygit capabilities [--command PREFIX] --json` | Machine-readable discovery of version, `global_flags`, commands, exit codes, and active `[safety]` policy. |
 
-!!! tip "Batch Failure Summaries & Actionable Hints (`v2.5.1`)"
+!!! tip "Batch Failure Summaries & Actionable Hints"
     Batch subcommands (`refresh-all`, `unlock-all`, `up-all`, `sup-all`) surface compact per-repository failure summaries (`<cmd>: <CODE> (ok=<n>, failed=<n>, skipped=<n>)`), collapsed redacted error lines (including nested `push_failed` remote diagnostics), and actionable `Hint:` lines (`MyGitError.hint` propagated into JSON `entries[]` and human output) while keeping `--quiet-ok` compact on `OK`.

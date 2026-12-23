@@ -1,11 +1,11 @@
 # Motor Python Stdlib, Catálogo de Reglas y Esquemas Congelados
 
-Publicado en **PyPI** como [`ops-11x@1.1.2`](https://pypi.org/project/ops-11x/) (`Python >= 3.12` stdlib puro, `dependencies = []`, CI verificado en Python `3.12` + `3.15` en Docker Regla Cero), `ops-11x/engine/` es la **fuente única de verdad** de toda la lógica de verificación de infraestructura (`28` módulos, `33` reglas integradas, `CC <= 5`, `mypy --strict`, Radon Grado A, Bandit `0`, `260/260` pytest al `98.61%` de ramas, **`82.62%` mutmut MSI** sobre 5,162 mutantes) con un parser fail-closed de subconjunto JSON/YAML-1.2 (`_yaml_lite.py` que rechaza tabs, claves duplicadas, anclas, alias y etiquetas personalizadas).
+Publicado en **PyPI** como [`ops-11x`](https://pypi.org/project/ops-11x/) (`Python >= 3.12` stdlib puro, `dependencies = []`, CI verificado en Python `3.12` + `3.15` en Docker Regla Cero), `ops-11x/engine/` es la **fuente única de verdad** de toda la lógica de verificación de infraestructura (`28` módulos, `33` reglas integradas, `CC <= 5`, `mypy --strict`, Radon Grado A, Bandit `0`, `>= 95%` cobertura de ramas, `>= 80%` mutmut MSI) con un parser fail-closed de subconjunto JSON/YAML-1.2 (`_yaml_lite.py` que rechaza tabs, claves duplicadas, anclas, alias y etiquetas personalizadas).
 
 ### Un Solo Motor, Tres Formas de Consumo (Cero Reglas Duplicadas)
 1. **CLI Directo para Humanos / CI:** Instalado con `uv tool install ops-11x` (o `pip install ops-11x`) exponiendo `inspect`, `audit`, `blast-radius`, `gate`, `runbook`, `bootstrap`, `dr-verify`, `drift` y `version`.
-2. **Servidor MCP para Agentes IA:** Consumido directamente por debajo desde el adaptador fino en TypeScript [`@sinfallas/mcp-ops-11x@1.1.2`](../mcp/ops-11x-tools.md) mediante `engineBridge.ts` asíncrono (`execFile` contra 8 módulos Python en lista blanca con allowlist mínima de entorno — cero reimplementación de reglas en Node).
-3. **Caja Docker Offline:** Preinstalado dentro de [`sinfallas/base-ops-11x:1.1.2`](quickstart.md) (`linux/amd64`, `UID 10001`, `--network none`, `11` pines SHA-256 fijos de binarios, `15/15` herramientas verificadas, `17/17` sondas PASS) para ejecutar auditorías en CI air-gapped sin instalar nada en el host.
+2. **Servidor MCP para Agentes IA:** Consumido directamente por debajo desde el adaptador fino en TypeScript [`@sinfallas/mcp-ops-11x`](../mcp/ops-11x-tools.md) mediante `engineBridge.ts` asíncrono (`execFile` contra 8 módulos Python en lista blanca con allowlist mínima de entorno — cero reimplementación de reglas en Node).
+3. **Caja Docker Offline:** Preinstalado dentro de [`sinfallas/base-ops-11x`](quickstart.md) (`linux/amd64`, `UID 10001`, `--network none`, `11` pines SHA-256 fijos de binarios, `15/15` herramientas verificadas, `17/17` sondas PASS) para ejecutar auditorías en CI air-gapped sin instalar nada en el host.
 
 ---
 

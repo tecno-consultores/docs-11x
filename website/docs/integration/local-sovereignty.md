@@ -26,4 +26,4 @@ Every repository in the 11X Family — QA-11X, Ops-11X, and `docs-11x` — uphol
 - **100% Air-Gapped Ready:**
   - `QA_OFFLINE=1` and `--network none` defaults across all verification containers.
   - Pre-fetched CLI caches (consumer-repo pattern `scripts/run-qa11x-cli.sh --prefetch-dir`, or `qa-11x-ci-adapters/core/qa-11x-ci-runner.sh` across multi-forge CI) and offline-bundled FINOS CALM `1.2` meta-schemas.
-  - Air-gapped OpenGrep SAST (`base-sast-opengrep:2.2.0`), offline Cosign v3 (`--tlog-upload=false`), Zot OCI registry (Profile B) or `zstd` bundles (Profile C), and local Ollama + Bifrost AI Gateway.
+  - Air-gapped OpenGrep SAST (`sinfallas/base-sast-opengrep`), offline Cosign v3 (`--tlog-upload=false`), Zot OCI registry (Profile B) or `zstd` bundles (Profile C), and local Ollama + Bifrost AI Gateway.

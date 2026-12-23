@@ -1,7 +1,7 @@
 # `qa-11x-lab` — Ground-Truth Testbed & 9-Stage Ecosystem E2E
 
 - **Repository:** [`tecno-consultores/qa-11x-lab`](https://github.com/tecno-consultores/qa-11x-lab)
-- **Version:** **`1.3.2`** · **Role:** Empirical local ground-truth testbed, 9-stage cross-repo E2E harness, `16`-image contract verifier, and opt-in agentic A/B benchmark runner · MIT License
+- **Role:** Empirical local ground-truth testbed, 9-stage cross-repo E2E harness, `16`-image contract verifier, and opt-in agentic A/B benchmark runner · MIT License
 
 ---
 
@@ -9,7 +9,7 @@
 
 `qa-11x-lab` validates `@sinfallas/mcp-qa-11x` and the full 10-repo ecosystem (+ `ops-11x`) empirically without modifying any source repository:
 - Strictly enforces **Rule Zero**: zero `/var/run/docker.sock` mounts, `QA_MAX_CONCURRENT_CONTAINERS=1`, all sibling repos and `scenarios/` mounted `:ro`, disposable sandboxes under `/tmp/qa-11x-sandbox`, `@sha256:`-pinned runtime images, allowlisted child env (`0o700`, `8 MiB` capture cap) in `isolation.mjs`, and `.env` `/dev/null` mask + `--read-only` + `root:*` + symlink-ancestor `--log-dir` guard in `run-lab.sh`.
-- **23 Ground-Truth Scenarios (`scenarios/01`..`23`) + 4-Scenario `QA-LAB-11X-STD` Self-Lab (`1.3.2`):** Includes 4 runtime-executable suites (`01`, `04`, `07`, `23-ecosystem-e2e-golden`), 19 static fixtures (with deterministic `QA11X_REFERENCE_DATE=2026-12-15` pinning in Scenario 22 passing 3/3 stacks), **7 zero-false-positive gold benchmarks**, `16` offline OCI image contracts (`15` `sinfallas/*` incl. `base-sast-opengrep:2.2.0` with `39` OWASP rules, `base-ops-11x`, and `squawk`/`cosign`/`zizmor` in `base-python-uv`, plus Playwright), `44` total MCP checks, `17` CLI checks, self-test suites (BATS + Node + Python), root AST graph (`.graphifyignore`), `--skip-optional-siblings` in `run-ecosystem.sh`, and a `4`-scenario `QA-LAB-11X-STD` self-lab preserving `scenarios/01..23`.
+- **23 Ground-Truth Scenarios (`scenarios/01`..`23`) + 4-Scenario `QA-LAB-11X-STD` Self-Lab:** Includes 4 runtime-executable suites (`01`, `04`, `07`, `23-ecosystem-e2e-golden`), 19 static fixtures (with deterministic `QA11X_REFERENCE_DATE=2026-12-15` pinning in Scenario 22 passing 3/3 stacks), **7 zero-false-positive gold benchmarks**, `16` offline OCI image contracts (`15` `sinfallas/*` incl. `sinfallas/base-sast-opengrep` with `39` OWASP rules, `base-ops-11x`, and `squawk`/`cosign`/`zizmor` in `base-python-uv`, plus Playwright), `44` total MCP checks, `17` CLI checks, self-test suites (BATS + Node + Python), root AST graph (`.graphifyignore`), `--skip-optional-siblings` in `run-ecosystem.sh`, and a `4`-scenario `QA-LAB-11X-STD` self-lab preserving `scenarios/01..23`.
 
 ## Chained Cross-Repo E2E (`harness/ecosystem/run-ecosystem.sh`)
 
@@ -34,17 +34,17 @@ make verify-all              # Full ground-truth suite
 ### Opt-In Agentic A/B Benchmark (`benchmarks/agentic/run.mjs`)
 Emits `results.json` (`schema_version: "1.2.0"`, 64-hex `arm_fingerprints`, `claude|codex|custom`, `--suite core` `N=8` or `extended` `N=12`) consumed by [`qa-11x-bench`](qa-11x-bench.md).
 
-## Canonical Sibling Ground-Truth Laboratories (`v1.0.0`, `32` Scenarios)
+## Canonical Sibling Ground-Truth Laboratories (`32` Scenarios)
 
 Five standalone sibling laboratories extend the `qa-11x-lab` Rule Zero pattern (`QA_MAX_CONCURRENT_CONTAINERS=1`, non-root UID, `--network none --read-only --cap-drop=ALL`, `:ro` target mount, `0` `/var/run/docker.sock`, Dual-UX `--json <= 2 KB`, `0` ANSI, CALM VALID / ShellCheck `0` / Trivy `0`, negative gates `exit 2` on invalid args & `CONCURRENT=2`) across the Ops-11X & CLI ecosystem:
 
 | Laboratory Repository | Target Sibling | Scenarios (`run-lab.sh --json all`) |
 | :--- | :--- | :---: |
-| [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) (`v1.0.0`) | `mcp-proxmox-rest` (`v1.2.1`) | **`6/6` PASS** |
-| [`tecno-consultores/mcp-mikrotik-lab`](https://github.com/tecno-consultores/mcp-mikrotik-lab) (`v1.0.0`) | `mcp-mikrotik-rest` (`v2.0.1`) | **`7/7` PASS** |
-| [`tecno-consultores/ops-11x-lab`](https://github.com/tecno-consultores/ops-11x-lab) (`v1.0.0`) | `ops-11x` (`v1.1.2`) | **`6/6` PASS** |
-| [`tecno-consultores/hostgrid-lab`](https://github.com/tecno-consultores/hostgrid-lab) (`v1.0.0`) | `HostGrid` (`v0.3.2`) | **`7/7` PASS** |
-| [`sinfallas/mygit-lab`](https://github.com/sinfallas/mygit-lab) (`v1.0.0`) | `mygit` (`v2.5.2`) | **`6/6` PASS** |
+| [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) | `mcp-proxmox-rest` | **`6/6` PASS** |
+| [`tecno-consultores/mcp-mikrotik-lab`](https://github.com/tecno-consultores/mcp-mikrotik-lab) | `mcp-mikrotik-rest` | **`7/7` PASS** |
+| [`tecno-consultores/ops-11x-lab`](https://github.com/tecno-consultores/ops-11x-lab) | `ops-11x` | **`6/6` PASS** |
+| [`tecno-consultores/hostgrid-lab`](https://github.com/tecno-consultores/hostgrid-lab) | `HostGrid` | **`7/7` PASS** |
+| [`sinfallas/mygit-lab`](https://github.com/sinfallas/mygit-lab) | `mygit` | **`6/6` PASS** |
 
 Every sibling lab exposes the identical CLI contract (`./harness/run-lab.sh --json all`, `./harness/run-lab.sh scenario <id> --json`, `./harness/run-lab.sh clean`) and enforces fail-closed negative gates (`exit 2` on invalid flags or `QA_MAX_CONCURRENT_CONTAINERS=2`):
 
@@ -53,5 +53,5 @@ Every sibling lab exposes the identical CLI contract (`./harness/run-lab.sh --js
 - **`ops-11x-lab` (`6`):** `01-virgin-stateless-topology` (`GO` + `0` live mutations), `02-nominal-signed-stateful-deploy` (signed HMAC + fresh `--dr-receipt`), `03-degraded-cosign-and-hmac-forgery` (`SEG-21`), `04-degraded-dr-self-attestation-trap` (bare `backup_verified=true` / stale `>24h` fails closed), `05-synthetic-digest-and-iac-hardening-trap` (`OPS-IMG-SYNTHETIC-DIGEST`, `OPS-CNT-001`, `OPS-EXP-001`, `OPS-SOC-001`), `06-dockerfile-tofu-and-drift-ssrf-trap` (zero TOFU checksums, OpenTofu `.tftest.hcl`, drift SSRF).
 - **`hostgrid-lab` (`7`):** `01-virgin-bootstrap-and-rbac` (OSHP headers, `401`, OpenAPI disabled), `02-nominal-agent-enrollment-and-worm` (acyclic CVE leaf + HMAC-SHA256 WORM), `03-degraded-xff-proto-and-multiworker-trap` (rightmost untrusted XFF + multi-worker fail-fast), `04-degraded-worm-hmac-tamper-trap` (DB tamper + `NOSUPERUSER NOBYPASSRLS`), `05-degraded-ed25519-gzipbomb-and-ssrf-trap` (Ed25519 fail-closed, gzip-bomb cap, CGNAT/IMDS SSRF), `06-degraded-session-ttl-and-mcp-poisoning` (absolute `sat` TTL, Mode 1 `$0` Tool-Poisoning, `0 docker.sock`), `07-socketless-chaos-proxy-and-ha-contracts` (socketless chaos-proxy, non-blocking `SyslogSiemSink`, `180s` upload parity).
 - **`mcp-proxmox-lab` (`6`):** `01-virgin-inventory` (RO catalog & mutation isolation), `02-nominal-pve-pbs-semaphore` (real HTTPS TLS 1.3 SHA-256 pinning via `undici` `buildConnector`), `03-degraded-tls-pin-and-ssrf-trap` (MITM mismatch, IMDS/CGNAT/IPv4-mapped IPv6 SSRF, `O_NOFOLLOW`, `415`/`413`), `04-oidc-jwks-and-rbac-trap` (loopback OIDC JWKS, expiry & audience), `05-safe-mode-3phase-and-chaos-proxy` (socketless chaos-proxy, circuit breaker, 3-phase Safe Mode), `06-mcp-tool-poisoning-and-promptfoo` (Mode 1 `$0` Tool-Poisoning + Mode 2 `promptfooconfig.yaml`).
-- **`mcp-mikrotik-lab` (`7`):** `01-virgin-inventory` (RO discovery & zero mutation leakage), `02-nominal-routeros-v7-capture` (sanitized RouterOS v7.18.2 REST capture parity `QA-MOCK-PARITY-01`), `03-degraded-host-header-and-jwt-trap` (`MCP_HTTP_PUBLIC_URL` `403`/`200` + JWT role↔scope consistency), `04-dns-pinning-and-ssrf-trap` (DNS-pinned `undici` Agent + IMDS/CGNAT/IPv4-mapped IPv6), `05-prompt-injection-unicode-trap` (`SEC-17` BiDi/zero-width/Tag/Variation Selector neutralization), `06-safe-mode-chaos-proxy` (socketless non-root chaos-proxy), `07-mcp-tool-poisoning-and-promptfoo` (Mode 1 `$0` Tool-Poisoning + Mode 2 Promptfoo).
+- **`mcp-mikrotik-lab` (`7`):** `01-virgin-inventory` (RO discovery & zero mutation leakage), `02-nominal-routeros-v7-capture` (sanitized RouterOS v7 REST capture parity `QA-MOCK-PARITY-01`), `03-degraded-host-header-and-jwt-trap` (`MCP_HTTP_PUBLIC_URL` `403`/`200` + JWT role↔scope consistency), `04-dns-pinning-and-ssrf-trap` (DNS-pinned `undici` Agent + IMDS/CGNAT/IPv4-mapped IPv6), `05-prompt-injection-unicode-trap` (`SEC-17` BiDi/zero-width/Tag/Variation Selector neutralization), `06-safe-mode-chaos-proxy` (socketless non-root chaos-proxy), `07-mcp-tool-poisoning-and-promptfoo` (Mode 1 `$0` Tool-Poisoning + Mode 2 Promptfoo).
 - **`mygit-lab` (`6`):** `01-virgin-repo-context` (real `git init` + `mygit context --json`), `02-nominal-multi-remote-and-worktree` (`seed_worktree_files`), `03-degraded-ssrf-pre-dns-trap` (Pre-DNS SSRF blocking IMDS, CGNAT, loopback, private, IPv4-mapped IPv6), `04-worktree-secret-and-symlink-trap` (`npm_` scanning + `O_NOFOLLOW` symlink rejection), `05-malicious-git-hooks-and-ssh-trap` (weaponized `.git/config` `core.hooksPath` & `core.sshCommand` neutralization), `06-local-forge-http-and-chaos-proxy` (local HTTP mock forge with transient `503` retry recovery).

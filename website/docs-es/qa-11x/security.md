@@ -38,7 +38,7 @@ La seguridad en QA-11X se impone mecánicamente a través de **22 controles de r
 Se ejecutan offline mediante `mcp-qa-11x audit --mode security` o la herramienta MCP `audit_security_stig_owasp`:
 
 - **Seguridad Central (`17`):** `SEC-01` hasta `SEC-17` (incluyendo `SEC-06` redacción SARIF/secretos, `SEC-10` verificación de permisos en `.env` activos marcando `mode > 0600` como `HIGH` aunque estén en `.gitignore`, `SEC-14` cadena WORM HMAC, `SEC-15` secretos prod, `SEC-16` continuidad de reto Pre-Auth y `SEC-17` smuggling Unicode/BiDi/Variation-Selector y envenenamiento `.mcp.json`).
-- **Guardias de Endurecimiento (`v3.24.1`):**
+- **Guardias de Endurecimiento:**
   - Lista ampliada `SENSITIVE_HOME_SUBDIRS` en fronteras de rutas (`.docker`, `.config/gh`, `.npmrc`, `.netrc`, `.gemini`) junto a `TRIVY_OFFLINE_DB_MISSING` fail-closed cuando faltan bases locales air-gapped de Trivy.
   - Reloj determinista mediante `QA11X_REFERENCE_DATE` para auditorías reproducibles de TTL en líneas base SARIF y `.qa-11x-ignore`, además de detección `ENTERPRISE_HOLLOW_GATE` cuando un repositorio `enterprise` declara compuertas vacías.
 - **Cadena de Suministro CI/CD (`4`):** `SEC-CI-ACTION-REF` (pineo SHA-40), `SEC-CI-ARTIPACKED-01` (`persist-credentials: false`), `SEC-CI-INJECT-01` (interpolación insegura), `SEC-CI-PR-TARGET-01` (prohibición de `pull_request_target`).
@@ -59,7 +59,7 @@ Los repositorios de nivel empresarial declaran fronteras de confianza en `archit
 6. `git-closure-human-gate` (`QA-GIT-GATE-01`)
 7. `cli-tty-anti-hang-guard` (`QA-CLI-TTY-01`)
 
-Desde `v3.24.1`, `validate_calm_architecture` soporta autodescubrimiento de `architecture/*.calm.json`, exclusión explícita `"architecture/calm.json": "declined"` en `.qa-11x.json`, detección de claves JSON duplicadas y paridad `[UNREFERENCED_CONTROL]` / `[DANGLING_CONTROL_TARGET]`.
+`validate_calm_architecture` soporta autodescubrimiento de `architecture/*.calm.json`, exclusión explícita `"architecture/calm.json": "declined"` en `.qa-11x.json`, detección de claves JSON duplicadas y paridad `[UNREFERENCED_CONTROL]` / `[DANGLING_CONTROL_TARGET]`.
 
 ---
 

@@ -30,8 +30,8 @@ Diseñado para inferencia LLM privada o air-gapped y enrutamiento MCP solo lectu
     `LiteLLM Proxy` está permanentemente prohibido en todos los blueprints y auditorías de Ops-11X debido a incidentes de cadena de suministro PyPI / CISA KEV 2026 y licenciamiento comercial. Ops-11X estandariza estrictamente en **Ollama (MIT)** + **Bifrost en Go (Apache-2.0)**.
 
 - **Stack Compose Endurecido (`docker-compose.ai.yml`):**
-  - `ollama/ollama:0.6.5@sha256:96b7667c...` (`UID 10001`, `read_only: true`, `cap_drop: [ALL]`, `4096m`, `127.0.0.1:11434`, `OLLAMA_ORIGINS=http://bifrost:8085`).
-  - `maximhq/bifrost@sha256:1d0a243b...` (`UID 10001`, `read_only: true`, `cap_drop: [ALL]`, `512m`, `127.0.0.1:8085`).
+  - `ollama/ollama@sha256:<DIGEST>` (`UID 10001`, `read_only: true`, `cap_drop: [ALL]`, `4096m`, `127.0.0.1:11434`, `OLLAMA_ORIGINS=http://bifrost:8085`).
+  - `maximhq/bifrost@sha256:<DIGEST>` (`UID 10001`, `read_only: true`, `cap_drop: [ALL]`, `512m`, `127.0.0.1:8085`).
   - Ambos aislados en `ai_internal` (`internal: true`); cero exposición `0.0.0.0` (`OPS-AI-002`).
 - **Topes de Presupuesto y MCP Solo Lectura (`bifrost-config.json`):**
   - Impone `budget_usd_monthly` finito y positivo en raíz (`250`) y por clave virtual de equipo (`100`, `rate_limit_rpm: 60`, secretos únicamente vía SOPS+age — `OPS-AI-003`).

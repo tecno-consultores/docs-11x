@@ -1,6 +1,6 @@
 # Nginx Proxy Manager MCP (`@sinfallas/mcp-nginx-proxy-manager`)
 
-- **Repository:** [`tecno-consultores/mcp-nginx-proxy-manager`](https://github.com/tecno-consultores/mcp-nginx-proxy-manager) (`main @ ce6c4d2`, tag [`v1.0.0`](https://github.com/tecno-consultores/mcp-nginx-proxy-manager/releases/tag/v1.0.0)) · **npmjs:** [`@sinfallas/mcp-nginx-proxy-manager@1.0.0`](https://www.npmjs.com/package/@sinfallas/mcp-nginx-proxy-manager) (`Node >= 20.19.0`, MIT)
+- **Repository:** [`tecno-consultores/mcp-nginx-proxy-manager`](https://github.com/tecno-consultores/mcp-nginx-proxy-manager) ([GitHub Releases](https://github.com/tecno-consultores/mcp-nginx-proxy-manager/releases/latest)) · **npmjs:** [`@sinfallas/mcp-nginx-proxy-manager`](https://www.npmjs.com/package/@sinfallas/mcp-nginx-proxy-manager) (`Node >= 20.19.0`, MIT)
 - **Official MCP Registry:** [`io.github.tecno-consultores/mcp-nginx-proxy-manager`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.tecno-consultores/mcp-nginx-proxy-manager) · **Tier:** `enterprise` · **License:** **MIT**
 
 Zero-trust standalone Model Context Protocol (MCP) server and 9-subcommand CLI lifecycle manager for **Nginx Proxy Manager (`v2.11–v2.17+`)** fleets over the native REST API (`/api`) — read-only by default, multi-instance fleet support, official `nginxproxymanager.com` documentation grounding, layered `S1`–`S8` anti-self-lockout guardrails, Hybrid Safe Mode, and hardened Stateless Streamable HTTP.
@@ -14,7 +14,7 @@ Nested inside **Ops-11X** alongside [`HostGrid`](../hostgrid/index.md), `@sinfal
 | Operational Domain | Standalone Zero-Trust MCP | Control Plane / Heavy Executor |
 | :--- | :--- | :--- |
 | **IaC & Delivery Gates** | [`@sinfallas/mcp-ops-11x`](../mcp/ops-11x-tools.md) (`8` tools) | [`ops-11x`](../ops-11x/index.md) (`opentofu` + `ansible-semaphore-compose`) |
-| **Day-2 Linux Fleet** | [`hostgrid-mcp`](../hostgrid/security-and-mcp.md) (`10` tools, `GPL-3.0-only`) | [`HostGrid`](../hostgrid/index.md) (`v0.3.0`) |
+| **Day-2 Linux Fleet** | [`hostgrid-mcp`](../hostgrid/security-and-mcp.md) (`10` tools, `GPL-3.0-only`) | [`HostGrid`](../hostgrid/index.md) |
 | **Edge Reverse Proxy & TLS** | **`@sinfallas/mcp-nginx-proxy-manager` (`39` tools, `0` SSH)** | **Nginx Proxy Manager fleet (`/api`, `v2.11–v2.17+`)** |
 | **Virtualization Fleet (Proxmox)** | [`@sinfallas/mcp-proxmox-rest`](../proxmox-mcp/index.md) (`28` tools, `0` SSH) | `ansible-semaphore-compose` + [`HostGrid`](../hostgrid/index.md) |
 | **Network Fleet (MikroTik)** | [`@sinfallas/mcp-mikrotik-rest`](../mikrotik-mcp/index.md) (`29` tools, `0` SSH) | `RoSGrid` |
@@ -35,15 +35,15 @@ Nested inside **Ops-11X** alongside [`HostGrid`](../hostgrid/index.md), `@sinfal
 
 ---
 
-## 3. QA-11X Enterprise Certification Evidence (`v1.0.0` GA)
+## 3. QA-11X Enterprise Certification Evidence
 
-| Verification Gate | Verified Evidence (`main @ ce6c4d2`) |
+| Verification Gate | Verified Evidence |
 | :--- | :--- |
 | **Unit, Security & Protocol Suites** | `15/15` test files (`55/55` tests) over Vitest + real MCP SDK `InMemoryTransport` |
 | **Coverage (`perFile: true`)** | **`99.59%`** lines · **`97.39%`** branches · **`99.63%`** functions (`>= 95%` on every file) |
 | **Stryker Mutation Testing** | **`91.10%` MSI** (`706/775` killed/timed-out) across `10` security-critical modules (`fileGuard` `100%`, `outputEnvelope` `100%`, `totp` `97.14%`, `safeMode` `95.15%`) |
 | **Static Security & Supply Chain** | `0` STIG/OWASP findings (`78` files), `0` HIGH/CRITICAL Trivy (secrets/IaC/CVE) & `pnpm audit` |
-| **Architecture & Live E2E** | FINOS CALM valid (`6` nodes, `5` rels, `3` controls), live ephemeral Docker `jc21/nginx-proxy-manager` `v2.17.1` E2E PASS (`scripts/test-live-npm-docker.sh`), isolated `.tgz` `--prod` tarball smoke PASS |
+| **Architecture & Live E2E** | FINOS CALM valid (`6` nodes, `5` rels, `3` controls), live ephemeral Docker `jc21/nginx-proxy-manager` E2E PASS (`scripts/test-live-npm-docker.sh`), isolated `.tgz` `--prod` tarball smoke PASS |
 
 ---
 
