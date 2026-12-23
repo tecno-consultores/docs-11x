@@ -51,6 +51,20 @@ Zero-trust standalone Model Context Protocol (MCP `2025-03-26` + `2026` extensio
     }
     ```
 
+=== "Single-Router Mode (Read-Only Env Vars)"
+
+    ```bash
+    # Configure credentials strictly via environment variables (never CLI flags)
+    export MIKROTIK_HOST="192.168.88.1"
+    export MIKROTIK_USERNAME="mcp_ro"
+    export MIKROTIK_PASSWORD="<EXAMPLE_REDACTED>"
+    # Optional: 64-hex SHA-256 certificate fingerprint for self-signed RouterOS certs (TOFU)
+    export MIKROTIK_TLS_FINGERPRINT_SHA256="<64-hex-sha256>"
+
+    npx -y @sinfallas/mcp-mikrotik-rest doctor
+    npx -y @sinfallas/mcp-mikrotik-rest serve --stdio
+    ```
+
 === "CLI Bootstrap & Verification"
 
     ```bash

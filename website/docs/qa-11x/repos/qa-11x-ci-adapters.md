@@ -14,6 +14,17 @@
 - **Bitbucket Pipelines:** `bitbucket/qa-11x-gate.yml` (Code Insights JSON capped at `1,000` annotations)
 - **Forgejo / Gitea Actions:** `forgejo/qa-11x-gate/action.yml` (`::error` / `::warning` annotations)
 
+## Per-Provider Consumption & Mirroring Matrix
+
+Every platform reuses digest-pinned `sinfallas/base-bash-qa`, `sinfallas/base-python-uv:3.15`, `sinfallas/base-node-ionic:26`, and `sinfallas/remote-graphify` containers with **zero new OCI images**:
+
+| Platform | Direct GitHub Consumption | Mirror Requirement | Runner Distribution & Native Outputs |
+| :--- | :---: | :--- | :--- |
+| **Forgejo / Gitea Actions** | **Yes** (HTTPS GitHub or mirror, SHA-40 pinned) | Optional | Automatic via `${{ github.action_path }}/../../core/qa-11x-ci-runner.sh`; emits `::error`/`::warning`, `GITHUB_STEP_SUMMARY`, and `ci_gate_result.json`. |
+| **Azure DevOps Pipelines** | **Yes** (`type: github` repository resource) | Optional | Explicit `checkout: qa11xAdapters` (`fetchDepth: 1`, `persistCredentials: false`, `path: _qa11x_adapters`); stages `*.sarif` in native **`CodeAnalysisLogs`** artifact (SARIF SAST Scans Tab), `##vso[task.logissue]`, `PublishTestResults@2`, and `PublishCodeCoverageResults@2`. |
+| **GitLab CI/CD Components** | **No** *(GitLab native limitation)* | **Mandatory GitLab mirror** | **Option A:** fail-closed SHA-40 `git checkout --detach` inside pinned `sinfallas/base-bash-qa@sha256:...` — or **Option B (air-gapped):** vendored `runner_path` (+ optional 64-hex `runner_sha256`). |
+| **Bitbucket Pipelines** | Snippet + SHA-40 / vendored | Optional | **Option A:** fail-closed SHA-40 `git checkout --detach` inside pinned `sinfallas/base-bash-qa@sha256:...` — or **Option B:** vendored `QA_RUNNER_PATH` (+ optional 64-hex `QA_RUNNER_SHA256`). |
+
 ## CLI Surface & Frozen Contracts
 
 ```bash

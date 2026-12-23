@@ -55,6 +55,35 @@ export QA11X_CLI_CACHE_DIR=/tmp/qa11x-cli
 
 Para plantillas CI solo verificación multi-plataforma (GitLab CI, Azure DevOps, Bitbucket, Forgejo/Gitea), consulta [`qa-11x-ci-adapters`](repos/qa-11x-ci-adapters.md).
 
+### Acción Compuesta de PR para GitHub Actions (`qa-11x-pr-check`)
+
+En repositorios de GitHub, invoca directamente la Composite Action endurecida en solo lectura (pineada por SHA-40 bajo `permissions: contents: read`):
+
+```yaml
+- uses: tecno-consultores/qa-11x/.github/actions/qa-11x-pr-check@<40-char-commit-sha>
+  with:
+    tier: auto              # starter | standard | enterprise | auto (.qa-11x.json)
+    lang: auto              # en | es | auto
+    base-ref: main
+    comment-on-pr: "false"  # usa "true" solo con pull-requests: write
+```
+
+- **Niveles Proporcionales de Radio de Impacto AST (`outputs.blast-plan-tier`):** `docs-only` (~85 % ahorro), `pr-targeted` (~40–60 % ahorro), `nightly-full` y `full-regression`.
+- **Salidas Nativas:** Publica `$GITHUB_STEP_SUMMARY`, comentario fijo opcional en PR, `verdict`, `sarif-path`, `verdict-sha` (`pr_verdict_attestation.json`) y salida de badge (`--badge`).
+
+### Actualización y Reconciliación Multi-Repositorio
+
+```bash
+# Actualización quirúrgica del MCP (limpia cachés obsoletos de @sinfallas/mcp-qa-11x y resincroniza 13 skills)
+npx -y @sinfallas/mcp-qa-11x@latest upgrade
+
+# Escaneo dry-run seguro sobre un workspace multi-repo, luego aplicar y podar puentes redundantes
+npx -y @sinfallas/mcp-qa-11x@latest reconcile-agents --scan-workspaces ~/ruta/a/repos
+npx -y @sinfallas/mcp-qa-11x@latest reconcile-agents --scan-workspaces ~/ruta/a/repos --apply --prune-bridges
+```
+
+> Tras ejecutar `upgrade`, recarga o reinicia el servidor MCP en tu IDE para que los procesos `stdio` activos carguen la nueva versión. Si encuentras errores de permisos en contenedores, OOM, `pnpm` en `UID 10001` o guardia térmica `exit_code=75`, consulta [Solución de Problemas Docker (Regla Cero)](docker-troubleshooting.md).
+
 ### Organización / Equipo de Plataforma Multi-Repo
 
 1. Pinea y certifica la flota de contenedores con [`qa-11x-fleet-sync`](repos/qa-11x-fleet-sync.md) (`fleet.lock.json`) y valida alineación con `mcp-qa-11x doctor --fleet-lock dist/fleet.lock.json`.

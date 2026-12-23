@@ -24,6 +24,8 @@ nav = [
     { "13-Layer Architecture & Pyramid" = "qa-11x/architecture-pyramid.md" },
     { "Polyglot Blueprints (15 Stacks)" = "qa-11x/blueprints.md" },
     { "Security, STIG & AI Governance" = "qa-11x/security.md" },
+    { "Secure Coding & Best Practices" = "qa-11x/secure-coding-and-best-practices.md" },
+    { "Docker Troubleshooting" = "qa-11x/docker-troubleshooting.md" },
     { "Wave 4–5 Features" = "qa-11x/wave4-5-features.md" },
     { "Repositories" = [
       { "qa-11x-ecosystem" = "qa-11x/repos/qa-11x-ecosystem.md" },
@@ -66,6 +68,7 @@ nav = [
     { "Frozen Contracts" = "integration/contracts.md" },
     { "End-to-End Flow" = "integration/end-to-end-flow.md" },
     { "Local Sovereignty" = "integration/local-sovereignty.md" },
+    { "Governance, Security & Licenses" = "integration/governance-security-and-licenses.md" },
   ] },
   { "MCP & AI Agents" = [
     { "Catalog & Token Economy" = "mcp/index.md" },

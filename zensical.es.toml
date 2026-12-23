@@ -24,6 +24,8 @@ nav = [
     { "Arquitectura y Pirámide (13 Capas)" = "qa-11x/architecture-pyramid.md" },
     { "Blueprints Políglotas (15 Stacks)" = "qa-11x/blueprints.md" },
     { "Seguridad, STIG y Gobernanza IA" = "qa-11x/security.md" },
+    { "Desarrollo Seguro y Buenas Prácticas" = "qa-11x/secure-coding-and-best-practices.md" },
+    { "Solución de Problemas Docker" = "qa-11x/docker-troubleshooting.md" },
     { "Capacidades Wave 4–5" = "qa-11x/wave4-5-features.md" },
     { "Repositorios" = [
       { "qa-11x-ecosystem" = "qa-11x/repos/qa-11x-ecosystem.md" },
@@ -66,6 +68,7 @@ nav = [
     { "Contratos Congelados" = "integration/contracts.md" },
     { "Flujo de Extremo a Extremo" = "integration/end-to-end-flow.md" },
     { "Soberanía Local" = "integration/local-sovereignty.md" },
+    { "Gobernanza, Seguridad y Licencias" = "integration/governance-security-and-licenses.md" },
   ] },
   { "MCP & Agentes IA" = [
     { "Catálogo y Economía de Tokens" = "mcp/index.md" },

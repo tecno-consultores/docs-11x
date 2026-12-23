@@ -109,8 +109,8 @@ def test_req_002_all_10_repos_13_skills_ops_and_phase2_slugs() -> None:
     val_mod = _load_script_module("validate_docs_req002", VALIDATE_SCRIPT)
     findings, stats = val_mod.validate_portal(ZENSICAL_TOML, ZENSICAL_ES_TOML)
     assert findings == [], f"Unexpected findings: {findings}"
-    assert stats["en_pages"] == 76
-    assert stats["es_pages"] == 76
+    assert stats["en_pages"] == 79
+    assert stats["es_pages"] == 79
     assert stats["phase2_slugs"] == 27
 
     for slug in val_mod.REQUIRED_PHASE2_SLUGS:
@@ -1484,3 +1484,74 @@ def test_req_043_ops11x_hardening_releases_and_5_ground_truth_labs_parity() -> N
         assert "90.49" in mg_sec
         assert "_PinnedHTTP(S)Connection" in mg_sec
         assert "npm_" in mg_sec
+
+
+def test_req_044_ecosystem_docs_and_governance_enrichment_parity() -> None:
+    """New troubleshooting, secure-coding, governance/license pages and 22-repo parity (EN + ES)."""
+    for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
+        dt = (docs_root / "qa-11x" / "docker-troubleshooting.md").read_text(
+            encoding="utf-8"
+        )
+        sc = (docs_root / "qa-11x" / "secure-coding-and-best-practices.md").read_text(
+            encoding="utf-8"
+        )
+        gov = (
+            docs_root / "integration" / "governance-security-and-licenses.md"
+        ).read_text(encoding="utf-8")
+        qs = (docs_root / "qa-11x" / "quickstart.md").read_text(encoding="utf-8")
+        ci = (docs_root / "qa-11x" / "repos" / "qa-11x-ci-adapters.md").read_text(
+            encoding="utf-8"
+        )
+        pyr = (docs_root / "qa-11x" / "architecture-pyramid.md").read_text(
+            encoding="utf-8"
+        )
+        lab = (docs_root / "qa-11x" / "repos" / "qa-11x-lab.md").read_text(
+            encoding="utf-8"
+        )
+        pb = (docs_root / "mcp" / "agent-playbook.md").read_text(encoding="utf-8")
+        ops_bp = (docs_root / "ops-11x" / "blueprints.md").read_text(encoding="utf-8")
+        ops_idx = (docs_root / "ops-11x" / "index.md").read_text(encoding="utf-8")
+        mk_idx = (docs_root / "mikrotik-mcp" / "index.md").read_text(encoding="utf-8")
+        mk_cli = (docs_root / "mikrotik-mcp" / "setup-http-and-cli.md").read_text(
+            encoding="utf-8"
+        )
+        px_idx = (docs_root / "proxmox-mcp" / "index.md").read_text(encoding="utf-8")
+        px_dep = (docs_root / "proxmox-mcp" / "deployment-and-semaphore.md").read_text(
+            encoding="utf-8"
+        )
+        mg_cmd = (docs_root / "mygit" / "reference" / "commands.md").read_text(
+            encoding="utf-8"
+        )
+        mg_sec = (docs_root / "mygit" / "reference" / "testing-security.md").read_text(
+            encoding="utf-8"
+        )
+
+        assert "exit_code=75" in dt
+        assert "ERR_PNPM_PACKAGE_MANAGER_CREATE_SLOT_DIR" in dt
+        assert "99-unmanaged-docker.conf" in dt
+        assert "verify_diff_coverage.py" in sc
+        assert "QA-GIT-MODE-01" in sc
+        assert "AESGCM" in sc
+        assert "GPL-3.0-only" in gov
+        assert "GPL-2.0-only" in gov
+        assert "soporte@tecnoconsultores.net" in gov
+        assert "ADR-0003" in gov
+        assert "qa-11x-pr-check" in qs
+        assert "--scan-workspaces" in qs
+        assert "CodeAnalysisLogs" in ci
+        assert "ARCHITECTURE_C4.md" in pyr
+        assert "06-dockerfile-tofu-and-drift-ssrf-trap" in lab
+        assert "07-socketless-chaos-proxy-and-ha-contracts" in lab
+        assert "compact_context_11x.py" in pb
+        assert "agent-card.json" in pb
+        assert "kilo-code" in pb
+        assert "client-topology.yaml" in ops_bp
+        assert "Gitleaks" in ops_bp
+        assert "ops-11x-website" in ops_idx
+        assert "MIKROTIK_HOST" in mk_idx
+        assert "live-chr-suite.mjs" in mk_cli
+        assert "7e32358" in mk_cli
+        assert "PVE-ZERO-SSH-01" in px_idx
+        assert "EXIT_GUARDRAIL" in px_dep
+        assert "MyGitError.hint" in mg_cmd
+        assert "PEP 639" in mg_sec

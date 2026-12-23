@@ -64,3 +64,15 @@ To stop tests from passing locally while failing in production:
 9. **Unmocked Orchestrator Boot & Healthcheck (`QA-HEALTH-01`):** Boot real entrypoints under prod settings without mocking `OPTIONAL_WORKERS`.
 10. **CLI + MCP `TTY` Anti-Hang (`QA-CLI-TTY-01`):** Bare dual CLI/MCP runs on interactive TTY without `--stdio` print help and exit `0` within `<= 5s`.
 11. **SDK Transport & Lockfile Smoke (`QA-CONTRACT-SDK-01`, `QA-DOCKER-LOCK-01`):** Drive MCP/ACP over real `InMemoryTransport` and install container deps strictly from frozen lockfiles + post-build smoke tests.
+
+---
+
+## C4 Ecosystem Architecture (`ARCHITECTURE_C4.md`)
+
+QA-11X models its hybrid Human + AI execution boundary across three C4 architectural views:
+
+1. **Level 1 — System Context:** Developers and **28 AI coding agents** interact with consumer repositories strictly through `@sinfallas/mcp-qa-11x` (`stdio`) and local `Lefthook` gates; cloud CI (GitHub Actions / `qa-11x-ci-adapters`) remains strictly read-only verification (`QA-GIT-GATE-01`), while humans retain sole authority over `git push` and production releases.
+2. **Level 2 — Container & MCP Ecosystem:** Separates the host IDE/MCP control layer (`promptGuard`, `TaskStateGuard`, `session_flight_recorder`) from serialized, disposable non-root `sinfallas/*` containers (`--network none`) and isolated L04/L11/L12 sidecars (`postgres:17-alpine`, `eqalpha/keydb`, `OWASP ZAP`, `Pumba`).
+3. **Level 3 — Component Execution Flow:** Maps every mutating task through `inspect_project_config` → `inspect_ast_blast_radius` (Graphify AST + `.agents/boundaries.json`) → `run_ephemeral_qa` (FIFO lock, thermal `< 85°C` / RAM `>= 12%`) → `certify_11x_gate` (`pr_verdict_attestation.json` SHA-256) → `clean_workspace_11x`.
+
+For the 14 engineering philosophy pillars, 22 secure coding patterns, and Rule Zero container troubleshooting, see [Secure Coding & Best Practices](secure-coding-and-best-practices.md) and [Docker Troubleshooting](docker-troubleshooting.md).

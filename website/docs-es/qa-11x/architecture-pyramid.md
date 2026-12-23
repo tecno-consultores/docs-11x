@@ -64,3 +64,15 @@ Para impedir pruebas verdes en local que fallan en producción:
 9. **Arranque Real y Healthcheck (`QA-HEALTH-01`):** Arrancar entrypoints reales con configuración productiva sin mockear `OPTIONAL_WORKERS`.
 10. **Anti-Bloqueo TTY en CLI + MCP (`QA-CLI-TTY-01`):** Invocaciones sin `--stdio` en TTY interactivo imprimen ayuda y salen con `0` (`<= 5s`).
 11. **Transporte SDK y Smoke de Lockfiles (`QA-CONTRACT-SDK-01`, `QA-DOCKER-LOCK-01`):** Probar servidores de protocolo sobre `InMemoryTransport` real e instalar dependencias en Docker exclusivamente desde lockfiles congelados + smoke post-build.
+
+---
+
+## Arquitectura C4 del Ecosistema (`ARCHITECTURE_C4.md`)
+
+QA-11X modela su frontera híbrida Humano + IA en tres vistas arquitectónicas C4:
+
+1. **Nivel 1 — Contexto de Sistema:** Desarrolladores y **28 agentes IA de programación** interactúan con repositorios consumidores a través de `@sinfallas/mcp-qa-11x` (`stdio`) y compuertas locales `Lefthook`; la CI en la nube (GitHub Actions / `qa-11x-ci-adapters`) es estrictamente de verificación en solo lectura (`QA-GIT-GATE-01`), mientras los humanos conservan la autoridad exclusiva de `git push` y lanzamientos.
+2. **Nivel 2 — Contenedores y Ecosistema MCP:** Separa la capa de control del IDE/MCP (`promptGuard`, `TaskStateGuard`, `session_flight_recorder`) de los contenedores efímeros no-root `sinfallas/*` serializados (`--network none`) y los sidecars L04/L11/L12 aislados (`postgres:17-alpine`, `eqalpha/keydb`, `OWASP ZAP`, `Pumba`).
+3. **Nivel 3 — Flujo Interno de Componentes:** Encadena toda tarea mutante por `inspect_project_config` → `inspect_ast_blast_radius` (Graphify AST + `.agents/boundaries.json`) → `run_ephemeral_qa` (candado FIFO, temperatura `< 85°C` / RAM `>= 12%`) → `certify_11x_gate` (`pr_verdict_attestation.json` SHA-256) → `clean_workspace_11x`.
+
+Para los 14 pilares de filosofía, 22 patrones de código seguro y solución de fallos Docker Regla Cero, consulta [Desarrollo Seguro y Buenas Prácticas](secure-coding-and-best-practices.md) y [Solución de Problemas Docker](docker-troubleshooting.md).

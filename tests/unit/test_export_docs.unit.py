@@ -37,10 +37,10 @@ def test_req_022_renderer_nav_volumes_and_markdown_preprocessing(
     site_url, docs_root, pages = renderer.load_nav_pages(ZENSICAL_TOML)
     assert site_url == "https://docs-11x.tecnoconsultores.net/"
     assert docs_root == (REPO_ROOT / "website" / "docs").resolve()
-    assert len(pages) == 76
+    assert len(pages) == 79
 
     complete = renderer.select_volume_pages(pages, renderer.VOLUME_MAP["complete"])
-    assert len(complete) == 75
+    assert len(complete) == 78
     assert all(p.rel_path != "downloads.md" for p in complete)
     assert len(renderer.select_volume_pages(pages, renderer.VOLUME_MAP["qa-11x"])) >= 15
     ops_pages = renderer.select_volume_pages(pages, renderer.VOLUME_MAP["ops-11x"])

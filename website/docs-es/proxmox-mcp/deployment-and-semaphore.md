@@ -77,6 +77,16 @@ La invocación interactiva sin argumentos muestra ayuda concisa y sale con `0` e
 | `completion [bash\|zsh\|fish]` | Emite scripts ejecutables de autocompletado (`complete`, `#compdef`, `complete -c`). |
 | `upgrade` / `uninstall` | Muestra instrucciones deterministas de ciclo de vida con `pnpm`. |
 
+### Códigos de Salida Deterministas del CLI (`src/security/errors.ts`)
+
+| Código | Constante | Significado y Disparador Típico |
+| :---: | :--- | :--- |
+| **`0`** | `EXIT_SUCCESS` | Comando, `--help`, `--check`, `doctor` o `export-compliance` completado correctamente. |
+| **`1`** | `EXIT_RUNTIME` | Error inesperado en tiempo de ejecución. |
+| **`2`** | `EXIT_CONFIG` | Argumentos CLI inválidos, subcomando desconocido o configuración malformada. |
+| **`4`** | `EXIT_TRANSPORT` | Transporte HTTPS REST inalcanzable (p. ej. fallo de nodo en `doctor --live` o `CIRCUIT_OPEN`). |
+| **`6`** | `EXIT_GUARDRAIL` | Guardia de seguridad fail-closed (`PERMISSION_DENIED`, `SYMLINK_FORBIDDEN`, `CLEARTEXT_SECRET_FORBIDDEN`, `HTTPS_REQUIRED`, `SSRF_BLOCKED`, `OFFLINE_BLOCKED`, `TLS_PIN_MISMATCH`, falta de auth en `serve --http` o inventario degradado en `doctor`). |
+
 ---
 
 ## 6. Distribución, Official MCP Registry y QA-11X Enterprise (`v1.2.1` GA)

@@ -22,7 +22,20 @@ Zero-trust standalone Model Context Protocol (MCP) server and CLI lifecycle mana
 
 ---
 
-## 2. Security & Runtime Architecture
+## 2. Six Constitutional Laws & Security Architecture
+
+Governed by **ADRs `0001..0002`** (see [Governance, Security & Licenses](../integration/governance-security-and-licenses.md)), `@sinfallas/mcp-proxmox-rest` enforces six non-negotiable architectural invariants:
+
+| Law | Non-Negotiable Invariant |
+| :--- | :--- |
+| **`PVE-ZERO-SSH-01`** | Communicates strictly over HTTPS REST APIs (PVE `:8006`, PBS `:8007`, PDM `:8443`, opt-in Semaphore REST). Zero SSH clients, zero embedded `ansible-core`, zero external databases. |
+| **`PVE-READONLY-DEFAULT-01`** | Server boots read-only (`PROXMOX_ALLOW_WRITES=false`). All 5 mutation tools remain inaccessible unless global opt-in, per-target `allow_writes: true`, and `proxmox:mutate` / `proxmox:semaphore` RBAC scope all match. |
+| **`PVE-SAFEMODE-MUTATE-01`** | Every live mutation requires a signed `plan_id`, blast-radius evaluation, protected-tag clearance (`prod`/`protected`/`quorum`), pre-mutation snapshot or config capture, post-fix verification probe, and rollback receipt. |
+| **`PVE-ZERO-CLEARTEXT-SECRETS-01`** | Fleet inventory (`0600`) stores only environment variable names (`token_secret_env`), never cleartext secrets. SSH execution keys stay exclusively in Semaphore Vault; all outputs pass through recursive redaction. |
+| **`PVE-IAC-DRIFT-AWARE-01`** | Workloads carrying OpenTofu/Terraform metadata tags (`managed-by:opentofu`, `terraform`, `iac`) trigger explicit drift warnings and emit `bpg/proxmox` HCL snippets before direct API mutation. |
+| **`PVE-TOKEN-ECONOMY-01`** | Compact tool surface (`28` tools), `5` scoped toolset profiles (`PROXMOX_TOOLSET_PROFILE`), strict pagination (`limit <= 100`), dual `content` + `structuredContent` validated by Zod `outputSchema`, and zero raw 1:1 REST bloat. |
+
+### Runtime Enforcement Details
 
 1. **Split-Credential `0600` Inventory (`O_NOFOLLOW`):** `PROXMOX_INVENTORY_FILE` enforces POSIX `0600` permissions via atomic `O_RDONLY | O_NOFOLLOW` + `fstatSync` (`fileGuard.ts`), rejects symlinks and cleartext secret fields (`token_secret`, `password`, `api_token`) fail-closed with exit code `6`, and resolves secrets exclusively from `process.env[token_secret_env]`.
 2. **HTTPS-Only, 128-Bit IPv6 SSRF Allowlist & Real TLS 1.3 TOFU:** Rejects plaintext `http://`, embedded userinfo, control characters, and targets outside `PROXMOX_ALLOWED_CIDRS` using canonical 128-bit IPv6/IPv4 SSRF matching (`ipv6Canonical.ts`); enforces real `undici` `buildConnector` 64-hex SHA-256 certificate pinning when configured.

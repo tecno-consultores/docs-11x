@@ -77,6 +77,16 @@ Bare interactive TTY invocation prints concise help and exits `0` in `< 50 ms`; 
 | `completion [bash\|zsh\|fish]` | Emits executable shell completion scripts (`complete`, `#compdef`, `complete -c`). |
 | `upgrade` / `uninstall` | Print deterministic `pnpm` lifecycle instructions. |
 
+### Deterministic CLI Exit Codes (`src/security/errors.ts`)
+
+| Exit Code | Constant | Meaning & Typical Trigger |
+| :---: | :--- | :--- |
+| **`0`** | `EXIT_SUCCESS` | Command, `--help`, `--check`, `doctor`, or `export-compliance` succeeded cleanly. |
+| **`1`** | `EXIT_RUNTIME` | Unexpected runtime or unhandled execution error. |
+| **`2`** | `EXIT_CONFIG` | Invalid CLI arguments, unknown subcommand, or malformed configuration. |
+| **`4`** | `EXIT_TRANSPORT` | Live HTTPS REST transport unreachable (e.g., `doctor --live` node failure or `CIRCUIT_OPEN`). |
+| **`6`** | `EXIT_GUARDRAIL` | Fail-closed security guardrail (`PERMISSION_DENIED`, `SYMLINK_FORBIDDEN`, `CLEARTEXT_SECRET_FORBIDDEN`, `HTTPS_REQUIRED`, `SSRF_BLOCKED`, `OFFLINE_BLOCKED`, `TLS_PIN_MISMATCH`, missing auth on `serve --http`, or degraded `doctor` inventory). |
+
 ---
 
 ## 6. Distribution, Official MCP Registry & QA-11X Enterprise (`v1.2.1` GA)

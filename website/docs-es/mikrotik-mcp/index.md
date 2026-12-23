@@ -51,6 +51,20 @@ Servidor Model Context Protocol (MCP `2025-03-26` + extensiones `2026`) standalo
     }
     ```
 
+=== "Modo Router Único (Variables de Entorno Solo Lectura)"
+
+    ```bash
+    # Configura credenciales exclusivamente por variables de entorno (nunca flags CLI)
+    export MIKROTIK_HOST="192.168.88.1"
+    export MIKROTIK_USERNAME="mcp_ro"
+    export MIKROTIK_PASSWORD="<EXAMPLE_REDACTED>"
+    # Opcional: huella SHA-256 de 64 hex para certificados RouterOS autofirmados (TOFU)
+    export MIKROTIK_TLS_FINGERPRINT_SHA256="<64-hex-sha256>"
+
+    npx -y @sinfallas/mcp-mikrotik-rest doctor
+    npx -y @sinfallas/mcp-mikrotik-rest serve --stdio
+    ```
+
 === "Inicialización CLI y Verificación"
 
     ```bash

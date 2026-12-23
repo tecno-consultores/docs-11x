@@ -43,4 +43,4 @@ Every linter, typechecker, unit test, migration check, mutation suite, SAST scan
 - **`MICRO_CHANGE`:** `<= 3` files, `< 5` AST callers, `0` routes/ORM changes — 3-line plan -> `inspect_ast_blast_radius` -> `QA-TEST-SYNC-01` + `run_ephemeral_qa` -> AST refresh -> `certify_11x_gate` -> `clean_workspace_11x` -> local commit.
 - **`FULL_11X`:** `> 3` files, new API/UI/ORM/security, `MED`/`HIGH` blast radius — `/plan` -> approved EARS spec (`qa-11x-spec-driven`) -> `session_flight_recorder` -> full pyramid -> `verify_spec_conformance.py` -> AST refresh -> `certify_11x_gate` -> cleanup -> local commit.
 
-Next: [Quick Start](quickstart.md) · [13-Layer Architecture & Pyramid](architecture-pyramid.md) · [10 QA-11X Repositories](repos/qa-11x-ecosystem.md).
+Next: [Quick Start](quickstart.md) · [13-Layer Architecture & Pyramid](architecture-pyramid.md) · [Secure Coding & Best Practices](secure-coding-and-best-practices.md) · [Docker Troubleshooting](docker-troubleshooting.md) · [10 QA-11X Repositories](repos/qa-11x-ecosystem.md).

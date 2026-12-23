@@ -55,6 +55,35 @@ export QA11X_CLI_CACHE_DIR=/tmp/qa11x-cli
 
 For multi-forge verification-only CI templates (GitLab CI, Azure DevOps, Bitbucket, Forgejo/Gitea), see [`qa-11x-ci-adapters`](repos/qa-11x-ci-adapters.md).
 
+### GitHub Actions Composite PR Gate (`qa-11x-pr-check`)
+
+For GitHub repositories, invoke the hardened read-only Composite Action directly (pinned by 40-hex commit SHA under `permissions: contents: read`):
+
+```yaml
+- uses: tecno-consultores/qa-11x/.github/actions/qa-11x-pr-check@<40-char-commit-sha>
+  with:
+    tier: auto              # starter | standard | enterprise | auto (.qa-11x.json)
+    lang: auto              # en | es | auto
+    base-ref: main
+    comment-on-pr: "false"  # set "true" only with pull-requests: write
+```
+
+- **AST Blast-Radius Execution Tiers (`outputs.blast-plan-tier`):** `docs-only` (~85% savings), `pr-targeted` (~40–60% savings), `nightly-full`, and `full-regression`.
+- **Native Outputs:** Publishes `$GITHUB_STEP_SUMMARY`, optional sticky PR comment, `verdict`, `sarif-path`, `verdict-sha` (`pr_verdict_attestation.json`), and badge output (`--badge`).
+
+### Upgrading & Multi-Repo Governance Reconciliation
+
+```bash
+# Surgical MCP upgrade (clears stale @sinfallas/mcp-qa-11x caches + resyncs 13 global skills)
+npx -y @sinfallas/mcp-qa-11x@latest upgrade
+
+# Safe dry-run scan across a multi-repo workspace, then apply & prune pure QA-11X bridges
+npx -y @sinfallas/mcp-qa-11x@latest reconcile-agents --scan-workspaces ~/path/to/repos
+npx -y @sinfallas/mcp-qa-11x@latest reconcile-agents --scan-workspaces ~/path/to/repos --apply --prune-bridges
+```
+
+> After running `upgrade`, reload or restart the MCP server inside your IDE so active `stdio` processes pick up the new version. If you hit container permissions, OOM, `pnpm` UID `10001`, or thermal `exit_code=75` errors, see [Docker Rule Zero Troubleshooting](docker-troubleshooting.md).
+
 ### Organization / Multi-Repo Platform Team
 
 1. Pin and verify the container fleet with [`qa-11x-fleet-sync`](repos/qa-11x-fleet-sync.md) (`fleet.lock.json`) and check alignment via `mcp-qa-11x doctor --fleet-lock dist/fleet.lock.json`.

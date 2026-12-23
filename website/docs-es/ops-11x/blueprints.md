@@ -43,3 +43,60 @@ Implementa la **Frontera de Confianza GitLab de 3 Capas** (Repo App -> `ops-11x-
 - **Estado HTTP Gestionado por GitLab (`>= 1.8.0`):** Bloqueo `POST`/`DELETE`, credenciales exclusivamente vía `TF_HTTP_*`.
 - **4 Módulos de Proveedor + Salida de Inventario Compartida:** `proxmox` (`bpg/proxmox`), `aws` (IMDSv2 obligatorio, `gp3` cifrado, sin IP pública, SG deny-by-default), `azure` (solo clave SSH, NSG `DenyAllInbound`, discos privados) y `ssh_existing`, emitiendo inventario Ansible idéntico vía `modules/inventory_output/`.
 - **3 Políticas OPA/Conftest Rego v1 (`policies/`):** `no_public_datastores.rego` (`5432/6379/3306`), `require_encryption_and_imds.rego` y `block_destructive_stateful.rego` (`prevent_destroy = true`), verificadas offline con 4 suites `mock_provider` `.tftest.hcl`.
+
+---
+
+## 5. Modelo Declarativo Unificado (`client-topology.yaml`) y Modo Standalone vs. Puenteado
+
+Para eliminar reescrituras de scripts por cliente, los datos de topología se desacoplan completamente de los módulos OpenTofu y roles Ansible compartidos:
+
+```yaml
+# Ejemplo conceptual en <cliente>-ops/topology/prod.yaml (cero secretos en texto claro)
+schema_version: "1.0"
+client: "acme-corp"
+environment: "production"
+provider: "proxmox"               # proxmox | ssh_existing | aws | azure
+
+artifact_delivery:
+  profile: "gitlab_registry"      # gitlab_registry | zot | zero_registry_zstd
+  require_qa11x_verdict: true     # usar false en modo 100% standalone sin QA-11X
+
+proxy:
+  engine: "traefik"               # traefik | nginx
+  tls_mode: "corporate_ca"        # letsencrypt | corporate_ca | internal
+
+backup:
+  engine: "restic"
+  target: "sftp://backup-nas.internal/backups/acme"  # sftp | s3 | azure | r2
+  verify_restore_cron: "0 4 * * 0"                   # simulacro semanal DR en Docker efímero
+
+nodes:
+  - name: "ops-ctrl-01"
+    roles: ["runner", "semaphore"]
+    spec: { cpu: 4, ram_mb: 8192, disk_gb: 80, vlan: 20 }
+  - name: "app-prod-01"
+    roles: ["target_host", "traefik", "postgres17"]
+    spec: { cpu: 8, ram_mb: 16384, disk_gb: 200, vlan: 30 }
+```
+
+- **Paridad de Inventario Multi-Proveedor:** `proxmox` (`bpg/proxmox`), `ssh_existing` (bare-metal, VMware, Hyper-V o VPS), `aws` y `azure` emiten el mismo contrato de inventario Ansible para que **Semaphore + Ansible ejecuten los mismos playbooks sin cambiar una línea**.
+- **Standalone vs. Puenteado:** Configura `require_qa11x_verdict: false` para operar `ops-11x` 100 % independiente, o `true` para exigir atestaciones firmadas de QA-11X (`pr_verdict_attestation.json` + `fleet.lock.json`) antes de desplegar.
+
+---
+
+## 6. Las 12 Decisiones Arquitectónicas Ratificadas
+
+| # | Área de Diseño | Decisión Ratificada |
+| :-: | :--- | :--- |
+| 1 | **Topología de Hosts** | Separación primaria (`VM/LXC Runner+Semaphore` ≠ `VM/LXC Prod`) + fallback endurecido de servidor único (`Docker executor` + SSH forced-command, **nunca** `shell executor`). |
+| 2 | **Disparo y Custodia** | GitLab CI protegido (`when: manual`) → **API Semaphore** (custodio único de llaves SSH/SOPS), con fallback **SSH forced-command** (`ops-11x-deploy-gate`) para clientes pequeños. |
+| 3 | **Entrega de Imágenes** | 3 perfiles inmutables `@sha256:`: **A)** GitLab Container Registry, **B)** `Zot` OCI ligero (~50 MB RAM, air-gapped), **C)** Zero-Registry (`BuildKit` + `docker save \| zstd`). |
+| 4 | **Proveedores Infra** | Núcleo de 4: **Proxmox VE** (`bpg/proxmox`), **Host Linux Existente (`ssh_existing`)**, **AWS** y **Azure**. |
+| 5 | **Estado y Secretos** | **GitLab Managed Terraform State** (S3/Azure Blob opcional) + **`SOPS + age`** en Git + **Semaphore Vault** para llaves de ejecución. |
+| 6 | **SO y Payloads `.deb`** | **Ubuntu LTS + Debian Stable**; `ops-11x` verifica payloads bajo `packaging/deb-payloads/` y el operador empaqueta y publica manualmente los `.deb` en Launchpad.net. |
+| 7 | **Stack Interno** | Adaptador MCP TypeScript/Node fino (`@sinfallas/mcp-ops-11x`) + motor Python stdlib puro (`ops-11x`) + Bash/BATS + imagen única `sinfallas/base-ops-11x`. |
+| 8 | **Proxy Inverso y TLS** | **Traefik** estándar (vía socket proxy solo lectura o file provider por app, Let's Encrypt o CA corporativa, cabeceras OSHP, Prometheus) + perfil opcional **Nginx**. |
+| 9 | **Respaldos y DR** | **Restic** cifrado (SFTP/S3/Azure/R2) + volcados lógicos consistentes (`pg_dump`/`mysqldump`) + simulacro semanal automático de restauración en Docker efímero desde Semaphore. |
+| 10 | **Repos GitLab Cliente** | Separación estricta en **3 capas**: (1) `ops-11x-templates` solo lectura, (2) `<cliente>-ops` solo Ops, (3) repos app (`include:` + solo variables seguras). |
+| 11 | **Licencia y Gobernanza** | `tecno-consultores/ops-11x` es **100 % MIT Open Source** (ver [Gobernanza, Seguridad y Licencias](../integration/governance-security-and-licenses.md)). |
+| 12 | **Herramientas Externas** | Adopta **`Gitleaks`** (MIT offline `--redact`), reglas estáticas GitLab **`OPS-GL-*`**, **`Squawk`** (PG17), **`Greenmask`** (anonimizador Apache-2.0), **`observability-lite/`** (`< 1 GB RAM`) y **`Ollama` + `Bifrost`** opt-in (Go Apache-2.0) — prohibiendo permanentemente **`LiteLLM Proxy`** (`OPS-AI-001`). |

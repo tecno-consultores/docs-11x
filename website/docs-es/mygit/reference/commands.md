@@ -8,7 +8,7 @@ Ejecuta `mygit <comando> --help` para consultar todas las opciones, o `mygit cap
 | :--- | :--- |
 | `mygit up [msg]` / `up-all [msg]` | Ejecuta controles `[safety]`, hace commit solo si hay cambios pendientes y empuja `HEAD` por defecto (`--staged`, `--sign`, `--tags`, `--all-remotes`, `--all-branches`, `--dry-run`, `--allow-risky`, `--quiet-ok`). |
 | `mygit sup [msg]` / `sup-all [msg]` | Alias de `up` / `up-all` con firma GPG (`-S`). |
-| `mygit refresh` / `refresh-all [--workers N]` | Ejecuta `git fetch --all --tags --prune` y `git pull --rebase --autostash` (`--workers` en paralelo en `refresh-all`, `--dry-run`, `--quiet-ok`). |
+| `mygit refresh` / `refresh-all [--workers N]` | Ejecuta `git fetch --all --tags --prune` y `git pull --rebase --autostash` con verificación previa de `HEAD` desacoplado y falta de upstream (`v2.5.1`) que aborta limpiamente sin tocar el árbol de trabajo ni activar `autostash` (`--workers` en paralelo en `refresh-all`, `--dry-run`, `--quiet-ok`). |
 | `mygit unlock` / `unlock-all [--dry-run]` | Elimina archivos `*.lock` obsoletos estrictamente dentro de `.git/` (nunca toca lockfiles del árbol de trabajo). |
 | `mygit reset-soft` / `reset-hard --yes` | Restablece `HEAD~1` (`reset-hard` exige confirmación o `--yes`). |
 | `mygit config Nombre Apellido email` | Configura `user.name` y `user.email` en Git (`--local` opcional). |
@@ -57,3 +57,6 @@ Ejecuta `mygit <comando> --help` para consultar todas las opciones, o `mygit cap
 | `mygit status-all [--only-dirty] [--workers N] [--max-bytes 4096] --json` | Resumen paralelo de solo lectura de los subdirectorios Git inmediatos del workspace bajo límite estricto de bytes. |
 | `mygit agent-init [--format agents-md\|claude\|cursor] [--write PATH] [--check] --json` | Emite, verifica o escribe idempotentemente un bloque compacto (`<= 2 KB`) de instrucciones para IA. |
 | `mygit capabilities [--command PREFIX] --json` | Descubrimiento legible por máquinas de versión, `global_flags`, comandos, códigos de salida y política `[safety]` activa. |
+
+!!! tip "Resúmenes de Fallo en Lote y Sugerencias Accionables (`v2.5.1`)"
+    Los subcomandos por lote (`refresh-all`, `unlock-all`, `up-all`, `sup-all`) muestran resúmenes compactos por repositorio (`<cmd>: <CODE> (ok=<n>, failed=<n>, skipped=<n>)`), líneas de error redactadas compactas (incluidos fallos remotos `push_failed` anidados) y líneas `Hint:` accionables (`MyGitError.hint` propagado en `entries[]` JSON y salida humana), manteniendo `--quiet-ok` compacto en `OK`.

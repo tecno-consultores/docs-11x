@@ -22,7 +22,20 @@ Servidor Model Context Protocol (MCP) standalone *zero-trust* y gestor CLI de ci
 
 ---
 
-## 2. Seguridad y Arquitectura de Ejecución
+## 2. Seis Leyes Constitucionales y Arquitectura de Seguridad
+
+Regido por los **ADRs `0001..0002`** (ver [Gobernanza, Seguridad y Licencias](../integration/governance-security-and-licenses.md)), `@sinfallas/mcp-proxmox-rest` aplica seis invariantes arquitectónicas innegociables:
+
+| Ley | Invariante Innegociable |
+| :--- | :--- |
+| **`PVE-ZERO-SSH-01`** | Se comunica exclusivamente por APIs HTTPS REST (PVE `:8006`, PBS `:8007`, PDM `:8443`, Semaphore REST opt-in). Cero clientes SSH, cero `ansible-core` embebido y cero bases de datos externas. |
+| **`PVE-READONLY-DEFAULT-01`** | El servidor arranca en solo lectura (`PROXMOX_ALLOW_WRITES=false`). Las 5 herramientas de mutación son inaccesibles salvo que coincidan opt-in global, `allow_writes: true` por destino y alcance RBAC `proxmox:mutate` / `proxmox:semaphore`. |
+| **`PVE-SAFEMODE-MUTATE-01`** | Toda mutación viva exige `plan_id` firmado, evaluación de radio de impacto, autorización de etiquetas protegidas (`prod`/`protected`/`quorum`), snapshot o captura previa, sonda posterior y recibo de rollback. |
+| **`PVE-ZERO-CLEARTEXT-SECRETS-01`** | El inventario (`0600`) guarda únicamente nombres de variables de entorno (`token_secret_env`), nunca secretos en texto plano. Las llaves SSH viven solo en Semaphore Vault; toda salida pasa por redacción recursiva. |
+| **`PVE-IAC-DRIFT-AWARE-01`** | Las cargas etiquetadas con metadatos OpenTofu/Terraform (`managed-by:opentofu`, `terraform`, `iac`) emiten advertencias explícitas de deriva y fragmentos HCL `bpg/proxmox` antes de permitir mutación directa por API. |
+| **`PVE-TOKEN-ECONOMY-01`** | Superficie compacta (`28` tools), `5` perfiles acotados (`PROXMOX_TOOLSET_PROFILE`), paginación estricta (`limit <= 100`), salida dual `content` + `structuredContent` validada por Zod `outputSchema` y cero inflado REST 1:1. |
+
+### Detalles de Aplicación en Runtime
 
 1. **Inventario `0600` con Credenciales Separadas (`O_NOFOLLOW`):** `PROXMOX_INVENTORY_FILE` exige permisos POSIX `0600` mediante `O_RDONLY | O_NOFOLLOW` + `fstatSync` atómico (`fileGuard.ts`), rechaza *symlinks* y campos de secretos en texto plano (`token_secret`, `password`, `api_token`) con salida *fail-closed* `6`, y resuelve secretos únicamente desde `process.env[token_secret_env]`.
 2. **Solo HTTPS, Lista Blanca SSRF IPv6 de 128 Bits y TLS 1.3 TOFU Real:** Rechaza `http://`, credenciales embebidas en URL, caracteres de control y destinos fuera de `PROXMOX_ALLOWED_CIDRS` mediante filtro canónico IPv6/IPv4 de 128 bits (`ipv6Canonical.ts`); verifica huella SHA-256 de 64 hex con `buildConnector` real de `undici` cuando está configurada.

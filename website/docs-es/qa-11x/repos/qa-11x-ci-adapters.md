@@ -14,6 +14,17 @@
 - **Bitbucket Pipelines:** `bitbucket/qa-11x-gate.yml` (Code Insights JSON limitado a `1,000` anotaciones)
 - **Forgejo / Gitea Actions:** `forgejo/qa-11x-gate/action.yml` (anotaciones `::error` / `::warning`)
 
+## Matriz de Consumo y Espejado por Proveedor
+
+Cada plataforma reutiliza contenedores pineados por digest (`sinfallas/base-bash-qa`, `sinfallas/base-python-uv:3.15`, `sinfallas/base-node-ionic:26` y `sinfallas/remote-graphify`) con **cero imágenes OCI nuevas**:
+
+| Plataforma | Consumo Directo desde GitHub | Requisito de Espejo | Distribución del Runner y Salidas Nativas |
+| :--- | :---: | :--- | :--- |
+| **Forgejo / Gitea Actions** | **Sí** (HTTPS GitHub o espejo, pineado SHA-40) | Opcional | Automático vía `${{ github.action_path }}/../../core/qa-11x-ci-runner.sh`; emite `::error`/`::warning`, `GITHUB_STEP_SUMMARY` y `ci_gate_result.json`. |
+| **Azure DevOps Pipelines** | **Sí** (recurso de repositorio `type: github`) | Opcional | `checkout: qa11xAdapters` explícito (`fetchDepth: 1`, `persistCredentials: false`, `path: _qa11x_adapters`); publica `*.sarif` en el artefacto nativo **`CodeAnalysisLogs`** (pestaña SARIF SAST Scans), `##vso[task.logissue]`, `PublishTestResults@2` y `PublishCodeCoverageResults@2`. |
+| **GitLab CI/CD Components** | **No** *(limitación nativa de GitLab)* | **Espejo GitLab obligatorio** | **Opción A:** `git checkout --detach` fail-closed por SHA-40 dentro de `sinfallas/base-bash-qa@sha256:...` — u **Opción B (air-gapped):** `runner_path` vendoreado (+ `runner_sha256` 64-hex opcional). |
+| **Bitbucket Pipelines** | Snippet + SHA-40 / vendoreado | Opcional | **Opción A:** `git checkout --detach` fail-closed por SHA-40 dentro de `sinfallas/base-bash-qa@sha256:...` — u **Opción B:** `QA_RUNNER_PATH` vendoreado (+ `QA_RUNNER_SHA256` 64-hex opcional). |
+
 ## Interfaz CLI y Contratos Congelados
 
 ```bash

@@ -5,7 +5,7 @@
 Promoted in `v2.5.2` (`21b0a9b`) to **QA-11X `enterprise` tier** (`architecture/mygit.calm.json` `6/5/3`, `.agents/boundaries.json`, verification-only PR CI `.github/workflows/qa-11x-pr.yml`, Thin-Repo cleanup, Debian `2.5.2-1`), all linters, static analyzers, security checks, and test suites run inside non-root ephemeral offline `--read-only` Docker containers (`--rm --restart=no --network none --read-only --cap-drop=ALL --security-opt=no-new-privileges:true`):
 
 - **Lint & SAST (`make qa-lint`):** secret scan (`.env*` `0600` check), `ruff check`, `ruff format --check`, `mypy --strict`, Radon Grade A cyclomatic complexity (`CC <= 5`) and maintainability index, and `bandit`.
-- **Unit & Integration Coverage (`make qa-unit` + `make qa-integration`):** **`188/188` unit tests** (including trimodal Virgin/Nominal/Degraded fixtures) + `1/1` integration suite (real local bare Git repositories and local HTTP stub server) via `--cov-append` (`COVERAGE_FILE=/tmp/.coverage`), achieving **`97.99%` branch coverage** (`>= 95%` gate).
+- **Unit & Integration Coverage (`make qa-unit` + `make qa-integration`):** **`188/188` unit tests** (including trimodal Virgin/Nominal/Degraded fixtures and dynamically constructed synthetic secret fixtures in `0798c96`) + `1/1` integration suite (real local bare Git repositories and local HTTP stub server; `--no-cov` on standalone `qa-integration`) via `--cov-append` (`COVERAGE_FILE=/tmp/.coverage`), achieving **`97.99%` branch coverage** (`>= 95%` gate).
 - **Shell & Hook BATS Suite (`make qa-bats`):** **`10/10` BATS tests** with rootless `kcov` validating `scripts/*.sh` and `instalar-hooks.sh` inside hardened non-root `sinfallas/base-bash-qa`.
 - **Blocking Mutation Gate (`mutmut_gates.py` / `make qa-mutation`):** Enforces `MSI >= 80%` offline — certified at **`90.49%` mutmut MSI**.
 - **Standalone Ground-Truth Lab ([`sinfallas/mygit-lab`](https://github.com/sinfallas/mygit-lab) `v1.0.0`):** External Rule Zero repository executing **`6/6` scenarios** (virgin context, multi-remote/worktree, Pre-DNS SSRF trap, worktree secret/symlink trap, malicious `.git/config` hooks/SSH trap, and local forge + socketless chaos proxy).
@@ -35,4 +35,4 @@ Please report security issues privately to the maintainer (`@sinfallas`) prior t
 
 ## License
 
-`mygit` is licensed under the **GNU General Public License v2.0 only (`GPL-2.0-only`)**. See [LICENSE](https://github.com/sinfallas/mygit/blob/master/LICENSE).
+`mygit` is licensed under the **GNU General Public License v2.0 only (`GPL-2.0-only`)**, declared via PEP 639 SPDX metadata in `pyproject.toml` (`v2.5.2`). See [LICENSE](https://github.com/sinfallas/mygit/blob/master/LICENSE) and [Governance, Security & Licenses](../../integration/governance-security-and-licenses.md).

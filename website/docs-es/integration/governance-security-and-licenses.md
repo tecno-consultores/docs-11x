@@ -1,0 +1,101 @@
+# Gobernanza, Política de Seguridad, Licencias y ADRs del Ecosistema
+
+Esta referencia consolida la gobernanza transversal de toda la **Familia 11X**: fronteras de licenciamiento (**MIT** vs. **GPL**), divulgación responsable de vulnerabilidades (`SECURITY.md`), convención `.example` en 3 categorías (`CONTRIBUTING.md`), los **13 Registros de Decisiones de Arquitectura (ADRs)** en 7 repositorios, la instantánea de la hoja de ruta viva y los catálogos comunitarios externos.
+
+---
+
+## 1. Matriz Unificada de Licencias del Ecosistema
+
+No todos los repositorios de la Familia 11X comparten la misma licencia libre. Verifica el licenciamiento antes de embeber o redistribuir componentes:
+
+| Licencia (SPDX) | Repositorios | Alcance y Obligaciones |
+| :--- | :--- | :--- |
+| **`MIT`** *(Permisiva)* | Los **10 repositorios `QA-11X`** (`qa-11x` / `qa-testing-blueprints`, `qa-11x-ecosystem`, `qa-11x-lab`, `qa-11x-website`, `qa-11x-fleet-sync`, `qa-11x-ci-adapters`, `qa-11x-compliance-bundle`, `qa-11x-hub`, `qa-11x-ui`, `qa-11x-bench`), **`ops-11x`**, **`ops-11x-website`**, **`docs-11x`**, **`mcp-nginx-proxy-manager`**, **`mcp-proxmox-rest`**, **`mcp-mikrotik-rest`** | Uso comercial e interno permisivo; conservar aviso de copyright y texto MIT. |
+| **`GPL-3.0-only`** *(Copyleft Fuerte)* | **[`HostGrid`](../hostgrid/index.md)** (`tecno-consultores/HostGrid`) | Plano de control Día 2 para flotas Linux y agente Go; las obras derivadas distribuidas externamente deben licenciarse bajo `GPL-3.0-only`. Se integra con `ops-11x` y los MCPs estrictamente por contratos JSON/SARIF desacoplados (`0` acoplamiento de código). |
+| **`GPL-2.0-only`** *(Copyleft)* | **[`mygit`](../mygit/index.md)** (`sinfallas/mygit`) | CLI Git multi-remoto soberano y paquete PyPI `mygit-cli` (`v2.5.2`, expresión SPDX PEP 639 en `pyproject.toml`); las distribuciones derivadas deben preservar `GPL-2.0-only`. |
+
+*(Los laboratorios Ground-Truth independientes `ops-11x-lab`, `hostgrid-lab`, `mcp-proxmox-lab`, `mcp-mikrotik-lab` y `mygit-lab` operan estrictamente como arneses locales de verificación Regla Cero en solo lectura para sus repositorios destino.)*
+
+---
+
+## 2. Política de Seguridad Unificada y Divulgación Responsable (`SECURITY.md`)
+
+### Reporte de Vulnerabilidades
+
+1. **NO abras Issues públicos en GitHub** para vulnerabilidades de seguridad sin parchear.
+2. Envía un reporte privado a **`soporte@tecnoconsultores.net`** con prefijo de asunto **`[SECURITY-BLUEPRINT]`** (o `[SECURITY-OPS-11X]` / `[SECURITY-HOSTGRID]` / `[SECURITY-MCP]` para paquetes de la familia Ops-11X; en `mygit`, contacta en privado a `@sinfallas` según `sinfallas/mygit/SECURITY.md`).
+3. **SLA de Respuesta:** Los mantenedores acusan recibo en un plazo de **48 horas hábiles** y coordinan la mitigación antes de la divulgación pública.
+
+### Matriz de Versiones Soportadas
+
+| Línea de Producto | Versión Activa Soportada | Mantenimiento / Notas |
+| :--- | :--- | :--- |
+| **Núcleo QA-11X y `@sinfallas/mcp-qa-11x`** | **`3.24.x`** (`main`, Docker 26+, PG17, KeyDB) | `3.14.x–3.23.x` solo correcciones de seguridad (se recomienda actualizar). |
+| **Suite Satélite QA-11X** (`lab`, `hub`, `ui`, `ci-adapters`, `fleet-sync`, `compliance-bundle`, `bench`) | **`v1.1.x`–`v1.3.x`** (`suite v1.2.2`) | Certificada continuamente offline vía E2E de 9 etapas en `qa-11x-lab`. |
+| **Ops-11X** (`ops-11x` + `@sinfallas/mcp-ops-11x` + `base-ops-11x`) | **`v1.1.2`** | `v1.0.x` reemplazada por `v1.1.2`; contratos `v1.0.0` conservados congelados. |
+| **HostGrid** | **`v0.3.1`** (`GPL-3.0-only`) | Certificado con `hostgrid-lab` (`7/7`). |
+| **MCPs Standalone de Flota** | `mcp-nginx-proxy-manager` **`v1.0.0`** · `mcp-proxmox-rest` **`v1.2.1`** · `mcp-mikrotik-rest` **`v2.0.1`** | Verificados con laboratorios Ground-Truth independientes (`6/6` y `7/7`). |
+| **`mygit` CLI** | **`v2.5.x`** (`v2.5.2`) | `2.0.x–2.4.x` en mantenimiento; `1.4.x` archivada. |
+
+---
+
+## 3. Contribución y Convención `.example` en 3 Categorías (`CONTRIBUTING.md`)
+
+Los 15 directorios de stacks políglotas dentro de `qa-testing-blueprints` siguen una estricta **Convención de 3 Categorías** que separa la infraestructura QA ejecutable directamente de las plantillas hidratables para proyectos consumidores (`sync_governance.py` / `manifest.json`):
+
+1. **Categoría 1 — Infraestructura QA Raíz (Sin `.example`):** `docker-compose.qa.yml` (`copy_if_missing_or_update_qa`) y `limpieza.sh` (`overwrite_executable`) en los 15 stacks. Se ejecutan directamente bajo Regla Cero y se sincronizan de forma limpia en repositorios destino.
+2. **Categoría 2 — Suites Regla Cero y Activos Ejecutables Directos (Sin `.example`):** `tests/**`, `test/*.feature`, `test/*.bats`, `e2e/*.ts`, `mobile-appium/wdio.conf.ts`, `vibe-rescue/audit_vibe_prototype.py`, `vibe-rescue/templates/rls_hardening.sql`, `ai-evals/**/*.py` y `ai-evals/promptfooconfig.yaml`. Ejecutables de inmediato sin renombrar.
+3. **Categoría 3 — Configuraciones Raíz y Plantillas Hidratables (Con `.example`):** `Makefile.example`, `package.json.example`, `pyproject.toml.example`, `tsconfig.json.example`, `vite.config.ts.example`, `vitest.config.ts.example`, `playwright.config.ts.example`, `gitignore.example` (hidrata a `.gitignore`), `php.ini.example`, `nginx/default.conf.example` y `fastapi/initdb/01-init-rls-role.sql.example`. Se elimina el sufijo `.example` al hidratarse mediante `surgical_merge`, `append_missing_lines` o `copy_if_missing`.
+
+### Evolución Continua de Agentes (`propose_skill_evolution_pr` y `reconcile-agents`)
+
+- Los proyectos consumidores mantienen sus reglas propias aisladas en `.agents/rules/domain_<proyecto>_rules.md` (sin mutar localmente skills globales de QA-11X).
+- Cuando se descubre un modo de fallo universal en producción o en un repositorio consumidor, el agente redacta una propuesta upstream Zero-Trust vía MCP **`propose_skill_evolution_pr`**.
+- Una vez promovida upstream, ejecuta `npx -y @sinfallas/mcp-qa-11x@latest reconcile-agents --apply` para retirar duplicados locales sin tocar reglas de dominio.
+
+---
+
+## 4. Índice Consolidado de Decisiones de Arquitectura (13 ADRs / 7 Repositorios)
+
+| Repositorio | ID ADR | Título y Decisión Aceptada |
+| :--- | :---: | :--- |
+| **`docs-11x`** | `ADR-0001` | **Arquitectura de Portal Bilingüe Centralizado Zensical (`docs-11x`)** — Portal EN/ES autocontenido, `llms.txt` determinista (`<= 4,096 B`), CI solo verificación y despliegue local en Cloudflare Pages. |
+| **`qa-11x-website`** | `ADR-001` | **Arquitectura de Información del Portal Unificado y Reestructuración UX Anti-Saturación** — Arquitectura de presentación anti-saturación para la suite QA-11X. |
+| **`qa-11x-website`** | `ADR-002` | **Simplificación del Portal de Producto y Traspaso de Documentación Técnica a `docs-11x`** — Enmienda `ADR-001`; delega los manuales técnicos profundos de forma centralizada a `docs-11x`. |
+| **`ops-11x`** | `ADR-0001` | **Arquitectura de Monorepo Soberano, Leyes Constitucionales y Puente de Contratos con QA-11X** — 5 Leyes Constitucionales, motor Python stdlib único + adaptador MCP TS fino, cero acoplamiento de código con `qa-11x`. |
+| **`HostGrid`** | `ADR-0001` | **Registrar Decisiones de Arquitectura y Gobernanza QA-11X** — Gobernanza QA-11X Enterprise y disciplina de registros arquitectónicos. |
+| **`HostGrid`** | `ADR-0002` | **Agente Estático Offline-First, Cadena WORM y Gobernanza Maker-Checker** — Agente estático Go pull-only (`0` puertos entrantes), cadena WORM HMAC-SHA256 y aprobaciones canarias Maker-Checker. |
+| **`mcp-nginx-proxy-manager`** | `ADR-0001` | **Registrar Decisiones de Arquitectura** — Gobernanza base QA-11X Enterprise para el servidor MCP standalone de NPM. |
+| **`mcp-nginx-proxy-manager`** | `ADR-0002` | **TypeScript Clean-Room, API REST NPM Adaptativa, Safe Mode Híbrido y Docs Grounding Oficial** — Cliente `/api` sin SSH, guardrails `S1`–`S8`, Safe Mode Híbrido y grounding oficial de NPM. |
+| **`mcp-proxmox-rest`** | `ADR-0001` | **Registrar Decisiones de Arquitectura y Gobernanza QA-11X Enterprise** — Gobernanza QA-11X Enterprise y disciplina EARS. |
+| **`mcp-proxmox-rest`** | `ADR-0002` | **Núcleo HTTPS REST Nativo (Cero SSH), Toolset SRE Compacto y Conector Semaphore Opt-In** — Núcleo solo REST PVE `:8006` / PBS `:8007` / PDM `:8443` + playbooks Semaphore REST opt-in. |
+| **`mcp-mikrotik-rest`** | `ADR-0001` | **Arquitectura RouterOS v7 Solo REST y Cero SSH** — Cliente nativo `/rest/*` HTTPS con pinning TLS TOFU y cero SSH/Telnet. |
+| **`mcp-mikrotik-rest`** | `ADR-0002` | **Safe Mode 60s Determinista vía Rollback de Scheduler por Reloj del Router** — Rollback LIFO automático en `/system/scheduler` anclado a `/rest/system/clock`. |
+| **`mcp-mikrotik-rest`** | `ADR-0003` | **Diff de Configuración Dual-Mode (Snapshot REST Solo Lectura + Archivo Export Protegido)** — Drift por snapshot REST sin escritura por defecto con diff de exportación opt-in explícito. |
+
+---
+
+## 5. Instantánea de la Hoja de Ruta Viva del Ecosistema
+
+| Repositorio / Línea | Estado Actual | Próximos Hitos Planificados |
+| :--- | :--- | :--- |
+| **`qa-11x-ecosystem`** | **`23 / 24` pasos completados** (`Waves 1–3`, `Wave 5`, `Wave 5.5` graduadas; `Wave 4` `3/4` pasos offline completos) | **Wave 4 Paso 13 (`4.1`):** Estudio público A/B agéntico vivo opt-in (`--suite extended`, `N=12`, `runs=5`) en `qa-11x-lab` → `qa-11x-bench` → `qa-11x-website`. |
+| **`qa-11x-lab`** | **`v1.3.2` completo** (`23` escenarios ground-truth + E2E de `9` etapas + auto-lab de `4` escenarios) | **Backlog `v1.4.0+`:** Driver CLI `gemini` nativo opt-in en `benchmarks/agentic/run.mjs` y exportadores estadísticos opcionales PCG32 (`B=10000`) / Holm-Bonferroni. |
+| **`ops-11x`** | **`v1.1.2` GA** (`linux/amd64`, `11` pines SHA-256, `ops-11x-lab` `6/6`) | Publicar digest multi-arquitectura **`linux/arm64`** para `sinfallas/base-ops-11x` al disponer de QEMU o builder ARM64 nativo. |
+| **`mcp-mikrotik-rest`** | **`v2.0.1` GA** (`29` tools, `38` escenarios CHR, `mcp-mikrotik-lab` `7/7`) | **`v2.1.0+`:** Certificados cliente TLS mutuo (`mTLS`) nativos para RouterOS REST y ventanas programadas de mantenimiento multi-router. |
+| **`mcp-proxmox-rest`** | **`v1.2.1` GA** (`28` tools, PDM RO, `mcp-proxmox-lab` `6/6`) | **`v1.3.0+`:** Todos los Hitos 1–6 (`REQ-001..041`) completados; futuras ampliaciones exigen una nueva especificación EARS aprobada. |
+
+---
+
+## 6. Catálogos Externos de Distribución y Recursos Comunitarios (`RESOURCES.md`)
+
+Además de npmjs, PyPI, Docker Hub, Launchpad PPA y el Official MCP Registry (`registry.modelcontextprotocol.io`), QA-11X publica descriptores canónicos para ecosistemas externos de agentes IA:
+
+- **QASkills.sh:** `catalogs/qaskills-pack.json`
+- **SkillsLLM.com:** `catalogs/skillsllm-manifest.json`
+- **AgenticSkills.io:** `catalogs/agenticskills-submission.md`
+- **Manifiestos Nativos de Plugins y Extensiones IDE (`6`):** `.claude-plugin/`, `.antigravity-plugin/`, `.cursor-plugin/`, `.codex-plugin/`, `.devin-plugin/`, `.hermes-plugin/`, además de `gemini-extension.json` para Google Gemini CLI.
+
+---
+
+Guías relacionadas: [Mapa del Ecosistema e Instalación Fácil](ecosystem-map-and-setup.md) · [Soberanía Local](local-sovereignty.md) · [Seguridad y STIG QA-11X](../qa-11x/security.md) · [Playbook para Agentes IA](../mcp/agent-playbook.md).
