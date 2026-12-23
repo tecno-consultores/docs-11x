@@ -1,6 +1,6 @@
 # Gobernanza, Política de Seguridad, Licencias y ADRs del Ecosistema
 
-Esta referencia consolida la gobernanza transversal de toda la **Familia 11X**: fronteras de licenciamiento (**MIT** vs. **GPL**), divulgación responsable de vulnerabilidades (`SECURITY.md`), convención `.example` en 3 categorías (`CONTRIBUTING.md`), los **13 Registros de Decisiones de Arquitectura (ADRs)** en 7 repositorios, la instantánea de la hoja de ruta viva y los catálogos comunitarios externos.
+Esta referencia consolida la gobernanza transversal de toda la **Familia 11X**: fronteras de licenciamiento (**MIT** vs. **GPL**), divulgación responsable de vulnerabilidades (`SECURITY.md`), convención `.example` en 3 categorías (`CONTRIBUTING.md`), los **19 Registros de Decisiones de Arquitectura (ADRs)** en 7 repositorios, la instantánea de la hoja de ruta viva y los catálogos comunitarios externos.
 
 ---
 
@@ -33,6 +33,7 @@ No todos los repositorios de la Familia 11X comparten la misma licencia libre. V
 | **Núcleo QA-11X y `@sinfallas/mcp-qa-11x`** | **`3.24.x`** (`main`, Docker 26+, PG17, KeyDB) | `3.14.x–3.23.x` solo correcciones de seguridad (se recomienda actualizar). |
 | **Suite Satélite QA-11X** (`lab`, `hub`, `ui`, `ci-adapters`, `fleet-sync`, `compliance-bundle`, `bench`) | Últimas versiones minor/patch activas | Certificada continuamente offline vía E2E de 9 etapas en `qa-11x-lab`. |
 | **Ops-11X** (`ops-11x` + `@sinfallas/mcp-ops-11x` + `base-ops-11x`) | Última versión activa (`PyPI`, `npmjs`, `Docker Hub`) | Contratos congelados (`contracts/v1.0.0-freeze.json`, `contracts/v1.1.0-freeze.json`) conservados intactos. |
+| **Plano de Control del Ecosistema Ops-11X** (`ops-11x-ecosystem`) | Línea base activa de gobernanza (`MIT`) | Gobierna la familia Ops-11X de `13` repos; FINOS CALM (`8/8/5`) + laboratorio offline `QA-LAB-11X-STD` de `4` escenarios. |
 | **HostGrid** | Última versión activa (`GPL-3.0-only`) | Certificado con `hostgrid-lab` (`7/7`). |
 | **MCPs Standalone de Flota** | `mcp-nginx-proxy-manager` · `mcp-proxmox-rest` · `mcp-mikrotik-rest` (última GA) | Verificados con laboratorios Ground-Truth independientes (`6/6` y `7/7`). |
 | **`mygit` CLI** | Línea `2.x` activa (`PyPI` / `Launchpad PPA`) | `1.4.x` archivada; consulta [GitHub Releases](https://github.com/sinfallas/mygit/releases/latest). |
@@ -55,7 +56,7 @@ Los 15 directorios de stacks políglotas dentro de `qa-testing-blueprints` sigue
 
 ---
 
-## 4. Índice Consolidado de Decisiones de Arquitectura (13 ADRs / 7 Repositorios)
+## 4. Índice Consolidado de Decisiones de Arquitectura (19 ADRs / 7 Repositorios)
 
 | Repositorio | ID ADR | Título y Decisión Aceptada |
 | :--- | :---: | :--- |
@@ -69,6 +70,12 @@ Los 15 directorios de stacks políglotas dentro de `qa-testing-blueprints` sigue
 | **`mcp-nginx-proxy-manager`** | `ADR-0002` | **TypeScript Clean-Room, API REST NPM Adaptativa, Safe Mode Híbrido y Docs Grounding Oficial** — Cliente `/api` sin SSH, guardrails `S1`–`S8`, Safe Mode Híbrido y grounding oficial de NPM. |
 | **`mcp-proxmox-rest`** | `ADR-0001` | **Registrar Decisiones de Arquitectura y Gobernanza QA-11X Enterprise** — Gobernanza QA-11X Enterprise y disciplina EARS. |
 | **`mcp-proxmox-rest`** | `ADR-0002` | **Núcleo HTTPS REST Nativo (Cero SSH), Toolset SRE Compacto y Conector Semaphore Opt-In** — Núcleo solo REST PVE `:8006` / PBS `:8007` / PDM `:8443` + playbooks Semaphore REST opt-in. |
+| **`mcp-proxmox-rest`** | `ADR-0003` | **Autenticación OIDC JWKS Multi-Tenant con Pinning DNS y Frontera Offline Fail-Closed** — Singleton `OidcJwksVerifier`, prevalidación JWT previa a red, fetch `undici` fijado por DNS (tope `256 KiB`), cooldown `30s` / `stale-if-error` `15m` y techos `ROLE_MAX_SCOPES`. |
+| **`mcp-proxmox-rest`** | `ADR-0004` | **Colectores Vivos PVE/PBS Reales, Paridad de Capturas Saneadas y Replay Estricto** — `46` endpoints centralizados en `collectorEndpoints.ts` y verificados por contrato contra esquemas oficiales `apidoc.js` de PVE/PBS. |
+| **`mcp-proxmox-rest`** | `ADR-0005` | **Lista Blanca de Egreso Externo para Docs Oficiales de Proxmox y NVD** — Lista blanca estricta HTTPS `:443` de origen/ruta (`safeExternalFetch`), parser sin `eval` y `PROXMOX_NVD_ENABLED=false` por defecto (cero egreso a Internet no solicitado). |
+| **`mcp-proxmox-rest`** | `ADR-0006` | **Publicación Docker Non-Root 100% Local (Sustituye Workflows CI de Release)** — `scripts/publicar-mcp.sh` local con archivos secretos `0600` montados (sin `source .env`), sustituyendo `.github/workflows/release.yml` mientras CI permanece solo lectura. |
+| **`mcp-proxmox-rest`** | `ADR-0007` | **Safe Mode v2: `PlanStore` en Servidor, Aprobación Fuera de Banda y Elicitación MCP Real** — `PlanStore` acotado en servidor (solo `plan_id`), código Base32 de 128 bits en `stderr` o `elicitInput` del SDK MCP, `guest` firmado, triple bloqueo stdio (`PROXMOX_STDIO_SCOPES`) y `UPID_TIMEOUT` no destructivo. |
+| **`mcp-proxmox-rest`** | `ADR-0008` | **Alcance Stryker Ampliado, E2E Real en Docker Compose y Proxy Chaos TCP** — Alcance `MSI >= 80%` ampliado, E2E Compose TLS 1.3 real + BDD (`./scripts/qa.sh e2e`), proxy real de inyección de fallos TCP y trabajos CI Docker divididos `qa`/`e2e`/`mutation`. |
 | **`mcp-mikrotik-rest`** | `ADR-0001` | **Arquitectura RouterOS v7 Solo REST y Cero SSH** — Cliente nativo `/rest/*` HTTPS con pinning TLS TOFU y cero SSH/Telnet. |
 | **`mcp-mikrotik-rest`** | `ADR-0002` | **Safe Mode 60s Determinista vía Rollback de Scheduler por Reloj del Router** — Rollback LIFO automático en `/system/scheduler` anclado a `/rest/system/clock`. |
 | **`mcp-mikrotik-rest`** | `ADR-0003` | **Diff de Configuración Dual-Mode (Snapshot REST Solo Lectura + Archivo Export Protegido)** — Drift por snapshot REST sin escritura por defecto con diff de exportación opt-in explícito. |
@@ -81,9 +88,10 @@ Los 15 directorios de stacks políglotas dentro de `qa-testing-blueprints` sigue
 | :--- | :--- | :--- |
 | **`qa-11x-ecosystem`** | **`23 / 24` pasos completados** (`Waves 1–3`, `Wave 5`, `Wave 5.5` graduadas; `Wave 4` `3/4` pasos offline completos) | **Wave 4 Paso 13 (`4.1`):** Estudio público A/B agéntico vivo opt-in (`--suite extended`, `N=12`, `runs=5`) en `qa-11x-lab` → `qa-11x-bench` → `qa-11x-website`. |
 | **`qa-11x-lab`** | **`23` escenarios ground-truth** + E2E de `9` etapas + auto-lab de `4` escenarios | **Backlog:** Driver CLI `gemini` nativo opt-in en `benchmarks/agentic/run.mjs` y exportadores estadísticos opcionales PCG32 (`B=10000`) / Holm-Bonferroni. |
+| **`ops-11x-ecosystem`** | **Ola 1 graduada; Ola 2 activa** (`13` repos, FINOS CALM `8/8/5`, lab de `4` escenarios) | **Ola 2:** Multi-arch `linux/arm64` en `sinfallas/base-ops-11x`, laboratorio independiente `mcp-nginx-proxy-manager-lab`, hitos menores de HostGrid/MCPs y compuerta unificada de release entre familias. |
 | **`ops-11x`** | **GA** (`linux/amd64`, `11` pines SHA-256, `ops-11x-lab` `6/6`) | Publicar digest multi-arquitectura **`linux/arm64`** para `sinfallas/base-ops-11x` al disponer de QEMU o builder ARM64 nativo. |
 | **`mcp-mikrotik-rest`** | **GA** (`29` tools, `38` escenarios CHR, `mcp-mikrotik-lab` `7/7`) | **Backlog:** Certificados cliente TLS mutuo (`mTLS`) nativos para RouterOS REST y ventanas programadas de mantenimiento multi-router. |
-| **`mcp-proxmox-rest`** | **GA** (`28` tools, PDM RO, `mcp-proxmox-lab` `6/6`) | **Backlog:** Todos los Hitos 1–6 (`REQ-001..041`) completados; futuras ampliaciones exigen una nueva especificación EARS aprobada. |
+| **`mcp-proxmox-rest`** | **GA** (`28` tools, Safe Mode v2, ADRs `0001..0008`, PDM RO experimental, E2E Compose + Chaos TCP, `mcp-proxmox-lab` `6/6`) | **Backlog:** Endurecimiento empresarial y Safe Mode v2 completados; futuras ampliaciones exigen una nueva especificación EARS aprobada. |
 
 ---
 

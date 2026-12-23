@@ -59,7 +59,7 @@ Enterprise repositories declare trust boundaries in `architecture/<project>.calm
 6. `git-closure-human-gate` (`QA-GIT-GATE-01`)
 7. `cli-tty-anti-hang-guard` (`QA-CLI-TTY-01`)
 
-`validate_calm_architecture` supports automatic `architecture/*.calm.json` discovery, explicit `"architecture/calm.json": "declined"` opt-out in `.qa-11x.json` governance docs, JSON duplicate-key detection, and `[UNREFERENCED_CONTROL]` / `[DANGLING_CONTROL_TARGET]` parity checks.
+`validate_calm_architecture` supports automatic `architecture/*.calm.json` discovery, explicit `"architecture/calm.json": "declined"` opt-out in `.qa-11x.json` **strictly scoped to docs-only / control-plane repositories** (`isDocsOnlyControlPlaneRepo`; `enterprise` repositories with runtime source code or AST graphs still require a valid FINOS CALM file), JSON duplicate-key detection, and `[UNREFERENCED_CONTROL]` / `[DANGLING_CONTROL_TARGET]` parity checks.
 
 ---
 

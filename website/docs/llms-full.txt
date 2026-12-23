@@ -482,7 +482,7 @@ Enterprise repositories declare trust boundaries in `architecture/<project>.calm
 6. `git-closure-human-gate` (`QA-GIT-GATE-01`)
 7. `cli-tty-anti-hang-guard` (`QA-CLI-TTY-01`)
 
-`validate_calm_architecture` supports automatic `architecture/*.calm.json` discovery, explicit `"architecture/calm.json": "declined"` opt-out in `.qa-11x.json` governance docs, JSON duplicate-key detection, and `[UNREFERENCED_CONTROL]` / `[DANGLING_CONTROL_TARGET]` parity checks.
+`validate_calm_architecture` supports automatic `architecture/*.calm.json` discovery, explicit `"architecture/calm.json": "declined"` opt-out in `.qa-11x.json` **strictly scoped to docs-only / control-plane repositories** (`isDocsOnlyControlPlaneRepo`; `enterprise` repositories with runtime source code or AST graphs still require a valid FINOS CALM file), JSON duplicate-key detection, and `[UNREFERENCED_CONTROL]` / `[DANGLING_CONTROL_TARGET]` parity checks.
 
 ---
 
@@ -946,7 +946,7 @@ Summary: `qa-11x` is the authoritative core engine bundling:
 
 - **Headless Certification (`certify`) & Signed Attestation (`generate_pr_verdict.py`):** `mcp-qa-11x certify` executes the `13+1`-check gate (incl. opt-in cryptographic `RED -> GREEN` TDD check) and optional Release Gate; `.agents/scripts/generate_pr_verdict.py` (`make pr-verdict`) emits signed `.agents/artifacts/pr_verdict_attestation.json` (`"APTO PARA MERGE"` or `"BLOQUEADO"`), `attestation_sha256`, optional `.hmac`, and detached Wave 5 `.cosign.bundle` sidecar (`I1`).
 - **Static Security Auditor (`audit`):** Runs **46** deterministic rules (`+QA-IGNORE-FORBIDDEN`) mapped to 22 DISA ASD STIG V6R5 & OWASP ASVS 5.0 controls with SARIF 2.1.0 output (`SEC-06` redacted), Day-1 SARIF Baseline (`M45`), and FINOS CALM validation (`7` mandatory controls).
-- **Core Hardening, `QA-LAB-11X-STD` & Native Antigravity Packager:** Includes `SEC-10` live `.env` permission checks (`mode > 0600`), expanded `SENSITIVE_HOME_SUBDIRS`, fail-closed `TRIVY_OFFLINE_DB_MISSING`, `ENTERPRISE_HOLLOW_GATE`, CALM auto-discovery + `"architecture/calm.json": "declined"` + duplicate-key/dangling-control checks, `QA11X_REFERENCE_DATE`, `<30%` L08 mutation scope guard, Playwright SPA L07 equivalence, `0` AST package cycles (`jsonDuplicateKey.ts`), a `6`-scenario `QA-LAB-11X-STD` offline lab (`tests/lab/run-lab.mjs`), `scripts/package-antigravity-plugin.sh`, `grep`-free fail-closed `scripts/install-skill.sh`, 2-step DNS rebinding guards in TMS HTTP clients, and Wave 4–5 modules (`squawk`, `sinfallas/base-sast-opengrep`, `M46`, `cosign v3`, and `diagnose-session`).
+- **Core Hardening, `QA-LAB-11X-STD` & Native Antigravity Packager:** Includes `SEC-10` live `.env` permission checks (`mode > 0600`), expanded `SENSITIVE_HOME_SUBDIRS`, fail-closed `TRIVY_OFFLINE_DB_MISSING`, `ENTERPRISE_HOLLOW_GATE`, CALM auto-discovery + `"architecture/calm.json": "declined"` (strictly scoped to docs-only / control-plane repos; runtime `enterprise` repos remain required to ship valid FINOS CALM) + duplicate-key/dangling-control checks, refined L04 ORM detection (`isPlainDtoOnlyModelFile`, keeping pure `@dataclass`/`TypedDict`/`BaseModel` DTOs `NOT_APPLICABLE` `CON-26` without suppressing SQLAlchemy/Laravel/Doctrine/Alembic models), `QA11X_REFERENCE_DATE`, `<30%` L08 mutation scope guard, Playwright SPA L07 equivalence, `0` AST package cycles (`jsonDuplicateKey.ts`), a `6`-scenario `QA-LAB-11X-STD` offline lab (`tests/lab/run-lab.mjs`), `scripts/package-antigravity-plugin.sh`, `grep`-free fail-closed `scripts/install-skill.sh`, 2-step DNS rebinding guards in TMS HTTP clients, and Wave 4–5 modules (`squawk`, `sinfallas/base-sast-opengrep`, `M46`, `cosign v3`, and `diagnose-session`).
 
 ## Quick CLI Examples
 
@@ -1716,7 +1716,7 @@ Every blueprint, engine rule, MCP tool, and operator runbook enforces these 5 no
 - **`packaging/deb-payloads/` & `ops-11x-lab`:** Verified manual Launchpad.net `.deb` payloads on [`ppa:sinfallas/stuff`](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff) (`ops-11x-target-host` + `ops-11x-runner-host` for Ubuntu `24.04`/`26.04` LTS, BATS + `>= 95%` kcov) and standalone Ground-Truth laboratory [`tecno-consultores/ops-11x-lab`](https://github.com/tecno-consultores/ops-11x-lab) (`6` scenarios).
 - **`ops-11x-website` (Unified Product Portal):** Bilingual Vue 3 pure SSG site deployed on Cloudflare Pages ([ops-11x.tecnoconsultores.net](https://ops-11x.tecnoconsultores.net/), MIT) prerendering **`48` EN/ES routes** (12 OPS-11X + 12 MikroTik MCP + 12 Proxmox MCP + 12 HostGrid) plus per-product `llms.txt` endpoints, persistent `SuiteStrip` switcher (including Nginx Proxy Manager MCP pointing to `docs-11x`), `data-product` WCAG 2.1/2.2 AA semantic accent tokens, SHA-256 CSP headers (`0` `'unsafe-inline'`), and Rule Zero Enterprise QA (`>= 95%` V8 coverage + LHCI).
 
-Next: [Quick Start & CLI](quickstart.md) · [Engine, Rules & Schemas](engine-and-rules.md) · [Launchpad `.deb` Packaging](packaging-launchpad.md) · [HostGrid Day-2 Linux Fleet](../hostgrid/index.md) · [Nginx Proxy Manager MCP (39)](../nginx-proxy-manager-mcp/index.md) · [Ops-11X MCP Tools (8)](../mcp/ops-11x-tools.md) · [Governance, Security & Licenses](../integration/governance-security-and-licenses.md).
+Next: [Quick Start & CLI](quickstart.md) · [Engine, Rules & Schemas](engine-and-rules.md) · [Launchpad `.deb` Packaging](packaging-launchpad.md) · [HostGrid Day-2 Linux Fleet](../hostgrid/index.md) · [Nginx Proxy Manager MCP (39)](../nginx-proxy-manager-mcp/index.md) · [Ops-11X MCP Tools (8)](../mcp/ops-11x-tools.md) · [`ops-11x-ecosystem` Control Plane (13 Repos)](../development/index.md) · [Governance, Security & Licenses](../integration/governance-security-and-licenses.md).
 
 ---
 
@@ -3372,7 +3372,7 @@ Summary: This reference consolidates cross-repository governance across the enti
 
 # Governance, Security Policy, Licenses & Ecosystem ADRs
 
-This reference consolidates cross-repository governance across the entire **11X Family**: licensing boundaries (**MIT** vs. **GPL**), responsible vulnerability disclosure (`SECURITY.md`), the 3-category `.example` contribution model (`CONTRIBUTING.md`), all **13 Architectural Decision Records (ADRs)** across 7 repositories, the living ecosystem roadmap snapshot, and external community catalogs.
+This reference consolidates cross-repository governance across the entire **11X Family**: licensing boundaries (**MIT** vs. **GPL**), responsible vulnerability disclosure (`SECURITY.md`), the 3-category `.example` contribution model (`CONTRIBUTING.md`), all **19 Architectural Decision Records (ADRs)** across 7 repositories, the living ecosystem roadmap snapshot, and external community catalogs.
 
 ---
 
@@ -3405,6 +3405,7 @@ Not every repository in the 11X Family shares the same open-source license. Veri
 | **QA-11X Core & `@sinfallas/mcp-qa-11x`** | **`3.24.x`** (`main`, Docker 26+, PG17, KeyDB) | `3.14.x–3.23.x` receive security fixes only (upgrade recommended). |
 | **QA-11X Satellite Suite** (`lab`, `hub`, `ui`, `ci-adapters`, `fleet-sync`, `compliance-bundle`, `bench`) | Active latest minor/patch releases | Certified continuously offline via `qa-11x-lab` 9-stage E2E. |
 | **Ops-11X** (`ops-11x` + `@sinfallas/mcp-ops-11x` + `base-ops-11x`) | Active latest release (`PyPI`, `npmjs`, `Docker Hub`) | Frozen contracts (`contracts/v1.0.0-freeze.json`, `contracts/v1.1.0-freeze.json`) preserved intact. |
+| **Ops-11X Ecosystem Control Plane** (`ops-11x-ecosystem`) | Active governance baseline (`MIT`) | Governs `13`-repo Ops-11X family; FINOS CALM (`8/8/5`) + `4`-scenario `QA-LAB-11X-STD` offline lab. |
 | **HostGrid** | Active latest release (`GPL-3.0-only`) | Certified with `hostgrid-lab` (`7/7`). |
 | **Standalone Fleet MCPs** | `mcp-nginx-proxy-manager` · `mcp-proxmox-rest` · `mcp-mikrotik-rest` (latest GA) | Verified via standalone Ground-Truth labs (`6/6` and `7/7`). |
 | **`mygit` CLI** | Active `2.x` release line (`PyPI` / `Launchpad PPA`) | `1.4.x` archived; see [GitHub Releases](https://github.com/sinfallas/mygit/releases/latest). |
@@ -3427,7 +3428,7 @@ All 15 polyglot stack directories inside `qa-testing-blueprints` follow a strict
 
 ---
 
-## 4. Consolidated Index of Architectural Decision Records (13 ADRs / 7 Repos)
+## 4. Consolidated Index of Architectural Decision Records (19 ADRs / 7 Repos)
 
 | Repository | ADR ID | Title & Accepted Decision |
 | :--- | :---: | :--- |
@@ -3441,6 +3442,12 @@ All 15 polyglot stack directories inside `qa-testing-blueprints` follow a strict
 | **`mcp-nginx-proxy-manager`** | `ADR-0002` | **Clean-Room TypeScript, Adaptive NPM REST API, Hybrid Safe Mode & Official Docs Grounding** — Zero-SSH `/api` REST client, `S1`–`S8` guardrails, Hybrid Safe Mode, and official NPM documentation grounding. |
 | **`mcp-proxmox-rest`** | `ADR-0001` | **Record Architecture Decisions and QA-11X Enterprise Governance** — Enterprise QA-11X governance and EARS spec discipline. |
 | **`mcp-proxmox-rest`** | `ADR-0002` | **Native HTTPS REST Core (Zero SSH), Compact SRE Toolset, and Opt-In Semaphore Connector** — PVE `:8006` / PBS `:8007` / PDM `:8443` REST-only core + opt-in Semaphore REST playbooks. |
+| **`mcp-proxmox-rest`** | `ADR-0003` | **Multi-Tenant OIDC JWKS Authentication with DNS Pinning & Fail-Closed Offline Boundary** — Persistent `OidcJwksVerifier`, pre-fetch JWT validation, DNS-pinned `undici` fetch (`256 KiB` cap), `30s` cooldown / `15m` `stale-if-error`, and `ROLE_MAX_SCOPES` ceilings. |
+| **`mcp-proxmox-rest`** | `ADR-0004` | **Real-World PVE/PBS Live Collectors, Sanitized Capture Parity & Strict Replay** — `46` endpoints centralized in `collectorEndpoints.ts` and contract-verified against official PVE/PBS `apidoc.js` schemas. |
+| **`mcp-proxmox-rest`** | `ADR-0005` | **Official Proxmox Docs & NVD External Egress Allowlist** — Strict HTTPS `:443` origin/path allowlist (`safeExternalFetch`), zero-`eval` parser, and `PROXMOX_NVD_ENABLED=false` default (zero unsolicited Internet egress). |
+| **`mcp-proxmox-rest`** | `ADR-0006` | **100% Local Non-Root Docker Publishing (Superseding CI Release Workflows)** — Local `scripts/publicar-mcp.sh` with mounted `0600` secret files (no `source .env`), superseding `.github/workflows/release.yml` while keeping CI read-only. |
+| **`mcp-proxmox-rest`** | `ADR-0007` | **Safe Mode v2: Server-Side `PlanStore`, Out-of-Band Approval & Real MCP Elicitation** — Bounded server-side `PlanStore` (`plan_id`-only), `stderr` 128-bit Base32 code or MCP SDK `elicitInput`, signed `guest`, stdio triple-lock (`PROXMOX_STDIO_SCOPES`), and non-destructive `UPID_TIMEOUT`. |
+| **`mcp-proxmox-rest`** | `ADR-0008` | **Expanded Stryker Mutation Scope, Real Docker Compose E2E & TCP Chaos Proxy** — Expanded `MSI >= 80%` scope, real Compose TLS 1.3 E2E + BDD (`./scripts/qa.sh e2e`), real TCP fault-injection proxy, and split `qa`/`e2e`/`mutation` Docker CI jobs. |
 | **`mcp-mikrotik-rest`** | `ADR-0001` | **RouterOS v7 REST-Only Zero-SSH Architecture** — Native `/rest/*` HTTPS client with TLS TOFU pinning and zero SSH/Telnet. |
 | **`mcp-mikrotik-rest`** | `ADR-0002` | **Deterministic Safe Mode 60s via Router-Clock Scheduler Rollback** — Automatic `/system/scheduler` LIFO rollback anchored to `/rest/system/clock`. |
 | **`mcp-mikrotik-rest`** | `ADR-0003` | **Dual-Mode Configuration Diff (Read-Only REST Snapshot Default + Gated Export File)** — Zero-write REST snapshot drift default with explicit opt-in file export diff. |
@@ -3453,9 +3460,10 @@ All 15 polyglot stack directories inside `qa-testing-blueprints` follow a strict
 | :--- | :--- | :--- |
 | **`qa-11x-ecosystem`** | **`23 / 24` steps complete** (`Waves 1–3`, `Wave 5`, `Wave 5.5` graduated; `Wave 4` `3/4` offline steps complete) | **Wave 4 Step 13 (`4.1`):** Opt-in live public A/B agentic benchmark study (`--suite extended`, `N=12`, `runs=5`) across `qa-11x-lab` → `qa-11x-bench` → `qa-11x-website`. |
 | **`qa-11x-lab`** | **`23` ground-truth scenarios** + `9`-stage E2E + `4`-scenario self-lab | **Backlog:** Opt-in native `gemini` CLI driver in `benchmarks/agentic/run.mjs` and optional `B=10000` PCG32 bootstrap / Holm-Bonferroni statistical exporters. |
+| **`ops-11x-ecosystem`** | **Wave 1 graduated; Wave 2 active** (`13` repos, FINOS CALM `8/8/5`, `4`-scenario lab) | **Wave 2:** Multi-arch `linux/arm64` for `sinfallas/base-ops-11x`, standalone `mcp-nginx-proxy-manager-lab`, HostGrid/MCP minor milestones, and unified cross-family release gate. |
 | **`ops-11x`** | **GA** (`linux/amd64`, `11` SHA-256 pins, `ops-11x-lab` `6/6`) | Publish multi-arch **`linux/arm64`** digest for `sinfallas/base-ops-11x` once QEMU or native ARM64 builder is available. |
 | **`mcp-mikrotik-rest`** | **GA** (`29` tools, `38` CHR scenarios, `mcp-mikrotik-lab` `7/7`) | **Backlog:** Native RouterOS REST mutual TLS (`mTLS`) client certificates and scheduled multi-router maintenance waves. |
-| **`mcp-proxmox-rest`** | **GA** (`28` tools, PDM RO, `mcp-proxmox-lab` `6/6`) | **Backlog:** All Milestones 1–6 (`REQ-001..041`) completed; future additions require a new approved EARS specification. |
+| **`mcp-proxmox-rest`** | **GA** (`28` tools, Safe Mode v2, ADRs `0001..0008`, experimental PDM RO, Compose E2E + TCP Chaos, `mcp-proxmox-lab` `6/6`) | **Backlog:** Enterprise hardening & Safe Mode v2 completed; future additions require a new approved EARS specification. |
 
 ---
 
@@ -3671,9 +3679,9 @@ Summary: Zero-trust standalone Model Context Protocol (MCP) server and CLI lifec
 Zero-trust standalone Model Context Protocol (MCP) server and CLI lifecycle manager for **Proxmox VE 8.x/9.x** (`:8006`), **Proxmox Backup Server (PBS) 3.x/4.x** (`:8007`), and read-only **Proxmox Datacenter Manager (PDM)** (`kind: 'pdm'`, default HTTPS `:8443`, `PDMAPIToken`) fleets over native HTTPS REST APIs (`/api2/json`).
 
 - **Zero SSH / Zero Telnet / Zero WinRM** — communicates exclusively over authenticated HTTPS REST (`TLS >= 1.2` + optional SHA-256 TOFU pinning).
-- **Read-Only PDM Discovery (`kind: 'pdm'`):** Supports Proxmox Datacenter Manager targets on `:8443` via `PDMAPIToken`, strictly read-only (fails closed if `allow_writes: true` is configured on a PDM target).
+- **Experimental Read-Only PDM Discovery (`kind: 'pdm'`):** Supports Proxmox Datacenter Manager targets on `:8443` via `PDMAPIToken`, strictly **experimental read-only** — permanently fails closed on `allow_writes: true` or any mutation attempt.
 - **Zero External Database / Zero Embedded Ansible** — stateless process with `0600` YAML/JSON fleet inventory referencing secrets strictly via environment variables (`token_secret_env`).
-- **28 Intention-Oriented SRE Tools (`23` read-only/plan/export + `5` opt-in fail-closed Safe Mode mutations)** across **5 scoped toolset profiles**, including **Official Proxmox VE & PBS REST API + Admin Guide Grounding** (`proxmox_search_docs`, `proxmox_get_doc_topic` with local PVE node `:8006` air-gap fallback), default live Safe Mode callbacks, multi-tenant OIDC JWKS auth with OWASP OSHP headers & Prometheus RED `/metrics`, and 4 curated Semaphore playbooks.
+- **28 Intention-Oriented SRE Tools (`23` read-only/plan/export + `5` opt-in fail-closed Safe Mode v2 mutations)** across **5 scoped toolset profiles**, including **Official Proxmox VE & PBS REST API + Admin Guide Grounding** (`proxmox_search_docs`, `proxmox_get_doc_topic` with local PVE node `:8006` air-gap fallback), server-side `PlanStore` Safe Mode v2 with out-of-band approval and real MCP `elicitInput`, multi-tenant OIDC JWKS auth with OWASP OSHP headers & Prometheus RED `/metrics`, and 4 curated Semaphore playbooks.
 
 ---
 
@@ -3690,13 +3698,13 @@ Zero-trust standalone Model Context Protocol (MCP) server and CLI lifecycle mana
 
 ## 2. Six Constitutional Laws & Security Architecture
 
-Governed by **ADRs `0001..0002`** (see [Governance, Security & Licenses](../integration/governance-security-and-licenses.md)), `@sinfallas/mcp-proxmox-rest` enforces six non-negotiable architectural invariants:
+Governed by **ADRs `0001..0008`** (covering OIDC JWKS, live capture parity, docs/NVD egress allowlist, 100% local Docker publishing, Safe Mode v2, and expanded Stryker + Compose E2E; see [Governance, Security & Licenses](../integration/governance-security-and-licenses.md)), `@sinfallas/mcp-proxmox-rest` enforces six non-negotiable architectural invariants:
 
 | Law | Non-Negotiable Invariant |
 | :--- | :--- |
 | **`PVE-ZERO-SSH-01`** | Communicates strictly over HTTPS REST APIs (PVE `:8006`, PBS `:8007`, PDM `:8443`, opt-in Semaphore REST). Zero SSH clients, zero embedded `ansible-core`, zero external databases. |
 | **`PVE-READONLY-DEFAULT-01`** | Server boots read-only (`PROXMOX_ALLOW_WRITES=false`). All 5 mutation tools remain inaccessible unless global opt-in, per-target `allow_writes: true`, and `proxmox:mutate` / `proxmox:semaphore` RBAC scope all match. |
-| **`PVE-SAFEMODE-MUTATE-01`** | Every live mutation requires a signed `plan_id`, blast-radius evaluation, protected-tag clearance (`prod`/`protected`/`quorum`), pre-mutation snapshot or config capture, post-fix verification probe, and rollback receipt. |
+| **`PVE-SAFEMODE-MUTATE-01`** | Every live mutation requires a server-side signed `plan_id` (`PlanStore`), out-of-band approval (`stderr` code or MCP `elicitInput`), blast-radius evaluation, protected-tag clearance (`prod`/`protected`/`quorum`), preserved pre-mutation snapshot (`preSnapshotId`), post-fix verification probe, and non-destructive timeout handling (`applied: 'unknown'`). |
 | **`PVE-ZERO-CLEARTEXT-SECRETS-01`** | Fleet inventory (`0600`) stores only environment variable names (`token_secret_env`), never cleartext secrets. SSH execution keys stay exclusively in Semaphore Vault; all outputs pass through recursive redaction. |
 | **`PVE-IAC-DRIFT-AWARE-01`** | Workloads carrying OpenTofu/Terraform metadata tags (`managed-by:opentofu`, `terraform`, `iac`) trigger explicit drift warnings and emit `bpg/proxmox` HCL snippets before direct API mutation. |
 | **`PVE-TOKEN-ECONOMY-01`** | Compact tool surface (`28` tools), `5` scoped toolset profiles (`PROXMOX_TOOLSET_PROFILE`), strict pagination (`limit <= 100`), dual `content` + `structuredContent` validated by Zod `outputSchema`, and zero raw 1:1 REST bloat. |
@@ -3704,10 +3712,10 @@ Governed by **ADRs `0001..0002`** (see [Governance, Security & Licenses](../inte
 ### Runtime Enforcement Details
 
 1. **Split-Credential `0600` Inventory (`O_NOFOLLOW`):** `PROXMOX_INVENTORY_FILE` enforces POSIX `0600` permissions via atomic `O_RDONLY | O_NOFOLLOW` + `fstatSync` (`fileGuard.ts`), rejects symlinks and cleartext secret fields (`token_secret`, `password`, `api_token`) fail-closed with exit code `6`, and resolves secrets exclusively from `process.env[token_secret_env]`.
-2. **HTTPS-Only, 128-Bit IPv6 SSRF Allowlist & Real TLS 1.3 TOFU:** Rejects plaintext `http://`, embedded userinfo, control characters, and targets outside `PROXMOX_ALLOWED_CIDRS` using canonical 128-bit IPv6/IPv4 SSRF matching (`ipv6Canonical.ts`); enforces real `undici` `buildConnector` 64-hex SHA-256 certificate pinning when configured.
-3. **Per-Target 3-Phase Circuit Breaker:** Isolates failing PVE/PBS nodes (`CLOSED -> OPEN -> HALF_OPEN`) via `TargetClientPool` without stalling fleet-wide triage.
-4. **Recursive Secret Redaction (`SEC-06`):** Scrubs `34` sensitive key patterns plus `PVEAPIToken`, `PBSAPIToken`, `Bearer`, cookies, and PEM blocks from every tool output, UPID task log, error message, and SARIF artifact.
-5. **Read-Only Default (`PROXMOX_ALLOW_WRITES=false`):** Mutations require an explicit triple-lock (global flag + per-target `allow_writes: true` + RBAC scope).
+2. **HTTPS-Only, 128-Bit IPv6 SSRF Allowlist & Real TLS 1.3 TOFU:** Rejects plaintext `http://`, embedded userinfo, control characters, and targets outside `PROXMOX_ALLOWED_CIDRS` using canonical 128-bit IPv6/IPv4 SSRF matching (`ipv6Canonical.ts`); enforces real `undici` `buildConnector` 64-hex SHA-256 certificate pinning with `maxCachedSessions: 0` so TLS 1.3 session-ticket resumption never clears `socket.getPeerCertificate()` on subsequent pinned requests.
+3. **Per-Target 3-Phase Circuit Breaker:** Isolates failing PVE/PBS nodes (`CLOSED -> OPEN -> HALF_OPEN`) via `TargetClientPool` — tripping strictly on network errors, timeouts, and HTTP `5xx` (never `4xx`), allowing at most one concurrent probe in `HALF_OPEN`, and reporting `CIRCUIT_OPEN` explicitly as `FAIL_CLOSED` in CIS audits.
+4. **Recursive Secret Redaction (`SEC-06`):** Scrubs **`41` sensitive key substrings + exact key `token` + `11` string regex patterns** (including `PVEAPIToken`, `PBSAPIToken`, `PDMAPIToken`, bare JWTs `eyJ...`, `x-auth-token`, `ticket`, URL `token=`/`ticket=` query parameters, `Bearer`, cookies, and PEM blocks) from every tool output, UPID task log, error message, and SARIF artifact.
+5. **Read-Only Default (`PROXMOX_ALLOW_WRITES=false`) & Uniform Triple-Lock:** Mutations require an explicit triple-lock (global flag + per-target `allow_writes: true` + RBAC scope) enforced uniformly across both Streamable HTTP and stdio (`PROXMOX_STDIO_SCOPES`, default `proxmox:read,proxmox:audit`).
 6. **Hardened Docs Grounding & Air-Gap Support:** Zero-`eval` bracket-balanced JSON extraction for official PVE (`486` paths / `716` methods) and PBS (`255` paths / `374` methods) `apidoc.js` schemas plus curated Admin Guide chapters under strict HTTPS `:443` DNS/SSRF validation, `24h` positive cache / `5m` negative cooldown with in-flight coalescing, local PVE node `:8006/pve-docs/api-viewer/apidoc.js` air-gap fallback (`source: 'local_node'`), and `PROXMOX_OFFLINE=true` fail-closed enforcement.
 
 ---
@@ -3724,7 +3732,8 @@ Governed by **ADRs `0001..0002`** (see [Governance, Security & Licenses](../inte
     mkdir -p config
     docker compose run --rm mcp-proxmox-rest init-inventory > config/proxmox.yaml
     chmod 0600 config/proxmox.yaml
-    docker compose up -d --build
+    # Defaults to UID:GID 10001:10001; pass host UID/GID to read local 0600 config without chown
+    PROXMOX_UID=$(id -u) PROXMOX_GID=$(id -g) docker compose up -d --build
     ```
 
 === "MCP Client (`stdio`)"
@@ -3745,7 +3754,7 @@ Governed by **ADRs `0001..0002`** (see [Governance, Security & Licenses](../inte
     }
     ```
 
-Verify runtime readiness and generate a `0600` inventory without blocking:
+Verify runtime readiness and generate a `0600` inventory without blocking (`npx -y @sinfallas/mcp-proxmox-rest` works both bare in non-TTY auto-stdio mode and with explicit `serve --stdio` declared in `server.json` `packageArguments`, with symlink-safe `fs.realpathSync` entrypoint detection):
 
 ```bash
 mcp-proxmox-rest init-inventory --output ~/.config/mcp-proxmox-rest/proxmox.yaml
@@ -3769,7 +3778,7 @@ Summary: `@sinfallas/mcp-proxmox-rest` exposes **28 intention-oriented SRE tools
 
 # Tools, Profiles & Safe Mode (`28` MCP Tools)
 
-`@sinfallas/mcp-proxmox-rest` exposes **28 intention-oriented SRE tools** (`23` read-only/plan/export + `5` opt-in fail-closed mutations). Every tool returns validated dual `content` + `structuredContent` envelopes (`ToolOutputEnvelopeSchema`) with zero `NOT_CONFIGURED` stubs in the live runtime.
+`@sinfallas/mcp-proxmox-rest` exposes **28 intention-oriented SRE tools** (`23` read-only/plan/export + `5` opt-in fail-closed Safe Mode v2 mutations). All `28` tools enforce strict per-tool Zod input schemas (`src/mcp/toolSchemas.ts`) and return validated dual `content` + `structuredContent` envelopes (`ToolOutputEnvelopeSchema`) with zero `NOT_CONFIGURED` stubs in the live runtime.
 
 ---
 
@@ -3798,7 +3807,7 @@ Summary: `@sinfallas/mcp-proxmox-rest` exposes **28 intention-oriented SRE tools
 | `proxmox_inspect_network_and_firewall` | `proxmox:read` | Datacenter/node firewall posture and broad `0.0.0.0/0` exposure on admin ports (`22`, `8006`, `8007`). |
 | `proxmox_inspect_ha_and_replication` | `proxmox:read` | Quorum survival and deterministic `N+1` RAM failover headroom calculation. |
 | `proxmox_run_360_diagnostics` | `proxmox:read` | One-shot correlated SRE triage combining cluster, storage, physical disks/SMART, Ceph status, workloads, firewall, VM/LXC snapshots, and automatic **cross-target PVE ↔ PBS correlation**. |
-| `proxmox_query_readonly` | `proxmox:read` | 5-barrier denylisted read-only `GET /api2/json/*` with iterative 3x URL-decoding + `NFKC` delimiter blocking (`readonlyGuard.ts`) and strict pagination clamp (`limit <= 100`). |
+| `proxmox_query_readonly` | `proxmox:read` | 5-barrier denylisted read-only `GET /api2/json/*` accepting an allowlisted `query` parameter map, iterative 3x URL-decoding + `NFKC` delimiter blocking (`readonlyGuard.ts`), and strict pagination clamp (`limit <= 100`). |
 | `proxmox_inspect_pbs_datastores` | `proxmox:read` | PBS datastore capacity, dedup factor, GC age, verify age, and prune policy posture. |
 | `proxmox_audit_backup_coverage` | `proxmox:read` | Automatic **cross-target PVE ↔ PBS correlation** comparing PVE guests against PBS datastore snapshots to flag unprotected workloads, degraded datastores, and RPO/verification violations. |
 | `proxmox_inspect_snapshots_and_orphans` | `proxmox:read` | Identify stale snapshots (`> threshold`), locked guests, and orphan disks. |
@@ -3813,22 +3822,22 @@ Summary: `@sinfallas/mcp-proxmox-rest` exposes **28 intention-oriented SRE tools
 | :--- | :--- | :--- |
 | `proxmox_run_cis_audit` | `proxmox:audit` | Evaluate `30` PVE + PBS hardening directives with strict `FAIL_CLOSED` on HTTP `403`. |
 | `proxmox_check_fleet_cves` | `proxmox:audit` | Match `pve-manager`, `proxmox-backup-server`, `qemu`, and `ceph` against offline + opt-in NVD v2.0 CVEs. |
-| `proxmox_diff_config` | `proxmox:audit` | Canonicalize volatile-stripped config and verify drift against `0600` `.sha256` + optional Ed25519 signature. |
+| `proxmox_diff_config` | `proxmox:audit` | Normalizes baselines and current config (retaining `cpu` so CPU allocation drift is detected), failing closed whenever the adjacent `0600` `.sha256` sidecar is missing, plus optional Ed25519 signature verification. |
 | `proxmox_evaluate_change_blast_radius` | `proxmox:read` | Classify quorum, `N+1` RAM, Ceph, and IaC drift impact (`LOW`, `MEDIUM`, `HIGH`, `DESTRUCTIVE`). |
 | `proxmox_audit_vmware_migration` | `proxmox:read` | Verify pre/post VMware→Proxmox checklist (VirtIO/SCSI/EFI, VLAN/SDN, storage headroom, guest-agent, PBS backup). |
-| `proxmox_export_compliance_sarif` | `proxmox:audit` | Write local `0600` SARIF 2.1.0 (`SEC-06` redacted) + Ops/[HostGrid](../hostgrid/index.md) Federation Bundle v1 + `.sha256` sidecars. |
-| `proxmox_plan_remediation` | `proxmox:read` | Build **canonical HMAC-SHA256** signed remediation plan (binds `endpoint`, `method`, `bodySha256`, and single-use atomic `nonce`, `TTL <= 300s`), constant-time `timingSafeEqual` approval code, and `bpg/proxmox` HCL snippet for IaC guests. |
+| `proxmox_export_compliance_sarif` | `proxmox:audit` | Computes CIS reports server-side (no client-supplied `cis_report`), confines writes via `realpath` within `PROXMOX_EXPORT_DIR`, and atomically writes `0600` (`O_CREAT \| O_EXCL \| O_NOFOLLOW`) SARIF 2.1.0 (`SEC-06` redacted) + Ops/[HostGrid](../hostgrid/index.md) Federation Bundle v1 + `.sha256` sidecars. |
+| `proxmox_plan_remediation` | `proxmox:read` | **Safe Mode v2:** Stores canonical HMAC-SHA256 signed plans (binding `method`, `endpoint`, `bodySha256`, `guest`, and single-use `nonce`) server-side in a bounded single-use `PlanStore` (`<= 256` entries, `TTL <= 300s`). Returns `plan_id` only — **never** `approvalCode` or `signatureHex` — plus `bpg/proxmox` HCL snippets for IaC guests. |
 | `proxmox_export_remediation_bundle` | `proxmox:audit` | Generate dynamic Ansible inventory, **`4` curated Semaphore playbooks** (`CURATED_SEMAPHORE_PLAYBOOKS`) auto-filtered by CIS domain (`PVE-SEC`, `PVE-HA`, `PVE-STOR`, `PBS-BAK`), and OpenTofu `bpg/proxmox` HCL bundle. |
 
 ### Opt-In Fail-Closed Safe Mode Mutations (`5` Tools)
 
 | Tool | Scope | Default Guardrails |
 | :--- | :--- | :--- |
-| `proxmox_apply_planned_change` | `proxmox:mutate` | Default live Safe Mode callbacks (`src/proxmox/liveSafeMode.ts` + `ProxmoxRestClient.putJson`) wired automatically in `serve`: canonical HMAC (`endpoint`/`method`/`bodySha256`/single-use `nonce` + `timingSafeEqual` & `TTL <= 300s`), `PROXMOX_APPROVAL_MODE`, authoritative live PVE `/config` protected-tag lookup, pre-mutation VM/LXC snapshot or config backup, `POST`/`PUT` + UPID polling, `GET` post-fix verify, automatic rollback (truthful `rolledBack`), denylist guard, and permanent write rejection on `kind: 'pdm'`. |
-| `proxmox_manage_snapshot` | `proxmox:mutate` | `dry_run=true` default; `create` / `rollback` / `delete` gated by protected-tag lock and bounded UPID polling. |
-| `proxmox_trigger_backup_or_verify` | `proxmox:mutate` | `dry_run=true` default; triggers PVE `vzdump` or PBS `verify` with bounded UPID polling. |
-| `proxmox_live_migrate_workload` | `proxmox:mutate` | `dry_run=true` default; blocks protected tags and `DESTRUCTIVE` blast-radius assessments before live migration. |
-| `proxmox_semaphore_run_template` | `proxmox:semaphore` | Enforces `SEMAPHORE_ALLOWED_TEMPLATE_IDS` and requires a prior `--check` `dry_run_task_id` receipt before live `apply`. |
+| `proxmox_apply_planned_change` | `proxmox:mutate` | **Safe Mode v2 (Breaking, `src/proxmox/liveSafeMode.ts`):** Accepts `plan_id` only (removed caller-supplied `signed_plan` and self-approvable `explicit_approved`). Under `PROXMOX_APPROVAL_MODE=code-only` (default), an independent 128-bit Base32 code is emitted exclusively to server `stderr`; under `elicitation-required`, invokes real MCP SDK `elicitInput` (`APPROVAL_UNAVAILABLE` if unsupported); `auto` is **stdio-only** (rejected on HTTP with `EXIT_CONFIG`). Uses `guest` exclusively from the signed plan (`enable_guest_firewall` targets `/api2/json/nodes/{n}/{qemu\|lxc}/{id}/firewall/options`), preserves pre-mutation snapshots (`preSnapshotId`), returns `applied: 'unknown'` on `UPID_TIMEOUT` without destructive auto-rollback, and permanently rejects writes on `kind: 'pdm'`. |
+| `proxmox_manage_snapshot` | `proxmox:mutate` | `dry_run=true` default (previews allowed without `PROXMOX_ALLOW_WRITES=true`, zero mutating network calls); `create` / `rollback` / `delete` gated by protected-tag lock and bounded UPID polling. |
+| `proxmox_trigger_backup_or_verify` | `proxmox:mutate` | `dry_run=true` default (previews allowed without `PROXMOX_ALLOW_WRITES=true`); triggers PVE `vzdump` or PBS `verify` with bounded UPID polling. |
+| `proxmox_live_migrate_workload` | `proxmox:mutate` | `dry_run=true` default (previews allowed without `PROXMOX_ALLOW_WRITES=true`); blocks protected tags and `DESTRUCTIVE` blast-radius assessments before live migration. |
+| `proxmox_semaphore_run_template` | `proxmox:semaphore` | Uses `snake_case` inputs (`template_id`, `dry_run_task_id`), enforces `SEMAPHORE_ALLOWED_TEMPLATE_IDS`, and requires a single-use `15m` TTL `--check` `dry_run_task_id` binding + triple-lock write gate before live `apply` (`dry_run=true` allowed without `PROXMOX_ALLOW_WRITES=true`). |
 
 ---
 
@@ -3838,9 +3847,11 @@ Every mutation checks **all three locks** before issuing a remote HTTP request:
 
 1. Global environment flag `PROXMOX_ALLOW_WRITES=true` (defaults to `false`).
 2. Per-target `allow_writes: true` inside the `0600` fleet inventory.
-3. Authenticated principal RBAC scope (`proxmox:mutate` or `proxmox:semaphore`).
+3. Authenticated principal RBAC scope (`proxmox:mutate` or `proxmox:semaphore`) — enforced uniformly on both HTTP and stdio via `PROXMOX_STDIO_SCOPES` (synthesizing a `ScopedPrincipal`, default `proxmox:read,proxmox:audit`).
 
-Live Proxmox operations returning a task UPID are tracked via `pollUpidTask` against `/api2/json/nodes/{node}/tasks/{upid}/status` with bounded `maxPolls <= 60`, fetching redacted `/log` tails and failing closed (`TRANSPORT_ERROR`, exit code `4`) on timeout or non-`OK` `exitstatus`.
+Read-only `dry_run=true` previews are allowed without `PROXMOX_ALLOW_WRITES=true` and issue zero mutating network calls.
+
+Live Proxmox operations returning a task UPID are tracked via `pollUpidTask` by extracting the execution node directly from the UPID (`UPID:<node>:...`), polling `/api2/json/nodes/{node}/tasks/{upid}/status` with exponential backoff up to `PROXMOX_TASK_TIMEOUT_MS` (default `600000`, minimum `180000`), treating both `OK` and `WARNINGS: <n>` as success (recording warnings), fetching redacted `/log` tails, and **never rolling back on `UPID_TIMEOUT`** (returning `applied: 'unknown'` with UPID and node for operator inspection).
 
 ---
 
@@ -3863,8 +3874,8 @@ Summary: `@sinfallas/mcp-proxmox-rest` combines deterministic compliance evaluat
 - **Cluster HA & Storage (`PVE-HA-01..05`, `PVE-STOR-01..05`):** Verifies Corosync quorum, odd voting node counts, `N+1` RAM headroom, redundant Corosync rings, healthy HA states, Ceph/ZFS/SMART health, `< 85%` pool utilization, and zero stale snapshots (`> 7d`) / orphan disks.
 - **Proxmox Backup Server (`PBS-BAK-01..05`):** Verifies backup job coverage, automated verify (`<= 7d`), prune and GC schedules, client-side backup encryption, and off-site PBS sync / immutable retention.
 
-!!! warning "Live 30-Directive Collector & Strict `FAIL_CLOSED` on HTTP `403`"
-    `src/proxmox/liveCisCollector.ts` evaluates all **30 canonical PVE + PBS directives live**. Whenever an audit token lacks permission on an endpoint (HTTP `403`, e.g., `/api2/json/access/tfa` or `/api2/json/admin/datastore`), the collector maps the forbidden endpoint to its exact directive key (including `pbs_coverage`, `pbs_verify`, `pbs_prune`, `pbs_encryption`, and `pbs_sync`) and `evaluateCisAudit` marks every affected directive **`FAIL_CLOSED`** — never `PASS` or `SKIPPED`.
+!!! warning "Live 30-Directive Collector, Cross-Product `NOT_APPLICABLE` & Strict `FAIL_CLOSED`"
+    `src/proxmox/liveCisCollector.ts` evaluates all **30 canonical PVE + PBS directives live** using real PVE 8.3 and PBS 3.2 field parity (`access/users?full=1`, per-LXC/QEMU `/config`, `/nodes/{n}/certificates/info`, PBS `gc-status`/`crypt-mode`/`admin/verify`/`admin/prune`, `/cluster/backup-info/not-backed-up`, `/cluster/config/nodes`, `policy_in=DROP`, SMART `PASSED`/`OK`/`UNKNOWN`, full firewall range/list/macro/`::/0`/`out` parsing, and namespace-aware newest PBS snapshots — all `46` endpoints centralized in `src/proxmox/collectorEndpoints.ts` and contract-verified against PVE/PBS `apidoc.js`). PVE targets mark `PBS-BAK-02..05` as `NOT_APPLICABLE` and PBS targets mark non-PBS directives as `NOT_APPLICABLE` (scoring only applicable directives), while HTTP `403` and `CIRCUIT_OPEN` always remain strictly **`FAIL_CLOSED`** — never `PASS` or `SKIPPED`.
 
 ---
 
@@ -3872,8 +3883,8 @@ Summary: `@sinfallas/mcp-proxmox-rest` combines deterministic compliance evaluat
 
 `proxmox_check_fleet_cves` performs multi-component version extraction (`pve-manager`, `qemu`, `ceph`) from `/api2/json/nodes/{node}/apt/versions` on PVE (falling back to `/api2/json/version`, plus `proxmox-backup-server` on PBS, or caller-supplied inventories):
 
-- **Offline Catalog (Always Available):** Works with zero internet egress (`PROXMOX_OFFLINE=true`).
-- **Opt-In NIST NVD v2.0 Feed:** Enforces HTTPS-only SSRF validation and fails closed (`OFFLINE_BLOCKED`) whenever `PROXMOX_OFFLINE=true`.
+- **Offline Catalog (Always Available):** Works with zero internet egress (`PROXMOX_OFFLINE=true`), supports Debian epochs in version comparisons, and distinguishes `qemu-server` from `pve-qemu-kvm`.
+- **Opt-In NIST NVD v2.0 Feed (`PROXMOX_NVD_ENABLED=false` Default):** Disabled by default for zero unsolicited Internet egress; requires `PROXMOX_NVD_ENABLED=true` and `PROXMOX_OFFLINE!=true`, routing exclusively through `safeExternalFetch` pinned to `services.nvd.nist.gov` (fails closed with `OFFLINE_BLOCKED` when `PROXMOX_OFFLINE=true`).
 
 ---
 
@@ -3881,9 +3892,9 @@ Summary: `@sinfallas/mcp-proxmox-rest` combines deterministic compliance evaluat
 
 `proxmox_diff_config` detects unauthorized configuration drift without false positives from telemetry noise:
 
-1. Strips volatile keys (`uptime`, `cpu`, `mem`, `netin`, `netout`, `diskread`, `diskwrite`, `timestamp`, `pid`, `loadavg`) and sorts keys deterministically.
+1. Strips telemetry-only volatile keys (`uptime`, `mem`, `netin`, `netout`, `diskread`, `diskwrite`, `timestamp`, `pid`, `loadavg`) while **retaining `cpu`** so CPU allocation drift is detected, normalizing both baselines and live snapshots deterministically before diffing.
 2. Persists `0600` golden baselines alongside `.sha256` sidecars (`saveGoldenSnapshot0600`).
-3. Verifies `.sha256` integrity and optional detached **Ed25519** signatures before reporting `added`, `removed`, or `changed` entries.
+3. **Fails closed** whenever the adjacent `.sha256` sidecar is missing, verifying `.sha256` integrity and optional detached **Ed25519** signatures before reporting `added`, `removed`, or `changed` entries.
 
 ---
 
@@ -3917,7 +3928,7 @@ Summary: `@sinfallas/mcp-proxmox-rest` ships production-hardened container artif
 
 The production [`Dockerfile`](https://github.com/tecno-consultores/mcp-proxmox-rest/blob/main/Dockerfile) and [`docker-compose.yml`](https://github.com/tecno-consultores/mcp-proxmox-rest/blob/main/docker-compose.yml) enforce strict container hardening (Trivy `0` HIGH/CRITICAL):
 
-- Multi-stage local-build image (`mcp-proxmox-rest:local`) pinned by immutable `@sha256` base digests, executing strictly as **non-root UID `10001:10001`**.
+- Multi-stage local-build image (`mcp-proxmox-rest:local`) pinned by immutable `@sha256:<DIGEST>` base digests: `Dockerfile` defaults strictly to **non-root `USER 10001:10001`**, while `docker-compose.yml` supports `user: '${PROXMOX_UID:-10001}:${PROXMOX_GID:-10001}'` so operators mounting local `0600` inventories can match host UID/GID without `chown` — verified end-to-end by `./scripts/qa.sh e2e` (`docker-compose.e2e.yml` + TLS 1.3 replay container + `docker inspect` + MCP SDK + live BDD assertions).
 - `read_only: true`, `cap_drop: [ALL]`, `no-new-privileges:true`, `/tmp` mounted `noexec,nosuid` (`64m`), `mem_limit: 256m`, `pids_limit: 128`.
 - Loopback-bound port `127.0.0.1:8787:8787` and read-only `:ro` bind mount for `0600` `/config/proxmox.yaml`.
 - Safe defaults baked in: `PROXMOX_ALLOW_WRITES=false`, `PROXMOX_TOOLSET_PROFILE=sre-ro`, `PROXMOX_APPROVAL_MODE=code-only`.
@@ -3926,22 +3937,22 @@ The production [`Dockerfile`](https://github.com/tecno-consultores/mcp-proxmox-r
 
 ## 2. Stateless Streamable HTTP & Authentication (`serve --http`)
 
-Launching `mcp-proxmox-rest serve --http` **fails closed (exit code `6`)** unless at least one authentication mechanism is configured:
+Launching `mcp-proxmox-rest serve --http` pre-validates bearer length (`>= 32`), CIDRs, PEM strength, RBAC YAML syntax, `PROXMOX_JWT_ALG`, and required `PROXMOX_PLAN_SIGNING_SECRET` (when `PROXMOX_ALLOW_WRITES=true`), and **fails closed** unless at least one authentication mechanism is configured (rejecting `PROXMOX_APPROVAL_MODE=auto` with `EXIT_CONFIG`):
 
 | Environment Variable | Mechanism | Security Invariant |
 | :--- | :--- | :--- |
 | `PROXMOX_HTTP_TOKEN` | Static bearer token | Minimum `32` characters, constant-time comparison (`timingSafeEqual`). |
-| `PROXMOX_RBAC_TOKENS_FILE` | `0600` scoped RBAC YAML | Per-principal `role` (`viewer`, `secops`, `operator`, `admin`), `scopes`, and `toolset_profile`. |
-| `PROXMOX_JWT_PUBLIC_KEY_FILE` (+ `PROXMOX_JWT_ISSUER`, `PROXMOX_JWT_AUDIENCE`, optional `PROXMOX_JWT_ALG` default `ES256`) | Local `ES256`/`RS256` PEM | Offline verification enforcing RSA `>= 2048` / EC `P-256`, `crit` header rejection, numeric `nbf`, and `<= 30s` clock skew; no external JWKS call required. |
-| `PROXMOX_OIDC_JWKS_URL`, `PROXMOX_JWT_ISSUER`, `PROXMOX_JWT_AUDIENCE`, `PROXMOX_JWT_ALG` (`RS256`\|`ES256`) | Multi-Tenant OIDC JWKS | Singleton persistent `OidcJwksVerifier` (30s anti-flood cooldown, 256 KiB cap, 128-bit IPv6/DNS SSRF allowlist, RSA `>= 2048` / EC `P-256`), `kid`-based key selection, bounded cache TTL (`<= 3600s`), `<= 30s` clock skew, fail-closed (`OFFLINE_BLOCKED` → HTTP `401`) when `PROXMOX_OFFLINE=true`, and RFC 9728 `authorization_servers` advertisement on `/.well-known/oauth-protected-resource`. |
+| `PROXMOX_RBAC_TOKENS_FILE` | `0600` scoped RBAC YAML | Per-principal `role` (`viewer`, `secops`, `operator`, `admin`), `scopes`, and `toolset_profile`, capped by `ROLE_MAX_SCOPES` role ceilings. |
+| `PROXMOX_JWT_PUBLIC_KEY_FILE` (+ `PROXMOX_JWT_ISSUER`, `PROXMOX_JWT_AUDIENCE`, optional `PROXMOX_JWT_ALG` default `ES256`) | Local `ES256`/`RS256` PEM | Offline verification enforcing RSA `>= 2048` / EC `P-256`, `crit` header rejection, numeric `nbf`, `ROLE_MAX_SCOPES` ceiling, and `<= 30s` clock skew; no external JWKS call required. |
+| `PROXMOX_OIDC_JWKS_URL`, `PROXMOX_JWT_ISSUER`, `PROXMOX_JWT_AUDIENCE`, `PROXMOX_JWT_ALG` (`RS256`\|`ES256`) | Multi-Tenant OIDC JWKS | Singleton persistent `OidcJwksVerifier` with JWT pre-validation before network fetch, DNS-pinned `undici` connector, `readStreamBounded` 256 KiB cap, 30s failure/unknown-`kid` cooldown, `15m` `stale-if-error` fallback, 128-bit IPv6/DNS SSRF allowlist, RSA `>= 2048` / EC `P-256`, `ROLE_MAX_SCOPES` ceiling, bounded cache TTL (`<= 3600s`), `<= 30s` clock skew, fail-closed (`OFFLINE_BLOCKED` → HTTP `401`) when `PROXMOX_OFFLINE=true`, and RFC 9728 `authorization_servers` advertisement on `/.well-known/oauth-protected-resource`. |
 
 HTTP endpoints, OWASP OSHP headers, rate limiting & RED telemetry:
-- **OWASP OSHP Headers & HTTP Hardening:** Emits `Strict-Transport-Security`, `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, and `X-Frame-Options: DENY` on every response, paired with per-client rate limiting (`429`), pre-parse `Content-Type` validation (`415`), Slowloris timeouts, graceful `413` handling (`> 1 MiB`), and a symlink-safe `0600` NDJSON audit sink (`O_NOFOLLOW` `fileGuard`).
+- **OWASP OSHP Headers & HTTP Hardening:** Emits HTTPS-only `Strict-Transport-Security` plus `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, and `X-Frame-Options: DENY`, paired with a bounded per-client rate limiter with inactive-bucket eviction (`429`, `/healthz` exempt), pre-parse `Content-Type` validation (`415`), Node 20+ constructor-level `headersTimeout`/`requestTimeout`/`keepAliveTimeout`/`connectionsCheckingInterval`, graceful `413` handling (`> 1 MiB`), async persistent `O_APPEND | O_NOFOLLOW` `0600` NDJSON audit sink (`fileGuard`), and `closeAllConnections()` on shutdown.
 - `POST /mcp` — Authenticated stateless Streamable HTTP JSON-RPC endpoint (`401` with RFC 9728 `WWW-Authenticate` header on missing/bad auth; `403` on disallowed `Host` or client CIDR; `413` on payloads `> 1 MiB`).
-- `GET /metrics` — Authenticated Prometheus `0.0.4` RED telemetry endpoint exposing `mcp_proxmox_http_requests_total`, `mcp_proxmox_http_errors_total`, `mcp_proxmox_http_request_duration_ms_sum`, and `mcp_proxmox_http_request_duration_ms_count`.
-- `GET /healthz` — Real container liveness probe (wired into Dockerfile/Compose `HEALTHCHECK`).
+- `GET /metrics` — Authenticated Prometheus `0.0.4` RED telemetry endpoint requiring `proxmox:audit` scope and exposing `mcp_proxmox_http_requests_total`, `mcp_proxmox_http_errors_total`, `mcp_proxmox_http_request_duration_ms_sum`, `mcp_proxmox_http_request_duration_ms_count`, and `mcp_proxmox_audit_errors_total`.
+- `GET /healthz` — Real container liveness probe exempt from rate limiting (wired into Dockerfile/Compose `HEALTHCHECK`).
 - `GET /.well-known/oauth-protected-resource` — RFC 9728 OAuth protected resource metadata.
-- Additional HTTP & signing env vars: `PROXMOX_HTTP_HOST`, `PROXMOX_HTTP_PORT`, `PROXMOX_HTTP_ALLOWED_HOSTS`, `PROXMOX_HTTP_ALLOWED_CIDRS`, and `PROXMOX_PLAN_SIGNING_SECRET`.
+- Additional HTTP, runtime & security env vars: `PROXMOX_HTTP_HOST`, `PROXMOX_HTTP_PORT`, `PROXMOX_HTTP_ALLOWED_HOSTS`, `PROXMOX_HTTP_ALLOWED_CIDRS`, `PROXMOX_HTTP_TRUSTED_PROXIES`, `PROXMOX_HTTP_PUBLIC_ORIGIN`, `PROXMOX_PLAN_SIGNING_SECRET`, `PROXMOX_STDIO_SCOPES`, `PROXMOX_TASK_TIMEOUT_MS`, `PROXMOX_NVD_ENABLED`, and `PROXMOX_EXPORT_DIR`.
 
 ---
 
@@ -3964,7 +3975,7 @@ SEMAPHORE_ALLOWED_TEMPLATE_IDS=10,12
 
 ## 4. Local `0600` SARIF 2.1.0 & Ops/HostGrid Federation Export
 
-`proxmox_export_compliance_sarif` and CLI `mcp-proxmox-rest export-compliance --output-dir <dir>` emit:
+`proxmox_export_compliance_sarif` computes CIS reports server-side (no client-supplied `cis_report`), confines writes via `realpath` within `PROXMOX_EXPORT_DIR`, and writes atomically with `O_CREAT | O_EXCL | O_NOFOLLOW` mode `0600`; alongside CLI `mcp-proxmox-rest export-compliance --output-dir <dir>`, it emits:
 
 - `<target>.sarif` (`0600`) + `<target>.sarif.sha256` (`0600`): **SARIF 2.1.0** with `partialFingerprints.primaryLocationLineHash`, 4 severities (`CRITICAL`..`LOW`), and recursive `SEC-06` secret redaction — ready for ingestion by [`qa-11x-hub`](../qa-11x/repos/qa-11x-hub.md) and [`ops-11x`](../ops-11x/index.md).
 - `<target>.federation.json` (`0600`) + `.sha256` (`0600`): Ops/[HostGrid](../hostgrid/index.md) Federation Bundle v1 correlating PVE hypervisor FQDN inventories with [HostGrid](../hostgrid/index.md) Linux patching agents.
@@ -3979,9 +3990,9 @@ Bare interactive TTY invocation prints concise help and exits `0` in `< 50 ms`; 
 | :--- | :--- |
 | `serve [--stdio \| --http] [--host H] [--port P] [--check]` | Start live MCP server or validate config (`--check`). |
 | `doctor [--live]` | Reports Node version (`>= 20.19.0` required by package), validates `PROXMOX_INVENTORY_FILE` (`0600`) and missing `token_secret_env` vars (exit code `6` if degraded), and runs optional `--live` HTTPS `/api2/json/version` probes (exit code `4` if unreachable) plus `docs_reachable` (`true` \| `false` \| `'skipped_offline'`). |
-| `init-inventory [--output path]` | Emit or write a `0600` split-credential `proxmox.yaml` template directly to disk. |
+| `init-inventory [--output path] [--force]` | Emit or write a `0600` split-credential `proxmox.yaml` template directly to disk (requires `--force` to overwrite an existing file). |
 | `install-skill [--dir path]` | Copies the complete bundled `< 20 KB` `assets/SKILL.md` for AI agents. |
-| `mcp-config` (`print-config`) | Output ready-to-paste `mcpServers` JSON snippet. |
+| `mcp-config` (`print-config`) | Output ready-to-paste `mcpServers` JSON snippet (`print-config` registered in `CLI_SUBCOMMANDS`). |
 | `export-compliance --output-dir <dir> [--target id] [--offline-baseline]` | Runs live inventory CIS audit by default (or offline baseline with `--offline-baseline` / no inventory), writing `0600` SARIF 2.1.0 + Federation Bundle v1 + `.sha256`. |
 | `completion [bash\|zsh\|fish]` | Emits executable shell completion scripts (`complete`, `#compdef`, `complete -c`). |
 | `upgrade` / `uninstall` | Print deterministic `pnpm` lifecycle instructions. |
@@ -3991,8 +4002,7 @@ Bare interactive TTY invocation prints concise help and exits `0` in `< 50 ms`; 
 | Exit Code | Constant | Meaning & Typical Trigger |
 | :---: | :--- | :--- |
 | **`0`** | `EXIT_SUCCESS` | Command, `--help`, `--check`, `doctor`, or `export-compliance` succeeded cleanly. |
-| **`1`** | `EXIT_RUNTIME` | Unexpected runtime or unhandled execution error. |
-| **`2`** | `EXIT_CONFIG` | Invalid CLI arguments, unknown subcommand, or malformed configuration. |
+| **`2`** | `EXIT_CONFIG` | Invalid CLI arguments, unknown subcommand, malformed configuration, or invalid HTTP approval mode (`PROXMOX_APPROVAL_MODE=auto`). |
 | **`4`** | `EXIT_TRANSPORT` | Live HTTPS REST transport unreachable (e.g., `doctor --live` node failure or `CIRCUIT_OPEN`). |
 | **`6`** | `EXIT_GUARDRAIL` | Fail-closed security guardrail (`PERMISSION_DENIED`, `SYMLINK_FORBIDDEN`, `CLEARTEXT_SECRET_FORBIDDEN`, `HTTPS_REQUIRED`, `SSRF_BLOCKED`, `OFFLINE_BLOCKED`, `TLS_PIN_MISMATCH`, missing auth on `serve --http`, or degraded `doctor` inventory). |
 
@@ -4001,8 +4011,8 @@ Bare interactive TTY invocation prints concise help and exits `0` in `< 50 ms`; 
 ## 6. Distribution, Official MCP Registry & QA-11X Enterprise
 
 - **Official MCP Registry (`server.json`):** Published live as [`io.github.tecno-consultores/mcp-proxmox-rest`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.tecno-consultores/mcp-proxmox-rest) alongside [`@sinfallas/mcp-proxmox-rest`](https://www.npmjs.com/package/@sinfallas/mcp-proxmox-rest) on npmjs.
-- **100% Local Rule-Zero Docker Release Pipeline:** Published exclusively from a local hardened non-root Docker container via `scripts/publicar-mcp.sh` (`pnpm publish` inside `sinfallas/base-node-ionic:26` + SHA-256 verified `mcp-publisher` for the Official MCP Registry), with zero cloud CI/CD release workflows (`.github/workflows/release.yml` removed; only PR QA runs in `.github/workflows/qa-11x-pr.yml`).
-- **QA-11X Enterprise Certification:** Vitest unit suite (`>= 95%` line+branch coverage), Stryker mutation (`>= 80%` MSI), BATS shell suite, DAST PASS (`test/dast-audit.mjs`), Mode 1 `$0` Tool-Poisoning + Promptfoo LLM Red Team (`5/5`), `0` AST cycles (`src/proxmox -> security/policy.ts`), `0` ESLint warnings (`CC <= 5`), `0` STIG/OWASP findings, `0` Trivy HIGH/CRITICAL findings, FINOS CALM validated, L12 chaos Compose profile (`docker-compose.chaos.yml`), L13 trimodal fixtures, and standalone Ground-Truth lab [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) (`6` scenarios).
+- **100% Local Rule-Zero Docker Release Pipeline & Split CI:** Published exclusively from a local hardened non-root Docker container via `scripts/publicar-mcp.sh` (safe `0600` `.env` parsing without `source`, mounted `0600` secret files instead of env/CLI tokens, `pnpm publish` inside `sinfallas/base-node-ionic:26` + SHA-256 verified `mcp-publisher` for the Official MCP Registry), with zero cloud CI/CD release workflows (`.github/workflows/release.yml` superseded by `ADR-0006`). A thin `Makefile` delegates exclusively to `./scripts/qa.sh`, and `.github/workflows/qa-11x-pr.yml` splits verification into Docker-only `qa`, `e2e`, and `mutation` (`60m`) jobs.
+- **QA-11X Enterprise Certification:** Vitest unit suite (`>= 95%` line+branch coverage), expanded Stryker mutation scope (`>= 80%` MSI across `security/`, `proxmox/`, `mcp/`, `runtime/`, `semaphore/`), BATS shell suite, real Docker Compose E2E (`./scripts/qa.sh e2e` + `docker-compose.e2e.yml` + live BDD), L12 chaos Compose profile (`docker-compose.chaos.yml`) + real TCP fault-injection Chaos proxy (`tests/chaos/faultProxy.int.test.ts`), DAST PASS (`test/dast-audit.mjs`), Mode 1 `$0` Tool-Poisoning + Promptfoo LLM Red Team, `0` AST cycles (`src/proxmox -> security/policy.ts`), `0` ESLint warnings (`CC <= 5`), `0` STIG/OWASP findings, `0` Trivy HIGH/CRITICAL findings, FINOS CALM validated, L13 trimodal fixtures, and standalone Ground-Truth lab [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) (`6` scenarios).
 
 ---
 
@@ -5782,7 +5792,7 @@ The 11X Family coordinates multi-repository evolution through **two dedicated do
 | Control Plane | Scope | Managed Repositories | Permanent Guards | Key Artifacts |
 | :--- | :--- | :---: | :---: | :--- |
 | **[`tecno-consultores/qa-11x-ecosystem`](https://github.com/tecno-consultores/qa-11x-ecosystem)** (`MIT`) | QA-11X verification engine, satellites, benchmarks, compliance & UI | **`10` repos** | `R1–R6` (`11` shared contracts) | `ROADMAP.{md,es.md}`, `CONTRACTS.{md,es.md}`, `CHANGELOG.{md,es.md}`, cross-repo EARS specs, `AGENTS.md`, `tests/lab/` |
-| **[`tecno-consultores/ops-11x-ecosystem`](https://github.com/tecno-consultores/ops-11x-ecosystem)** (`MIT`) | Ops-11X engine, HostGrid, standalone Fleet MCPs, `mygit`, 5 Ground-Truth labs & portal | **`13` repos** (`11` `tecno-consultores/*` + `2` governed `sinfallas/*`) | `G1–G5` (`7` shared contracts) | `ROADMAP.{md,es.md}`, `CONTRACTS.{md,es.md}`, `CHANGELOG.{md,es.md}`, cross-repo EARS specs, `AGENTS.md`, `tests/lab/` |
+| **[`tecno-consultores/ops-11x-ecosystem`](https://github.com/tecno-consultores/ops-11x-ecosystem)** (`MIT`) | Ops-11X engine, HostGrid, standalone Fleet MCPs, `mygit`, 5 Ground-Truth labs & portal | **`13` repos** (`11` `tecno-consultores/*` + `2` governed `sinfallas/*`) | `G1–G5` (`7` shared contracts) | `ROADMAP.{md,es.md}`, `CONTRACTS.{md,es.md}`, `CHANGELOG.{md,es.md}`, `architecture/ops-11x-ecosystem.calm.json` (`8/8/5`), cross-repo EARS specs, `AGENTS.md`, `tests/lab/` |
 
 ### Strict Control-Plane Anti-Bloat Vetoes
 

@@ -20,7 +20,7 @@ La Familia 11X coordina la evolución multi-repositorio mediante **dos repositor
 | Plano de Control | Alcance | Repositorios Gestionados | Guardias Permanentes | Artefactos Clave |
 | :--- | :--- | :---: | :---: | :--- |
 | **[`tecno-consultores/qa-11x-ecosystem`](https://github.com/tecno-consultores/qa-11x-ecosystem)** (`MIT`) | Motor de verificación QA-11X, satélites, benchmarks, cumplimiento y UI | **`10` repos** | `R1–R6` (`11` contratos compartidos) | `ROADMAP.{md,es.md}`, `CONTRACTS.{md,es.md}`, `CHANGELOG.{md,es.md}`, specs EARS cross-repo, `AGENTS.md`, `tests/lab/` |
-| **[`tecno-consultores/ops-11x-ecosystem`](https://github.com/tecno-consultores/ops-11x-ecosystem)** (`MIT`) | Motor Ops-11X, HostGrid, MCPs standalone de flota, `mygit`, 5 labs Ground-Truth y portal | **`13` repos** (`11` `tecno-consultores/*` + `2` `sinfallas/*` gobernados) | `G1–G5` (`7` contratos compartidos) | `ROADMAP.{md,es.md}`, `CONTRACTS.{md,es.md}`, `CHANGELOG.{md,es.md}`, specs EARS cross-repo, `AGENTS.md`, `tests/lab/` |
+| **[`tecno-consultores/ops-11x-ecosystem`](https://github.com/tecno-consultores/ops-11x-ecosystem)** (`MIT`) | Motor Ops-11X, HostGrid, MCPs standalone de flota, `mygit`, 5 labs Ground-Truth y portal | **`13` repos** (`11` `tecno-consultores/*` + `2` `sinfallas/*` gobernados) | `G1–G5` (`7` contratos compartidos) | `ROADMAP.{md,es.md}`, `CONTRACTS.{md,es.md}`, `CHANGELOG.{md,es.md}`, `architecture/ops-11x-ecosystem.calm.json` (`8/8/5`), specs EARS cross-repo, `AGENTS.md`, `tests/lab/` |
 
 ### Vetos Estrictos Anti-Bloat de los Planos de Control
 

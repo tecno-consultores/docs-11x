@@ -5,9 +5,9 @@
 Servidor Model Context Protocol (MCP) standalone *zero-trust* y gestor CLI de ciclo de vida para flotas **Proxmox VE 8.x/9.x** (`:8006`), **Proxmox Backup Server (PBS) 3.x/4.x** (`:8007`) y **Proxmox Datacenter Manager (PDM)** solo lectura (`kind: 'pdm'`, puerto HTTPS por defecto `:8443`, `PDMAPIToken`) sobre sus APIs HTTPS REST nativas (`/api2/json`).
 
 - **Cero SSH / Cero Telnet / Cero WinRM** — se comunica exclusivamente por HTTPS REST autenticado (`TLS >= 1.2` + *pinning* SHA-256 TOFU opcional).
-- **Descubrimiento PDM Solo Lectura (`kind: 'pdm'`):** Soporta destinos Proxmox Datacenter Manager en `:8443` mediante `PDMAPIToken`, estrictamente de solo lectura (falla en cerrado si se configura `allow_writes: true` sobre un destino PDM).
+- **Descubrimiento PDM Experimental Solo Lectura (`kind: 'pdm'`):** Soporta destinos Proxmox Datacenter Manager en `:8443` mediante `PDMAPIToken`, estrictamente **experimental de solo lectura** — falla permanentemente en cerrado ante `allow_writes: true` o cualquier intento de mutación.
 - **Cero Base de Datos Externa / Cero Ansible Embebido** — proceso *stateless* con inventario YAML/JSON `0600` que referencia secretos exclusivamente mediante variables de entorno (`token_secret_env`).
-- **28 Tools SRE orientadas a intención (`23` solo lectura/plan/export + `5` mutaciones Safe Mode *opt-in fail-closed*)** organizadas en **5 perfiles de herramientas**, incluyendo **Grounding Oficial de la API REST y Admin Guide de Proxmox VE/PBS** (`proxmox_search_docs`, `proxmox_get_doc_topic` con respaldo *air-gap* en nodo PVE local `:8006`), callbacks Safe Mode vivos por defecto, autenticación multi-tenant OIDC JWKS con cabeceras OWASP OSHP y `/metrics` RED de Prometheus, y 4 playbooks curados de Semaphore.
+- **28 Tools SRE orientadas a intención (`23` solo lectura/plan/export + `5` mutaciones Safe Mode v2 *opt-in fail-closed*)** organizadas en **5 perfiles de herramientas**, incluyendo **Grounding Oficial de la API REST y Admin Guide de Proxmox VE/PBS** (`proxmox_search_docs`, `proxmox_get_doc_topic` con respaldo *air-gap* en nodo PVE local `:8006`), Safe Mode v2 con `PlanStore` en servidor, aprobación fuera de banda y `elicitInput` MCP real, autenticación multi-tenant OIDC JWKS con cabeceras OWASP OSHP y `/metrics` RED de Prometheus, y 4 playbooks curados de Semaphore.
 
 ---
 
@@ -24,13 +24,13 @@ Servidor Model Context Protocol (MCP) standalone *zero-trust* y gestor CLI de ci
 
 ## 2. Seis Leyes Constitucionales y Arquitectura de Seguridad
 
-Regido por los **ADRs `0001..0002`** (ver [Gobernanza, Seguridad y Licencias](../integration/governance-security-and-licenses.md)), `@sinfallas/mcp-proxmox-rest` aplica seis invariantes arquitectónicas innegociables:
+Regido por los **ADRs `0001..0008`** (que cubren OIDC JWKS, paridad de capturas vivas, lista blanca de egreso docs/NVD, publicación Docker 100% local, Safe Mode v2 y Stryker ampliado + E2E Compose; ver [Gobernanza, Seguridad y Licencias](../integration/governance-security-and-licenses.md)), `@sinfallas/mcp-proxmox-rest` aplica seis invariantes arquitectónicas innegociables:
 
 | Ley | Invariante Innegociable |
 | :--- | :--- |
 | **`PVE-ZERO-SSH-01`** | Se comunica exclusivamente por APIs HTTPS REST (PVE `:8006`, PBS `:8007`, PDM `:8443`, Semaphore REST opt-in). Cero clientes SSH, cero `ansible-core` embebido y cero bases de datos externas. |
 | **`PVE-READONLY-DEFAULT-01`** | El servidor arranca en solo lectura (`PROXMOX_ALLOW_WRITES=false`). Las 5 herramientas de mutación son inaccesibles salvo que coincidan opt-in global, `allow_writes: true` por destino y alcance RBAC `proxmox:mutate` / `proxmox:semaphore`. |
-| **`PVE-SAFEMODE-MUTATE-01`** | Toda mutación viva exige `plan_id` firmado, evaluación de radio de impacto, autorización de etiquetas protegidas (`prod`/`protected`/`quorum`), snapshot o captura previa, sonda posterior y recibo de rollback. |
+| **`PVE-SAFEMODE-MUTATE-01`** | Toda mutación viva exige un `plan_id` firmado en servidor (`PlanStore`), aprobación fuera de banda (código en `stderr` o MCP `elicitInput`), evaluación de radio de impacto, autorización de etiquetas protegidas (`prod`/`protected`/`quorum`), snapshot previo preservado (`preSnapshotId`), sonda posterior y manejo no destructivo de timeouts (`applied: 'unknown'`). |
 | **`PVE-ZERO-CLEARTEXT-SECRETS-01`** | El inventario (`0600`) guarda únicamente nombres de variables de entorno (`token_secret_env`), nunca secretos en texto plano. Las llaves SSH viven solo en Semaphore Vault; toda salida pasa por redacción recursiva. |
 | **`PVE-IAC-DRIFT-AWARE-01`** | Las cargas etiquetadas con metadatos OpenTofu/Terraform (`managed-by:opentofu`, `terraform`, `iac`) emiten advertencias explícitas de deriva y fragmentos HCL `bpg/proxmox` antes de permitir mutación directa por API. |
 | **`PVE-TOKEN-ECONOMY-01`** | Superficie compacta (`28` tools), `5` perfiles acotados (`PROXMOX_TOOLSET_PROFILE`), paginación estricta (`limit <= 100`), salida dual `content` + `structuredContent` validada por Zod `outputSchema` y cero inflado REST 1:1. |
@@ -38,10 +38,10 @@ Regido por los **ADRs `0001..0002`** (ver [Gobernanza, Seguridad y Licencias](..
 ### Detalles de Aplicación en Runtime
 
 1. **Inventario `0600` con Credenciales Separadas (`O_NOFOLLOW`):** `PROXMOX_INVENTORY_FILE` exige permisos POSIX `0600` mediante `O_RDONLY | O_NOFOLLOW` + `fstatSync` atómico (`fileGuard.ts`), rechaza *symlinks* y campos de secretos en texto plano (`token_secret`, `password`, `api_token`) con salida *fail-closed* `6`, y resuelve secretos únicamente desde `process.env[token_secret_env]`.
-2. **Solo HTTPS, Lista Blanca SSRF IPv6 de 128 Bits y TLS 1.3 TOFU Real:** Rechaza `http://`, credenciales embebidas en URL, caracteres de control y destinos fuera de `PROXMOX_ALLOWED_CIDRS` mediante filtro canónico IPv6/IPv4 de 128 bits (`ipv6Canonical.ts`); verifica huella SHA-256 de 64 hex con `buildConnector` real de `undici` cuando está configurada.
-3. **Circuit Breaker de 3 Fases por Destino:** Aísla nodos PVE/PBS caídos (`CLOSED -> OPEN -> HALF_OPEN`) mediante `TargetClientPool` sin bloquear el triaje del resto de la flota.
-4. **Redacción Recursiva de Secretos (`SEC-06`):** Limpia `34` patrones de claves sensibles más `PVEAPIToken`, `PBSAPIToken`, `Bearer`, cookies y bloques PEM en toda salida de tool, log UPID, error o artefacto SARIF.
-5. **Solo Lectura por Defecto (`PROXMOX_ALLOW_WRITES=false`):** Toda mutación exige triple bloqueo explícito (flag global + `allow_writes: true` por destino + alcance RBAC).
+2. **Solo HTTPS, Lista Blanca SSRF IPv6 de 128 Bits y TLS 1.3 TOFU Real:** Rechaza `http://`, credenciales embebidas en URL, caracteres de control y destinos fuera de `PROXMOX_ALLOWED_CIDRS` mediante filtro canónico IPv6/IPv4 de 128 bits (`ipv6Canonical.ts`); verifica huella SHA-256 de 64 hex con `buildConnector` real de `undici` junto a `maxCachedSessions: 0` para que la reanudación de tickets TLS 1.3 nunca vacíe `socket.getPeerCertificate()` en peticiones posteriores pineadas.
+3. **Circuit Breaker de 3 Fases por Destino:** Aísla nodos PVE/PBS caídos (`CLOSED -> OPEN -> HALF_OPEN`) mediante `TargetClientPool` — disparando estrictamente ante errores de red, timeouts y HTTP `5xx` (nunca `4xx`), permitiendo como máximo una sonda concurrente en `HALF_OPEN` y reportando `CIRCUIT_OPEN` explícitamente como `FAIL_CLOSED` en auditorías CIS.
+4. **Redacción Recursiva de Secretos (`SEC-06`):** Limpia **`41` subcadenas de claves sensibles + clave exacta `token` + `11` expresiones regulares de cadena** (incluyendo `PVEAPIToken`, `PBSAPIToken`, `PDMAPIToken`, JWTs desnudos `eyJ...`, `x-auth-token`, `ticket`, parámetros de consulta URL `token=`/`ticket=`, `Bearer`, cookies y bloques PEM) en toda salida de tool, log UPID, error o artefacto SARIF.
+5. **Solo Lectura por Defecto (`PROXMOX_ALLOW_WRITES=false`) y Triple Bloqueo Uniforme:** Toda mutación exige triple bloqueo explícito (flag global + `allow_writes: true` por destino + alcance RBAC), aplicado de forma uniforme tanto en Streamable HTTP como en stdio (`PROXMOX_STDIO_SCOPES`, por defecto `proxmox:read,proxmox:audit`).
 6. **Grounding de Documentación Endurecido y Soporte *Air-Gap*:** Extracción JSON lineal balanceada sin `eval` para los esquemas `apidoc.js` oficiales de PVE (`486` rutas / `716` métodos) y PBS (`255` rutas / `374` métodos) más capítulos curados de la Admin Guide bajo validación estricta HTTPS `:443` DNS/SSRF, caché positiva `24h` / *cooldown* negativo `5m` con *in-flight coalescing*, respaldo *air-gap* en nodo PVE local (`:8006/pve-docs/api-viewer/apidoc.js`, `source: 'local_node'`) y bloqueo fail-closed bajo `PROXMOX_OFFLINE=true`.
 
 ---
@@ -58,7 +58,8 @@ Regido por los **ADRs `0001..0002`** (ver [Gobernanza, Seguridad y Licencias](..
     mkdir -p config
     docker compose run --rm mcp-proxmox-rest init-inventory > config/proxmox.yaml
     chmod 0600 config/proxmox.yaml
-    docker compose up -d --build
+    # Por defecto usa UID:GID 10001:10001; pasa el UID/GID del host para leer config 0600 local sin chown
+    PROXMOX_UID=$(id -u) PROXMOX_GID=$(id -g) docker compose up -d --build
     ```
 
 === "Cliente MCP (`stdio`)"
@@ -79,7 +80,7 @@ Regido por los **ADRs `0001..0002`** (ver [Gobernanza, Seguridad y Licencias](..
     }
     ```
 
-Verifica la preparación del entorno y genera un inventario `0600` sin bloquear:
+Verifica la preparación del entorno y genera un inventario `0600` sin bloquear (`npx -y @sinfallas/mcp-proxmox-rest` funciona tanto sin argumentos —auto-iniciando stdio sin TTY— como con `serve --stdio` explícito declarado en `packageArguments` de `server.json`, con detección de entrypoint segura ante symlinks mediante `fs.realpathSync`):
 
 ```bash
 mcp-proxmox-rest init-inventory --output ~/.config/mcp-proxmox-rest/proxmox.yaml

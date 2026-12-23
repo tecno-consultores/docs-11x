@@ -1,6 +1,6 @@
 # Tools, Perfiles y Safe Mode (`28` Tools MCP)
 
-`@sinfallas/mcp-proxmox-rest` expone **28 tools SRE orientadas a intención** (`23` de solo lectura/planificación/exportación + `5` mutaciones *opt-in fail-closed*). Cada tool devuelve salidas duales validadas `content` + `structuredContent` (`ToolOutputEnvelopeSchema`) con cero stubs `NOT_CONFIGURED` en el runtime en vivo.
+`@sinfallas/mcp-proxmox-rest` expone **28 tools SRE orientadas a intención** (`23` de solo lectura/planificación/exportación + `5` mutaciones Safe Mode v2 *opt-in fail-closed*). Las `28` herramientas imponen esquemas estrictos de entrada Zod por herramienta (`src/mcp/toolSchemas.ts`) y devuelven salidas duales validadas `content` + `structuredContent` (`ToolOutputEnvelopeSchema`) con cero stubs `NOT_CONFIGURED` en el runtime en vivo.
 
 ---
 
@@ -29,7 +29,7 @@
 | `proxmox_inspect_network_and_firewall` | `proxmox:read` | Postura del firewall de datacenter/nodo y exposición abierta `0.0.0.0/0` en puertos administrativos (`22`, `8006`, `8007`). |
 | `proxmox_inspect_ha_and_replication` | `proxmox:read` | Supervivencia de quorum y cálculo determinista de margen de falla `N+1` en RAM. |
 | `proxmox_run_360_diagnostics` | `proxmox:read` | Triaje SRE correlacionado en una sola llamada combinando clúster, almacenamiento, discos físicos/SMART, estado de Ceph, cargas, firewall, snapshots VM/LXC y **correlación cruzada automática PVE ↔ PBS**. |
-| `proxmox_query_readonly` | `proxmox:read` | Consulta `GET /api2/json/*` protegida por 5 barreras y denylist con decodificación URL iterativa 3x + bloqueo de delimitadores `NFKC` (`readonlyGuard.ts`) y límite estricto de paginación (`limit <= 100`). |
+| `proxmox_query_readonly` | `proxmox:read` | Consulta `GET /api2/json/*` protegida por 5 barreras y denylist que acepta un mapa de parámetros `query` en lista blanca, con decodificación URL iterativa 3x + bloqueo de delimitadores `NFKC` (`readonlyGuard.ts`) y límite estricto de paginación (`limit <= 100`). |
 | `proxmox_inspect_pbs_datastores` | `proxmox:read` | Capacidad de datastores PBS, factor de deduplicación, antigüedad de GC/verify y política de *prune*. |
 | `proxmox_audit_backup_coverage` | `proxmox:read` | **Correlación cruzada automática PVE ↔ PBS** contrastando huéspedes PVE contra snapshots de datastores PBS para detectar cargas desprotegidas, datastores degradados y violaciones de RPO/verificación. |
 | `proxmox_inspect_snapshots_and_orphans` | `proxmox:read` | Identifica snapshots antiguos (`> umbral`), invitados bloqueados y discos huérfanos. |
@@ -44,22 +44,22 @@
 | :--- | :--- | :--- |
 | `proxmox_run_cis_audit` | `proxmox:audit` | Evalúa `30` directivas CIS PVE + PBS con `FAIL_CLOSED` estricto ante HTTP `403`. |
 | `proxmox_check_fleet_cves` | `proxmox:audit` | Contrasta `pve-manager`, `proxmox-backup-server`, `qemu` y `ceph` contra catálogo offline + NVD v2.0 opt-in. |
-| `proxmox_diff_config` | `proxmox:audit` | Normaliza configuración sin contadores volátiles y verifica *drift* contra línea base `0600` `.sha256` + firma Ed25519 opcional. |
+| `proxmox_diff_config` | `proxmox:audit` | Normaliza líneas base y configuración actual (conservando `cpu` para detectar deriva de asignación de CPU), fallando en cerrado si falta el sidecar `0600` `.sha256` adyacente, más verificación opcional de firma Ed25519. |
 | `proxmox_evaluate_change_blast_radius` | `proxmox:read` | Clasifica impacto en quorum, RAM `N+1`, Ceph y drift IaC (`LOW`, `MEDIUM`, `HIGH`, `DESTRUCTIVE`). |
 | `proxmox_audit_vmware_migration` | `proxmox:read` | Verifica lista de chequeo pre/post migración VMware→Proxmox (VirtIO/SCSI/EFI, VLAN/SDN, almacenamiento, guest-agent, respaldo PBS). |
-| `proxmox_export_compliance_sarif` | `proxmox:audit` | Escribe archivo local `0600` SARIF 2.1.0 (redactado `SEC-06`) + Bundle de Federación Ops/[HostGrid](../hostgrid/index.md) v1 + sidecars `.sha256`. |
-| `proxmox_plan_remediation` | `proxmox:read` | Genera plan firmado **HMAC-SHA256 canónico** (vincula `endpoint`, `method`, `bodySha256` y `nonce` atómico único, `TTL <= 300s`), código de aprobación con `timingSafeEqual` y snippet HCL `bpg/proxmox` para recursos gestionados por IaC. |
+| `proxmox_export_compliance_sarif` | `proxmox:audit` | Calcula los informes CIS en el servidor (sin `cis_report` suministrado por cliente), confina escrituras vía `realpath` dentro de `PROXMOX_EXPORT_DIR` y escribe atómicamente `0600` (`O_CREAT \| O_EXCL \| O_NOFOLLOW`) SARIF 2.1.0 (redactado `SEC-06`) + Bundle de Federación Ops/[HostGrid](../hostgrid/index.md) v1 + sidecars `.sha256`. |
+| `proxmox_plan_remediation` | `proxmox:read` | **Safe Mode v2:** Almacena planes firmados **HMAC-SHA256 canónicos** (vinculando `method`, `endpoint`, `bodySha256`, `guest` y `nonce` único) del lado servidor en un `PlanStore` acotado de un solo uso (`<= 256` entradas, `TTL <= 300s`). Devuelve únicamente `plan_id` — **nunca** `approvalCode` ni `signatureHex` — más snippets HCL `bpg/proxmox` para recursos IaC. |
 | `proxmox_export_remediation_bundle` | `proxmox:audit` | Genera inventario dinámico Ansible, **`4` playbooks curados de Semaphore** (`CURATED_SEMAPHORE_PLAYBOOKS`) filtrados automáticamente por dominio CIS (`PVE-SEC`, `PVE-HA`, `PVE-STOR`, `PBS-BAK`) y bundle HCL OpenTofu `bpg/proxmox`. |
 
 ### Mutaciones Safe Mode Opt-In Fail-Closed (`5` Tools)
 
 | Tool | Alcance | Barreras por Defecto |
 | :--- | :--- | :--- |
-| `proxmox_apply_planned_change` | `proxmox:mutate` | Callbacks Safe Mode vivos por defecto (`src/proxmox/liveSafeMode.ts` + `ProxmoxRestClient.putJson`) cableados automáticamente en `serve`: HMAC canónico (`endpoint`/`method`/`bodySha256`/`nonce` único + `timingSafeEqual` y `TTL <= 300s`), `PROXMOX_APPROVAL_MODE`, consulta autoritativa en vivo de tags protegidos en `/config`, snapshot VM/LXC o respaldo previo, `POST`/`PUT` + polling UPID, verificación `GET` post-fix, rollback automático (`rolledBack` veraz), guardia denylist y rechazo permanente de escritura sobre `kind: 'pdm'`. |
-| `proxmox_manage_snapshot` | `proxmox:mutate` | `dry_run=true` por defecto; `create` / `rollback` / `delete` protegidos por tags y polling UPID acotado. |
-| `proxmox_trigger_backup_or_verify` | `proxmox:mutate` | `dry_run=true` por defecto; dispara `vzdump` en PVE o `verify` en PBS con polling UPID acotado. |
-| `proxmox_live_migrate_workload` | `proxmox:mutate` | `dry_run=true` por defecto; bloquea tags protegidos y evaluaciones de blast-radius `DESTRUCTIVE` antes de migrar en vivo. |
-| `proxmox_semaphore_run_template` | `proxmox:semaphore` | Exige `SEMAPHORE_ALLOWED_TEMPLATE_IDS` y un recibo previo `--check` (`dry_run_task_id`) antes de ejecutar `apply`. |
+| `proxmox_apply_planned_change` | `proxmox:mutate` | **Safe Mode v2 (Breaking, `src/proxmox/liveSafeMode.ts`):** Acepta únicamente `plan_id` (eliminados `signed_plan` del cliente y el auto-aprobable `explicit_approved`). Bajo `PROXMOX_APPROVAL_MODE=code-only` (defecto), emite un código Base32 independiente de 128 bits exclusivamente por `stderr` del servidor; bajo `elicitation-required`, invoca `elicitInput` real del SDK MCP (`APPROVAL_UNAVAILABLE` si el cliente no lo soporta); `auto` es **exclusivo de stdio** (rechazado en HTTP con `EXIT_CONFIG`). Toma `guest` exclusivamente del plan firmado (`enable_guest_firewall` apunta a `/api2/json/nodes/{n}/{qemu\|lxc}/{id}/firewall/options`), conserva snapshots previos (`preSnapshotId`), devuelve `applied: 'unknown'` ante `UPID_TIMEOUT` sin auto-rollback destructivo y rechaza permanentemente escrituras en `kind: 'pdm'`. |
+| `proxmox_manage_snapshot` | `proxmox:mutate` | `dry_run=true` por defecto (previsualizaciones permitidas sin `PROXMOX_ALLOW_WRITES=true`, cero llamadas mutantes); `create` / `rollback` / `delete` protegidos por tags y polling UPID acotado. |
+| `proxmox_trigger_backup_or_verify` | `proxmox:mutate` | `dry_run=true` por defecto (previsualizaciones permitidas sin `PROXMOX_ALLOW_WRITES=true`); dispara `vzdump` en PVE o `verify` en PBS con polling UPID acotado. |
+| `proxmox_live_migrate_workload` | `proxmox:mutate` | `dry_run=true` por defecto (previsualizaciones permitidas sin `PROXMOX_ALLOW_WRITES=true`); bloquea tags protegidos y evaluaciones de blast-radius `DESTRUCTIVE` antes de migrar en vivo. |
+| `proxmox_semaphore_run_template` | `proxmox:semaphore` | Usa entradas `snake_case` (`template_id`, `dry_run_task_id`), impone `SEMAPHORE_ALLOWED_TEMPLATE_IDS` y exige recibo único `--check` con TTL de `15m` + triple bloqueo antes de `apply` (`dry_run=true` permitido sin `PROXMOX_ALLOW_WRITES=true`). |
 
 ---
 
@@ -69,6 +69,8 @@ Cada mutación valida **los tres bloqueos** antes de enviar cualquier petición 
 
 1. Variable global `PROXMOX_ALLOW_WRITES=true` (`false` por defecto).
 2. `allow_writes: true` por destino dentro del inventario `0600`.
-3. Alcance RBAC autenticado (`proxmox:mutate` o `proxmox:semaphore`).
+3. Alcance RBAC autenticado (`proxmox:mutate` o `proxmox:semaphore`) — aplicado de forma uniforme tanto en HTTP como en stdio mediante `PROXMOX_STDIO_SCOPES` (que sintetiza un `ScopedPrincipal`, por defecto `proxmox:read,proxmox:audit`).
 
-Las operaciones reales en Proxmox que devuelven un UPID son monitoreadas mediante `pollUpidTask` sobre `/api2/json/nodes/{node}/tasks/{upid}/status` con tope `maxPolls <= 60`, recuperando colas `/log` redactadas y fallando cerrado (`TRANSPORT_ERROR`, exit code `4`) ante timeout o `exitstatus !== 'OK'`.
+Las previsualizaciones de solo lectura (`dry_run=true`) están permitidas sin `PROXMOX_ALLOW_WRITES=true` y no ejecutan ninguna llamada mutante de red.
+
+Las operaciones reales en Proxmox que devuelven un UPID son monitoreadas mediante `pollUpidTask` extrayendo el nodo ejecutor directamente del propio UPID (`UPID:<node>:...`), consultando `/api2/json/nodes/{node}/tasks/{upid}/status` con *backoff* exponencial hasta `PROXMOX_TASK_TIMEOUT_MS` (por defecto `600000`, mínimo `180000`), tratando tanto `OK` como `WARNINGS: <n>` como éxito (registrando las advertencias), recuperando colas `/log` redactadas y **sin ejecutar nunca rollback ante `UPID_TIMEOUT`** (devuelve `applied: 'unknown'` junto al UPID y nodo para inspección humana).

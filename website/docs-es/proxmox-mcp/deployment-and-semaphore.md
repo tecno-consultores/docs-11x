@@ -8,7 +8,7 @@
 
 El [`Dockerfile`](https://github.com/tecno-consultores/mcp-proxmox-rest/blob/main/Dockerfile) y el [`docker-compose.yml`](https://github.com/tecno-consultores/mcp-proxmox-rest/blob/main/docker-compose.yml) de producción aplican endurecimiento estricto (Trivy `0` HIGH/CRITICAL):
 
-- Imagen de compilación local multi-etapa (`mcp-proxmox-rest:local`) fijada por digests base inmutables `@sha256`, ejecutando estrictamente como **non-root UID `10001:10001`**.
+- Imagen de compilación local multi-etapa (`mcp-proxmox-rest:local`) fijada por digests base inmutables `@sha256:<DIGEST>`: el `Dockerfile` usa estrictamente **non-root `USER 10001:10001`** por defecto, mientras `docker-compose.yml` soporta `user: '${PROXMOX_UID:-10001}:${PROXMOX_GID:-10001}'` para montar inventarios locales `0600` con el UID/GID del host sin `chown` — verificado de extremo a extremo mediante `./scripts/qa.sh e2e` (`docker-compose.e2e.yml` + contenedor replay TLS 1.3 + `docker inspect` + SDK MCP + aserciones BDD vivas).
 - `read_only: true`, `cap_drop: [ALL]`, `no-new-privileges:true`, `/tmp` montado `noexec,nosuid` (`64m`), `mem_limit: 256m`, `pids_limit: 128`.
 - Puerto enlazado solo a loopback `127.0.0.1:8787:8787` y montaje `:ro` para `/config/proxmox.yaml` (`0600`).
 - Valores seguros por defecto: `PROXMOX_ALLOW_WRITES=false`, `PROXMOX_TOOLSET_PROFILE=sre-ro`, `PROXMOX_APPROVAL_MODE=code-only`.
@@ -17,22 +17,22 @@ El [`Dockerfile`](https://github.com/tecno-consultores/mcp-proxmox-rest/blob/mai
 
 ## 2. Streamable HTTP Stateless y Autenticación (`serve --http`)
 
-Arrancar `mcp-proxmox-rest serve --http` **falla en cerrado (exit code `6`)** si no hay al menos un mecanismo de autenticación configurado:
+Arrancar `mcp-proxmox-rest serve --http` prevalida longitud de bearer (`>= 32`), CIDRs, fortaleza PEM, sintaxis YAML RBAC, `PROXMOX_JWT_ALG` y `PROXMOX_PLAN_SIGNING_SECRET` obligatorio (cuando `PROXMOX_ALLOW_WRITES=true`), y **falla en cerrado** si no hay al menos un mecanismo de autenticación configurado (rechazando `PROXMOX_APPROVAL_MODE=auto` con `EXIT_CONFIG`):
 
 | Variable de Entorno | Mecanismo | Invariante de Seguridad |
 | :--- | :--- | :--- |
 | `PROXMOX_HTTP_TOKEN` | Token bearer estático | Mínimo `32` caracteres, comparación en tiempo constante (`timingSafeEqual`). |
-| `PROXMOX_RBAC_TOKENS_FILE` | YAML RBAC `0600` | `role` por principal (`viewer`, `secops`, `operator`, `admin`), `scopes` y `toolset_profile`. |
-| `PROXMOX_JWT_PUBLIC_KEY_FILE` (+ `PROXMOX_JWT_ISSUER`, `PROXMOX_JWT_AUDIENCE`, opcional `PROXMOX_JWT_ALG` por defecto `ES256`) | PEM local `ES256`/`RS256` | Verificación offline imponiendo RSA `>= 2048` / EC `P-256`, rechazo de cabecera `crit`, `nbf` numérico y tolerancia `<= 30s`; sin llamadas JWKS externas. |
-| `PROXMOX_OIDC_JWKS_URL`, `PROXMOX_JWT_ISSUER`, `PROXMOX_JWT_AUDIENCE`, `PROXMOX_JWT_ALG` (`RS256`\|`ES256`) | OIDC JWKS Multi-Tenant | Singleton persistente `OidcJwksVerifier` (cooldown anti-flood 30s, tope 256 KiB, SSRF IPv6 128 bits/DNS, RSA `>= 2048` / EC `P-256`), selección por `kid`, caché acotada (`<= 3600s`), tolerancia `<= 30s`, fail-closed (`OFFLINE_BLOCKED` → HTTP `401`) con `PROXMOX_OFFLINE=true` y publicación `authorization_servers` RFC 9728 en `/.well-known/oauth-protected-resource`. |
+| `PROXMOX_RBAC_TOKENS_FILE` | YAML RBAC `0600` | `role` por principal (`viewer`, `secops`, `operator`, `admin`), `scopes` y `toolset_profile`, acotados por techos de rol `ROLE_MAX_SCOPES`. |
+| `PROXMOX_JWT_PUBLIC_KEY_FILE` (+ `PROXMOX_JWT_ISSUER`, `PROXMOX_JWT_AUDIENCE`, opcional `PROXMOX_JWT_ALG` por defecto `ES256`) | PEM local `ES256`/`RS256` | Verificación offline imponiendo RSA `>= 2048` / EC `P-256`, rechazo de cabecera `crit`, `nbf` numérico, techo `ROLE_MAX_SCOPES` y tolerancia `<= 30s`; sin llamadas JWKS externas. |
+| `PROXMOX_OIDC_JWKS_URL`, `PROXMOX_JWT_ISSUER`, `PROXMOX_JWT_AUDIENCE`, `PROXMOX_JWT_ALG` (`RS256`\|`ES256`) | OIDC JWKS Multi-Tenant | Singleton persistente `OidcJwksVerifier` con prevalidación JWT previa a cualquier petición de red, conector `undici` fijado por DNS, tope `readStreamBounded` de 256 KiB, cooldown de 30s ante fallos/`kid` desconocido, respaldo `stale-if-error` de `15m`, SSRF IPv6 128 bits/DNS, RSA `>= 2048` / EC `P-256`, techo `ROLE_MAX_SCOPES`, caché acotada (`<= 3600s`), tolerancia `<= 30s`, fail-closed (`OFFLINE_BLOCKED` → HTTP `401`) con `PROXMOX_OFFLINE=true` y publicación `authorization_servers` RFC 9728 en `/.well-known/oauth-protected-resource`. |
 
 Endpoints HTTP, cabeceras OWASP OSHP, *rate-limit* y telemetría RED:
-- **Cabeceras OWASP OSHP y Endurecimiento HTTP:** Emite `Strict-Transport-Security`, `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` y `X-Frame-Options: DENY` en todas las respuestas, junto a *rate-limiting* por cliente (`429`), validación pre-parseo `Content-Type` (`415`), timeouts anti-Slowloris, manejo limpio `413` (`> 1 MiB`) y auditoría NDJSON `0600` (`fileGuard` con `O_NOFOLLOW`).
+- **Cabeceras OWASP OSHP y Endurecimiento HTTP:** Emite `Strict-Transport-Security` solo sobre HTTPS más `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` y `X-Frame-Options: DENY`, junto a un *rate-limiter* acotado por cliente con desalojo de cubetas inactivas (`429`, `/healthz` exento), validación pre-parseo `Content-Type` (`415`), `headersTimeout`/`requestTimeout`/`keepAliveTimeout`/`connectionsCheckingInterval` en el constructor de Node 20+, manejo limpio `413` (`> 1 MiB`), sink de auditoría NDJSON persistente asíncrono `0600` (`O_APPEND | O_NOFOLLOW` vía `fileGuard`) y `closeAllConnections()` al apagar.
 - `POST /mcp` — Endpoint JSON-RPC Streamable HTTP autenticado (`401` con cabecera `WWW-Authenticate` RFC 9728; `403` ante `Host` o CIDR no permitido; `413` en payloads `> 1 MiB`).
-- `GET /metrics` — Endpoint autenticado de telemetría RED en formato Prometheus `0.0.4` exponiendo `mcp_proxmox_http_requests_total`, `mcp_proxmox_http_errors_total`, `mcp_proxmox_http_request_duration_ms_sum` y `mcp_proxmox_http_request_duration_ms_count`.
-- `GET /healthz` — Sonda real de disponibilidad conectada al `HEALTHCHECK` de Dockerfile/Compose.
+- `GET /metrics` — Endpoint autenticado de telemetría RED en formato Prometheus `0.0.4` que exige alcance `proxmox:audit` y expone `mcp_proxmox_http_requests_total`, `mcp_proxmox_http_errors_total`, `mcp_proxmox_http_request_duration_ms_sum`, `mcp_proxmox_http_request_duration_ms_count` y `mcp_proxmox_audit_errors_total`.
+- `GET /healthz` — Sonda real de disponibilidad exenta de *rate-limit* (conectada al `HEALTHCHECK` de Dockerfile/Compose).
 - `GET /.well-known/oauth-protected-resource` — Metadatos de recurso protegido OAuth RFC 9728.
-- Variables HTTP y de firma adicionales: `PROXMOX_HTTP_HOST`, `PROXMOX_HTTP_PORT`, `PROXMOX_HTTP_ALLOWED_HOSTS`, `PROXMOX_HTTP_ALLOWED_CIDRS` y `PROXMOX_PLAN_SIGNING_SECRET`.
+- Variables HTTP, runtime y seguridad adicionales: `PROXMOX_HTTP_HOST`, `PROXMOX_HTTP_PORT`, `PROXMOX_HTTP_ALLOWED_HOSTS`, `PROXMOX_HTTP_ALLOWED_CIDRS`, `PROXMOX_HTTP_TRUSTED_PROXIES`, `PROXMOX_HTTP_PUBLIC_ORIGIN`, `PROXMOX_PLAN_SIGNING_SECRET`, `PROXMOX_STDIO_SCOPES`, `PROXMOX_TASK_TIMEOUT_MS`, `PROXMOX_NVD_ENABLED` y `PROXMOX_EXPORT_DIR`.
 
 ---
 
@@ -55,7 +55,7 @@ SEMAPHORE_ALLOWED_TEMPLATE_IDS=10,12
 
 ## 4. Exportación Local `0600` SARIF 2.1.0 y Federación Ops/HostGrid
 
-`proxmox_export_compliance_sarif` y el comando CLI `mcp-proxmox-rest export-compliance --output-dir <dir>` generan:
+`proxmox_export_compliance_sarif` calcula los informes CIS del lado servidor (sin `cis_report` suministrado por el cliente), confina escrituras vía `realpath` dentro de `PROXMOX_EXPORT_DIR` y escribe atómicamente con `O_CREAT | O_EXCL | O_NOFOLLOW` en modo `0600`; junto al comando CLI `mcp-proxmox-rest export-compliance --output-dir <dir>`, genera:
 
 - `<target>.sarif` (`0600`) + `<target>.sarif.sha256` (`0600`): **SARIF 2.1.0** con `partialFingerprints.primaryLocationLineHash`, 4 severidades (`CRITICAL`..`LOW`) y redacción recursiva `SEC-06` — listo para ingerirse en [`qa-11x-hub`](../qa-11x/repos/qa-11x-hub.md) y [`ops-11x`](../ops-11x/index.md).
 - `<target>.federation.json` (`0600`) + `.sha256` (`0600`): Bundle de Federación Ops/[HostGrid](../hostgrid/index.md) v1 correlacionando FQDNs de hipervisores PVE con los agentes de parcheo Linux de [HostGrid](../hostgrid/index.md).
@@ -70,9 +70,9 @@ La invocación interactiva sin argumentos muestra ayuda concisa y sale con `0` e
 | :--- | :--- |
 | `serve [--stdio \| --http] [--host H] [--port P] [--check]` | Inicia el servidor MCP en vivo o valida la configuración (`--check`). |
 | `doctor [--live]` | Reporta la versión de Node (`>= 20.19.0` requerida por el paquete), valida `PROXMOX_INVENTORY_FILE` (`0600`) y variables `token_secret_env` faltantes (código `6` si está degradado) y ejecuta sondas HTTPS `/api2/json/version` opcionales con `--live` (código `4` si no responde) más `docs_reachable` (`true` \| `false` \| `'skipped_offline'`). |
-| `init-inventory [--output ruta]` | Muestra o escribe directamente en disco una plantilla `0600` `proxmox.yaml` con credenciales separadas. |
+| `init-inventory [--output ruta] [--force]` | Muestra o escribe directamente en disco una plantilla `0600` `proxmox.yaml` con credenciales separadas (requiere `--force` para sobrescribir un archivo existente). |
 | `install-skill [--dir ruta]` | Copia el archivo completo empaquetado `< 20 KB` `assets/SKILL.md` para agentes IA. |
-| `mcp-config` (`print-config`) | Emite fragmento JSON `mcpServers` listo para copiar. |
+| `mcp-config` (`print-config`) | Emite fragmento JSON `mcpServers` listo para copiar (`print-config` registrado en `CLI_SUBCOMMANDS`). |
 | `export-compliance --output-dir <dir> [--target id] [--offline-baseline]` | Ejecuta auditoría CIS viva del inventario por defecto (o línea base offline con `--offline-baseline` / sin inventario), escribiendo SARIF 2.1.0 `0600` + Bundle de Federación v1 + `.sha256`. |
 | `completion [bash\|zsh\|fish]` | Emite scripts ejecutables de autocompletado (`complete`, `#compdef`, `complete -c`). |
 | `upgrade` / `uninstall` | Muestra instrucciones deterministas de ciclo de vida con `pnpm`. |
@@ -82,8 +82,7 @@ La invocación interactiva sin argumentos muestra ayuda concisa y sale con `0` e
 | Código | Constante | Significado y Disparador Típico |
 | :---: | :--- | :--- |
 | **`0`** | `EXIT_SUCCESS` | Comando, `--help`, `--check`, `doctor` o `export-compliance` completado correctamente. |
-| **`1`** | `EXIT_RUNTIME` | Error inesperado en tiempo de ejecución. |
-| **`2`** | `EXIT_CONFIG` | Argumentos CLI inválidos, subcomando desconocido o configuración malformada. |
+| **`2`** | `EXIT_CONFIG` | Argumentos CLI inválidos, subcomando desconocido, configuración malformada o modo de aprobación HTTP inválido (`PROXMOX_APPROVAL_MODE=auto`). |
 | **`4`** | `EXIT_TRANSPORT` | Transporte HTTPS REST inalcanzable (p. ej. fallo de nodo en `doctor --live` o `CIRCUIT_OPEN`). |
 | **`6`** | `EXIT_GUARDRAIL` | Guardia de seguridad fail-closed (`PERMISSION_DENIED`, `SYMLINK_FORBIDDEN`, `CLEARTEXT_SECRET_FORBIDDEN`, `HTTPS_REQUIRED`, `SSRF_BLOCKED`, `OFFLINE_BLOCKED`, `TLS_PIN_MISMATCH`, falta de auth en `serve --http` o inventario degradado en `doctor`). |
 
@@ -92,5 +91,5 @@ La invocación interactiva sin argumentos muestra ayuda concisa y sale con `0` e
 ## 6. Distribución, Official MCP Registry y QA-11X Enterprise
 
 - **Official MCP Registry (`server.json`):** Publicado en vivo como [`io.github.tecno-consultores/mcp-proxmox-rest`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.tecno-consultores/mcp-proxmox-rest) junto a [`@sinfallas/mcp-proxmox-rest`](https://www.npmjs.com/package/@sinfallas/mcp-proxmox-rest) en npmjs.
-- **Pipeline de Lanzamiento 100% Local en Docker Regla Cero:** Publicado exclusivamente desde un contenedor Docker local non-root endurecido mediante `scripts/publicar-mcp.sh` (`pnpm publish` dentro de `sinfallas/base-node-ionic:26` + `mcp-publisher` verificado por SHA-256 para el Official MCP Registry), sin pipelines de publicación en CI/CD en la nube (`.github/workflows/release.yml` eliminado; solo QA de PR corre en `.github/workflows/qa-11x-pr.yml`).
-- **Certificación QA-11X Enterprise:** Suite unitaria Vitest (`>= 95%` líneas y ramas), mutación Stryker (`>= 80%` MSI), suite BATS, DAST PASS (`test/dast-audit.mjs`), Tool-Poisoning Modo 1 `$0` + LLM Red Team Promptfoo (`5/5`), `0` ciclos AST (`src/proxmox -> security/policy.ts`), `0` advertencias ESLint (`CC <= 5`), `0` hallazgos STIG/OWASP, `0` hallazgos Trivy HIGH/CRITICAL, FINOS CALM validado, perfil Compose chaos L12 (`docker-compose.chaos.yml`), fixtures trimodales L13 y laboratorio Ground-Truth independiente [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) (`6` escenarios).
+- **Pipeline de Lanzamiento 100% Local en Docker Regla Cero y CI Dividido:** Publicado exclusivamente desde un contenedor Docker local non-root endurecido mediante `scripts/publicar-mcp.sh` (parseo seguro de `.env` `0600` sin `source`, montaje de archivos secretos `0600` en lugar de env/CLI tokens, `pnpm publish` dentro de `sinfallas/base-node-ionic:26` + `mcp-publisher` verificado por SHA-256 para el Official MCP Registry), sin pipelines de publicación en CI/CD en la nube (`.github/workflows/release.yml` sustituido por `ADR-0006`). Un `Makefile` delgado delega exclusivamente en `./scripts/qa.sh`, y `.github/workflows/qa-11x-pr.yml` divide la verificación en trabajos Docker-only `qa`, `e2e` y `mutation` (`60m`).
+- **Certificación QA-11X Enterprise:** Suite unitaria Vitest (`>= 95%` líneas y ramas), alcance Stryker ampliado (`>= 80%` MSI en `security/`, `proxmox/`, `mcp/`, `runtime/`, `semaphore/`), suite BATS, E2E real con Docker Compose (`./scripts/qa.sh e2e` + `docker-compose.e2e.yml` + BDD vivo), perfil Compose chaos L12 (`docker-compose.chaos.yml`) + proxy Chaos con inyección real de fallos TCP (`tests/chaos/faultProxy.int.test.ts`), DAST PASS (`test/dast-audit.mjs`), Tool-Poisoning Modo 1 `$0` + LLM Red Team Promptfoo, `0` ciclos AST (`src/proxmox -> security/policy.ts`), `0` advertencias ESLint (`CC <= 5`), `0` hallazgos STIG/OWASP, `0` hallazgos Trivy HIGH/CRITICAL, FINOS CALM validado, fixtures trimodales L13 y laboratorio Ground-Truth independiente [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) (`6` escenarios).

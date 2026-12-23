@@ -5,9 +5,9 @@
 Zero-trust standalone Model Context Protocol (MCP) server and CLI lifecycle manager for **Proxmox VE 8.x/9.x** (`:8006`), **Proxmox Backup Server (PBS) 3.x/4.x** (`:8007`), and read-only **Proxmox Datacenter Manager (PDM)** (`kind: 'pdm'`, default HTTPS `:8443`, `PDMAPIToken`) fleets over native HTTPS REST APIs (`/api2/json`).
 
 - **Zero SSH / Zero Telnet / Zero WinRM** — communicates exclusively over authenticated HTTPS REST (`TLS >= 1.2` + optional SHA-256 TOFU pinning).
-- **Read-Only PDM Discovery (`kind: 'pdm'`):** Supports Proxmox Datacenter Manager targets on `:8443` via `PDMAPIToken`, strictly read-only (fails closed if `allow_writes: true` is configured on a PDM target).
+- **Experimental Read-Only PDM Discovery (`kind: 'pdm'`):** Supports Proxmox Datacenter Manager targets on `:8443` via `PDMAPIToken`, strictly **experimental read-only** — permanently fails closed on `allow_writes: true` or any mutation attempt.
 - **Zero External Database / Zero Embedded Ansible** — stateless process with `0600` YAML/JSON fleet inventory referencing secrets strictly via environment variables (`token_secret_env`).
-- **28 Intention-Oriented SRE Tools (`23` read-only/plan/export + `5` opt-in fail-closed Safe Mode mutations)** across **5 scoped toolset profiles**, including **Official Proxmox VE & PBS REST API + Admin Guide Grounding** (`proxmox_search_docs`, `proxmox_get_doc_topic` with local PVE node `:8006` air-gap fallback), default live Safe Mode callbacks, multi-tenant OIDC JWKS auth with OWASP OSHP headers & Prometheus RED `/metrics`, and 4 curated Semaphore playbooks.
+- **28 Intention-Oriented SRE Tools (`23` read-only/plan/export + `5` opt-in fail-closed Safe Mode v2 mutations)** across **5 scoped toolset profiles**, including **Official Proxmox VE & PBS REST API + Admin Guide Grounding** (`proxmox_search_docs`, `proxmox_get_doc_topic` with local PVE node `:8006` air-gap fallback), server-side `PlanStore` Safe Mode v2 with out-of-band approval and real MCP `elicitInput`, multi-tenant OIDC JWKS auth with OWASP OSHP headers & Prometheus RED `/metrics`, and 4 curated Semaphore playbooks.
 
 ---
 
@@ -24,13 +24,13 @@ Zero-trust standalone Model Context Protocol (MCP) server and CLI lifecycle mana
 
 ## 2. Six Constitutional Laws & Security Architecture
 
-Governed by **ADRs `0001..0002`** (see [Governance, Security & Licenses](../integration/governance-security-and-licenses.md)), `@sinfallas/mcp-proxmox-rest` enforces six non-negotiable architectural invariants:
+Governed by **ADRs `0001..0008`** (covering OIDC JWKS, live capture parity, docs/NVD egress allowlist, 100% local Docker publishing, Safe Mode v2, and expanded Stryker + Compose E2E; see [Governance, Security & Licenses](../integration/governance-security-and-licenses.md)), `@sinfallas/mcp-proxmox-rest` enforces six non-negotiable architectural invariants:
 
 | Law | Non-Negotiable Invariant |
 | :--- | :--- |
 | **`PVE-ZERO-SSH-01`** | Communicates strictly over HTTPS REST APIs (PVE `:8006`, PBS `:8007`, PDM `:8443`, opt-in Semaphore REST). Zero SSH clients, zero embedded `ansible-core`, zero external databases. |
 | **`PVE-READONLY-DEFAULT-01`** | Server boots read-only (`PROXMOX_ALLOW_WRITES=false`). All 5 mutation tools remain inaccessible unless global opt-in, per-target `allow_writes: true`, and `proxmox:mutate` / `proxmox:semaphore` RBAC scope all match. |
-| **`PVE-SAFEMODE-MUTATE-01`** | Every live mutation requires a signed `plan_id`, blast-radius evaluation, protected-tag clearance (`prod`/`protected`/`quorum`), pre-mutation snapshot or config capture, post-fix verification probe, and rollback receipt. |
+| **`PVE-SAFEMODE-MUTATE-01`** | Every live mutation requires a server-side signed `plan_id` (`PlanStore`), out-of-band approval (`stderr` code or MCP `elicitInput`), blast-radius evaluation, protected-tag clearance (`prod`/`protected`/`quorum`), preserved pre-mutation snapshot (`preSnapshotId`), post-fix verification probe, and non-destructive timeout handling (`applied: 'unknown'`). |
 | **`PVE-ZERO-CLEARTEXT-SECRETS-01`** | Fleet inventory (`0600`) stores only environment variable names (`token_secret_env`), never cleartext secrets. SSH execution keys stay exclusively in Semaphore Vault; all outputs pass through recursive redaction. |
 | **`PVE-IAC-DRIFT-AWARE-01`** | Workloads carrying OpenTofu/Terraform metadata tags (`managed-by:opentofu`, `terraform`, `iac`) trigger explicit drift warnings and emit `bpg/proxmox` HCL snippets before direct API mutation. |
 | **`PVE-TOKEN-ECONOMY-01`** | Compact tool surface (`28` tools), `5` scoped toolset profiles (`PROXMOX_TOOLSET_PROFILE`), strict pagination (`limit <= 100`), dual `content` + `structuredContent` validated by Zod `outputSchema`, and zero raw 1:1 REST bloat. |
@@ -38,10 +38,10 @@ Governed by **ADRs `0001..0002`** (see [Governance, Security & Licenses](../inte
 ### Runtime Enforcement Details
 
 1. **Split-Credential `0600` Inventory (`O_NOFOLLOW`):** `PROXMOX_INVENTORY_FILE` enforces POSIX `0600` permissions via atomic `O_RDONLY | O_NOFOLLOW` + `fstatSync` (`fileGuard.ts`), rejects symlinks and cleartext secret fields (`token_secret`, `password`, `api_token`) fail-closed with exit code `6`, and resolves secrets exclusively from `process.env[token_secret_env]`.
-2. **HTTPS-Only, 128-Bit IPv6 SSRF Allowlist & Real TLS 1.3 TOFU:** Rejects plaintext `http://`, embedded userinfo, control characters, and targets outside `PROXMOX_ALLOWED_CIDRS` using canonical 128-bit IPv6/IPv4 SSRF matching (`ipv6Canonical.ts`); enforces real `undici` `buildConnector` 64-hex SHA-256 certificate pinning when configured.
-3. **Per-Target 3-Phase Circuit Breaker:** Isolates failing PVE/PBS nodes (`CLOSED -> OPEN -> HALF_OPEN`) via `TargetClientPool` without stalling fleet-wide triage.
-4. **Recursive Secret Redaction (`SEC-06`):** Scrubs `34` sensitive key patterns plus `PVEAPIToken`, `PBSAPIToken`, `Bearer`, cookies, and PEM blocks from every tool output, UPID task log, error message, and SARIF artifact.
-5. **Read-Only Default (`PROXMOX_ALLOW_WRITES=false`):** Mutations require an explicit triple-lock (global flag + per-target `allow_writes: true` + RBAC scope).
+2. **HTTPS-Only, 128-Bit IPv6 SSRF Allowlist & Real TLS 1.3 TOFU:** Rejects plaintext `http://`, embedded userinfo, control characters, and targets outside `PROXMOX_ALLOWED_CIDRS` using canonical 128-bit IPv6/IPv4 SSRF matching (`ipv6Canonical.ts`); enforces real `undici` `buildConnector` 64-hex SHA-256 certificate pinning with `maxCachedSessions: 0` so TLS 1.3 session-ticket resumption never clears `socket.getPeerCertificate()` on subsequent pinned requests.
+3. **Per-Target 3-Phase Circuit Breaker:** Isolates failing PVE/PBS nodes (`CLOSED -> OPEN -> HALF_OPEN`) via `TargetClientPool` — tripping strictly on network errors, timeouts, and HTTP `5xx` (never `4xx`), allowing at most one concurrent probe in `HALF_OPEN`, and reporting `CIRCUIT_OPEN` explicitly as `FAIL_CLOSED` in CIS audits.
+4. **Recursive Secret Redaction (`SEC-06`):** Scrubs **`41` sensitive key substrings + exact key `token` + `11` string regex patterns** (including `PVEAPIToken`, `PBSAPIToken`, `PDMAPIToken`, bare JWTs `eyJ...`, `x-auth-token`, `ticket`, URL `token=`/`ticket=` query parameters, `Bearer`, cookies, and PEM blocks) from every tool output, UPID task log, error message, and SARIF artifact.
+5. **Read-Only Default (`PROXMOX_ALLOW_WRITES=false`) & Uniform Triple-Lock:** Mutations require an explicit triple-lock (global flag + per-target `allow_writes: true` + RBAC scope) enforced uniformly across both Streamable HTTP and stdio (`PROXMOX_STDIO_SCOPES`, default `proxmox:read,proxmox:audit`).
 6. **Hardened Docs Grounding & Air-Gap Support:** Zero-`eval` bracket-balanced JSON extraction for official PVE (`486` paths / `716` methods) and PBS (`255` paths / `374` methods) `apidoc.js` schemas plus curated Admin Guide chapters under strict HTTPS `:443` DNS/SSRF validation, `24h` positive cache / `5m` negative cooldown with in-flight coalescing, local PVE node `:8006/pve-docs/api-viewer/apidoc.js` air-gap fallback (`source: 'local_node'`), and `PROXMOX_OFFLINE=true` fail-closed enforcement.
 
 ---
@@ -58,7 +58,8 @@ Governed by **ADRs `0001..0002`** (see [Governance, Security & Licenses](../inte
     mkdir -p config
     docker compose run --rm mcp-proxmox-rest init-inventory > config/proxmox.yaml
     chmod 0600 config/proxmox.yaml
-    docker compose up -d --build
+    # Defaults to UID:GID 10001:10001; pass host UID/GID to read local 0600 config without chown
+    PROXMOX_UID=$(id -u) PROXMOX_GID=$(id -g) docker compose up -d --build
     ```
 
 === "MCP Client (`stdio`)"
@@ -79,7 +80,7 @@ Governed by **ADRs `0001..0002`** (see [Governance, Security & Licenses](../inte
     }
     ```
 
-Verify runtime readiness and generate a `0600` inventory without blocking:
+Verify runtime readiness and generate a `0600` inventory without blocking (`npx -y @sinfallas/mcp-proxmox-rest` works both bare in non-TTY auto-stdio mode and with explicit `serve --stdio` declared in `server.json` `packageArguments`, with symlink-safe `fs.realpathSync` entrypoint detection):
 
 ```bash
 mcp-proxmox-rest init-inventory --output ~/.config/mcp-proxmox-rest/proxmox.yaml

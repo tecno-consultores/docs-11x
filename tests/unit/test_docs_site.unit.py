@@ -1680,3 +1680,72 @@ def test_req_049_to_req_052_development_and_laboratories_section() -> None:
     assert len(llms_txt.encode("utf-8")) <= 4096
     assert "## Development" in llms_txt
     assert "https://docs-11x.tecnoconsultores.net/development/" in llms_txt
+
+
+def test_proxmox_safe_mode_v2_ops_ecosystem_and_qa11x_evergreen_parity() -> None:
+    """Proxmox Safe Mode v2 + ADRs 0001..0008, ops-11x-ecosystem CALM/roadmap, and QA-11X CALM/L04 parity."""
+    for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
+        px_idx = (docs_root / "proxmox-mcp" / "index.md").read_text(encoding="utf-8")
+        px_tools = (docs_root / "proxmox-mcp" / "tools-and-profiles.md").read_text(
+            encoding="utf-8"
+        )
+        px_cis = (docs_root / "proxmox-mcp" / "cis-cve-and-migration.md").read_text(
+            encoding="utf-8"
+        )
+        px_dep = (docs_root / "proxmox-mcp" / "deployment-and-semaphore.md").read_text(
+            encoding="utf-8"
+        )
+        gov = (
+            docs_root / "integration" / "governance-security-and-licenses.md"
+        ).read_text(encoding="utf-8")
+        dev_idx = (docs_root / "development" / "index.md").read_text(encoding="utf-8")
+        ops_idx = (docs_root / "ops-11x" / "index.md").read_text(encoding="utf-8")
+        qa_sec = (docs_root / "qa-11x" / "security.md").read_text(encoding="utf-8")
+        qa_core = (docs_root / "qa-11x" / "repos" / "qa-11x.md").read_text(
+            encoding="utf-8"
+        )
+
+        assert all(
+            tok in px_idx
+            for tok in ("0001..0008", "maxCachedSessions: 0", "PROXMOX_UID")
+        )
+        assert all(
+            tok in px_tools
+            for tok in (
+                "PlanStore",
+                "elicitInput",
+                "PROXMOX_STDIO_SCOPES",
+                "PROXMOX_TASK_TIMEOUT_MS",
+                "UPID_TIMEOUT",
+                "toolSchemas.ts",
+            )
+        )
+        assert all(
+            tok in px_cis
+            for tok in (
+                "NOT_APPLICABLE",
+                "collectorEndpoints.ts",
+                "PROXMOX_NVD_ENABLED=false",
+            )
+        )
+        assert "(`uptime`, `cpu`," not in px_cis
+        assert all(
+            tok in px_dep
+            for tok in (
+                "PROXMOX_UID",
+                "ROLE_MAX_SCOPES",
+                "PROXMOX_EXPORT_DIR",
+                "mcp_proxmox_audit_errors_total",
+                "--force",
+                "faultProxy.int.test.ts",
+            )
+        )
+        assert "EXIT_RUNTIME" not in px_dep
+        assert all(
+            tok in gov
+            for tok in ("19 ADRs", "ADR-0007", "ADR-0008", "ops-11x-ecosystem")
+        )
+        assert "ops-11x-ecosystem.calm.json" in dev_idx
+        assert "../development/index.md" in ops_idx
+        assert "isDocsOnlyControlPlaneRepo" in qa_sec
+        assert "isPlainDtoOnlyModelFile" in qa_core

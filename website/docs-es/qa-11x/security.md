@@ -59,7 +59,7 @@ Los repositorios de nivel empresarial declaran fronteras de confianza en `archit
 6. `git-closure-human-gate` (`QA-GIT-GATE-01`)
 7. `cli-tty-anti-hang-guard` (`QA-CLI-TTY-01`)
 
-`validate_calm_architecture` soporta autodescubrimiento de `architecture/*.calm.json`, exclusión explícita `"architecture/calm.json": "declined"` en `.qa-11x.json`, detección de claves JSON duplicadas y paridad `[UNREFERENCED_CONTROL]` / `[DANGLING_CONTROL_TARGET]`.
+`validate_calm_architecture` soporta autodescubrimiento de `architecture/*.calm.json`, exclusión explícita `"architecture/calm.json": "declined"` en `.qa-11x.json` **acotada estrictamente a repositorios solo-documentación / plano de control** (`isDocsOnlyControlPlaneRepo`; los repositorios `enterprise` con código runtime o grafo AST siguen obligados a mantener un archivo FINOS CALM válido), detección de claves JSON duplicadas y paridad `[UNREFERENCED_CONTROL]` / `[DANGLING_CONTROL_TARGET]`.
 
 ---
 

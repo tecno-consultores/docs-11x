@@ -20,7 +20,7 @@ The 11X Family coordinates multi-repository evolution through **two dedicated do
 | Control Plane | Scope | Managed Repositories | Permanent Guards | Key Artifacts |
 | :--- | :--- | :---: | :---: | :--- |
 | **[`tecno-consultores/qa-11x-ecosystem`](https://github.com/tecno-consultores/qa-11x-ecosystem)** (`MIT`) | QA-11X verification engine, satellites, benchmarks, compliance & UI | **`10` repos** | `R1–R6` (`11` shared contracts) | `ROADMAP.{md,es.md}`, `CONTRACTS.{md,es.md}`, `CHANGELOG.{md,es.md}`, cross-repo EARS specs, `AGENTS.md`, `tests/lab/` |
-| **[`tecno-consultores/ops-11x-ecosystem`](https://github.com/tecno-consultores/ops-11x-ecosystem)** (`MIT`) | Ops-11X engine, HostGrid, standalone Fleet MCPs, `mygit`, 5 Ground-Truth labs & portal | **`13` repos** (`11` `tecno-consultores/*` + `2` governed `sinfallas/*`) | `G1–G5` (`7` shared contracts) | `ROADMAP.{md,es.md}`, `CONTRACTS.{md,es.md}`, `CHANGELOG.{md,es.md}`, cross-repo EARS specs, `AGENTS.md`, `tests/lab/` |
+| **[`tecno-consultores/ops-11x-ecosystem`](https://github.com/tecno-consultores/ops-11x-ecosystem)** (`MIT`) | Ops-11X engine, HostGrid, standalone Fleet MCPs, `mygit`, 5 Ground-Truth labs & portal | **`13` repos** (`11` `tecno-consultores/*` + `2` governed `sinfallas/*`) | `G1–G5` (`7` shared contracts) | `ROADMAP.{md,es.md}`, `CONTRACTS.{md,es.md}`, `CHANGELOG.{md,es.md}`, `architecture/ops-11x-ecosystem.calm.json` (`8/8/5`), cross-repo EARS specs, `AGENTS.md`, `tests/lab/` |
 
 ### Strict Control-Plane Anti-Bloat Vetoes
 
