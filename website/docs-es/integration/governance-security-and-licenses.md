@@ -33,7 +33,7 @@ No todos los repositorios de la Familia 11X comparten la misma licencia libre. V
 | **Núcleo QA-11X y `@sinfallas/mcp-qa-11x`** | **`3.24.x`** (`main`, Docker 26+, PG17, KeyDB) | `3.14.x–3.23.x` solo correcciones de seguridad (se recomienda actualizar). |
 | **Suite Satélite QA-11X** (`lab`, `hub`, `ui`, `ci-adapters`, `fleet-sync`, `compliance-bundle`, `bench`) | **`v1.1.x`–`v1.3.x`** (`suite v1.2.2`) | Certificada continuamente offline vía E2E de 9 etapas en `qa-11x-lab`. |
 | **Ops-11X** (`ops-11x` + `@sinfallas/mcp-ops-11x` + `base-ops-11x`) | **`v1.1.2`** | `v1.0.x` reemplazada por `v1.1.2`; contratos `v1.0.0` conservados congelados. |
-| **HostGrid** | **`v0.3.1`** (`GPL-3.0-only`) | Certificado con `hostgrid-lab` (`7/7`). |
+| **HostGrid** | **`v0.3.2`** (`GPL-3.0-only`) | Certificado con `hostgrid-lab` (`7/7`). |
 | **MCPs Standalone de Flota** | `mcp-nginx-proxy-manager` **`v1.0.0`** · `mcp-proxmox-rest` **`v1.2.1`** · `mcp-mikrotik-rest` **`v2.0.1`** | Verificados con laboratorios Ground-Truth independientes (`6/6` y `7/7`). |
 | **`mygit` CLI** | **`v2.5.x`** (`v2.5.2`) | `2.0.x–2.4.x` en mantenimiento; `1.4.x` archivada. |
 

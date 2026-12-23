@@ -1269,7 +1269,14 @@ def test_req_031_to_req_036_hostgrid_onboarding_and_compact_llms() -> None:
         assert portal_url in hg_idx
         assert portal_url in home
         assert "GPL-3.0-only" in hg_idx
-        assert "99a7810" in hg_idx
+        assert "5ef1d44" in hg_idx
+        assert (
+            "https://github.com/tecno-consultores/HostGrid/releases/tag/v0.3.2"
+            in hg_idx
+        )
+        assert (
+            "b79217d83fe82dda8b364f7caec509702f7b0366c1166c7df8156e31d32fb0cb" in hg_idx
+        )
         assert "22/22" in hg_idx
         assert "22/22" in hg_arch
         assert "19/19" not in hg_arch
@@ -1280,7 +1287,8 @@ def test_req_031_to_req_036_hostgrid_onboarding_and_compact_llms() -> None:
         assert "hostgrid-mcp" in hg_sec
         assert "propose_patch_plan" in hg_sec
         assert "HOSTGRID_MCP_TOKEN" in hg_sec
-        assert "sinfallas/hostgrid-server:0.3.1" in hg_qs
+        assert "sinfallas/hostgrid-server:0.3.2" in hg_qs
+        assert "hostgrid-agent 0.3.2" in hg_qs
         assert "make qa-perf-fleet" in hg_qs
         assert "../hostgrid/index.md" in ops_idx
         assert "hostgrid-mcp" in mcp_idx
@@ -1436,7 +1444,7 @@ def test_req_042_qa11x_17_env_matrix_and_14_testing_categories_parity() -> None:
 
 
 def test_req_043_ops11x_hardening_releases_and_5_ground_truth_labs_parity() -> None:
-    """Ops-11X v1.1.2, HostGrid v0.3.1, Proxmox v1.2.1, MikroTik v2.0.1, mygit v2.5.2 & 5 labs synced EN/ES."""
+    """Ops-11X v1.1.2, HostGrid v0.3.2, Proxmox v1.2.1, MikroTik v2.0.1, mygit v2.5.2 & 5 labs synced EN/ES."""
     labs = (
         "mcp-proxmox-lab",
         "mcp-mikrotik-lab",

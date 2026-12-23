@@ -33,7 +33,7 @@ Not every repository in the 11X Family shares the same open-source license. Veri
 | **QA-11X Core & `@sinfallas/mcp-qa-11x`** | **`3.24.x`** (`main`, Docker 26+, PG17, KeyDB) | `3.14.x–3.23.x` receive security fixes only (upgrade recommended). |
 | **QA-11X Satellite Suite** (`lab`, `hub`, `ui`, `ci-adapters`, `fleet-sync`, `compliance-bundle`, `bench`) | **`v1.1.x`–`v1.3.x`** (`suite v1.2.2`) | Certified continuously offline via `qa-11x-lab` 9-stage E2E. |
 | **Ops-11X** (`ops-11x` + `@sinfallas/mcp-ops-11x` + `base-ops-11x`) | **`v1.1.2`** | `v1.0.x` superseded by `v1.1.2`; `v1.0.0` contracts remain frozen. |
-| **HostGrid** | **`v0.3.1`** (`GPL-3.0-only`) | Certified with `hostgrid-lab` (`7/7`). |
+| **HostGrid** | **`v0.3.2`** (`GPL-3.0-only`) | Certified with `hostgrid-lab` (`7/7`). |
 | **Standalone Fleet MCPs** | `mcp-nginx-proxy-manager` **`v1.0.0`** · `mcp-proxmox-rest` **`v1.2.1`** · `mcp-mikrotik-rest` **`v2.0.1`** | Verified via standalone Ground-Truth labs (`6/6` and `7/7`). |
 | **`mygit` CLI** | **`v2.5.x`** (`v2.5.2`) | `2.0.x–2.4.x` maintenance; `1.4.x` archived. |
 

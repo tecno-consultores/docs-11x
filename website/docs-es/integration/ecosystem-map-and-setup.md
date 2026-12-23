@@ -69,7 +69,7 @@ Usa esta tabla de enrutamiento (tanto para ingenieros como para agentes IA):
 | Diagnosticar flotas Proxmox VE 8/9, PBS 3/4 y PDM solo lectura (`:8443`), Ceph/ZFS, `30` reglas CIS, CVEs, migración VMware→Proxmox, consultar docs oficiales de la API PVE/PBS o lanzar plantillas Semaphore | **[`Proxmox MCP`](../proxmox-mcp/index.md)** | `@sinfallas/mcp-proxmox-rest` (`28` tools, `5` perfiles) |
 | Diagnosticar flotas MikroTik RouterOS v7.13+, BGP/OSPF, upgrades L2/PoE, `36` reglas CIS, CVEs NVD o aplicar cambios Safe Mode 60s | **[`MikroTik MCP`](../mikrotik-mcp/index.md)** | `@sinfallas/mcp-mikrotik-rest` (`29` tools, `5` perfiles) |
 | Endurecer hosts destino Ubuntu 24.04/26.04 LTS o servidores dedicados de runners GitLab CI | **[`PPA Launchpad Ops-11X`](../ops-11x/packaging-launchpad.md)** | `ppa:sinfallas/stuff` (`ops-11x-target-host` / `ops-11x-runner-host`) |
-| Auditar postura Día 2 en flotas Linux (offline/air-gapped/legacy), rastrear CVEs/EOL distro-aware o aplicar parcheo canario Maker-Checker | **[`HostGrid`](../hostgrid/index.md)** | `sinfallas/hostgrid-{server,web,relay}:0.3.1` (`GPL-3.0-only`) · `hostgrid-mcp` (`10` tools) |
+| Auditar postura Día 2 en flotas Linux (offline/air-gapped/legacy), rastrear CVEs/EOL distro-aware o aplicar parcheo canario Maker-Checker | **[`HostGrid`](../hostgrid/index.md)** | `sinfallas/hostgrid-{server,web,relay}:0.3.2` (`GPL-3.0-only`) · `hostgrid-mcp` (`10` tools) |
 | Auditar o gobernar flotas de proxy inverso Nginx Proxy Manager (`v2.11–v2.17+`), certificados TLS Let's Encrypt, `20` reglas `NPM-SEC` o drift firmado | **[`Nginx Proxy Manager MCP`](../nginx-proxy-manager-mcp/index.md)** | `@sinfallas/mcp-nginx-proxy-manager@1.0.0` (`39` tools, `4` perfiles, `sre-ro` por defecto) |
 | Inspeccionar compuertas QA, grafo AST, forense de sesiones y SARIF visualmente en tu IDE (`SEP-1865`, RO) | **[`QA-11X UI`](../qa-11x/repos/qa-11x-ui.md)** | `@sinfallas/qa-11x-ui` (`1` tool modelo + `5` solo-app) |
 | Consolidar postura QA/seguridad/cumplimiento multi-repo en un panel autoalojado | **[`QA-11X Hub`](../qa-11x/repos/qa-11x-hub.md)** | `docker compose -f docker-compose.prod.yml up -d` (`sinfallas/qa-11x-hub-{api,web}:1.2.1`) |
@@ -91,7 +91,7 @@ Usa esta tabla de enrutamiento (tanto para ingenieros como para agentes IA):
 | `@sinfallas/mcp-proxmox-rest` | Node.js `>= 20.19.0` (o Docker Compose local) | Estación SRE / agente IA o host NOC |
 | `@sinfallas/mcp-mikrotik-rest` | Node.js `>= 20.19.0` (o Dockerfile local) | Estación NOC / SecOps / agente IA |
 | `ops-11x-target-host` / `runner-host` | Ubuntu 24.04 (`noble`) o 26.04 (`resolute`) | **Solo servidores Linux remotos** (nunca portátiles) |
-| `HostGrid` (`v0.3.1`, `GPL-3.0-only`) *(flota Linux Día 2 opcional)* | Docker Engine + Compose v2 (control plane) · binario Go `1.27` sin dependencias o POSIX `sh` (hosts Linux monitoreados) | Servidor de control plane + flota Linux remota |
+| `HostGrid` (`v0.3.2`, `GPL-3.0-only`) *(flota Linux Día 2 opcional)* | Docker Engine + Compose v2 (control plane) · binario Go `1.27` sin dependencias o POSIX `sh` (hosts Linux monitoreados) | Servidor de control plane + flota Linux remota |
 | `@sinfallas/mcp-nginx-proxy-manager` (`v1.0.0`, MIT) *(Flota Perimetral Nginx Proxy Manager opcional)* | Node.js `>= 20.19.0` (o Docker local / Streamable HTTP) | Estación SRE / agente IA o host NOC |
 
 === "Perfil A — Desarrollador + Agente IA"
@@ -279,7 +279,7 @@ Junto a [`qa-11x-lab`](../qa-11x/repos/qa-11x-lab.md), el ecosistema publica **5
 | [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) (`v1.0.0`) | `mcp-proxmox-rest` (`v1.2.1`) | **`6/6` PASS** |
 | [`tecno-consultores/mcp-mikrotik-lab`](https://github.com/tecno-consultores/mcp-mikrotik-lab) (`v1.0.0`) | `mcp-mikrotik-rest` (`v2.0.1`) | **`7/7` PASS** |
 | [`tecno-consultores/ops-11x-lab`](https://github.com/tecno-consultores/ops-11x-lab) (`v1.0.0`) | `ops-11x` (`v1.1.2`) | **`6/6` PASS** |
-| [`tecno-consultores/hostgrid-lab`](https://github.com/tecno-consultores/hostgrid-lab) (`v1.0.0`) | `HostGrid` (`v0.3.1`) | **`7/7` PASS** |
+| [`tecno-consultores/hostgrid-lab`](https://github.com/tecno-consultores/hostgrid-lab) (`v1.0.0`) | `HostGrid` (`v0.3.2`) | **`7/7` PASS** |
 | [`sinfallas/mygit-lab`](https://github.com/sinfallas/mygit-lab) (`v1.0.0`) | `mygit` (`v2.5.2`) | **`6/6` PASS** |
 
 Siguiente: [9 Satélites QA-11X (Guía Sencilla y Quién los Controla)](../qa-11x/repos/qa-11x-ecosystem.md) · [Piezas de Ops-11X y Quién las Controla](../ops-11x/index.md) · [HostGrid Flotas Linux Día 2](../hostgrid/index.md) · [Nginx Proxy Manager MCP (39)](../nginx-proxy-manager-mcp/index.md) · [Arquitectura Desacoplada QA↔Ops](index.md) · [Contratos Congelados](contracts.md) · [Catálogo MCP (`135` Herramientas)](../mcp/index.md) · [Playbook para Agentes IA](../mcp/agent-playbook.md).

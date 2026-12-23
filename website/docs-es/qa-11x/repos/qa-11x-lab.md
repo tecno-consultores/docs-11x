@@ -43,7 +43,7 @@ Cinco laboratorios hermanos independientes replican con paridad 1:1 el patrón R
 | [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) (`v1.0.0`) | `mcp-proxmox-rest` (`v1.2.1`) | **`6/6` PASS** |
 | [`tecno-consultores/mcp-mikrotik-lab`](https://github.com/tecno-consultores/mcp-mikrotik-lab) (`v1.0.0`) | `mcp-mikrotik-rest` (`v2.0.1`) | **`7/7` PASS** |
 | [`tecno-consultores/ops-11x-lab`](https://github.com/tecno-consultores/ops-11x-lab) (`v1.0.0`) | `ops-11x` (`v1.1.2`) | **`6/6` PASS** |
-| [`tecno-consultores/hostgrid-lab`](https://github.com/tecno-consultores/hostgrid-lab) (`v1.0.0`) | `HostGrid` (`v0.3.1`) | **`7/7` PASS** |
+| [`tecno-consultores/hostgrid-lab`](https://github.com/tecno-consultores/hostgrid-lab) (`v1.0.0`) | `HostGrid` (`v0.3.2`) | **`7/7` PASS** |
 | [`sinfallas/mygit-lab`](https://github.com/sinfallas/mygit-lab) (`v1.0.0`) | `mygit` (`v2.5.2`) | **`6/6` PASS** |
 
 Todos los laboratorios hermanos exponen el mismo contrato CLI (`./harness/run-lab.sh --json all`, `./harness/run-lab.sh scenario <id> --json`, `./harness/run-lab.sh clean`) e imponen compuertas negativas fail-closed (`exit 2` ante flags inválidos o `QA_MAX_CONCURRENT_CONTAINERS=2`):

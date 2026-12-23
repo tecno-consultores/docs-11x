@@ -32,12 +32,12 @@ For multi-worker production HA on PostgreSQL 17 (zero Redis), set inside `deploy
   PKI_ARGS="--server-san DNS:controlplane.internal --relay-san DNS:relay.dmz"
 ```
 
-### Step 3 — Launch Control Plane (Docker Hub Images `:0.3.1`)
+### Step 3 — Launch Control Plane (Docker Hub Images `:0.3.2`)
 
 Published multi-arch (`linux/amd64`, `linux/arm64`, Trivy `0 HIGH/CRITICAL`) images with verified digests:
-- [`sinfallas/hostgrid-server:0.3.1`](https://hub.docker.com/r/sinfallas/hostgrid-server) (`sha256:1b0a0d1aebf9728277a258e35bbeae38c69013ea5681956584dc7df8dde362ad`)
-- [`sinfallas/hostgrid-web:0.3.1`](https://hub.docker.com/r/sinfallas/hostgrid-web) (`sha256:309d053c68f3afc0be2771f38780d0a62ca00094bcfc0cd9ae88fb6a0b495066`)
-- [`sinfallas/hostgrid-relay:0.3.1`](https://hub.docker.com/r/sinfallas/hostgrid-relay) (`sha256:b4a5ea7ffee58e0e345dffe62f7dfc497d8832b969c181f2080dab633cb30886`)
+- [`sinfallas/hostgrid-server:0.3.2`](https://hub.docker.com/r/sinfallas/hostgrid-server) (`sha256:b79217d83fe82dda8b364f7caec509702f7b0366c1166c7df8156e31d32fb0cb`)
+- [`sinfallas/hostgrid-web:0.3.2`](https://hub.docker.com/r/sinfallas/hostgrid-web) (`sha256:5542b23887982ff7a3e6654e572100adfeb863b83efd0f37564ac15b1a4a4957`)
+- [`sinfallas/hostgrid-relay:0.3.2`](https://hub.docker.com/r/sinfallas/hostgrid-relay) (`sha256:22c684d2ecb61ff26fc126c28a7015f45a5dfb04589472be0768b1b35589d89f`)
 
 ```bash
 # Base Control Plane + PostgreSQL 17 + Web Console + dedicated HA Worker + DMZ Relay
@@ -57,7 +57,7 @@ docker compose --env-file deploy/.env \
 
 ## 2. Installing Native Binaries / `.deb` / `.rpm` on Linux Hosts
 
-Build static binaries and native Linux packages offline in Docker (or download signed artifacts + `SHA256SUMS` + CycloneDX 1.5 SBOM from [GitHub Releases](https://github.com/tecno-consultores/HostGrid/releases)):
+Build static binaries and native Linux packages offline in Docker (or download the `17` published release assets — static Go binaries, `.deb`/`.rpm`, CycloneDX 1.5 SBOM `hostgrid-sbom.cdx.json`, and `SHA256SUMS` — from [GitHub Release `v0.3.2`](https://github.com/tecno-consultores/HostGrid/releases/tag/v0.3.2)):
 
 ```bash
 ./scripts/make-in-docker.sh build-agent     # dist/agent/ (amd64, arm64, 386)
@@ -88,7 +88,7 @@ sudo ./deploy/install-host.sh --role relay --binary ./dist/relay/hostgrid-relay-
 | **`run`** | Pull daemon (read-only default): runs initial scan, heartbeats, scheduled scans, and 60s `patch-jobs` polling. Pass `--allow-mutation=true --patch-interval 2m` to apply approved canary waves, or `--patch-interval 0` to disable polling. |
 | **`patch`** | On-demand governed patch runner (`apt`, `dnf`, `yum`, `zypper`, `apk`): read-only precheck + `Dry-Run` + rollback prefetch by default; requires explicit `--allow-mutation` to apply approved waves with Safe Mode rollback. |
 | **`rotate-credential`** | Autonomous host credential rotation against the Control Plane without re-enrollment. |
-| **`version`** | Prints static binary version (`hostgrid-agent 0.3.1`). |
+| **`version`** | Prints static binary version (`hostgrid-agent 0.3.2`). |
 
 ### `hostgrid-relay` & `agentless/collect_posix.sh`
 

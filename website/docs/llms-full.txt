@@ -29,7 +29,7 @@ The 11X Family strictly separates **what is verified** (`QA-11X`, air-gapped off
 | :--- | :--- | :--- | :--- |
 | **QA-11X** | 13-layer verification pyramid, 15 polyglot stacks, 22 STIG/ASVS controls (46 static rules), Wave 4–5, `QA-LAB-11X-STD`, 10 repos | `@sinfallas/mcp-qa-11x` (`v3.24.1`) | [QA-11X Overview](qa-11x/index.md) · [Quick Start](qa-11x/quickstart.md) |
 | **Ops-11X** | 5 Constitutional Laws, Ansible/Semaphore, Zot, Greenmask, Observability-Lite, OpenTofu, K8s Helm, Ollama+Bifrost | `ops-11x@1.1.2` (PyPI) · `@sinfallas/mcp-ops-11x@1.1.2` (npm) · `base-ops-11x:1.1.2` | [Ops-11X Overview](ops-11x/index.md) · [Quick Start](ops-11x/quickstart.md) |
-| **HostGrid** | Day-2 offline-first Linux fleet control plane: Go `1.27` static agent + DMZ relay + POSIX fallback, PG17 HA (`22` ORM tables, zero Redis, `NOSUPERUSER NOBYPASSRLS`), Maker-Checker canary patching, DISA STIG V6R5, HMAC WORM, `10` MCP tools | `HostGrid v0.3.1` (`GPL-3.0-only`, `sinfallas/hostgrid-{server,web,relay}:0.3.1`) | [HostGrid Overview](hostgrid/index.md) · [Quickstart & HA](hostgrid/quickstart-and-deployment.md) |
+| **HostGrid** | Day-2 offline-first Linux fleet control plane: Go `1.27` static agent + DMZ relay + POSIX fallback, PG17 HA (`22` ORM tables, zero Redis, `NOSUPERUSER NOBYPASSRLS`), Maker-Checker canary patching, DISA STIG V6R5, HMAC WORM, `10` MCP tools | `HostGrid v0.3.2` (`GPL-3.0-only`, `sinfallas/hostgrid-{server,web,relay}:0.3.2`) | [HostGrid Overview](hostgrid/index.md) · [Quickstart & HA](hostgrid/quickstart-and-deployment.md) |
 | **Nginx Proxy Manager MCP** | Zero-trust edge reverse-proxy & TLS fleet MCP over native `/api` (`v2.11–v2.17+`): `39` tools (`4` profiles, `sre-ro` default), `S1`–`S8` guardrails, Hybrid Safe Mode, `20` `NPM-SEC` checks, official docs grounding, Streamable HTTP & `9`-cmd CLI | `@sinfallas/mcp-nginx-proxy-manager@1.0.0` (MIT, npmjs / Official MCP Registry) | [NPM MCP Overview](nginx-proxy-manager-mcp/index.md) · [Setup & CLI](nginx-proxy-manager-mcp/setup-http-and-cli.md) |
 | **QA↔Ops Integration** | 11 frozen QA contracts + Ops `v1.1.0` ledger, Cosign/HMAC attestation verification, zero `docker.sock` | Frozen Contracts `v1.1.0` + Wave 4–5 | [Decoupled Architecture](integration/index.md) · [Frozen Contracts](integration/contracts.md) |
 | **MCP & AI Agents** | 20 QA MCP tools, 8 Ops MCP tools, 1 UI tool, 39 Nginx Proxy Manager MCP tools, 28 Proxmox MCP tools, 29 MikroTik MCP tools, 10 HostGrid MCP tools, 16 modular/companion skills, token economy | `135` MCP tools (`7` servers) + `16` skills | [MCP Catalog](mcp/index.md) · [NPM MCP](nginx-proxy-manager-mcp/index.md) · [MikroTik MCP](mikrotik-mcp/index.md) · [Proxmox MCP](proxmox-mcp/index.md) · [HostGrid MCP](hostgrid/security-and-mcp.md) |
@@ -1013,7 +1013,7 @@ Five standalone sibling laboratories extend the `qa-11x-lab` Rule Zero pattern (
 | [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) (`v1.0.0`) | `mcp-proxmox-rest` (`v1.2.1`) | **`6/6` PASS** |
 | [`tecno-consultores/mcp-mikrotik-lab`](https://github.com/tecno-consultores/mcp-mikrotik-lab) (`v1.0.0`) | `mcp-mikrotik-rest` (`v2.0.1`) | **`7/7` PASS** |
 | [`tecno-consultores/ops-11x-lab`](https://github.com/tecno-consultores/ops-11x-lab) (`v1.0.0`) | `ops-11x` (`v1.1.2`) | **`6/6` PASS** |
-| [`tecno-consultores/hostgrid-lab`](https://github.com/tecno-consultores/hostgrid-lab) (`v1.0.0`) | `HostGrid` (`v0.3.1`) | **`7/7` PASS** |
+| [`tecno-consultores/hostgrid-lab`](https://github.com/tecno-consultores/hostgrid-lab) (`v1.0.0`) | `HostGrid` (`v0.3.2`) | **`7/7` PASS** |
 | [`sinfallas/mygit-lab`](https://github.com/sinfallas/mygit-lab) (`v1.0.0`) | `mygit` (`v2.5.2`) | **`6/6` PASS** |
 
 Every sibling lab exposes the identical CLI contract (`./harness/run-lab.sh --json all`, `./harness/run-lab.sh scenario <id> --json`, `./harness/run-lab.sh clean`) and enforces fail-closed negative gates (`exit 2` on invalid flags or `QA_MAX_CONCURRENT_CONTAINERS=2`):
@@ -1612,7 +1612,7 @@ Summary: **Ops-11X** is the independent sibling product to **QA-11X**: while `qa
 
 ## Sovereign Infrastructure & Secure Delivery
 
-**Ops-11X** is the independent sibling product to **QA-11X**: while `qa-11x` governs **what** is delivered (offline verification, zero production credentials), `ops-11x` governs **where and how** systems are provisioned, hardened, deployed, backed up, observed, and rolled back across self-hosted GitLab, Ubuntu LTS / Debian Stable, Proxmox VE, AWS, and Azure. It operates 100% standalone or connects to `qa-11x` strictly via frozen JSON/SARIF contracts (`0` code coupling). For continuous **Day-2 Linux fleet posture auditing, distro-aware CVEs/EOL, and governed canary patching**, see the standalone companion control plane **[HostGrid (`v0.3.1`, `GPL-3.0-only`)](../hostgrid/index.md)**. For zero-trust **edge reverse-proxy & TLS fleet governance** over native `/api`, see **[`@sinfallas/mcp-nginx-proxy-manager` (`v1.0.0`, MIT, `39` tools)](../nginx-proxy-manager-mcp/index.md)**.
+**Ops-11X** is the independent sibling product to **QA-11X**: while `qa-11x` governs **what** is delivered (offline verification, zero production credentials), `ops-11x` governs **where and how** systems are provisioned, hardened, deployed, backed up, observed, and rolled back across self-hosted GitLab, Ubuntu LTS / Debian Stable, Proxmox VE, AWS, and Azure. It operates 100% standalone or connects to `qa-11x` strictly via frozen JSON/SARIF contracts (`0` code coupling). For continuous **Day-2 Linux fleet posture auditing, distro-aware CVEs/EOL, and governed canary patching**, see the standalone companion control plane **[HostGrid (`v0.3.2`, `GPL-3.0-only`)](../hostgrid/index.md)**. For zero-trust **edge reverse-proxy & TLS fleet governance** over native `/api`, see **[`@sinfallas/mcp-nginx-proxy-manager` (`v1.0.0`, MIT, `39` tools)](../nginx-proxy-manager-mcp/index.md)**.
 
 ---
 
@@ -2165,10 +2165,10 @@ Both Ops-11X payloads target **Ubuntu 24.04 LTS (`noble`)** and **Ubuntu 26.04 L
 Source: https://docs-11x.tecnoconsultores.net/hostgrid/
 Summary: **HostGrid** is an offline-first, centralized Linux fleet control plane for **security posture auditing, distro-aware CV
 
-# HostGrid (`v0.3.1`) — Day-2 Linux Fleet Control Plane
+# HostGrid (`v0.3.2`) — Day-2 Linux Fleet Control Plane
 
-- **Repository:** [`tecno-consultores/HostGrid`](https://github.com/tecno-consultores/HostGrid) (`v0.3.1` tag @ `99a7810`) · **Product Portal:** [ops-11x.tecnoconsultores.net/hostgrid](https://ops-11x.tecnoconsultores.net/hostgrid)
-- **Published Channels:** Docker Hub multi-arch (`linux/amd64`, `linux/arm64`, Trivy `0 HIGH/CRITICAL`) [`sinfallas/hostgrid-server:0.3.1`](https://hub.docker.com/r/sinfallas/hostgrid-server) (`sha256:1b0a0d1aebf9728277a258e35bbeae38c69013ea5681956584dc7df8dde362ad`) · [`sinfallas/hostgrid-web:0.3.1`](https://hub.docker.com/r/sinfallas/hostgrid-web) (`sha256:309d053c68f3afc0be2771f38780d0a62ca00094bcfc0cd9ae88fb6a0b495066`) · [`sinfallas/hostgrid-relay:0.3.1`](https://hub.docker.com/r/sinfallas/hostgrid-relay) (`sha256:b4a5ea7ffee58e0e345dffe62f7dfc497d8832b969c181f2080dab633cb30886`) · Native `.deb`/`.rpm` + static Go binaries (`amd64`, `arm64`, `386`) + Ed25519-signed CycloneDX 1.5 SBOM & `SHA256SUMS` via [GitHub Releases](https://github.com/tecno-consultores/HostGrid/releases)
+- **Repository:** [`tecno-consultores/HostGrid`](https://github.com/tecno-consultores/HostGrid) (`v0.3.2` tag @ `5ef1d44`) · **Product Portal:** [ops-11x.tecnoconsultores.net/hostgrid](https://ops-11x.tecnoconsultores.net/hostgrid)
+- **Published Channels:** Docker Hub multi-arch (`linux/amd64`, `linux/arm64`, Trivy `0 HIGH/CRITICAL`) [`sinfallas/hostgrid-server:0.3.2`](https://hub.docker.com/r/sinfallas/hostgrid-server) (`sha256:b79217d83fe82dda8b364f7caec509702f7b0366c1166c7df8156e31d32fb0cb`) · [`sinfallas/hostgrid-web:0.3.2`](https://hub.docker.com/r/sinfallas/hostgrid-web) (`sha256:5542b23887982ff7a3e6654e572100adfeb863b83efd0f37564ac15b1a4a4957`) · [`sinfallas/hostgrid-relay:0.3.2`](https://hub.docker.com/r/sinfallas/hostgrid-relay) (`sha256:22c684d2ecb61ff26fc126c28a7015f45a5dfb04589472be0768b1b35589d89f`) · `17` verified assets (static Go binaries `amd64`/`arm64`/`386`, native `.deb`/`.rpm`, CycloneDX 1.5 SBOM `hostgrid-sbom.cdx.json`, and `SHA256SUMS`) via [GitHub Release `v0.3.2`](https://github.com/tecno-consultores/HostGrid/releases/tag/v0.3.2)
 - **Tier:** `enterprise` · **License:** **`GPL-3.0-only`** *(distinct from MIT-licensed `ops-11x`, `qa-11x`, and standalone fleet MCPs)*
 
 ---
@@ -2196,8 +2196,9 @@ Summary: **HostGrid** is an offline-first, centralized Linux fleet control plane
 
 ---
 
-## 2. `v0.3.1` Highlights (Zero-Socket Hardening, PG17 Privilege Separation & Zero-Redis HA)
+## 2. `v0.3.2` & `v0.3.1` Highlights (GitHub Release Pipeline, Zero-Socket Hardening, PG17 Privilege Separation & Zero-Redis HA)
 
+- **Full-Stack E2E CI & GitHub Release Pipeline (`v0.3.2` @ `5ef1d44`):** Bind-mounted `-v "$TMP_DIR:$TMP_DIR"` across ephemeral PKI/Lynis bundle containers in `scripts/integration-e2e.sh` and wired `HOSTGRID_E2E_AUDIT_HMAC_KEY` → `HOSTGRID_AUDIT_HMAC_KEY` in `deploy/docker-compose.integration.yml` and `Makefile`, certifying `6/6` `HostGrid CI` jobs and publishing [GitHub Release `v0.3.2`](https://github.com/tecno-consultores/HostGrid/releases/tag/v0.3.2) (`17` static binary, `.deb`, `.rpm`, CycloneDX 1.5 SBOM, and `SHA256SUMS` assets) alongside multi-arch `0.3.2` Docker Hub images (`0 HIGH/CRITICAL` Trivy).
 - **Zero `/var/run/docker.sock` & Hardened Multi-Arch Images (`v0.3.1` @ `99a7810`):** Eradicated all `/var/run/docker.sock` mounts across QA and ops (replacing `pumba` with a non-root `UID 10001` Socketless Chaos Proxy and socketless `scripts/make-in-docker.sh`), pinned multi-arch base images (`golang:1.27.5-alpine3.25`, `alpine:3.25.1`, `python:3.12.16-alpine3.25`, `nginx:1.30.9-alpine` + `apk upgrade --no-cache`) with `0 HIGH/CRITICAL` Trivy OCI findings, and added the standalone Ground-Truth laboratory [`tecno-consultores/hostgrid-lab`](https://github.com/tecno-consultores/hostgrid-lab) (`v1.0.0`, `7/7` scenarios).
 - **PG17 Privilege Separation, HMAC WORM & Zero-Redis HA (`0007`–`0008`, `22/22` ORM tables):** Dedicated one-shot `db-migrate` init container + least-privilege `hostgrid_app` (`NOSUPERUSER NOBYPASSRLS`) runtime role, HMAC-SHA256 keyed WORM chain (`HOSTGRID_AUDIT_HMAC_KEY`), shared `UNLOGGED` `rate_limit_hits` serialized via `pg_advisory_xact_lock` with multi-worker fail-fast guard (`HOSTGRID_UVICORN_WORKERS > 1` rejects `memory`), rightmost trusted-hop `XFF` (`HOSTGRID_TRUSTED_PROXY_CIDRS`), multi-worker Prometheus counters (`HOSTGRID_METRICS_MULTIPROC_DIR`), and k6 fleet load verification (`make qa-perf-fleet`: `20` concurrent agents × `250` packages across `2` Uvicorn workers).
 - **Supply-Chain, SSRF, Session & UI Hardening (`v0.3.1`):** Fail-closed Ed25519 verification (`HOSTGRID_TOOL_BUNDLE_PUBKEY_B64`), streaming tar-bomb decompression cap (`MAX_TAR_MEMBERS=2000`) with synchronized `180s` upload/proxy timeout, `not addr.is_global` SSRF guard (IPv4-mapped IPv6 unwrap), `10m` privileged idle timeout (`admin`/`approver`) + absolute session TTL (`sat`), broken Python CVE cycle (`cve/ecosystems.py`), non-blocking `syslog_sink` flush, and WCAG 2.2 AA touch targets (`pointer-coarse:min-h-[44px]`).
@@ -2269,7 +2270,7 @@ HostGrid achieves multi-worker high availability **purely on PostgreSQL 17 with 
 | :--- | :--- | :--- |
 | **Schema & ORM Parity** | Alembic `0001`–`0008` (`22/22` tables) | Full parity between `server/app/db/models.py` and PostgreSQL 17 (`users`, `enrollment_tokens`, `hosts`, `snapshots`, `snapshot_packages`, `findings`, `snapshot_drift_items`, `cve_advisories`, `host_cve_matches`, `eol_catalog`, `tool_bundles`, `audit_logs`, `patch_plans`, `patch_approvals`, `idempotency_records`, `revoked_tokens`, `mfa_challenges`, `alert_webhooks`, `alert_deliveries`, `background_jobs`, `webhook_outbox`, `rate_limit_hits`). |
 | **Shared Rate Limiter & Proxy Guard** | `0008_v030_pg_rate_limit` (`UNLOGGED`) | `PostgresRateLimiter` serializes per-bucket sliding windows via `pg_advisory_xact_lock` without WAL overhead (`HOSTGRID_RATE_LIMIT_BACKEND=memory\|postgres`), fails fast when `HOSTGRID_UVICORN_WORKERS > 1` uses `memory`, and resolves client IPs via rightmost trusted-hop `XFF` (`HOSTGRID_TRUSTED_PROXY_CIDRS`). |
-| **PG17 Privilege Separation (`v0.3.1`)** | `db-migrate` + `role_bootstrap.py` | One-shot `db-migrate` applies Alembic `0001..0008` and provisions least-privilege runtime role `hostgrid_app` (`NOSUPERUSER NOBYPASSRLS`) used by `server` and `worker`. |
+| **PG17 Privilege Separation (`v0.3.1+`)** | `db-migrate` + `role_bootstrap.py` | One-shot `db-migrate` applies Alembic `0001..0008` and provisions least-privilege runtime role `hostgrid_app` (`NOSUPERUSER NOBYPASSRLS`) used by `server` and `worker`. |
 | **Transactional Outbox** | `0007_v030_outbox_jobs_and_indexes` | `webhook_outbox` decouples alert delivery from HTTP requests; cooperative worker claims rows with `FOR UPDATE SKIP LOCKED` and retries (`5s → 30s → 2m → 10m → 30m → dead_letter`). |
 | **Async Background Jobs** | `0007` + `python3 -m app.worker` | `POST /api/v1/cves/rescan-fleet?async_mode=true` returns `202 Accepted` and processes 20-host batches without N+1 queries (`GET /api/v1/ops/jobs*`), plus scheduled `ops.retention_prune`. |
 | **Multi-Worker Coordination** | `pg_advisory_lock` + `--profile worker` | `server/alembic/env.py` serializes migrations under `pg_advisory_lock(hashtext('hostgrid_alembic_migrate'))`; setting `HOSTGRID_UVICORN_WORKERS > 1` disables the embedded worker in favor of the dedicated `--profile worker` container and aggregates Prometheus metrics atomically via `HOSTGRID_METRICS_MULTIPROC_DIR`. |
@@ -2366,7 +2367,7 @@ HostGrid is hardened for regulated and air-gapped environments, combining DISA S
 - **Authentication & Lockout:** Minimum password length `>= 15` characters, constant-time Argon2id hashing with password reuse history (`HOSTGRID_PASSWORD_HISTORY_DEPTH=5`), automatic account lockout after `3` consecutive failed logins (`15` minutes, HTTP `423 Locked`), and `AU-2` audit logging of authentication failures.
 - **Session Lifecycle:** Short-lived `15`-minute JWT access tokens with absolute session TTL (`sat`), sliding refresh (`POST /api/v1/auth/refresh`), server-side revocation (`revoked_tokens`, `token_version` bump on password change/reset), full client storage purge on `logout()`, and **`10`-minute privileged (`admin`/`approver`)** / `15`-minute standard Web Console inactivity auto-logout.
 - **Offline TOTP MFA & Step-Up MFA:** Two-step RFC 6238 TOTP with replay prevention (`mfa_last_totp_step`), offline SVG QR generation (ISO/IEC 18004, zero external calls), `8` single-use recovery codes (regenerable via `/api/v1/auth/mfa/recovery-codes/regenerate`), and mandatory **Step-Up MFA** (`X-HostGrid-StepUp-Code`) on patch plan approvals/execution and Vault rotation.
-- **Fail-Fast Production Boot, Proxy Anti-Spoofing & SSRF (`v0.3.1`):** When `HOSTGRID_ENV=production`, startup fails closed if SQLite is configured, `HOSTGRID_VAULT_KEYRING_JSON` or `HOSTGRID_AUDIT_HMAC_KEY` (`>= 32` chars) is missing, or `HOSTGRID_UVICORN_WORKERS > 1` is paired with `HOSTGRID_RATE_LIMIT_BACKEND=memory`. Rate limiting resolves rightmost trusted-hop `XFF` (`HOSTGRID_TRUSTED_PROXY_CIDRS`), ignores `X-Forwarded-Proto` unless `trust_proxy_headers=True`, and webhook egress enforces `not addr.is_global` (unwrapping IPv4-mapped IPv6 and blocking CGNAT/cloud metadata). Both FastAPI and Nginx emit OWASP OSHP headers and restrict upstream proxying to `proxy_ssl_protocols TLSv1.3;`.
+- **Fail-Fast Production Boot, Proxy Anti-Spoofing & SSRF (`v0.3.1+`):** When `HOSTGRID_ENV=production`, startup fails closed if SQLite is configured, `HOSTGRID_VAULT_KEYRING_JSON` or `HOSTGRID_AUDIT_HMAC_KEY` (`>= 32` chars) is missing, or `HOSTGRID_UVICORN_WORKERS > 1` is paired with `HOSTGRID_RATE_LIMIT_BACKEND=memory`. Rate limiting resolves rightmost trusted-hop `XFF` (`HOSTGRID_TRUSTED_PROXY_CIDRS`), ignores `X-Forwarded-Proto` unless `trust_proxy_headers=True`, and webhook egress enforces `not addr.is_global` (unwrapping IPv4-mapped IPv6 and blocking CGNAT/cloud metadata). Both FastAPI and Nginx emit OWASP OSHP headers and restrict upstream proxying to `proxy_ssl_protocols TLSv1.3;`.
 
 ---
 
@@ -2374,11 +2375,11 @@ HostGrid is hardened for regulated and air-gapped environments, combining DISA S
 
 | Control | Implementation Proof |
 | :--- | :--- |
-| **PostgreSQL WORM Audit Chain (HMAC-Keyed)** | Migration `0006` installs trigger `trg_audit_logs_worm_immutable` (`BEFORE UPDATE OR DELETE` on `audit_logs`); runtime uses `NOSUPERUSER NOBYPASSRLS` role `hostgrid_app` and `v0.3.1` chains entries with **HMAC-SHA256** (`HOSTGRID_AUDIT_HMAC_KEY`) under `pg_advisory_xact_lock`, verifiable via `verify_worm_audit`. |
+| **PostgreSQL WORM Audit Chain (HMAC-Keyed)** | Migration `0006` installs trigger `trg_audit_logs_worm_immutable` (`BEFORE UPDATE OR DELETE` on `audit_logs`); runtime uses `NOSUPERUSER NOBYPASSRLS` role `hostgrid_app` and `v0.3.1+` chains entries with **HMAC-SHA256** (`HOSTGRID_AUDIT_HMAC_KEY`) under `pg_advisory_xact_lock`, verifiable via `verify_worm_audit`. |
 | **Vault AES-256-GCM Keyring** | `VaultCryptoEnvelope` encrypts webhook secrets and sensitive credentials with versioned `kid` keys, AAD binding, ephemeral buffer zeroization (`ephemeral_secret_buffer`), and live rotation via `/api/v1/vault/rotate-secrets`. |
 | **Air-Gapped `.bundle` Integrity** | Supports Ed25519 asymmetric signatures and **HKDF-SHA256** host-derived HMAC (`salt=hostgrid-bundle-hmac-v1`). |
 | **Portable Tool & Parser Hardening** | Portable Lynis tarballs enforce **fail-closed Ed25519** verification (`HOSTGRID_TOOL_BUNDLE_PUBKEY_B64`), SHA-256 checks, and streaming tar-bomb caps (`MAX_TAR_MEMBERS=2000` + decompressed byte ceiling) with synchronized `180s` upload/proxy timeouts before executing under `/opt/hostgrid/tools/`. Offline OVAL XML parsing uses `defusedxml` (anti-XXE). |
-| **Signed CycloneDX 1.5 SBOM & Base Images** | `make sbom` generates exact CycloneDX 1.5 SBOMs from frozen lockfiles (`uv.lock`, `package-lock.json`, `go.mod`) signed with Ed25519. Hardened multi-arch `v0.3.1` images (`99a7810`: `golang:1.27.5-alpine3.25`, `alpine:3.25.1`, `python:3.12.16-alpine3.25`, `nginx:1.30.9-alpine` + `apk upgrade --no-cache`) pass Trivy OCI with `0 HIGH/CRITICAL` and zero `/var/run/docker.sock` mounts. |
+| **CycloneDX 1.5 SBOM & Base Images** | `make sbom` generates exact CycloneDX 1.5 SBOMs from frozen lockfiles (`uv.lock`, `package-lock.json`, `go.mod`, with optional Ed25519 signing; `hostgrid-sbom.cdx.json` + `SHA256SUMS` published in [GitHub Release `v0.3.2`](https://github.com/tecno-consultores/HostGrid/releases/tag/v0.3.2)). Hardened multi-arch `v0.3.2` images (`5ef1d44`: `golang:1.27.5-alpine3.25`, `alpine:3.25.1`, `python:3.12.16-alpine3.25`, `nginx:1.30.9-alpine` + `apk upgrade --no-cache`) pass Trivy OCI with `0 HIGH/CRITICAL` and zero `/var/run/docker.sock` mounts. |
 
 ---
 
@@ -2392,7 +2393,7 @@ HostGrid is hardened for regulated and air-gapped environments, combining DISA S
 
 ## 4. `hostgrid-mcp` (`10` Tools — JSON-RPC 2.0 over RBAC)
 
-HostGrid bundles an authenticated **MCP server** (`serverInfo: hostgrid-mcp`, `v0.3.1`, `GPL-3.0-only`) bound directly to domain services (`server/app/mcp/tools.py`).
+HostGrid bundles an authenticated **MCP server** (`serverInfo: hostgrid-mcp`, `v0.3.2`, `GPL-3.0-only`) bound directly to domain services (`server/app/mcp/tools.py`).
 
 ### Transports & Authentication
 
@@ -2459,12 +2460,12 @@ For multi-worker production HA on PostgreSQL 17 (zero Redis), set inside `deploy
   PKI_ARGS="--server-san DNS:controlplane.internal --relay-san DNS:relay.dmz"
 ```
 
-### Step 3 — Launch Control Plane (Docker Hub Images `:0.3.1`)
+### Step 3 — Launch Control Plane (Docker Hub Images `:0.3.2`)
 
 Published multi-arch (`linux/amd64`, `linux/arm64`, Trivy `0 HIGH/CRITICAL`) images with verified digests:
-- [`sinfallas/hostgrid-server:0.3.1`](https://hub.docker.com/r/sinfallas/hostgrid-server) (`sha256:1b0a0d1aebf9728277a258e35bbeae38c69013ea5681956584dc7df8dde362ad`)
-- [`sinfallas/hostgrid-web:0.3.1`](https://hub.docker.com/r/sinfallas/hostgrid-web) (`sha256:309d053c68f3afc0be2771f38780d0a62ca00094bcfc0cd9ae88fb6a0b495066`)
-- [`sinfallas/hostgrid-relay:0.3.1`](https://hub.docker.com/r/sinfallas/hostgrid-relay) (`sha256:b4a5ea7ffee58e0e345dffe62f7dfc497d8832b969c181f2080dab633cb30886`)
+- [`sinfallas/hostgrid-server:0.3.2`](https://hub.docker.com/r/sinfallas/hostgrid-server) (`sha256:b79217d83fe82dda8b364f7caec509702f7b0366c1166c7df8156e31d32fb0cb`)
+- [`sinfallas/hostgrid-web:0.3.2`](https://hub.docker.com/r/sinfallas/hostgrid-web) (`sha256:5542b23887982ff7a3e6654e572100adfeb863b83efd0f37564ac15b1a4a4957`)
+- [`sinfallas/hostgrid-relay:0.3.2`](https://hub.docker.com/r/sinfallas/hostgrid-relay) (`sha256:22c684d2ecb61ff26fc126c28a7015f45a5dfb04589472be0768b1b35589d89f`)
 
 ```bash
 # Base Control Plane + PostgreSQL 17 + Web Console + dedicated HA Worker + DMZ Relay
@@ -2484,7 +2485,7 @@ docker compose --env-file deploy/.env \
 
 ## 2. Installing Native Binaries / `.deb` / `.rpm` on Linux Hosts
 
-Build static binaries and native Linux packages offline in Docker (or download signed artifacts + `SHA256SUMS` + CycloneDX 1.5 SBOM from [GitHub Releases](https://github.com/tecno-consultores/HostGrid/releases)):
+Build static binaries and native Linux packages offline in Docker (or download the `17` published release assets — static Go binaries, `.deb`/`.rpm`, CycloneDX 1.5 SBOM `hostgrid-sbom.cdx.json`, and `SHA256SUMS` — from [GitHub Release `v0.3.2`](https://github.com/tecno-consultores/HostGrid/releases/tag/v0.3.2)):
 
 ```bash
 ./scripts/make-in-docker.sh build-agent     # dist/agent/ (amd64, arm64, 386)
@@ -2515,7 +2516,7 @@ sudo ./deploy/install-host.sh --role relay --binary ./dist/relay/hostgrid-relay-
 | **`run`** | Pull daemon (read-only default): runs initial scan, heartbeats, scheduled scans, and 60s `patch-jobs` polling. Pass `--allow-mutation=true --patch-interval 2m` to apply approved canary waves, or `--patch-interval 0` to disable polling. |
 | **`patch`** | On-demand governed patch runner (`apt`, `dnf`, `yum`, `zypper`, `apk`): read-only precheck + `Dry-Run` + rollback prefetch by default; requires explicit `--allow-mutation` to apply approved waves with Safe Mode rollback. |
 | **`rotate-credential`** | Autonomous host credential rotation against the Control Plane without re-enrollment. |
-| **`version`** | Prints static binary version (`hostgrid-agent 0.3.1`). |
+| **`version`** | Prints static binary version (`hostgrid-agent 0.3.2`). |
 
 ### `hostgrid-relay` & `agentless/collect_posix.sh`
 
@@ -2996,7 +2997,7 @@ Use this routing table (for both human engineers and AI agent dispatch):
 | Diagnose Proxmox VE 8/9, PBS 3/4 & read-only PDM (`:8443`) fleets, Ceph/ZFS, `30` CIS rules, CVEs, VMware→Proxmox migration, query official PVE/PBS API docs, or trigger Semaphore templates | **[`Proxmox MCP`](../proxmox-mcp/index.md)** | `@sinfallas/mcp-proxmox-rest` (`28` tools, `5` profiles) |
 | Diagnose MikroTik RouterOS v7.13+ fleets, BGP/OSPF, L2/PoE upgrades, `36` CIS rules, NVD CVEs, or apply Safe Mode 60s changes | **[`MikroTik MCP`](../mikrotik-mcp/index.md)** | `@sinfallas/mcp-mikrotik-rest` (`29` tools, `5` profiles) |
 | Harden remote Ubuntu 24.04/26.04 LTS production target hosts or isolated GitLab CI runner hosts | **[`Ops-11X Launchpad PPA`](../ops-11x/packaging-launchpad.md)** | `ppa:sinfallas/stuff` (`ops-11x-target-host` / `ops-11x-runner-host`) |
-| Audit Day-2 Linux fleet posture (offline/air-gapped/legacy), track distro-aware CVEs/EOL, or run Maker-Checker canary patching | **[`HostGrid`](../hostgrid/index.md)** | `sinfallas/hostgrid-{server,web,relay}:0.3.1` (`GPL-3.0-only`) · `hostgrid-mcp` (`10` tools) |
+| Audit Day-2 Linux fleet posture (offline/air-gapped/legacy), track distro-aware CVEs/EOL, or run Maker-Checker canary patching | **[`HostGrid`](../hostgrid/index.md)** | `sinfallas/hostgrid-{server,web,relay}:0.3.2` (`GPL-3.0-only`) · `hostgrid-mcp` (`10` tools) |
 | Audit or govern Nginx Proxy Manager (`v2.11–v2.17+`) edge reverse-proxy hosts, Let's Encrypt TLS certificates, `20` `NPM-SEC` rules, or signed config drift | **[`Nginx Proxy Manager MCP`](../nginx-proxy-manager-mcp/index.md)** | `@sinfallas/mcp-nginx-proxy-manager@1.0.0` (`39` tools, `4` profiles, `sre-ro` default) |
 | Inspect QA gates, Graphify AST, session forensics, and SARIF visually inside your IDE (`SEP-1865`, RO) | **[`QA-11X UI`](../qa-11x/repos/qa-11x-ui.md)** | `@sinfallas/qa-11x-ui` (`1` model tool + `5` app-only tools) |
 | Consolidate multi-repo QA/security/compliance posture in a self-hosted dashboard | **[`QA-11X Hub`](../qa-11x/repos/qa-11x-hub.md)** | `docker compose -f docker-compose.prod.yml up -d` (`sinfallas/qa-11x-hub-{api,web}:1.2.1`) |
@@ -3018,7 +3019,7 @@ You **do not** need to install every package on the same machine. Pick the profi
 | `@sinfallas/mcp-proxmox-rest` | Node.js `>= 20.19.0` (or local Docker Compose) | SRE / AI workstation or NOC host |
 | `@sinfallas/mcp-mikrotik-rest` | Node.js `>= 20.19.0` (or local Dockerfile) | NOC / SecOps / AI workstation |
 | `ops-11x-target-host` / `runner-host` | Ubuntu 24.04 (`noble`) or 26.04 (`resolute`) | **Remote Linux servers only** (never laptops) |
-| `HostGrid` (`v0.3.1`, `GPL-3.0-only`) *(optional Day-2 Linux fleet)* | Docker Engine + Compose v2 (control plane) · zero-dep Go `1.27` binary or POSIX `sh` (monitored Linux hosts) | Control plane server + remote Linux fleet |
+| `HostGrid` (`v0.3.2`, `GPL-3.0-only`) *(optional Day-2 Linux fleet)* | Docker Engine + Compose v2 (control plane) · zero-dep Go `1.27` binary or POSIX `sh` (monitored Linux hosts) | Control plane server + remote Linux fleet |
 | `@sinfallas/mcp-nginx-proxy-manager` (`v1.0.0`, MIT) *(optional Nginx Proxy Manager Edge Fleet)* | Node.js `>= 20.19.0` (or local Docker / Streamable HTTP) | SRE / AI workstation or NOC host |
 
 === "Profile A — Developer + AI Agent"
@@ -3206,7 +3207,7 @@ Alongside [`qa-11x-lab`](../qa-11x/repos/qa-11x-lab.md), the ecosystem ships **5
 | [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) (`v1.0.0`) | `mcp-proxmox-rest` (`v1.2.1`) | **`6/6` PASS** |
 | [`tecno-consultores/mcp-mikrotik-lab`](https://github.com/tecno-consultores/mcp-mikrotik-lab) (`v1.0.0`) | `mcp-mikrotik-rest` (`v2.0.1`) | **`7/7` PASS** |
 | [`tecno-consultores/ops-11x-lab`](https://github.com/tecno-consultores/ops-11x-lab) (`v1.0.0`) | `ops-11x` (`v1.1.2`) | **`6/6` PASS** |
-| [`tecno-consultores/hostgrid-lab`](https://github.com/tecno-consultores/hostgrid-lab) (`v1.0.0`) | `HostGrid` (`v0.3.1`) | **`7/7` PASS** |
+| [`tecno-consultores/hostgrid-lab`](https://github.com/tecno-consultores/hostgrid-lab) (`v1.0.0`) | `HostGrid` (`v0.3.2`) | **`7/7` PASS** |
 | [`sinfallas/mygit-lab`](https://github.com/sinfallas/mygit-lab) (`v1.0.0`) | `mygit` (`v2.5.2`) | **`6/6` PASS** |
 
 Next: [QA-11X 9 Satellites (Plain-Language & Ownership Guide)](../qa-11x/repos/qa-11x-ecosystem.md) · [Ops-11X Pieces & Ownership Guide](../ops-11x/index.md) · [HostGrid Day-2 Linux Fleet](../hostgrid/index.md) · [Nginx Proxy Manager MCP (39)](../nginx-proxy-manager-mcp/index.md) · [Decoupled QA↔Ops Architecture](index.md) · [Frozen Contracts](contracts.md) · [MCP Catalog (`135` Tools)](../mcp/index.md) · [AI Agent Playbook](../mcp/agent-playbook.md).
@@ -3401,7 +3402,7 @@ Not every repository in the 11X Family shares the same open-source license. Veri
 | **QA-11X Core & `@sinfallas/mcp-qa-11x`** | **`3.24.x`** (`main`, Docker 26+, PG17, KeyDB) | `3.14.x–3.23.x` receive security fixes only (upgrade recommended). |
 | **QA-11X Satellite Suite** (`lab`, `hub`, `ui`, `ci-adapters`, `fleet-sync`, `compliance-bundle`, `bench`) | **`v1.1.x`–`v1.3.x`** (`suite v1.2.2`) | Certified continuously offline via `qa-11x-lab` 9-stage E2E. |
 | **Ops-11X** (`ops-11x` + `@sinfallas/mcp-ops-11x` + `base-ops-11x`) | **`v1.1.2`** | `v1.0.x` superseded by `v1.1.2`; `v1.0.0` contracts remain frozen. |
-| **HostGrid** | **`v0.3.1`** (`GPL-3.0-only`) | Certified with `hostgrid-lab` (`7/7`). |
+| **HostGrid** | **`v0.3.2`** (`GPL-3.0-only`) | Certified with `hostgrid-lab` (`7/7`). |
 | **Standalone Fleet MCPs** | `mcp-nginx-proxy-manager` **`v1.0.0`** · `mcp-proxmox-rest` **`v1.2.1`** · `mcp-mikrotik-rest` **`v2.0.1`** | Verified via standalone Ground-Truth labs (`6/6` and `7/7`). |
 | **`mygit` CLI** | **`v2.5.x`** (`v2.5.2`) | `2.0.x–2.4.x` maintenance; `1.4.x` archived. |
 
@@ -3489,7 +3490,7 @@ The 11X Family provides **7 hardened Model Context Protocol (MCP) servers** engi
 | **MikroTik MCP** | [`@sinfallas/mcp-mikrotik-rest`](https://www.npmjs.com/package/@sinfallas/mcp-mikrotik-rest) (`v2.0.1`, Official MCP Registry `io.github.tecno-consultores/mcp-mikrotik-rest`) | **`29`** (`25` RO + `4` Safe Mode 60s) | `5` profiles + `9/10` SOP prompts + `5/6` resources (`2` UI widgets) | Zero-SSH RouterOS v7.13+ fleet NOC/SecOps, `36` CIS rules, NVD CVEs, Ed25519 drift, strict `Host:`/DNS-pinned `undici`/JWT cross-check HTTP, `SEC-17` sanitizer, SARIF/RoSGrid export |
 | **Proxmox MCP** | [`@sinfallas/mcp-proxmox-rest`](https://www.npmjs.com/package/@sinfallas/mcp-proxmox-rest) (`v1.2.1`, Official MCP Registry `io.github.tecno-consultores/mcp-proxmox-rest`) | **`28`** (`23` RO/plan/export + `5` Safe Mode) | `5` toolset profiles + bundled `SKILL.md` | Zero-SSH PVE 8/9 + PBS 3/4 + **PDM RO (`:8443`)** fleet diagnostics, **official PVE/PBS API & Admin Guide grounding** (air-gap local node `:8006`), `30` live CIS rules, multi-component CVEs, Ed25519 drift, VMware migration, **canonical HMAC Safe Mode + singleton OIDC JWKS + OWASP OSHP + rate-limit + `/metrics`**, **4 curated Semaphore playbooks**, SARIF 2.1.0 |
 | **QA-11X UI** | [`@sinfallas/qa-11x-ui`](https://www.npmjs.com/package/@sinfallas/qa-11x-ui) (`v1.1.2`, Official MCP Registry `io.github.tecno-consultores/qa-11x-ui`) | **`1`** (`open_qa11x_studio`) | `1` UI resource + `5` app-only tools | Read-only `SEP-1865` visual studio (`< 2 MiB`) for Antigravity / VS Code / MCP Apps |
-| **HostGrid MCP** | [`hostgrid-mcp`](../hostgrid/security-and-mcp.md) (`v0.3.1`, embedded in `tecno-consultores/HostGrid`, **`GPL-3.0-only`**) | **`10`** (`9` RO + `1` `propose_patch_plan`) | HTTP `POST /api/v1/mcp` + stdio `python3 -m app.mcp --stdio` | Service-layer RBAC Day-2 Linux fleet posture, drift, CVEs/EOL, HMAC WORM verification, SARIF export & governed patch plan drafts (human Maker-Checker + Step-Up MFA required to apply) |
+| **HostGrid MCP** | [`hostgrid-mcp`](../hostgrid/security-and-mcp.md) (`v0.3.2`, embedded in `tecno-consultores/HostGrid`, **`GPL-3.0-only`**) | **`10`** (`9` RO + `1` `propose_patch_plan`) | HTTP `POST /api/v1/mcp` + stdio `python3 -m app.mcp --stdio` | Service-layer RBAC Day-2 Linux fleet posture, drift, CVEs/EOL, HMAC WORM verification, SARIF export & governed patch plan drafts (human Maker-Checker + Step-Up MFA required to apply) |
 | **Nginx Proxy Manager MCP** | [`@sinfallas/mcp-nginx-proxy-manager`](../nginx-proxy-manager-mcp/index.md) (`v1.0.0`, MIT, Official MCP Registry `io.github.tecno-consultores/mcp-nginx-proxy-manager`) | **`39`** (`sre-ro` `24` default) | `4` profiles + `4` `npm://` resources + `4` `sop_*` prompts | Zero-SSH Nginx Proxy Manager `v2.11–v2.17+` edge reverse-proxy & TLS fleet governance, `S1`–`S8` guardrails, Hybrid Safe Mode HMAC plans, `20` `NPM-SEC` checks, Ed25519 drift, NVD CVEs, `0600` SARIF 2.1.0, official docs grounding & hardened Streamable HTTP |
 
 ---
@@ -5771,7 +5772,7 @@ Download the complete **docs-11x** technical documentation or individual pillar 
 | :--- | :--- | :---: | :---: |
 | **Complete Reference Manual** | All 5 pillars (`QA-11X`, `Ops-11X` + `HostGrid` + `NPM MCP`, `Integration`, `MCP & AI Agents`, `mygit CLI`) | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-complete-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-complete-en.epub) |
 | **QA-11X Standard & 10 Repos** | Rule Zero Docker, 13-layer pyramid, 15 stacks, 46 STIG/OWASP rules, all 10 repos | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-qa-11x-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-qa-11x-en.epub) |
-| **Ops-11X Sovereign Infrastructure, HostGrid & NPM MCP** | 5 Constitutional Laws, 4 distribution layers (`v1.1.2`), blueprints, Launchpad `.deb`, [HostGrid `v0.3.1`](hostgrid/index.md) Day-2 Linux fleet, and [Nginx Proxy Manager MCP `v1.0.0`](nginx-proxy-manager-mcp/index.md) (`39` tools) | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-ops-11x-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-ops-11x-en.epub) |
+| **Ops-11X Sovereign Infrastructure, HostGrid & NPM MCP** | 5 Constitutional Laws, 4 distribution layers (`v1.1.2`), blueprints, Launchpad `.deb`, [HostGrid `v0.3.2`](hostgrid/index.md) Day-2 Linux fleet, and [Nginx Proxy Manager MCP `v1.0.0`](nginx-proxy-manager-mcp/index.md) (`39` tools) | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-ops-11x-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-ops-11x-en.epub) |
 | **Ecosystem Map & QA↔Ops Integration** | 5-pillar interconnection map, easy-install recipes, frozen contracts, E2E flow | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-integration-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-integration-en.epub) |
 | **MCP Servers & AI Agents** | Catalog (`135` tools across `7` servers), QA-11X, Ops-11X, Nginx Proxy Manager MCP, Proxmox MCP, MikroTik MCP, HostGrid MCP, and 16 skills | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-mcp-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-mcp-en.epub) |
 | **`mygit` CLI Complete Guide** | Installation, multi-forge mirroring, parallel worktrees, SemVer releases, AI mode | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-mygit-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-mygit-en.epub) |
@@ -5784,7 +5785,7 @@ Download the complete **docs-11x** technical documentation or individual pillar 
 | :--- | :--- | :---: | :---: |
 | **Manual de Referencia Completo** | Los 5 pilares (`QA-11X`, `Ops-11X` + `HostGrid` + `NPM MCP`, `Integración`, `MCP & Agentes IA`, `mygit CLI`) | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-complete-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-complete-es.epub) |
 | **Estándar QA-11X y 10 Repos** | Regla Cero, pirámide de 13 capas, 15 stacks, 46 reglas STIG/OWASP, 10 repos | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-qa-11x-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-qa-11x-es.epub) |
-| **Ops-11X Infraestructura Soberana, HostGrid y NPM MCP** | 5 Leyes Constitucionales, 4 capas (`v1.1.2`), blueprints, Launchpad `.deb`, [HostGrid `v0.3.1`](hostgrid/index.md) Día 2 y [Nginx Proxy Manager MCP `v1.0.0`](nginx-proxy-manager-mcp/index.md) (`39` tools) | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-ops-11x-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-ops-11x-es.epub) |
+| **Ops-11X Infraestructura Soberana, HostGrid y NPM MCP** | 5 Leyes Constitucionales, 4 capas (`v1.1.2`), blueprints, Launchpad `.deb`, [HostGrid `v0.3.2`](hostgrid/index.md) Día 2 y [Nginx Proxy Manager MCP `v1.0.0`](nginx-proxy-manager-mcp/index.md) (`39` tools) | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-ops-11x-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-ops-11x-es.epub) |
 | **Mapa del Ecosistema e Integración** | Mapa de 5 pilares, recetas de instalación fácil, contratos congelados, flujo E2E | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-integration-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-integration-es.epub) |
 | **Servidores MCP y Agentes IA** | Catálogo (`135` tools en `7` servidores), QA-11X, Ops-11X, Nginx Proxy Manager MCP, Proxmox MCP, MikroTik MCP, HostGrid MCP y 16 skills | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-mcp-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-mcp-es.epub) |
 | **Guía Completa de `mygit` CLI** | Instalación, espejado multi-forja, worktrees paralelos, releases SemVer, modo IA | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-mygit-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-mygit-es.epub) |
@@ -5797,7 +5798,7 @@ Download the complete **docs-11x** technical documentation or individual pillar 
 | :--- | :---: | :--- |
 | **QA-11X Core MCP** | `v3.24.1` | `npx -y @sinfallas/mcp-qa-11x@3.24.1` (npmjs + Official MCP Registry) |
 | **Ops-11X CLI & MCP** | `v1.1.2` | `uv tool install ops-11x==1.1.2` (PyPI) · `npx -y @sinfallas/mcp-ops-11x@1.1.2 --stdio` (npmjs + MCP Registry) · `sinfallas/base-ops-11x:1.1.2` (`sha256:ff909ad94c7c6cab4ecc79324eec116913370c0cc1977744df4749ce5a10c192`) |
-| **HostGrid** (`GPL-3.0-only`) | `v0.3.1` | Multi-arch (`linux/amd64`, `linux/arm64`, `0` HIGH/CRITICAL Trivy): `sinfallas/hostgrid-server:0.3.1` (`sha256:1b0a0d1a...`), `sinfallas/hostgrid-web:0.3.1` (`sha256:309d053c...`), `sinfallas/hostgrid-relay:0.3.1` (`sha256:b4a5ea7f...`) |
+| **HostGrid** (`GPL-3.0-only`) | `v0.3.2` | [GitHub Release `v0.3.2`](https://github.com/tecno-consultores/HostGrid/releases/tag/v0.3.2) (`17` assets: static Go binaries, `.deb`/`.rpm`, CycloneDX 1.5 SBOM, `SHA256SUMS`) · Multi-arch (`linux/amd64`, `linux/arm64`, `0` HIGH/CRITICAL Trivy): `sinfallas/hostgrid-server:0.3.2` (`sha256:b79217d8...`), `sinfallas/hostgrid-web:0.3.2` (`sha256:5542b238...`), `sinfallas/hostgrid-relay:0.3.2` (`sha256:22c684d2...`) |
 | **Proxmox MCP** | `v1.2.1` | `npx -y @sinfallas/mcp-proxmox-rest@1.2.1 serve --stdio` (npmjs + Official MCP Registry `io.github.tecno-consultores/mcp-proxmox-rest@1.2.1`) |
 | **MikroTik MCP** | `v2.0.1` | `npx -y @sinfallas/mcp-mikrotik-rest@2.0.1 serve --read-only` (npmjs + Official MCP Registry `io.github.tecno-consultores/mcp-mikrotik-rest@2.0.1`) |
 | **Nginx Proxy Manager MCP** | `v1.0.0` | `npx -y @sinfallas/mcp-nginx-proxy-manager@1.0.0 serve --stdio` (npmjs + Official MCP Registry) |
