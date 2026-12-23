@@ -54,11 +54,14 @@ La invocación interactiva en TTY muestra ayuda en lugar de quedar bloqueada; lo
 | Subcomando | Propósito |
 | :--- | :--- |
 | `serve [--transport stdio\|http] [--port 3000] [--read-only] [--stdio]` | Inicia el servidor MCP por `stdio` o Stateless Streamable HTTP. |
-| `doctor [--offline] [--strict] [--json]` | Verifica inventario `0600`, HTTPS/TOFU, RouterOS `>= 7.13`, expiración TLS `/certificate`, cachés y deriva de IDEs. |
+| `doctor [--offline] [--strict] [--json]` | Verifica inventario `0600`, HTTPS/TOFU, RouterOS `>= 7.13`, expiración TLS `/certificate`, cachés, deriva de IDEs y el objeto estructurado `update_check` con guardia SSRF (`up_to_date` \| `update_available` \| `error` \| `skipped_offline`) junto a `npmjs_latest` / `latest_version` (respetando `--offline` / `MIKROTIK_OFFLINE=true`). |
 | `init-inventory [--output <file>] [--force]` | Crea una plantilla `0600` YAML o JSON de inventario de flota con credenciales separadas. |
 | `install-skill [--target auto\|...] [--dry-run] [--json]` | Instala idempotentemente el `SKILL.md` empaquetado (`< 20 KB`) con sello de versión y guardia de erratas. |
 | `mcp-config [--client <name\|auto\|all>] [--print\|--install]` *(alias `print-config`)* | Imprime o fusiona quirúrgicamente configuraciones JSONC en **21** clientes (respaldo `.bak`, `0600`). |
-| `upgrade [--cache-only] [--target auto] [--offline] [--dry-run] [--json]` | Comprueba npmjs, purga cachés obsoletos `~/.npm/_npx` y resincroniza skills instalados. |
+| `upgrade [--cache-only] [--target auto] [--offline] [--dry-run] [--json]` | Emite el reporte estructurado `update_check` con guardia SSRF (junto a `npmjs_latest` / `latest_version`), purga cachés obsoletos `~/.npm/_npx` con confinamiento anti-symlink y resincroniza skills instalados sin auto-actualizaciones silenciosas en memoria. |
 | `uninstall [--scope global\|workspace\|all] [--client <name\|all>]` | Elimina limpiamente entradas MCP y skills en IDEs preservando inventarios de routers. |
 | `completion <bash\|zsh\|fish>` | Genera autocompletado dinámico de shell por subcomando. |
 | `export-compliance --format sarif\|rosgrid-bundle --output <file> [--router <id>] [--profile all\|base\|isp\|corp] [--online-cve] [--fail-on-critical]` | Genera reportes locales `0600` SARIF 2.1.0 o RoSGrid Federation Bundle v1 con digest SHA-256. |
+
+!!! info "Lista Blanca SSRF Externa para `update_check` (`assertAllowedNpmRegistryUrl`)"
+    Tanto `doctor` como `upgrade` restringen la consulta a npm en `src/security/ssrfGuard.ts` exclusivamente a `https://registry.npmjs.org/@sinfallas/mcp-mikrotik-rest/latest` (`HTTPS :443`, sin userinfo/traversal/query/fragment, IP pública fijada por DNS, tope `<= 64 KiB`, timeout `<= 5000 ms`, `maxRedirects <= 1` validado, comparación SemVer numérica estricta `major.minor.patch` y errores fail-soft redactados `<= 200` caracteres). Con `--offline` o `MIKROTIK_OFFLINE=true` garantiza cero egreso externo (`update_check.status: "skipped_offline"`).

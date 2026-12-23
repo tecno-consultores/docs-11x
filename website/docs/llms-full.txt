@@ -1318,6 +1318,26 @@ Summary: `qa-11x-ui` is a strictly read-only **SEP-1865 MCP App** bundled as a *
 - **Zero Writes & `O_NOFOLLOW`:** Enforces `QA11X_WORKSPACE_ROOTS` containment (`SEC-PATH-01`), contained `QA11X_UI_APP_HTML`, `O_RDONLY | O_NOFOLLOW`, `<= 10 MiB` file read cap, `MAX_JSON_DEPTH = 128`, strict duplicate JSON key rejection, prototype-pollution filtering, and quoted JSON/KV `SEC-06` + `SEC-17` redaction.
 - **UI Hygiene Gate & Hardening:** Strict SHA-256 CSP (`closeBundle` hashes replacing `'unsafe-inline'`), `0` `v-html`/`.innerHTML`, `0` external `<script>`/`<link>`/`<img>`/`fetch(`, `connect-src 'none'`, `preview-ui.sh` symlink/OSHP/`--read-only` hardening, real SHA-256 verification on detached `.cosign.bundle` sidecars (`C-02`), non-baselinable secret rules & `R6` precedence (`C-03`), `NFKC`/invisible-char sanitization (`SEC-17`), single-file bundle `< 2 MiB`, 3-viewport (`375/768/1440px`) Playwright+Axe E2E + live `127.0.0.1` SEP-1865 host-iframe test, `lighthouserc.cjs`, `.agents/boundaries.json`, `/tmp`-only `graph.fixture.json`, Stryker L08 (`MSI >= 80%`), and a `5`-scenario `QA-LAB-11X-STD` offline lab.
 
+### Update Check (`doctor --live`) & Safe `_npx` Upgrade (`upgrade`)
+
+The MCP `stdio` runtime and `ui://qa-11x/studio.html` bundle remain **100% offline** with zero outbound network traffic (preserving the frozen `SEP-1865` contract: `1` model-visible tool, `5` app-only loaders, empty `_meta.ui.csp`). Operators can explicitly inspect local readiness, check for npm updates, or purge stale `npx` caches via CLI:
+
+```bash
+# Offline local readiness check (default: verifies studio.html < 2 MiB and allowed_roots; zero network/DNS calls)
+qa-11x-ui doctor --json
+
+# Opt-in SSRF-guarded npm registry update check (respects --offline and QA_OFFLINE=1)
+qa-11x-ui doctor --live
+
+# Preview or safely purge stale ~/.npm/_npx entries for @sinfallas/qa-11x-ui (zero subprocesses)
+qa-11x-ui upgrade --dry-run --json
+qa-11x-ui upgrade
+```
+
+- **SSRF Controls (`doctor --live`):** Allowlists exclusively `GET https://registry.npmjs.org/@sinfallas/qa-11x-ui/latest` (`:443`) via `assertAllowedNpmRegistryUrl` / `safeNpmRegistryFetch`, enforcing IPv4/IPv6 public-IP DNS validation (blocking RFC1918, loopback, link-local/IMDS, CGNAT, ULA, documentation, multicast, Teredo, 6to4, NAT64, and IPv4-mapped/embedded IPv6) + IP-pinned TLS with SNI, `<= 64 KiB` streaming cap, `<= 5000 ms` timeout, `maxRedirects <= 1` allowlisted with sensitive headers stripped, duplicate-key-safe JSON parsing, strict numeric `major.minor.patch` comparison, fail-open redacted errors (`<= 200` chars), and `upgrade_command: "npx -y @sinfallas/qa-11x-ui@latest upgrade"` when a newer release exists.
+- **Safe Upgrade (`upgrade`):** Never runs `npm`/`pnpm`/Docker subprocesses or modifies observed workspaces; rejects symlinks escaping `~/.npm/_npx` (`SEC-PATH-01`), removes only verified `@sinfallas/qa-11x-ui` cache entries, and reminds operators to reload the MCP server in their IDE (or update via the host plugin manager when installed via `.antigravity-plugin`).
+- **Deterministic CLI Exit Codes:** `0` success/help/version, `1` runtime/health/security failure, `2` unknown subcommand or option.
+
 ## Installation Methods (Choose One)
 
 `qa-11x-ui` requires **Node.js `>= 24.0.0`** (zero Docker required at runtime) and supports two installation methods depending on whether you prioritize **offline speed & stability** or **zero-install portability**:
@@ -2909,14 +2929,17 @@ NPM_HOMELAB_PASSWORD="<from-secret-manager>" \
 | Subcommand | Purpose |
 | :--- | :--- |
 | `serve [--stdio \| --http] [--host <ip>] [--port <n>] [--check]` | Launch `stdio` or hardened Stateless Streamable HTTP MCP server, or validate config fail-closed (`--check`). |
-| `doctor [--live] [--offline]` | Audit config, `0600` files, guardrails, optional live `/api` probes, and `docs_reachable` (`true \| false \| 'skipped_offline'`). |
+| `doctor [--live] [--offline]` | Audit config, `0600` files, guardrails, optional live `/api` probes, `docs_reachable` (`true \| false \| 'skipped_offline'`), and parallel SSRF-guarded npm `update_check` (`up_to_date \| update_available \| error \| skipped_offline`, fail-soft without altering exit codes; `--offline` / `NPM_OFFLINE=true` → `skipped_offline`). |
 | `init-inventory [--output <path>]` | Print or write a `chmod 0600` split-credential fleet YAML template. |
 | `install-skill [--dir <path>]` | Print or install the bundled `< 20 KB` zero-trust operator `SKILL.md` runbook. |
 | `mcp-config` (`print-config`) | Print a ready-to-paste zero-trust MCP client JSON configuration snippet. |
 | `export-compliance --output-dir <dir> [--instance <id>] [--offline-baseline]` | Run the `20`-check audit and write local `0600` SARIF 2.1.0 + `.sha256` sidecar. |
-| `upgrade` | Print safe package upgrade instructions. |
+| `upgrade [--cache-only] [--dir <path>] [--offline] [--dry-run] [--json] [--help]` | Safely purge stale `~/.npm/_npx` caches with anti-symlink confinement, optionally resync bundled `SKILL.md` (`--dir`), emit `update_check`, print explicit `npx`/`npm`/`pnpm` upgrade commands, and output `reload_notice` for IDE restart (zero silent background installs). |
 | `uninstall` | Print clean removal steps for package, inventory, and client configuration. |
 | `completion [bash\|zsh\|fish]` | Emit shell completion scripts for Bash, Zsh, or Fish. |
+
+!!! info "External SSRF Allowlist for `update_check` (`assertAllowedNpmRegistryUrl`)"
+    `doctor --live` and `upgrade` restrict npm update lookups in `src/security/ssrfGuard.ts` exclusively to `https://registry.npmjs.org/@sinfallas/mcp-nginx-proxy-manager/latest` (`HTTPS :443`, public-IP DNS validation, `<= 64 KiB` cap, `<= 5000 ms` timeout, `maxRedirects <= 1` allowlisted, fail-soft redacted errors `<= 200` chars). Passing `--offline` or `NPM_OFFLINE=true` guarantees zero external egress (`update_check.status: "skipped_offline"`).
 
 !!! warning "CLI Hygiene (`QA-CLI-TTY-01` & Zero Cleartext Secret Flags)"
     Running the bare binary on an interactive TTY prints help and exits `0` immediately (anti-hang). Passing cleartext secret CLI flags (`--password`, `--secret`, `--token`, `--totp-secret`, `--cf-secret`, `--api-token`) is rejected fail-closed with **exit code `6`** — always supply secrets via environment variables or a secret manager.
@@ -3666,6 +3689,25 @@ When executing an allowlisted module, `engineBridge.ts` resolves the Python inte
 - **Allowlisted Async Python Bridge (`engineBridge.ts`):** Executes async `execFile(pythonBin, ["-m", moduleName, ...])` using the 4-step resolver (`isAbsolute`+`X_OK` PATH guard, safe `1024 B` shebang read) strictly against `8` allowlisted modules with zero shell interpolation, minimal env allowlist (never leaking `PYTHONPATH`), `PYTHONDONTWRITEBYTECODE=1`, `QA_OFFLINE=1`, `NO_COLOR=1`, `stderr` secret redaction, 30s timeout, and 8 MiB max buffer.
 - **Dual CLI/MCP Anti-Hang (`QA-CLI-TTY-01`):** `npx -y @sinfallas/mcp-ops-11x --stdio` launches MCP transport; `npx -y @sinfallas/mcp-ops-11x --json` prints the 8-tool catalog; bare TTY invocation prints help and exits `0`.
 
+### CLI Maintenance Subcommands (`doctor` & `upgrade`)
+
+Preserving the frozen **`8/8` MCP tool ceiling** (zero new MCP tools, zero new npm dependencies, and zero silent in-memory self-updates under `OPS-DEPLOY-GATE-01`), the adapter CLI provides explicit operator maintenance subcommands:
+
+```bash
+# Offline diagnostics by default (Python engine resolution + _npx caches; zero network egress)
+npx -y @sinfallas/mcp-ops-11x doctor --json
+
+# Opt-in dual SSRF-guarded update check (npm + PyPI; respects --offline, OPS11X_OFFLINE=true, QA_OFFLINE=1)
+npx -y @sinfallas/mcp-ops-11x doctor --live --json
+
+# Preview or safely purge stale ~/.npm/_npx caches under SEC-PATH-01 anti-symlink confinement
+npx -y @sinfallas/mcp-ops-11x upgrade --dry-run --json
+npx -y @sinfallas/mcp-ops-11x upgrade [--cache-only] [--offline] [--json]
+```
+
+- **Dual SSRF-Guarded Allowlist (`doctor --live`):** Queries strictly `https://registry.npmjs.org/@sinfallas/mcp-ops-11x/latest` (`<= 64 KiB`) and `https://pypi.org/pypi/ops-11x/json` (`<= 128 KiB`) over HTTPS `:443`, enforcing IPv4/IPv6 public-IP DNS validation, `<= 5000 ms` timeout, `maxRedirects <= 1` allowlisted, strict SemVer comparison, local adapter-vs-engine drift detection, and fail-soft redacted errors (`<= 200` chars). Passing `--offline`, `OPS11X_OFFLINE=true`, or `QA_OFFLINE=1` guarantees zero external egress (`skipped_offline`).
+- **Assisted `upgrade` (`OPS-DEPLOY-GATE-01`):** Safely purges stale `~/.npm/_npx` caches with anti-symlink checks (`SEC-PATH-01`), prints the dual npm/PyPI update report alongside explicit operator commands (`npx -y @sinfallas/mcp-ops-11x@latest upgrade`, `uv tool upgrade ops-11x`, `pip install -U ops-11x`), and emits `reload_notice` for IDE MCP restart without auto-executing package installers.
+
 ---
 
 <!-- Section: MCP & AI Agents | Title: Proxmox MCP Overview | URL: https://docs-11x.tecnoconsultores.net/proxmox-mcp/ -->
@@ -3989,13 +4031,16 @@ Bare interactive TTY invocation prints concise help and exits `0` in `< 50 ms`; 
 | Subcommand | Purpose |
 | :--- | :--- |
 | `serve [--stdio \| --http] [--host H] [--port P] [--check]` | Start live MCP server or validate config (`--check`). |
-| `doctor [--live]` | Reports Node version (`>= 20.19.0` required by package), validates `PROXMOX_INVENTORY_FILE` (`0600`) and missing `token_secret_env` vars (exit code `6` if degraded), and runs optional `--live` HTTPS `/api2/json/version` probes (exit code `4` if unreachable) plus `docs_reachable` (`true` \| `false` \| `'skipped_offline'`). |
+| `doctor [--live] [--offline]` | Reports package `version` and Node version (`>= 20.19.0` required by package), validates `PROXMOX_INVENTORY_FILE` (`0600`) and missing `token_secret_env` vars (exit code `6` if degraded; works even without `PROXMOX_INVENTORY_FILE`, reporting `inventory_status: "NOT_CONFIGURED"`), and runs optional `--live` HTTPS `/api2/json/version` probes (exit code `4` if unreachable) in parallel with `docs_reachable` (`true` \| `false` \| `'skipped_offline'`) and SSRF-guarded npm `update_check` (`up_to_date` \| `update_available` \| `error` \| `skipped_offline`, fail-soft without altering probe exit codes; zero egress under `--offline` or `PROXMOX_OFFLINE=true`). |
 | `init-inventory [--output path] [--force]` | Emit or write a `0600` split-credential `proxmox.yaml` template directly to disk (requires `--force` to overwrite an existing file). |
 | `install-skill [--dir path]` | Copies the complete bundled `< 20 KB` `assets/SKILL.md` for AI agents. |
 | `mcp-config` (`print-config`) | Output ready-to-paste `mcpServers` JSON snippet (`print-config` registered in `CLI_SUBCOMMANDS`). |
 | `export-compliance --output-dir <dir> [--target id] [--offline-baseline]` | Runs live inventory CIS audit by default (or offline baseline with `--offline-baseline` / no inventory), writing `0600` SARIF 2.1.0 + Federation Bundle v1 + `.sha256`. |
 | `completion [bash\|zsh\|fish]` | Emits executable shell completion scripts (`complete`, `#compdef`, `complete -c`). |
 | `upgrade` / `uninstall` | Print deterministic `pnpm` lifecycle instructions. |
+
+!!! info "External SSRF Allowlist for `doctor --live` (`assertAllowedNpmRegistryUrl`)"
+    Opt-in npm update checks in `src/security/externalFetch.ts` allowlist exclusively `https://registry.npmjs.org/@sinfallas/mcp-proxmox-rest/latest` (`HTTPS :443`, public-IP DNS validation, no userinfo/traversal/query/fragment, `<= 64 KiB` streaming cap, `<= 5000 ms` timeout, `maxRedirects <= 1` allowlisted, redacted error `<= 200` chars), emitting `upgrade_command` (`npx -y @sinfallas/mcp-proxmox-rest@latest --version`) when a newer release exists and enforcing zero external egress under `--offline` or `PROXMOX_OFFLINE=true` (`update_check.status: "skipped_offline"`).
 
 ### Deterministic CLI Exit Codes (`src/security/errors.ts`)
 
@@ -4332,14 +4377,17 @@ Bare interactive TTY invocation prints help instead of hanging; all **13** clear
 | Subcommand | Purpose |
 | :--- | :--- |
 | `serve [--transport stdio\|http] [--port 3000] [--read-only] [--stdio]` | Launch MCP server over `stdio` or Stateless Streamable HTTP. |
-| `doctor [--offline] [--strict] [--json]` | Verify `0600` inventory, HTTPS/TOFU, RouterOS `>= 7.13`, TLS `/certificate` expiry, caches & IDE drift. |
+| `doctor [--offline] [--strict] [--json]` | Verify `0600` inventory, HTTPS/TOFU, RouterOS `>= 7.13`, TLS `/certificate` expiry, caches, IDE drift, and structured SSRF-guarded `update_check` (`up_to_date` \| `update_available` \| `error` \| `skipped_offline`) alongside `npmjs_latest` / `latest_version` (respecting `--offline` / `MIKROTIK_OFFLINE=true`). |
 | `init-inventory [--output <file>] [--force]` | Create a `0600` YAML or JSON split-credential fleet inventory template. |
 | `install-skill [--target auto\|...] [--dry-run] [--json]` | Idempotently install bundled `< 20 KB` `SKILL.md` with version stamp & typo guard. |
 | `mcp-config [--client <name\|auto\|all>] [--print\|--install]` *(alias `print-config`)* | Print or surgically merge JSONC-compatible MCP configs across **21** clients (`.bak` backup, `0600`). |
-| `upgrade [--cache-only] [--target auto] [--offline] [--dry-run] [--json]` | Check npmjs, purge stale `~/.npm/_npx` caches, and resync installed skills. |
+| `upgrade [--cache-only] [--target auto] [--offline] [--dry-run] [--json]` | Emit structured SSRF-guarded `update_check` (alongside `npmjs_latest` / `latest_version`), safely purge stale `~/.npm/_npx` caches with anti-symlink confinement, and resync installed skills without silent in-memory self-updates. |
 | `uninstall [--scope global\|workspace\|all] [--client <name\|all>]` | Cleanly remove IDE MCP entries and skills while preserving router inventories. |
 | `completion <bash\|zsh\|fish>` | Emit subcommand-scoped dynamic shell completion scripts. |
 | `export-compliance --format sarif\|rosgrid-bundle --output <file> [--router <id>] [--profile all\|base\|isp\|corp] [--online-cve] [--fail-on-critical]` | Write local `0600` SARIF 2.1.0 or RoSGrid Federation Bundle v1 report with SHA-256 digest. |
+
+!!! info "External SSRF Allowlist for `update_check` (`assertAllowedNpmRegistryUrl`)"
+    Both `doctor` and `upgrade` restrict npm update checks in `src/security/ssrfGuard.ts` exclusively to `https://registry.npmjs.org/@sinfallas/mcp-mikrotik-rest/latest` (`HTTPS :443`, no userinfo/traversal/query/fragment, DNS-pinned public IP, `<= 64 KiB` cap, `<= 5000 ms` timeout, `maxRedirects <= 1` allowlisted, strict numeric `major.minor.patch` comparison, and fail-soft redacted errors `<= 200` chars). Passing `--offline` or `MIKROTIK_OFFLINE=true` guarantees zero external egress (`update_check.status: "skipped_offline"`).
 
 ---
 

@@ -69,13 +69,16 @@ Bare interactive TTY invocation prints concise help and exits `0` in `< 50 ms`; 
 | Subcommand | Purpose |
 | :--- | :--- |
 | `serve [--stdio \| --http] [--host H] [--port P] [--check]` | Start live MCP server or validate config (`--check`). |
-| `doctor [--live]` | Reports Node version (`>= 20.19.0` required by package), validates `PROXMOX_INVENTORY_FILE` (`0600`) and missing `token_secret_env` vars (exit code `6` if degraded), and runs optional `--live` HTTPS `/api2/json/version` probes (exit code `4` if unreachable) plus `docs_reachable` (`true` \| `false` \| `'skipped_offline'`). |
+| `doctor [--live] [--offline]` | Reports package `version` and Node version (`>= 20.19.0` required by package), validates `PROXMOX_INVENTORY_FILE` (`0600`) and missing `token_secret_env` vars (exit code `6` if degraded; works even without `PROXMOX_INVENTORY_FILE`, reporting `inventory_status: "NOT_CONFIGURED"`), and runs optional `--live` HTTPS `/api2/json/version` probes (exit code `4` if unreachable) in parallel with `docs_reachable` (`true` \| `false` \| `'skipped_offline'`) and SSRF-guarded npm `update_check` (`up_to_date` \| `update_available` \| `error` \| `skipped_offline`, fail-soft without altering probe exit codes; zero egress under `--offline` or `PROXMOX_OFFLINE=true`). |
 | `init-inventory [--output path] [--force]` | Emit or write a `0600` split-credential `proxmox.yaml` template directly to disk (requires `--force` to overwrite an existing file). |
 | `install-skill [--dir path]` | Copies the complete bundled `< 20 KB` `assets/SKILL.md` for AI agents. |
 | `mcp-config` (`print-config`) | Output ready-to-paste `mcpServers` JSON snippet (`print-config` registered in `CLI_SUBCOMMANDS`). |
 | `export-compliance --output-dir <dir> [--target id] [--offline-baseline]` | Runs live inventory CIS audit by default (or offline baseline with `--offline-baseline` / no inventory), writing `0600` SARIF 2.1.0 + Federation Bundle v1 + `.sha256`. |
 | `completion [bash\|zsh\|fish]` | Emits executable shell completion scripts (`complete`, `#compdef`, `complete -c`). |
 | `upgrade` / `uninstall` | Print deterministic `pnpm` lifecycle instructions. |
+
+!!! info "External SSRF Allowlist for `doctor --live` (`assertAllowedNpmRegistryUrl`)"
+    Opt-in npm update checks in `src/security/externalFetch.ts` allowlist exclusively `https://registry.npmjs.org/@sinfallas/mcp-proxmox-rest/latest` (`HTTPS :443`, public-IP DNS validation, no userinfo/traversal/query/fragment, `<= 64 KiB` streaming cap, `<= 5000 ms` timeout, `maxRedirects <= 1` allowlisted, redacted error `<= 200` chars), emitting `upgrade_command` (`npx -y @sinfallas/mcp-proxmox-rest@latest --version`) when a newer release exists and enforcing zero external egress under `--offline` or `PROXMOX_OFFLINE=true` (`update_check.status: "skipped_offline"`).
 
 ### Deterministic CLI Exit Codes (`src/security/errors.ts`)
 

@@ -75,3 +75,22 @@ Al invocar un módulo autorizado, `engineBridge.ts` resuelve el intérprete Pyth
 - **Guardia `confirm_local_write`:** Invocar `bootstrap_or_merge_ops` con `dry_run: false` sin `confirm_local_write: true` falla cerrado con `OPS-DEPLOY-GATE-01` antes de escribir. Nunca sobreescribe archivos productivos existentes (`status: "skipped_existing"`, sidecar `.ops-11x.example` opcional).
 - **Puente Python Asíncrono con Lista Blanca (`engineBridge.ts`):** Invoca `execFile(pythonBin, ["-m", moduleName, ...])` asíncrono mediante el resolvedor de 4 pasos (guardia `isAbsolute`+`X_OK` en `PATH`, lectura segura de shebang de `1024 B`) únicamente contra `8` módulos autorizados sin interpolación shell, con allowlist mínima de entorno (sin filtrar `PYTHONPATH`), `PYTHONDONTWRITEBYTECODE=1`, `QA_OFFLINE=1`, `NO_COLOR=1`, redacción de `stderr`, timeout 30s y buffer máx. 8 MiB.
 - **Anti-Bloqueo CLI/MCP (`QA-CLI-TTY-01`):** `npx -y @sinfallas/mcp-ops-11x --stdio` inicia el transporte MCP; `npx -y @sinfallas/mcp-ops-11x --json` imprime el catálogo de 8 herramientas; en TTY sin argumentos imprime ayuda y sale `0`.
+
+### Subcomandos CLI de Mantenimiento (`doctor` y `upgrade`)
+
+Preservando intacto el techo constitucional congelado de **`8/8` herramientas MCP** (cero herramientas MCP nuevas, cero dependencias npm nuevas y cero auto-actualizaciones silenciosas en memoria bajo `OPS-DEPLOY-GATE-01`), la CLI del adaptador ofrece subcomandos explícitos para operadores:
+
+```bash
+# Diagnóstico offline por defecto (resolución del motor Python + cachés _npx; cero egreso de red)
+npx -y @sinfallas/mcp-ops-11x doctor --json
+
+# Chequeo dual opt-in anti-SSRF (npm + PyPI; respeta --offline, OPS11X_OFFLINE=true, QA_OFFLINE=1)
+npx -y @sinfallas/mcp-ops-11x doctor --live --json
+
+# Previsualizar o purgar cachés obsoletas ~/.npm/_npx bajo confinamiento anti-symlink SEC-PATH-01
+npx -y @sinfallas/mcp-ops-11x upgrade --dry-run --json
+npx -y @sinfallas/mcp-ops-11x upgrade [--cache-only] [--offline] [--json]
+```
+
+- **Lista Blanca Dual Anti-SSRF (`doctor --live`):** Consulta exclusivamente `https://registry.npmjs.org/@sinfallas/mcp-ops-11x/latest` (`<= 64 KiB`) y `https://pypi.org/pypi/ops-11x/json` (`<= 128 KiB`) sobre HTTPS `:443`, aplicando validación DNS IPv4/IPv6 de IP pública, timeout `<= 5000 ms`, `maxRedirects <= 1` validado, comparación SemVer estricta, detección de deriva local adaptador-vs-motor y degradación fail-soft redactada (`<= 200` caracteres). Con `--offline`, `OPS11X_OFFLINE=true` o `QA_OFFLINE=1` garantiza cero egreso externo (`skipped_offline`).
+- **`upgrade` Asistido (`OPS-DEPLOY-GATE-01`):** Purga de forma segura cachés obsoletas `~/.npm/_npx` con guardas anti-symlink (`SEC-PATH-01`), muestra el estado de actualización dual npm/PyPI junto a comandos explícitos para el operador (`npx -y @sinfallas/mcp-ops-11x@latest upgrade`, `uv tool upgrade ops-11x`, `pip install -U ops-11x`) y emite `reload_notice` para recargar el servidor MCP en el IDE sin ejecutar instaladores automáticamente.

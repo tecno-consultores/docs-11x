@@ -91,14 +91,17 @@ NPM_HOMELAB_PASSWORD="<from-secret-manager>" \
 | Subcomando | Propósito |
 | :--- | :--- |
 | `serve [--stdio \| --http] [--host <ip>] [--port <n>] [--check]` | Inicia el servidor MCP en `stdio` o Stateless Streamable HTTP endurecido, o valida configuración (`--check`). |
-| `doctor [--live] [--offline]` | Audita configuración, archivos `0600`, guardrails, sondas `/api` opcionales y `docs_reachable` (`true \| false \| 'skipped_offline'`). |
+| `doctor [--live] [--offline]` | Audita configuración, archivos `0600`, guardrails, sondas `/api` opcionales, `docs_reachable` (`true \| false \| 'skipped_offline'`) y verificación npm `update_check` en paralelo con guardia SSRF (`up_to_date \| update_available \| error \| skipped_offline`, fail-soft sin cambiar el código de salida; `--offline` / `NPM_OFFLINE=true` → `skipped_offline`). |
 | `init-inventory [--output <ruta>]` | Imprime o crea una plantilla YAML `chmod 0600` de flota con credenciales separadas. |
 | `install-skill [--dir <ruta>]` | Imprime o instala el runbook `SKILL.md` de confianza cero (`< 20 KB`). |
 | `mcp-config` (`print-config`) | Imprime un bloque JSON listo para pegar en clientes MCP. |
 | `export-compliance --output-dir <dir> [--instance <id>] [--offline-baseline]` | Ejecuta la auditoría de `20` controles y genera SARIF 2.1.0 local `0600` + `.sha256`. |
-| `upgrade` | Muestra instrucciones seguras de actualización del paquete. |
+| `upgrade [--cache-only] [--dir <ruta>] [--offline] [--dry-run] [--json] [--help]` | Limpia cachés obsoletas `~/.npm/_npx` con confinamiento anti-symlink, resincroniza opcionalmente `SKILL.md` (`--dir`), emite `update_check`, muestra comandos explícitos (`npx`/`npm`/`pnpm`) y devuelve `reload_notice` para recargar el IDE (cero auto-instalación silenciosa). |
 | `uninstall` | Muestra pasos limpios de desinstalación del paquete, inventario y configuración del cliente. |
 | `completion [bash\|zsh\|fish]` | Genera scripts de autocompletado para Bash, Zsh o Fish. |
+
+!!! info "Lista Blanca SSRF Externa para `update_check` (`assertAllowedNpmRegistryUrl`)"
+    `doctor --live` y `upgrade` restringen la consulta npm en `src/security/ssrfGuard.ts` exclusivamente a `https://registry.npmjs.org/@sinfallas/mcp-nginx-proxy-manager/latest` (`HTTPS :443`, validación DNS de IP pública, tope `<= 64 KiB`, timeout `<= 5000 ms`, `maxRedirects <= 1` validado y errores fail-soft redactados `<= 200` caracteres). Con `--offline` o `NPM_OFFLINE=true` garantiza cero egreso externo (`update_check.status: "skipped_offline"`).
 
 !!! warning "Higiene CLI (`QA-CLI-TTY-01` y Cero Flags de Secretos en Texto Plano)"
     Ejecutar el binario sin argumentos en una TTY interactiva muestra la ayuda y sale con código `0` inmediatamente (anti-cuelgue). Pasar flags de secretos en claro (`--password`, `--secret`, `--token`, `--totp-secret`, `--cf-secret`, `--api-token`) se rechaza *fail-closed* con **código de salida `6`** — utiliza siempre variables de entorno o un gestor de secretos.

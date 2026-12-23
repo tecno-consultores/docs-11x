@@ -69,13 +69,16 @@ La invocación interactiva sin argumentos muestra ayuda concisa y sale con `0` e
 | Subcomando | Propósito |
 | :--- | :--- |
 | `serve [--stdio \| --http] [--host H] [--port P] [--check]` | Inicia el servidor MCP en vivo o valida la configuración (`--check`). |
-| `doctor [--live]` | Reporta la versión de Node (`>= 20.19.0` requerida por el paquete), valida `PROXMOX_INVENTORY_FILE` (`0600`) y variables `token_secret_env` faltantes (código `6` si está degradado) y ejecuta sondas HTTPS `/api2/json/version` opcionales con `--live` (código `4` si no responde) más `docs_reachable` (`true` \| `false` \| `'skipped_offline'`). |
+| `doctor [--live] [--offline]` | Reporta el campo `version` del paquete y la versión de Node (`>= 20.19.0` requerida), valida `PROXMOX_INVENTORY_FILE` (`0600`) y variables `token_secret_env` faltantes (código `6` si está degradado; funciona incluso sin `PROXMOX_INVENTORY_FILE`, reportando `inventory_status: "NOT_CONFIGURED"`) y ejecuta con `--live` sondas HTTPS `/api2/json/version` (código `4` si no responde) en paralelo con `docs_reachable` (`true` \| `false` \| `'skipped_offline'`) y verificación npm `update_check` con guardia SSRF (`up_to_date` \| `update_available` \| `error` \| `skipped_offline`, degradación fail-soft sin alterar el código de salida; cero egreso bajo `--offline` o `PROXMOX_OFFLINE=true`). |
 | `init-inventory [--output ruta] [--force]` | Muestra o escribe directamente en disco una plantilla `0600` `proxmox.yaml` con credenciales separadas (requiere `--force` para sobrescribir un archivo existente). |
 | `install-skill [--dir ruta]` | Copia el archivo completo empaquetado `< 20 KB` `assets/SKILL.md` para agentes IA. |
 | `mcp-config` (`print-config`) | Emite fragmento JSON `mcpServers` listo para copiar (`print-config` registrado en `CLI_SUBCOMMANDS`). |
 | `export-compliance --output-dir <dir> [--target id] [--offline-baseline]` | Ejecuta auditoría CIS viva del inventario por defecto (o línea base offline con `--offline-baseline` / sin inventario), escribiendo SARIF 2.1.0 `0600` + Bundle de Federación v1 + `.sha256`. |
 | `completion [bash\|zsh\|fish]` | Emite scripts ejecutables de autocompletado (`complete`, `#compdef`, `complete -c`). |
 | `upgrade` / `uninstall` | Muestra instrucciones deterministas de ciclo de vida con `pnpm`. |
+
+!!! info "Lista Blanca SSRF Externa para `doctor --live` (`assertAllowedNpmRegistryUrl`)"
+    La comprobación opt-in de actualizaciones npm en `src/security/externalFetch.ts` restringe la lista blanca exclusivamente a `https://registry.npmjs.org/@sinfallas/mcp-proxmox-rest/latest` (`HTTPS :443`, validación DNS de IP pública, sin userinfo/traversal/query/fragment, tope incremental `<= 64 KiB`, timeout `<= 5000 ms`, `maxRedirects <= 1` validado y error redactado `<= 200` caracteres), emitiendo `upgrade_command` (`npx -y @sinfallas/mcp-proxmox-rest@latest --version`) cuando existe una versión más reciente y garantizando cero egreso externo bajo `--offline` o `PROXMOX_OFFLINE=true` (`update_check.status: "skipped_offline"`).
 
 ### Códigos de Salida Deterministas del CLI (`src/security/errors.ts`)
 

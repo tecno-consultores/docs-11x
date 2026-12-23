@@ -1749,3 +1749,71 @@ def test_proxmox_safe_mode_v2_ops_ecosystem_and_qa11x_evergreen_parity() -> None
         assert "../development/index.md" in ops_idx
         assert "isDocsOnlyControlPlaneRepo" in qa_sec
         assert "isPlainDtoOnlyModelFile" in qa_core
+
+
+def test_mcp_ssrf_update_check_and_safe_upgrade_evergreen_parity() -> None:
+    """SSRF-guarded doctor --live update_check & safe _npx upgrade CLI parity across 5 MCPs (EN/ES)."""
+    for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
+        px_dep = (docs_root / "proxmox-mcp" / "deployment-and-semaphore.md").read_text(
+            encoding="utf-8"
+        )
+        mk_cli = (docs_root / "mikrotik-mcp" / "setup-http-and-cli.md").read_text(
+            encoding="utf-8"
+        )
+        npm_cli = (
+            docs_root / "nginx-proxy-manager-mcp" / "setup-http-and-cli.md"
+        ).read_text(encoding="utf-8")
+        ops_mcp = (docs_root / "mcp" / "ops-11x-tools.md").read_text(encoding="utf-8")
+        qa_ui = (docs_root / "qa-11x" / "repos" / "qa-11x-ui.md").read_text(
+            encoding="utf-8"
+        )
+
+        assert all(
+            tok in px_dep
+            for tok in (
+                "assertAllowedNpmRegistryUrl",
+                "https://registry.npmjs.org/@sinfallas/mcp-proxmox-rest/latest",
+                "inventory_status",
+                "skipped_offline",
+                "PROXMOX_OFFLINE=true",
+            )
+        )
+        assert all(
+            tok in mk_cli
+            for tok in (
+                "assertAllowedNpmRegistryUrl",
+                "https://registry.npmjs.org/@sinfallas/mcp-mikrotik-rest/latest",
+                "update_check",
+                "MIKROTIK_OFFLINE=true",
+            )
+        )
+        assert all(
+            tok in npm_cli
+            for tok in (
+                "assertAllowedNpmRegistryUrl",
+                "https://registry.npmjs.org/@sinfallas/mcp-nginx-proxy-manager/latest",
+                "reload_notice",
+                "NPM_OFFLINE=true",
+            )
+        )
+        assert all(
+            tok in ops_mcp
+            for tok in (
+                "https://registry.npmjs.org/@sinfallas/mcp-ops-11x/latest",
+                "https://pypi.org/pypi/ops-11x/json",
+                "OPS11X_OFFLINE=true",
+                "uv tool upgrade ops-11x",
+                "reload_notice",
+            )
+        )
+        assert all(
+            tok in qa_ui
+            for tok in (
+                "qa-11x-ui doctor --live",
+                "qa-11x-ui upgrade --dry-run --json",
+                "https://registry.npmjs.org/@sinfallas/qa-11x-ui/latest",
+                "safeNpmRegistryFetch",
+                "QA_OFFLINE=1",
+                ".antigravity-plugin",
+            )
+        )

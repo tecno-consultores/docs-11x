@@ -75,3 +75,22 @@ When executing an allowlisted module, `engineBridge.ts` resolves the Python inte
 - **`confirm_local_write` Guard:** Calling `bootstrap_or_merge_ops` with `dry_run: false` without `confirm_local_write: true` fails closed with `OPS-DEPLOY-GATE-01` before writing anything. Existing production files are never overwritten (`status: "skipped_existing"`, optional `.ops-11x.example` sidecar).
 - **Allowlisted Async Python Bridge (`engineBridge.ts`):** Executes async `execFile(pythonBin, ["-m", moduleName, ...])` using the 4-step resolver (`isAbsolute`+`X_OK` PATH guard, safe `1024 B` shebang read) strictly against `8` allowlisted modules with zero shell interpolation, minimal env allowlist (never leaking `PYTHONPATH`), `PYTHONDONTWRITEBYTECODE=1`, `QA_OFFLINE=1`, `NO_COLOR=1`, `stderr` secret redaction, 30s timeout, and 8 MiB max buffer.
 - **Dual CLI/MCP Anti-Hang (`QA-CLI-TTY-01`):** `npx -y @sinfallas/mcp-ops-11x --stdio` launches MCP transport; `npx -y @sinfallas/mcp-ops-11x --json` prints the 8-tool catalog; bare TTY invocation prints help and exits `0`.
+
+### CLI Maintenance Subcommands (`doctor` & `upgrade`)
+
+Preserving the frozen **`8/8` MCP tool ceiling** (zero new MCP tools, zero new npm dependencies, and zero silent in-memory self-updates under `OPS-DEPLOY-GATE-01`), the adapter CLI provides explicit operator maintenance subcommands:
+
+```bash
+# Offline diagnostics by default (Python engine resolution + _npx caches; zero network egress)
+npx -y @sinfallas/mcp-ops-11x doctor --json
+
+# Opt-in dual SSRF-guarded update check (npm + PyPI; respects --offline, OPS11X_OFFLINE=true, QA_OFFLINE=1)
+npx -y @sinfallas/mcp-ops-11x doctor --live --json
+
+# Preview or safely purge stale ~/.npm/_npx caches under SEC-PATH-01 anti-symlink confinement
+npx -y @sinfallas/mcp-ops-11x upgrade --dry-run --json
+npx -y @sinfallas/mcp-ops-11x upgrade [--cache-only] [--offline] [--json]
+```
+
+- **Dual SSRF-Guarded Allowlist (`doctor --live`):** Queries strictly `https://registry.npmjs.org/@sinfallas/mcp-ops-11x/latest` (`<= 64 KiB`) and `https://pypi.org/pypi/ops-11x/json` (`<= 128 KiB`) over HTTPS `:443`, enforcing IPv4/IPv6 public-IP DNS validation, `<= 5000 ms` timeout, `maxRedirects <= 1` allowlisted, strict SemVer comparison, local adapter-vs-engine drift detection, and fail-soft redacted errors (`<= 200` chars). Passing `--offline`, `OPS11X_OFFLINE=true`, or `QA_OFFLINE=1` guarantees zero external egress (`skipped_offline`).
+- **Assisted `upgrade` (`OPS-DEPLOY-GATE-01`):** Safely purges stale `~/.npm/_npx` caches with anti-symlink checks (`SEC-PATH-01`), prints the dual npm/PyPI update report alongside explicit operator commands (`npx -y @sinfallas/mcp-ops-11x@latest upgrade`, `uv tool upgrade ops-11x`, `pip install -U ops-11x`), and emits `reload_notice` for IDE MCP restart without auto-executing package installers.

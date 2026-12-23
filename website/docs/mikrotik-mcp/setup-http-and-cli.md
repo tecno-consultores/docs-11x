@@ -54,11 +54,14 @@ Bare interactive TTY invocation prints help instead of hanging; all **13** clear
 | Subcommand | Purpose |
 | :--- | :--- |
 | `serve [--transport stdio\|http] [--port 3000] [--read-only] [--stdio]` | Launch MCP server over `stdio` or Stateless Streamable HTTP. |
-| `doctor [--offline] [--strict] [--json]` | Verify `0600` inventory, HTTPS/TOFU, RouterOS `>= 7.13`, TLS `/certificate` expiry, caches & IDE drift. |
+| `doctor [--offline] [--strict] [--json]` | Verify `0600` inventory, HTTPS/TOFU, RouterOS `>= 7.13`, TLS `/certificate` expiry, caches, IDE drift, and structured SSRF-guarded `update_check` (`up_to_date` \| `update_available` \| `error` \| `skipped_offline`) alongside `npmjs_latest` / `latest_version` (respecting `--offline` / `MIKROTIK_OFFLINE=true`). |
 | `init-inventory [--output <file>] [--force]` | Create a `0600` YAML or JSON split-credential fleet inventory template. |
 | `install-skill [--target auto\|...] [--dry-run] [--json]` | Idempotently install bundled `< 20 KB` `SKILL.md` with version stamp & typo guard. |
 | `mcp-config [--client <name\|auto\|all>] [--print\|--install]` *(alias `print-config`)* | Print or surgically merge JSONC-compatible MCP configs across **21** clients (`.bak` backup, `0600`). |
-| `upgrade [--cache-only] [--target auto] [--offline] [--dry-run] [--json]` | Check npmjs, purge stale `~/.npm/_npx` caches, and resync installed skills. |
+| `upgrade [--cache-only] [--target auto] [--offline] [--dry-run] [--json]` | Emit structured SSRF-guarded `update_check` (alongside `npmjs_latest` / `latest_version`), safely purge stale `~/.npm/_npx` caches with anti-symlink confinement, and resync installed skills without silent in-memory self-updates. |
 | `uninstall [--scope global\|workspace\|all] [--client <name\|all>]` | Cleanly remove IDE MCP entries and skills while preserving router inventories. |
 | `completion <bash\|zsh\|fish>` | Emit subcommand-scoped dynamic shell completion scripts. |
 | `export-compliance --format sarif\|rosgrid-bundle --output <file> [--router <id>] [--profile all\|base\|isp\|corp] [--online-cve] [--fail-on-critical]` | Write local `0600` SARIF 2.1.0 or RoSGrid Federation Bundle v1 report with SHA-256 digest. |
+
+!!! info "External SSRF Allowlist for `update_check` (`assertAllowedNpmRegistryUrl`)"
+    Both `doctor` and `upgrade` restrict npm update checks in `src/security/ssrfGuard.ts` exclusively to `https://registry.npmjs.org/@sinfallas/mcp-mikrotik-rest/latest` (`HTTPS :443`, no userinfo/traversal/query/fragment, DNS-pinned public IP, `<= 64 KiB` cap, `<= 5000 ms` timeout, `maxRedirects <= 1` allowlisted, strict numeric `major.minor.patch` comparison, and fail-soft redacted errors `<= 200` chars). Passing `--offline` or `MIKROTIK_OFFLINE=true` guarantees zero external egress (`update_check.status: "skipped_offline"`).

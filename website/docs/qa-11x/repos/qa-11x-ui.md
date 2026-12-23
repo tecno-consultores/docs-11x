@@ -24,6 +24,26 @@
 - **Zero Writes & `O_NOFOLLOW`:** Enforces `QA11X_WORKSPACE_ROOTS` containment (`SEC-PATH-01`), contained `QA11X_UI_APP_HTML`, `O_RDONLY | O_NOFOLLOW`, `<= 10 MiB` file read cap, `MAX_JSON_DEPTH = 128`, strict duplicate JSON key rejection, prototype-pollution filtering, and quoted JSON/KV `SEC-06` + `SEC-17` redaction.
 - **UI Hygiene Gate & Hardening:** Strict SHA-256 CSP (`closeBundle` hashes replacing `'unsafe-inline'`), `0` `v-html`/`.innerHTML`, `0` external `<script>`/`<link>`/`<img>`/`fetch(`, `connect-src 'none'`, `preview-ui.sh` symlink/OSHP/`--read-only` hardening, real SHA-256 verification on detached `.cosign.bundle` sidecars (`C-02`), non-baselinable secret rules & `R6` precedence (`C-03`), `NFKC`/invisible-char sanitization (`SEC-17`), single-file bundle `< 2 MiB`, 3-viewport (`375/768/1440px`) Playwright+Axe E2E + live `127.0.0.1` SEP-1865 host-iframe test, `lighthouserc.cjs`, `.agents/boundaries.json`, `/tmp`-only `graph.fixture.json`, Stryker L08 (`MSI >= 80%`), and a `5`-scenario `QA-LAB-11X-STD` offline lab.
 
+### Update Check (`doctor --live`) & Safe `_npx` Upgrade (`upgrade`)
+
+The MCP `stdio` runtime and `ui://qa-11x/studio.html` bundle remain **100% offline** with zero outbound network traffic (preserving the frozen `SEP-1865` contract: `1` model-visible tool, `5` app-only loaders, empty `_meta.ui.csp`). Operators can explicitly inspect local readiness, check for npm updates, or purge stale `npx` caches via CLI:
+
+```bash
+# Offline local readiness check (default: verifies studio.html < 2 MiB and allowed_roots; zero network/DNS calls)
+qa-11x-ui doctor --json
+
+# Opt-in SSRF-guarded npm registry update check (respects --offline and QA_OFFLINE=1)
+qa-11x-ui doctor --live
+
+# Preview or safely purge stale ~/.npm/_npx entries for @sinfallas/qa-11x-ui (zero subprocesses)
+qa-11x-ui upgrade --dry-run --json
+qa-11x-ui upgrade
+```
+
+- **SSRF Controls (`doctor --live`):** Allowlists exclusively `GET https://registry.npmjs.org/@sinfallas/qa-11x-ui/latest` (`:443`) via `assertAllowedNpmRegistryUrl` / `safeNpmRegistryFetch`, enforcing IPv4/IPv6 public-IP DNS validation (blocking RFC1918, loopback, link-local/IMDS, CGNAT, ULA, documentation, multicast, Teredo, 6to4, NAT64, and IPv4-mapped/embedded IPv6) + IP-pinned TLS with SNI, `<= 64 KiB` streaming cap, `<= 5000 ms` timeout, `maxRedirects <= 1` allowlisted with sensitive headers stripped, duplicate-key-safe JSON parsing, strict numeric `major.minor.patch` comparison, fail-open redacted errors (`<= 200` chars), and `upgrade_command: "npx -y @sinfallas/qa-11x-ui@latest upgrade"` when a newer release exists.
+- **Safe Upgrade (`upgrade`):** Never runs `npm`/`pnpm`/Docker subprocesses or modifies observed workspaces; rejects symlinks escaping `~/.npm/_npx` (`SEC-PATH-01`), removes only verified `@sinfallas/qa-11x-ui` cache entries, and reminds operators to reload the MCP server in their IDE (or update via the host plugin manager when installed via `.antigravity-plugin`).
+- **Deterministic CLI Exit Codes:** `0` success/help/version, `1` runtime/health/security failure, `2` unknown subcommand or option.
+
 ## Installation Methods (Choose One)
 
 `qa-11x-ui` requires **Node.js `>= 24.0.0`** (zero Docker required at runtime) and supports two installation methods depending on whether you prioritize **offline speed & stability** or **zero-install portability**:
