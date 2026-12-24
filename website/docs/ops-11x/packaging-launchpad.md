@@ -19,9 +19,14 @@ sudo apt update
 sudo apt install ops-11x-target-host   # Remote production target hosts (Conflicts: gitlab-runner)
 sudo apt install ops-11x-runner-host   # Dedicated CI runner hosts (isolated BuildKit+zstd, 0 docker.sock)
 
+# Ops-11X parallel APT & Git CLIs (MIT / GPL-2.0-only)
+sudo apt install myapt mygit
+
 # QA-11X standalone CLI packages
 sudo apt install qa-11x-fleet-sync qa-11x-compliance-bundle
 ```
+
+*(Note: **[`myapt`](../myapt/index.md)** is distributed exclusively as an `Architecture: all` `.deb` on `ppa:sinfallas/stuff` under Guard `G5` — zero `aria2`, `software-properties-common`, or `gnupg` dependencies — and manages subsequent PPAs and third-party HTTPS repositories natively in DEB822 format.)*
 
 ---
 

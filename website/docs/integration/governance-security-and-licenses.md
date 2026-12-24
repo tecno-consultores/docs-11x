@@ -10,7 +10,7 @@ Not every repository in the 11X Family shares the same open-source license. Veri
 
 | License (SPDX) | Repositories | Scope & Obligations |
 | :--- | :--- | :--- |
-| **`MIT`** *(Permissive)* | All **10 `QA-11X` repositories** (`qa-11x` / `qa-testing-blueprints`, `qa-11x-ecosystem`, `qa-11x-lab`, `qa-11x-website`, `qa-11x-fleet-sync`, `qa-11x-ci-adapters`, `qa-11x-compliance-bundle`, `qa-11x-hub`, `qa-11x-ui`, `qa-11x-bench`), **`ops-11x-ecosystem`**, **`ops-11x`**, **`ops-11x-lab`**, **`ops-11x-website`**, **`docs-11x`**, **`mcp-nginx-proxy-manager`**, **`mcp-proxmox-rest`**, **`mcp-proxmox-lab`**, **`mcp-mikrotik-rest`**, **`mcp-mikrotik-lab`** | Permissive commercial and internal use; preserve copyright & MIT notice. |
+| **`MIT`** *(Permissive)* | All **10 `QA-11X` repositories** (`qa-11x` / `qa-testing-blueprints`, `qa-11x-ecosystem`, `qa-11x-lab`, `qa-11x-website`, `qa-11x-fleet-sync`, `qa-11x-ci-adapters`, `qa-11x-compliance-bundle`, `qa-11x-hub`, `qa-11x-ui`, `qa-11x-bench`), **`ops-11x-ecosystem`**, **`ops-11x`**, **`ops-11x-lab`**, **`ops-11x-website`**, **`docs-11x`**, **`mcp-nginx-proxy-manager`**, **`mcp-proxmox-rest`**, **`mcp-proxmox-lab`**, **`mcp-mikrotik-rest`**, **`mcp-mikrotik-lab`**, **[`myapt`](../myapt/index.md)**, **`myapt-lab`** | Permissive commercial and internal use; preserve copyright & MIT notice. |
 | **`GPL-3.0-only`** *(Strong Copyleft)* | **[`HostGrid`](../hostgrid/index.md)** (`tecno-consultores/HostGrid`) and **`hostgrid-lab`** (`tecno-consultores/hostgrid-lab`) | Standalone Day-2 Linux fleet control plane, Go agent & Ground-Truth lab; derivative works distributed externally must be licensed under `GPL-3.0-only`. Integrates with `ops-11x` and MCPs strictly over decoupled JSON/SARIF contracts (`0` code coupling). |
 | **`GPL-2.0-only`** *(Copyleft)* | **[`mygit`](../mygit/index.md)** (`sinfallas/mygit`) and **`mygit-lab`** (`sinfallas/mygit-lab`) | Sovereign multi-remote Git CLI, PyPI `mygit-cli` (PEP 639 SPDX expression in `pyproject.toml`), and standalone Ground-Truth lab; derivative distributions must preserve `GPL-2.0-only`. |
 
@@ -37,6 +37,7 @@ Not every repository in the 11X Family shares the same open-source license. Veri
 | **HostGrid** | Active latest release (`GPL-3.0-only`) | Certified with `hostgrid-lab` (`7/7`). |
 | **Standalone Fleet MCPs** | `mcp-nginx-proxy-manager` · `mcp-proxmox-rest` · `mcp-mikrotik-rest` (latest GA) | Verified via standalone Ground-Truth labs (`6/6` and `7/7`). |
 | **`mygit` CLI** | Active `2.x` release line (`PyPI` / `Launchpad PPA`) | `1.4.x` archived; see [GitHub Releases](https://github.com/sinfallas/mygit/releases/latest). |
+| **`myapt` CLI** | Active `.deb`-only release (`Launchpad PPA`) | `MIT`; Guard `G5` Ubuntu `24.04`/`26.04` (`ppa:sinfallas/stuff`); verified with `myapt-lab` (`QA-LAB-11X-STD`). |
 
 ---
 

@@ -37,3 +37,12 @@ All `v1.x` evolution strictly obeys **additive-only SemVer**: zero breaking chan
 - `architecture/ops-11x.calm.json` (`16` nodes, `16` relationships, `5` controls)
 - `mcp-server/src/server.ts` (version-synced and SHA-256 sealed in the frozen ledger)
 - `engine/__init__.py` (version-synced and SHA-256 sealed in the frozen ledger)
+
+---
+
+## 3. Day-0/Day-1 (`myapt`, `MIT`) ↔ Day-2 (`HostGrid`, `GPL-3.0-only`) Boundary Contract
+
+Enforcing strict zero-code-coupling between the `MIT` and `GPL-3.0-only` license zones (`0` shared imports):
+
+- **DEB822 Keyring Parity:** [`myapt`](../myapt/index.md) writes `/etc/apt/sources.list.d/myapt-*.sources` referencing `Signed-By: /etc/apt/keyrings/myapt-*.asc` (`0644`, never `Trusted: yes`), matching the DEB822 audit checks enforced by `hostgrid-agent`.
+- **Day-2 Governance Respect (`OPS-DEPLOY-GATE-01`):** Whenever `/etc/hostgrid/agent.json` is present on a Linux host, `myapt context` reports `"hostgrid_enrolled": true` and `myapt` automatically blocks `upgrade`, `remove`, and `autoremove` with **exit code `6`** (pointing operators to `propose_patch_plan` in [HostGrid](../hostgrid/patching-and-governance.md) or explicit human `--allow-managed-host`), while keeping `install` and all read-only commands permitted.

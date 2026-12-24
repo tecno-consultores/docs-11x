@@ -48,6 +48,7 @@ Every project works **100% standalone**, or connects cleanly through **zero-coup
 | Integration Path | Exchanged Contract / Transport | Hard Security Boundary |
 | :--- | :--- | :--- |
 | **`mygit` ↔ Git Forges** | SSH (`BatchMode=yes`), HTTPS REST, compact `--json` | `MYGIT_READ_ONLY=1` for read-only subagents; `mygit up`/`push` requires explicit human approval (`QA-GIT-GATE-01`). |
+| **`myapt` ↔ `HostGrid`** | DEB822 `Signed-By: /etc/apt/keyrings/myapt-*.asc` + `/etc/hostgrid/agent.json` marker | Zero shared code (`MIT` ↔ `GPL-3.0-only`); `MYAPT_READ_ONLY=1`; Day-2 `upgrade`/`remove`/`autoremove` blocked (`exit 6`) on HostGrid-enrolled hosts (`OPS-DEPLOY-GATE-01`). |
 | **`QA-11X` → `Ops-11X`** | `pr_verdict_attestation.json` + `dist/fleet.lock.json` (`.sha256` / `.hmac` / `.cosign.bundle`) | Verified offline by `ops-11x gate` (fail-closed Cosign, `OPS11X_REQUIRE_HMAC=true` default, mandatory cryptographic `--dr-receipt`); zero prod credentials inside `QA-11X`. |
 | **`Ops-11X` → `QA-11X`** | `SEC-06` redacted `*.sarif` (`2.1.0`) + `ops_deploy_verdict.json` | Ingested by `qa-11x-hub`, `qa-11x-ui`, and `qa-11x-compliance-bundle` with zero source upload. |
 | **`Proxmox MCP` → `Semaphore` / `Hub`** | HTTPS REST (`/api2/json`), curated Semaphore REST templates, local `0600` SARIF + [HostGrid](../hostgrid/index.md) Bundle | Zero SSH; read-only default (`PROXMOX_ALLOW_WRITES=false`); triple-lock Safe Mode; Semaphore requires prior `--check` receipt. |
@@ -64,6 +65,7 @@ Use this routing table (for both human engineers and AI agent dispatch):
 | If you need to... | Use This Project | Primary Entrypoint |
 | :--- | :--- | :--- |
 | Inspect Git status/diffs/history, manage parallel worktrees, mirror forges, or cut SemVer releases | **[`mygit CLI`](../mygit/index.md)** | `mygit context --json` · `mygit diff-summary --json` · `mygit wt` · `mygit release` |
+| Provision Debian/Ubuntu/Proxmox LXC packages, manage native DEB822 PPAs & signed HTTPS repos with zero `dpkg` noise | **[`myapt CLI`](../myapt/index.md)** | `myapt context --json` · `myapt install --update --clean --quiet-ok --json` · `myapt ppa add` |
 | Lint, typecheck, test (`>= 95%`), SAST/STIG (`46` rules), AST blast-radius, CALM, or certify a repo pre-commit | **[`QA-11X`](../qa-11x/index.md)** | `@sinfallas/mcp-qa-11x` (`20` tools, `13` skills) · `make qa-ci` |
 | Audit IaC (Compose/GitLab/OpenTofu/K8s/AI Gateway), evaluate deploy gate, check Squawk DDL blast radius, DR drill, or Anti-SSRF drift | **[`Ops-11X`](../ops-11x/index.md)** | `ops-11x` CLI (PyPI) · `@sinfallas/mcp-ops-11x` (`8` tools) · `sinfallas/base-ops-11x` |
 | Diagnose Proxmox VE 8/9, PBS 3/4 & read-only PDM (`:8443`) fleets, Ceph/ZFS, `30` CIS rules, CVEs, VMware→Proxmox migration, query official PVE/PBS API docs, or trigger Semaphore templates | **[`Proxmox MCP`](../proxmox-mcp/index.md)** | `@sinfallas/mcp-proxmox-rest` (`28` tools, `5` profiles) |
@@ -85,6 +87,7 @@ You **do not** need to install every package on the same machine. Pick the profi
 | Component | Host Prerequisite | Runs On |
 | :--- | :--- | :--- |
 | `mygit` | Python `>= 3.11` + `git` (or Ubuntu PPA `.deb`) | Developer / AI workstation |
+| `myapt` | Debian/Ubuntu/Proxmox LXC with Python `>= 3.11` + `apt` (`.deb`-only PPA `ppa:sinfallas/stuff`) | Debian/Ubuntu servers & Proxmox LXCs |
 | `@sinfallas/mcp-qa-11x` | Node.js `>= 24.0.0` + active **Docker Engine** | Developer / AI workstation |
 | `@sinfallas/qa-11x-ui` | Node.js `>= 24.0.0` (zero Docker required; strictly read-only) | Developer / AI workstation |
 | `ops-11x` + `@sinfallas/mcp-ops-11x` | Python `>= 3.12` (PyPI) + Node.js `>= 22.0.0` | Developer / DevSecOps workstation |
@@ -166,8 +169,8 @@ You **do not** need to install every package on the same machine. Pick the profi
     # On dedicated GitLab CI runner hosts ONLY (isolated BuildKit+zstd, zero docker.sock)
     sudo apt install ops-11x-runner-host
 
-    # Optional platform CLIs on operator/compliance hosts
-    sudo apt install qa-11x-fleet-sync qa-11x-compliance-bundle mygit
+    # Optional platform CLIs on operator/compliance hosts & LXCs
+    sudo apt install qa-11x-fleet-sync qa-11x-compliance-bundle mygit myapt
     ```
 
 ---
@@ -281,5 +284,6 @@ Alongside [`qa-11x-lab`](../qa-11x/repos/qa-11x-lab.md), the ecosystem ships **5
 | [`tecno-consultores/ops-11x-lab`](https://github.com/tecno-consultores/ops-11x-lab) | `ops-11x` | **`6/6` PASS** |
 | [`tecno-consultores/hostgrid-lab`](https://github.com/tecno-consultores/hostgrid-lab) | `HostGrid` | **`7/7` PASS** |
 | [`sinfallas/mygit-lab`](https://github.com/sinfallas/mygit-lab) | `mygit` | **`6/6` PASS** |
+| [`tecno-consultores/myapt-lab`](https://github.com/tecno-consultores/myapt-lab) | `myapt` | **`QA-LAB-11X-STD` (Groups `A–F`)** |
 
 Next: [QA-11X 9 Satellites (Plain-Language & Ownership Guide)](../qa-11x/repos/qa-11x-ecosystem.md) · [Ops-11X Pieces & Ownership Guide](../ops-11x/index.md) · [HostGrid Day-2 Linux Fleet](../hostgrid/index.md) · [Nginx Proxy Manager MCP (39)](../nginx-proxy-manager-mcp/index.md) · [Decoupled QA↔Ops Architecture](index.md) · [Frozen Contracts](contracts.md) · [MCP Catalog (`135` Tools)](../mcp/index.md) · [AI Agent Playbook](../mcp/agent-playbook.md).

@@ -1,6 +1,6 @@
 # Development, Control Planes & Multi-Repo Governance
 
-This **Development** section is intentionally separated from end-user product documentation (**QA-11X**, **Ops-11X**, **HostGrid**, **MCP & AI Agents**, and **`mygit` CLI**). Use these guides when contributing code, running offline verification laboratories, coordinating multi-repository waves, publishing sovereign releases, or maintaining `docs-11x` itself.
+This **Development** section is intentionally separated from end-user product documentation (**QA-11X** and **Ops-11X**, including HostGrid, Fleet MCPs, `mygit`, and `myapt`). Use these guides when contributing code, running offline verification laboratories, coordinating multi-repository waves, publishing sovereign releases, or maintaining `docs-11x` itself.
 
 !!! info "Usage Documentation vs. Development Documentation"
     - **Operating or integrating a 11X tool?** Start with [Ecosystem Map & Easy Install](../integration/ecosystem-map-and-setup.md) or the owning product section.
@@ -44,11 +44,13 @@ Complementing the [`10`-repository `qa-11x-ecosystem` inventory](../qa-11x/repos
 | **Network MCP** | [`tecno-consultores/mcp-mikrotik-rest`](https://github.com/tecno-consultores/mcp-mikrotik-rest) | `MIT` | npmjs (`@sinfallas/mcp-mikrotik-rest`) + Official MCP Registry (`29` tools) |
 | **Edge Proxy MCP** | [`tecno-consultores/mcp-nginx-proxy-manager`](https://github.com/tecno-consultores/mcp-nginx-proxy-manager) | `MIT` | npmjs (`@sinfallas/mcp-nginx-proxy-manager`) + Official MCP Registry (`39` tools) |
 | **GitOps Peer** | [`sinfallas/mygit`](https://github.com/sinfallas/mygit) | **`GPL-2.0-only`** | PyPI (`mygit-cli`), GitHub Releases, Launchpad PPA (`ppa:sinfallas/stuff`) |
+| **Parallel APT CLI** | [`tecno-consultores/myapt`](https://github.com/tecno-consultores/myapt) | `MIT` | Launchpad PPA `.deb`-only (`ppa:sinfallas/stuff`, `Architecture: all`, Guard `G5`) |
 | **Ground-Truth Lab** | [`tecno-consultores/ops-11x-lab`](https://github.com/tecno-consultores/ops-11x-lab) | `MIT` | Local Git clone + Rule Zero Docker (`6` scenarios) |
 | **Ground-Truth Lab** | [`tecno-consultores/hostgrid-lab`](https://github.com/tecno-consultores/hostgrid-lab) | **`GPL-3.0-only`** | Local Git clone + Rule Zero Docker (`7` scenarios) |
 | **Ground-Truth Lab** | [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) | `MIT` | Local Git clone + Rule Zero Docker (`6` scenarios) |
 | **Ground-Truth Lab** | [`tecno-consultores/mcp-mikrotik-lab`](https://github.com/tecno-consultores/mcp-mikrotik-lab) | `MIT` | Local Git clone + Rule Zero Docker (`7` scenarios) |
 | **Ground-Truth Lab** | [`sinfallas/mygit-lab`](https://github.com/sinfallas/mygit-lab) | **`GPL-2.0-only`** | Local Git clone + Rule Zero Docker (`6` scenarios) |
+| **Ground-Truth Lab** | [`tecno-consultores/myapt-lab`](https://github.com/tecno-consultores/myapt-lab) | `MIT` | Local Git clone + Rule Zero Docker (`QA-LAB-11X-STD`, Groups `A–F`) |
 | **Public Portal** | [`tecno-consultores/ops-11x-website`](https://github.com/tecno-consultores/ops-11x-website) | `MIT` | Cloudflare Pages (`https://ops-11x.tecnoconsultores.net/`) |
 
 *(Planned Wave 2 addition: standalone `tecno-consultores/mcp-nginx-proxy-manager-lab` bringing operational Ground-Truth Lab coverage to `6/6` products.)*
@@ -59,7 +61,7 @@ Complementing the [`10`-repository `qa-11x-ecosystem` inventory](../qa-11x/repos
 
 ### Strict SPDX License Isolation (`MIT` ↔ `GPL-3.0-only` ↔ `GPL-2.0-only`)
 
-- **`MIT` Zone:** All `10` `QA-11X` repos, `docs-11x`, `ops-11x-ecosystem`, `ops-11x`, `ops-11x-lab`, `ops-11x-website`, `mcp-proxmox-rest`, `mcp-proxmox-lab`, `mcp-mikrotik-rest`, `mcp-mikrotik-lab`, and `mcp-nginx-proxy-manager`.
+- **`MIT` Zone:** All `10` `QA-11X` repos, `docs-11x`, `ops-11x-ecosystem`, `ops-11x`, `ops-11x-lab`, `ops-11x-website`, `mcp-proxmox-rest`, `mcp-proxmox-lab`, `mcp-mikrotik-rest`, `mcp-mikrotik-lab`, `mcp-nginx-proxy-manager`, `myapt`, and `myapt-lab`.
 - **`GPL-3.0-only` Zone:** `HostGrid` and `hostgrid-lab`. Exchanges data with `MIT` repositories strictly via local `0600` JSON/SARIF artifacts (Proxmox Federation Bundle v1 and `SEC-06`-redacted SARIF 2.1.0) — **zero shared libraries or vendored code**.
 - **`GPL-2.0-only` Zone:** `mygit` and `mygit-lab`. Invoked strictly as an external CLI binary (`mygit --json`) — **zero Python code imports across license zones**.
 

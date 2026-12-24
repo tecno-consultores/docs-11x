@@ -178,12 +178,26 @@ def _can_compact_direct(direct: list[NavPage]) -> bool:
     return len(direct) >= 2 and len(parents) == 1 and "" not in parents
 
 
+def _group_direct_by_parent(direct: list[NavPage]) -> list[list[NavPage]]:
+    buckets: dict[str, list[NavPage]] = {}
+    for page in direct:
+        parent = str(Path(page.rel_path).parent).strip(".")
+        buckets.setdefault(parent, []).append(page)
+    return list(buckets.values())
+
+
 def _render_direct_pages(
     meta: SiteMeta, section: str, direct: list[NavPage]
 ) -> list[str]:
-    if _can_compact_direct(direct):
-        return _render_compact_group(meta, section, direct)
-    return [f"- [{p.title}]({_canonical_url(meta.url, p.rel_path)})" for p in direct]
+    lines: list[str] = []
+    for items in _group_direct_by_parent(direct):
+        if _can_compact_direct(items):
+            lines.extend(_render_compact_group(meta, section, items))
+        else:
+            lines.extend(
+                f"- [{p.title}]({_canonical_url(meta.url, p.rel_path)})" for p in items
+            )
+    return lines
 
 
 def _render_section_block(

@@ -1,6 +1,6 @@
 # Desarrollo, Planos de Control y Gobernanza Multi-Repo
 
-Esta sección de **Desarrollo** está separada deliberadamente de la documentación de uso para usuarios finales (**QA-11X**, **Ops-11X**, **HostGrid**, **MCP y Agentes IA** y **`mygit` CLI**). Utiliza estas guías para contribuir código, ejecutar los laboratorios offline de verificación, coordinar olas multi-repositorio, publicar releases soberanos o mantener `docs-11x`.
+Esta sección de **Desarrollo** está separada deliberadamente de la documentación de uso para usuarios finales (**QA-11X** y **Ops-11X**, incluyendo HostGrid, MCPs de Flota, `mygit` y `myapt`). Utiliza estas guías para contribuir código, ejecutar los laboratorios offline de verificación, coordinar olas multi-repositorio, publicar releases soberanos o mantener `docs-11x`.
 
 !!! info "Documentación de Uso vs. Documentación de Desarrollo"
     - **¿Operas o integras una herramienta 11X?** Comienza en [Mapa del Ecosistema e Instalación Fácil](../integration/ecosystem-map-and-setup.md) o en la sección del producto correspondiente.
@@ -44,11 +44,13 @@ Complementando el [inventario de `10` repositorios de `qa-11x-ecosystem`](../qa-
 | **MCP Red** | [`tecno-consultores/mcp-mikrotik-rest`](https://github.com/tecno-consultores/mcp-mikrotik-rest) | `MIT` | npmjs (`@sinfallas/mcp-mikrotik-rest`) + Official MCP Registry (`29` tools) |
 | **MCP Proxy Perimetral** | [`tecno-consultores/mcp-nginx-proxy-manager`](https://github.com/tecno-consultores/mcp-nginx-proxy-manager) | `MIT` | npmjs (`@sinfallas/mcp-nginx-proxy-manager`) + Official MCP Registry (`39` tools) |
 | **Par GitOps** | [`sinfallas/mygit`](https://github.com/sinfallas/mygit) | **`GPL-2.0-only`** | PyPI (`mygit-cli`), GitHub Releases, Launchpad PPA (`ppa:sinfallas/stuff`) |
+| **CLI APT Paralela** | [`tecno-consultores/myapt`](https://github.com/tecno-consultores/myapt) | `MIT` | Solo `.deb` en Launchpad PPA (`ppa:sinfallas/stuff`, `Architecture: all`, Guardia `G5`) |
 | **Laboratorio Ground-Truth** | [`tecno-consultores/ops-11x-lab`](https://github.com/tecno-consultores/ops-11x-lab) | `MIT` | Clon Git local + Docker Regla Cero (`6` escenarios) |
 | **Laboratorio Ground-Truth** | [`tecno-consultores/hostgrid-lab`](https://github.com/tecno-consultores/hostgrid-lab) | **`GPL-3.0-only`** | Clon Git local + Docker Regla Cero (`7` escenarios) |
 | **Laboratorio Ground-Truth** | [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) | `MIT` | Clon Git local + Docker Regla Cero (`6` escenarios) |
 | **Laboratorio Ground-Truth** | [`tecno-consultores/mcp-mikrotik-lab`](https://github.com/tecno-consultores/mcp-mikrotik-lab) | `MIT` | Clon Git local + Docker Regla Cero (`7` escenarios) |
 | **Laboratorio Ground-Truth** | [`sinfallas/mygit-lab`](https://github.com/sinfallas/mygit-lab) | **`GPL-2.0-only`** | Clon Git local + Docker Regla Cero (`6` escenarios) |
+| **Laboratorio Ground-Truth** | [`tecno-consultores/myapt-lab`](https://github.com/tecno-consultores/myapt-lab) | `MIT` | Clon Git local + Docker Regla Cero (`QA-LAB-11X-STD`, Grupos `A–F`) |
 | **Portal Público** | [`tecno-consultores/ops-11x-website`](https://github.com/tecno-consultores/ops-11x-website) | `MIT` | Cloudflare Pages (`https://ops-11x.tecnoconsultores.net/`) |
 
 *(Adición planificada en Wave 2: repositorio standalone `tecno-consultores/mcp-nginx-proxy-manager-lab` para llevar la cobertura operativa de Ground-Truth Labs a `6/6` productos.)*
@@ -59,7 +61,7 @@ Complementando el [inventario de `10` repositorios de `qa-11x-ecosystem`](../qa-
 
 ### Aislamiento Estricto de Licencias SPDX (`MIT` ↔ `GPL-3.0-only` ↔ `GPL-2.0-only`)
 
-- **Zona `MIT`:** Los `10` repositorios `QA-11X`, `docs-11x`, `ops-11x-ecosystem`, `ops-11x`, `ops-11x-lab`, `ops-11x-website`, `mcp-proxmox-rest`, `mcp-proxmox-lab`, `mcp-mikrotik-rest`, `mcp-mikrotik-lab` y `mcp-nginx-proxy-manager`.
+- **Zona `MIT`:** Los `10` repositorios `QA-11X`, `docs-11x`, `ops-11x-ecosystem`, `ops-11x`, `ops-11x-lab`, `ops-11x-website`, `mcp-proxmox-rest`, `mcp-proxmox-lab`, `mcp-mikrotik-rest`, `mcp-mikrotik-lab`, `mcp-nginx-proxy-manager`, `myapt` y `myapt-lab`.
 - **Zona `GPL-3.0-only`:** `HostGrid` y `hostgrid-lab`. Intercambia datos con repositorios `MIT` estrictamente mediante artefactos locales `0600` JSON/SARIF (Proxmox Federation Bundle v1 y SARIF 2.1.0 redactado `SEC-06`) — **cero librerías compartidas o código copiado**.
 - **Zona `GPL-2.0-only`:** `mygit` y `mygit-lab`. Se invoca estrictamente como binario CLI externo (`mygit --json`) — **cero importaciones de código Python entre zonas de licencia**.
 

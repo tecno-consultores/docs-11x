@@ -48,6 +48,7 @@ Cada proyecto funciona **100% de forma independiente**, o se integra limpiamente
 | Puente de Integración | Contrato / Transporte Intercambiado | Frontera Dura de Seguridad |
 | :--- | :--- | :--- |
 | **`mygit` ↔ Forjas Git** | SSH (`BatchMode=yes`), HTTPS REST, `--json` compacto | `MYGIT_READ_ONLY=1` en subagentes de solo lectura; `mygit up`/`push` exige autorización humana explícita (`QA-GIT-GATE-01`). |
+| **`myapt` ↔ `HostGrid`** | DEB822 `Signed-By: /etc/apt/keyrings/myapt-*.asc` + marcador `/etc/hostgrid/agent.json` | Cero código compartido (`MIT` ↔ `GPL-3.0-only`); `MYAPT_READ_ONLY=1`; `upgrade`/`remove`/`autoremove` bloqueados (`exit 6`) en nodos enrolados en HostGrid (`OPS-DEPLOY-GATE-01`). |
 | **`QA-11X` → `Ops-11X`** | `pr_verdict_attestation.json` + `dist/fleet.lock.json` (`.sha256` / `.hmac` / `.cosign.bundle`) | Verificado offline por `ops-11x gate` (Cosign *fail-closed*, `OPS11X_REQUIRE_HMAC=true` por defecto, `--dr-receipt` criptográfico obligatorio); cero credenciales prod dentro de `QA-11X`. |
 | **`Ops-11X` → `QA-11X`** | `*.sarif` (`2.1.0`) redactado (`SEC-06`) + `ops_deploy_verdict.json` | Ingerido por `qa-11x-hub`, `qa-11x-ui` y `qa-11x-compliance-bundle` sin subir código fuente. |
 | **`Proxmox MCP` → `Semaphore` / `Hub`** | HTTPS REST (`/api2/json`), plantillas Semaphore REST filtradas, SARIF local `0600` + Bundle [HostGrid](../hostgrid/index.md) | Cero SSH; solo lectura por defecto (`PROXMOX_ALLOW_WRITES=false`); Safe Mode triple bloqueo; Semaphore exige recibo `--check` previo. |
@@ -64,6 +65,7 @@ Usa esta tabla de enrutamiento (tanto para ingenieros como para agentes IA):
 | Si necesitas... | Usa este proyecto | Punto de Entrada Principal |
 | :--- | :--- | :--- |
 | Consultar estado/diffs/historial Git, gestionar worktrees paralelos, espejar forjas o crear releases SemVer | **[`mygit CLI`](../mygit/index.md)** | `mygit context --json` · `mygit diff-summary --json` · `mygit wt` · `mygit release` |
+| Aprovisionar paquetes Debian/Ubuntu/Proxmox LXC y gestionar PPAs DEB822 y repos HTTPS firmados sin ruido de `dpkg` | **[`myapt CLI`](../myapt/index.md)** | `myapt context --json` · `myapt install --update --clean --quiet-ok --json` · `myapt ppa add` |
 | Ejecutar lint, tipado, tests (`>= 95%`), SAST/STIG (`46` reglas), blast radius AST, CALM o certificar antes de commit | **[`QA-11X`](../qa-11x/index.md)** | `@sinfallas/mcp-qa-11x` (`20` tools, `13` skills) · `make qa-ci` |
 | Auditar IaC (Compose/GitLab/OpenTofu/K8s/AI Gateway), evaluar deploy gate, blast radius Squawk DDL, simulacro DR o drift Anti-SSRF | **[`Ops-11X`](../ops-11x/index.md)** | CLI `ops-11x` (PyPI) · `@sinfallas/mcp-ops-11x` (`8` tools) · `sinfallas/base-ops-11x` |
 | Diagnosticar flotas Proxmox VE 8/9, PBS 3/4 y PDM solo lectura (`:8443`), Ceph/ZFS, `30` reglas CIS, CVEs, migración VMware→Proxmox, consultar docs oficiales de la API PVE/PBS o lanzar plantillas Semaphore | **[`Proxmox MCP`](../proxmox-mcp/index.md)** | `@sinfallas/mcp-proxmox-rest` (`28` tools, `5` perfiles) |
@@ -85,6 +87,7 @@ Usa esta tabla de enrutamiento (tanto para ingenieros como para agentes IA):
 | Componente | Prerrequisito en Host | Dónde se Instala |
 | :--- | :--- | :--- |
 | `mygit` | Python `>= 3.11` + `git` (o `.deb` desde PPA Ubuntu) | Estación de desarrollo / agente IA |
+| `myapt` | Debian/Ubuntu/Proxmox LXC con Python `>= 3.11` + `apt` (solo `.deb` en PPA `ppa:sinfallas/stuff`) | Servidores Debian/Ubuntu y contenedores Proxmox LXC |
 | `@sinfallas/mcp-qa-11x` | Node.js `>= 24.0.0` + **Docker Engine** activo | Estación de desarrollo / agente IA |
 | `@sinfallas/qa-11x-ui` | Node.js `>= 24.0.0` (no requiere Docker; solo lectura) | Estación de desarrollo / agente IA |
 | `ops-11x` + `@sinfallas/mcp-ops-11x` | Python `>= 3.12` (PyPI) + Node.js `>= 22.0.0` | Estación de desarrollo / DevSecOps |
@@ -166,8 +169,8 @@ Usa esta tabla de enrutamiento (tanto para ingenieros como para agentes IA):
     # SOLO en servidores dedicados de runners GitLab CI (BuildKit+zstd aislado, cero docker.sock)
     sudo apt install ops-11x-runner-host
 
-    # CLIs de plataforma opcionales en nodos de operación/cumplimiento
-    sudo apt install qa-11x-fleet-sync qa-11x-compliance-bundle mygit
+    # CLIs de plataforma opcionales en nodos de operación/cumplimiento y LXCs
+    sudo apt install qa-11x-fleet-sync qa-11x-compliance-bundle mygit myapt
     ```
 
 ---
@@ -281,5 +284,6 @@ Junto a [`qa-11x-lab`](../qa-11x/repos/qa-11x-lab.md), el ecosistema publica **5
 | [`tecno-consultores/ops-11x-lab`](https://github.com/tecno-consultores/ops-11x-lab) | `ops-11x` | **`6/6` PASS** |
 | [`tecno-consultores/hostgrid-lab`](https://github.com/tecno-consultores/hostgrid-lab) | `HostGrid` | **`7/7` PASS** |
 | [`sinfallas/mygit-lab`](https://github.com/sinfallas/mygit-lab) | `mygit` | **`6/6` PASS** |
+| [`tecno-consultores/myapt-lab`](https://github.com/tecno-consultores/myapt-lab) | `myapt` | **`QA-LAB-11X-STD` (Grupos `A–F`)** |
 
 Siguiente: [9 Satélites QA-11X (Guía Sencilla y Quién los Controla)](../qa-11x/repos/qa-11x-ecosystem.md) · [Piezas de Ops-11X y Quién las Controla](../ops-11x/index.md) · [HostGrid Flotas Linux Día 2](../hostgrid/index.md) · [Nginx Proxy Manager MCP (39)](../nginx-proxy-manager-mcp/index.md) · [Arquitectura Desacoplada QA↔Ops](index.md) · [Contratos Congelados](contracts.md) · [Catálogo MCP (`135` Herramientas)](../mcp/index.md) · [Playbook para Agentes IA](../mcp/agent-playbook.md).

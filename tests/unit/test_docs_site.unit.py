@@ -68,8 +68,8 @@ def test_req_001_bilingual_zensical_theme_overrides_and_parity() -> None:
         es["markdown_extensions"]["pymdownx"]["highlight"]["anchor_linenums"] is False
     )
 
-    assert len(en["nav"]) == 8
-    assert len(es["nav"]) == 8
+    assert len(en["nav"]) == 6
+    assert len(es["nav"]) == 6
     assert en["nav"][0] == {"Home": "index.md"}
     assert es["nav"][0] == {"Inicio": "index.md"}
     assert en["nav"][-1] == {"Downloads": "downloads.md"}
@@ -110,8 +110,8 @@ def test_req_002_all_10_repos_13_skills_ops_and_phase2_slugs() -> None:
     val_mod = _load_script_module("validate_docs_req002", VALIDATE_SCRIPT)
     findings, stats = val_mod.validate_portal(ZENSICAL_TOML, ZENSICAL_ES_TOML)
     assert findings == [], f"Unexpected findings: {findings}"
-    assert stats["en_pages"] == 84
-    assert stats["es_pages"] == 84
+    assert stats["en_pages"] == 86
+    assert stats["es_pages"] == 86
     assert stats["phase2_slugs"] == 27
 
     for slug in val_mod.REQUIRED_PHASE2_SLUGS:
@@ -1240,7 +1240,7 @@ def test_req_031_to_req_036_hostgrid_onboarding_and_compact_llms() -> None:
     for cfg_path in (ZENSICAL_TOML, ZENSICAL_ES_TOML):
         cfg = tomllib.loads(cfg_path.read_text(encoding="utf-8"))["project"]
         assert "HostGrid" in cfg["site_description"]
-        assert len(cfg["nav"]) == 8
+        assert len(cfg["nav"]) == 6
 
     for docs_root, portal_url in (
         (DOCS_ROOT, "https://ops-11x.tecnoconsultores.net/hostgrid"),
@@ -1325,7 +1325,7 @@ def test_req_037_to_req_041_nginx_proxy_manager_mcp_onboarding() -> None:
     for cfg_path in (ZENSICAL_TOML, ZENSICAL_ES_TOML):
         cfg = tomllib.loads(cfg_path.read_text(encoding="utf-8"))["project"]
         assert "Nginx Proxy Manager MCP" in cfg["site_description"]
-        assert len(cfg["nav"]) == 8
+        assert len(cfg["nav"]) == 6
 
     for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
         for rel in npm_pages:
@@ -1817,3 +1817,82 @@ def test_mcp_ssrf_update_check_and_safe_upgrade_evergreen_parity() -> None:
                 ".antigravity-plugin",
             )
         )
+
+
+def test_req_053_to_req_056_project_aligned_nav_and_myapt_onboarding() -> None:
+    """REQ-053, REQ-054, REQ-055, REQ-056: Project-aligned 6-tab nav (mygit+MCPs), myapt+myapt-lab EN/ES parity, evergreen guard, and llms.txt <= 4096 B."""
+    from scripts.evergreen_rules import check_evergreen_markdown
+
+    llms_mod = _load_script_module("generate_llms_txt_req053", LLMS_SCRIPT)
+
+    for cfg_path, int_key in (
+        (ZENSICAL_TOML, "QA↔Ops Integration"),
+        (ZENSICAL_ES_TOML, "Integración QA↔Ops"),
+    ):
+        project = tomllib.loads(cfg_path.read_text(encoding="utf-8"))["project"]
+        assert "myapt CLI" in project["site_description"]
+        nav = project["nav"]
+        assert len(nav) == 6
+        top_keys = [next(iter(entry)) for entry in nav]
+        assert "MCP & AI Agents" not in top_keys
+        assert "MCP & Agentes IA" not in top_keys
+        assert "mygit CLI" not in top_keys
+
+        pages = llms_mod._flatten_nav(nav)
+        by_path = {p.rel_path: p.section for p in pages}
+        assert by_path["mcp/qa-11x-tools.md"] == "QA-11X"
+        assert by_path["mcp/skills/index.md"] == "QA-11X"
+        assert by_path["mcp/ops-11x-tools.md"] == "Ops-11X"
+        assert by_path["proxmox-mcp/index.md"] == "Ops-11X"
+        assert by_path["mikrotik-mcp/index.md"] == "Ops-11X"
+        assert by_path["nginx-proxy-manager-mcp/index.md"] == "Ops-11X"
+        assert by_path["hostgrid/index.md"] == "Ops-11X"
+        assert by_path["mygit/index.md"] == "Ops-11X"
+        assert by_path["myapt/index.md"] == "Ops-11X"
+        assert by_path["myapt/commands.md"] == "Ops-11X"
+        assert by_path["mcp/index.md"] == int_key
+        assert by_path["mcp/agent-playbook.md"] == int_key
+
+    for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
+        myapt_idx = (docs_root / "myapt" / "index.md").read_text(encoding="utf-8")
+        myapt_cmd = (docs_root / "myapt" / "commands.md").read_text(encoding="utf-8")
+        contracts = (docs_root / "integration" / "contracts.md").read_text(
+            encoding="utf-8"
+        )
+        hg_patch = (docs_root / "hostgrid" / "patching-and-governance.md").read_text(
+            encoding="utf-8"
+        )
+        labs = (docs_root / "development" / "laboratories.md").read_text(
+            encoding="utf-8"
+        )
+        pkg = (docs_root / "ops-11x" / "packaging-launchpad.md").read_text(
+            encoding="utf-8"
+        )
+        dl = (docs_root / "downloads.md").read_text(encoding="utf-8")
+
+        assert "ppa:sinfallas/stuff" in myapt_idx
+        assert "dependencies = []" in myapt_idx
+        assert "OpenPGP v4" in myapt_idx
+        assert "myapt-lab" in myapt_idx
+        assert "MYAPT_JSON=1" in myapt_cmd
+        assert "MYAPT_READ_ONLY=1" in myapt_cmd
+        assert "/etc/hostgrid/agent.json" in myapt_cmd
+        assert "propose_patch_plan" in myapt_cmd
+        assert "agent-init" in myapt_cmd
+        assert "/etc/hostgrid/agent.json" in contracts
+        assert "/etc/apt/keyrings/myapt-*.asc" in contracts
+        assert "/etc/hostgrid/agent.json" in hg_patch
+        assert "myapt-lab" in labs
+        assert "myapt" in pkg
+        assert "myapt/index.md" in dl
+
+    assert check_evergreen_markdown("Install `myapt v0.1.0` now", "en/bad.md")
+    assert check_evergreen_markdown("Run `myapt-lab v0.1.0`", "en/bad.md")
+
+    llms_txt = (DOCS_ROOT / "llms.txt").read_text(encoding="utf-8")
+    assert len(llms_txt.encode("utf-8")) <= 4096
+    assert "## MCP & AI Agents" not in llms_txt
+    assert "## mygit CLI" not in llms_txt
+    assert "https://docs-11x.tecnoconsultores.net/myapt/" in llms_txt
+    assert "https://docs-11x.tecnoconsultores.net/mygit/" in llms_txt
+    assert "https://docs-11x.tecnoconsultores.net/mcp/" in llms_txt

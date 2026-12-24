@@ -33,25 +33,38 @@ def _load_export_mod() -> Any:
 def test_req_022_renderer_nav_volumes_and_markdown_preprocessing(
     tmp_path: Path,
 ) -> None:
-    """REQ-022, REQ-023, REQ-035, REQ-039, REQ-051: Nav loading, volume filtering (incl. HostGrid, NPM MCP & Development), admonitions, tabs, links, cover/TOC."""
+    """REQ-022, REQ-023, REQ-035, REQ-039, REQ-051, REQ-055: Nav loading, volume filtering (incl. HostGrid, NPM MCP, myapt & Development), admonitions, tabs, links, cover/TOC."""
     site_url, docs_root, pages = renderer.load_nav_pages(ZENSICAL_TOML)
     assert site_url == "https://docs-11x.tecnoconsultores.net/"
     assert docs_root == (REPO_ROOT / "website" / "docs").resolve()
-    assert len(pages) == 84
+    assert len(pages) == 86
 
     complete = renderer.select_volume_pages(pages, renderer.VOLUME_MAP["complete"])
-    assert len(complete) == 83
+    assert len(complete) == 85
     assert all(p.rel_path != "downloads.md" for p in complete)
     dev_pages = renderer.select_volume_pages(pages, renderer.VOLUME_MAP["development"])
     assert len(dev_pages) == 5
     assert any(p.rel_path == "development/laboratories.md" for p in dev_pages)
-    assert len(renderer.select_volume_pages(pages, renderer.VOLUME_MAP["qa-11x"])) >= 15
+    qa_pages = renderer.select_volume_pages(pages, renderer.VOLUME_MAP["qa-11x"])
+    assert len(qa_pages) == 33
+    assert any(p.rel_path == "mcp/qa-11x-tools.md" for p in qa_pages)
+    assert any(p.rel_path == "mcp/skills/index.md" for p in qa_pages)
     ops_pages = renderer.select_volume_pages(pages, renderer.VOLUME_MAP["ops-11x"])
     assert any(p.rel_path == "ops-11x/index.md" for p in ops_pages)
+    assert any(p.rel_path == "mcp/ops-11x-tools.md" for p in ops_pages)
     assert any(p.rel_path == "hostgrid/index.md" for p in ops_pages)
+    assert any(p.rel_path == "proxmox-mcp/index.md" for p in ops_pages)
+    assert any(p.rel_path == "mikrotik-mcp/index.md" for p in ops_pages)
     assert any(p.rel_path == "nginx-proxy-manager-mcp/index.md" for p in ops_pages)
-    assert len(ops_pages) == 16
-    assert len(renderer.select_volume_pages(pages, renderer.VOLUME_MAP["mcp"])) >= 20
+    assert any(p.rel_path == "mygit/index.md" for p in ops_pages)
+    assert any(p.rel_path == "myapt/index.md" for p in ops_pages)
+    assert len(ops_pages) == 38
+    assert len(renderer.select_volume_pages(pages, renderer.VOLUME_MAP["mcp"])) == 31
+    assert len(renderer.select_volume_pages(pages, renderer.VOLUME_MAP["mygit"])) == 13
+    assert (
+        len(renderer.select_volume_pages(pages, renderer.VOLUME_MAP["integration"]))
+        == 8
+    )
 
     # Helpers: canonical_url, page_anchor, flatten edge cases, volume_title EN/ES
     assert renderer.page_anchor("qa-11x/index.md") == "page-qa-11x-index"

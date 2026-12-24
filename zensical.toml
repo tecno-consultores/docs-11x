@@ -3,7 +3,7 @@
 
 [project]
 site_name = "docs-11x"
-site_description = "Unified bilingual technical docs for the Tecno Consultores 11X Family: QA-11X, Ops-11X, HostGrid, Nginx Proxy Manager MCP, MikroTik MCP, Proxmox MCP, and mygit CLI."
+site_description = "Unified bilingual technical docs for the Tecno Consultores 11X Family: QA-11X, Ops-11X, HostGrid, Nginx Proxy Manager MCP, MikroTik MCP, Proxmox MCP, mygit CLI, and myapt CLI."
 site_author = "Tecno Consultores"
 site_url = "https://docs-11x.tecnoconsultores.net/"
 copyright = "Copyright &copy; 2026 Tecno Consultores — MIT License"
@@ -27,6 +27,23 @@ nav = [
     { "Secure Coding & Best Practices" = "qa-11x/secure-coding-and-best-practices.md" },
     { "Docker Troubleshooting" = "qa-11x/docker-troubleshooting.md" },
     { "Wave 4–5 Features" = "qa-11x/wave4-5-features.md" },
+    { "QA-11X MCP Tools (20)" = "mcp/qa-11x-tools.md" },
+    { "QA-11X Skills" = [
+      { "Skills Index (16)" = "mcp/skills/index.md" },
+      { "qa-11x-architect" = "mcp/skills/qa-11x-architect.md" },
+      { "qa-11x-docker-certifier" = "mcp/skills/qa-11x-docker-certifier.md" },
+      { "docker-trivy-keydb-hardening" = "mcp/skills/docker-trivy-keydb-hardening.md" },
+      { "graphify-ast-navigator" = "mcp/skills/graphify-ast-navigator.md" },
+      { "refactoring-ui" = "mcp/skills/refactoring-ui.md" },
+      { "qa-11x-devsecops-hardener" = "mcp/skills/qa-11x-devsecops-hardener.md" },
+      { "qa-11x-systematic-debugging" = "mcp/skills/qa-11x-systematic-debugging.md" },
+      { "qa-11x-screenplay-builder" = "mcp/skills/qa-11x-screenplay-builder.md" },
+      { "qa-11x-llm-evaluator" = "mcp/skills/qa-11x-llm-evaluator.md" },
+      { "qa-11x-vibe-rescue" = "mcp/skills/qa-11x-vibe-rescue.md" },
+      { "tactical-patterns-11x" = "mcp/skills/tactical-patterns-11x.md" },
+      { "qa-11x-reverse-specs" = "mcp/skills/qa-11x-reverse-specs.md" },
+      { "qa-11x-spec-driven" = "mcp/skills/qa-11x-spec-driven.md" },
+    ] },
     { "Repositories" = [
       { "qa-11x-ecosystem" = "qa-11x/repos/qa-11x-ecosystem.md" },
       { "qa-11x (Core)" = "qa-11x/repos/qa-11x.md" },
@@ -48,6 +65,7 @@ nav = [
     { "Security, DR & Drift" = "ops-11x/security-and-dr.md" },
     { "Engine, Rules & Schemas" = "ops-11x/engine-and-rules.md" },
     { "Launchpad .deb Packaging" = "ops-11x/packaging-launchpad.md" },
+    { "Ops-11X MCP Tools (8)" = "mcp/ops-11x-tools.md" },
     { "HostGrid" = [
       { "HostGrid Overview" = "hostgrid/index.md" },
       { "Architecture & Topologies" = "hostgrid/architecture-and-topologies.md" },
@@ -55,25 +73,6 @@ nav = [
       { "Security, DISA STIG & MCP (10)" = "hostgrid/security-and-mcp.md" },
       { "Quickstart & HA Deployment" = "hostgrid/quickstart-and-deployment.md" },
     ] },
-    { "Nginx Proxy Manager MCP (39)" = [
-      { "NPM MCP Overview" = "nginx-proxy-manager-mcp/index.md" },
-      { "Tools, Profiles & Safe Mode" = "nginx-proxy-manager-mcp/tools-and-profiles.md" },
-      { "Guardrails S1–S8, SecOps & Docs Grounding" = "nginx-proxy-manager-mcp/guardrails-secops-and-docs.md" },
-      { "Fleet Setup, Streamable HTTP & CLI" = "nginx-proxy-manager-mcp/setup-http-and-cli.md" },
-    ] },
-  ] },
-  { "QA↔Ops Integration" = [
-    { "Ecosystem Map & Easy Install" = "integration/ecosystem-map-and-setup.md" },
-    { "Decoupled Architecture" = "integration/index.md" },
-    { "Frozen Contracts" = "integration/contracts.md" },
-    { "End-to-End Flow" = "integration/end-to-end-flow.md" },
-    { "Local Sovereignty" = "integration/local-sovereignty.md" },
-    { "Governance, Security & Licenses" = "integration/governance-security-and-licenses.md" },
-  ] },
-  { "MCP & AI Agents" = [
-    { "Catalog & Token Economy" = "mcp/index.md" },
-    { "QA-11X MCP Tools (20)" = "mcp/qa-11x-tools.md" },
-    { "Ops-11X MCP Tools (8)" = "mcp/ops-11x-tools.md" },
     { "Proxmox MCP (28)" = [
       { "Proxmox MCP Overview" = "proxmox-mcp/index.md" },
       { "Tools, Profiles & Safe Mode" = "proxmox-mcp/tools-and-profiles.md" },
@@ -86,43 +85,48 @@ nav = [
       { "CIS Audit, CVEs & Drift" = "mikrotik-mcp/cis-cve-and-drift.md" },
       { "RouterOS Setup, HTTP & CLI" = "mikrotik-mcp/setup-http-and-cli.md" },
     ] },
-    { "AI Agent Playbook" = "mcp/agent-playbook.md" },
-    { "QA-11X Skills" = [
-      { "Skills Index (16)" = "mcp/skills/index.md" },
-      { "qa-11x-architect" = "mcp/skills/qa-11x-architect.md" },
-      { "qa-11x-docker-certifier" = "mcp/skills/qa-11x-docker-certifier.md" },
-      { "docker-trivy-keydb-hardening" = "mcp/skills/docker-trivy-keydb-hardening.md" },
-      { "graphify-ast-navigator" = "mcp/skills/graphify-ast-navigator.md" },
-      { "refactoring-ui" = "mcp/skills/refactoring-ui.md" },
-      { "qa-11x-devsecops-hardener" = "mcp/skills/qa-11x-devsecops-hardener.md" },
-      { "qa-11x-systematic-debugging" = "mcp/skills/qa-11x-systematic-debugging.md" },
-      { "qa-11x-screenplay-builder" = "mcp/skills/qa-11x-screenplay-builder.md" },
-      { "qa-11x-llm-evaluator" = "mcp/skills/qa-11x-llm-evaluator.md" },
-      { "qa-11x-vibe-rescue" = "mcp/skills/qa-11x-vibe-rescue.md" },
-      { "tactical-patterns-11x" = "mcp/skills/tactical-patterns-11x.md" },
-      { "qa-11x-reverse-specs" = "mcp/skills/qa-11x-reverse-specs.md" },
-      { "qa-11x-spec-driven" = "mcp/skills/qa-11x-spec-driven.md" },
+    { "Nginx Proxy Manager MCP (39)" = [
+      { "NPM MCP Overview" = "nginx-proxy-manager-mcp/index.md" },
+      { "Tools, Profiles & Safe Mode" = "nginx-proxy-manager-mcp/tools-and-profiles.md" },
+      { "Guardrails S1–S8, SecOps & Docs Grounding" = "nginx-proxy-manager-mcp/guardrails-secops-and-docs.md" },
+      { "Fleet Setup, Streamable HTTP & CLI" = "nginx-proxy-manager-mcp/setup-http-and-cli.md" },
+    ] },
+    { "mygit CLI" = [
+      { "mygit Overview" = "mygit/index.md" },
+      { "Getting Started" = [
+        { "Installation" = "mygit/getting-started/installation.md" },
+        { "Quick Start" = "mygit/getting-started/quick-start.md" },
+        { "Why mygit?" = "mygit/getting-started/why-mygit.md" },
+      ] },
+      { "Guides" = [
+        { "Configuration (config.toml)" = "mygit/guides/configuration.md" },
+        { "Multi-Forge Mirroring" = "mygit/guides/mirroring.md" },
+        { "Releases & Worktrees" = "mygit/guides/releases-and-worktrees.md" },
+      ] },
+      { "Reference" = [
+        { "Command Reference" = "mygit/reference/commands.md" },
+        { "Semantic Exit Codes" = "mygit/reference/exit-codes.md" },
+        { "Testing & Security" = "mygit/reference/testing-security.md" },
+      ] },
+      { "AI Agents" = [
+        { "mygit AI Coding Agent Playbook" = "mygit/ai-agents/playbook.md" },
+      ] },
+    ] },
+    { "myapt CLI" = [
+      { "myapt Overview" = "myapt/index.md" },
+      { "Commands, Dual-UX & Guardrails" = "myapt/commands.md" },
     ] },
   ] },
-  { "mygit CLI" = [
-    { "Overview" = "mygit/index.md" },
-    { "Getting Started" = [
-      { "Installation" = "mygit/getting-started/installation.md" },
-      { "Quick Start" = "mygit/getting-started/quick-start.md" },
-      { "Why mygit?" = "mygit/getting-started/why-mygit.md" },
-    ] },
-    { "Guides" = [
-      { "Configuration (config.toml)" = "mygit/guides/configuration.md" },
-      { "Multi-Forge Mirroring" = "mygit/guides/mirroring.md" },
-      { "Releases & Worktrees" = "mygit/guides/releases-and-worktrees.md" },
-    ] },
-    { "Reference" = [
-      { "Command Reference" = "mygit/reference/commands.md" },
-      { "Semantic Exit Codes" = "mygit/reference/exit-codes.md" },
-      { "Testing & Security" = "mygit/reference/testing-security.md" },
-    ] },
-    { "AI Agents" = [
-      { "AI Coding Agent Playbook" = "mygit/ai-agents/playbook.md" },
+  { "QA↔Ops Integration" = [
+    { "Ecosystem Map & Easy Install" = "integration/ecosystem-map-and-setup.md" },
+    { "Decoupled Architecture" = "integration/index.md" },
+    { "Frozen Contracts" = "integration/contracts.md" },
+    { "End-to-End Flow" = "integration/end-to-end-flow.md" },
+    { "Local Sovereignty" = "integration/local-sovereignty.md" },
+    { "Governance, Security & Licenses" = "integration/governance-security-and-licenses.md" },
+    { "MCP Catalog & AI Agents" = [
+      { "Catalog & Token Economy" = "mcp/index.md" },
+      { "AI Agent Playbook" = "mcp/agent-playbook.md" },
     ] },
   ] },
   { "Development" = [

@@ -41,6 +41,9 @@ HostGrid enforces defense-in-depth over every package mutation: agents run **rea
 - `partial_offline`: A subset of previous package versions is cached locally; remaining versions require repository access during rollback.
 - `online_only`: Rollback depends on repository availability (surfaced prominently before `Maker-Checker` approval).
 
+!!! info "Day-0/Day-1 (`myapt`) vs. Day-2 (`HostGrid`) Boundary (`OPS-DEPLOY-GATE-01`)"
+    [`myapt`](../myapt/index.md) (`MIT`) handles Day-0/Day-1 DEB822 repository setup (`Signed-By: /etc/apt/keyrings/myapt-*.asc`) and initial package installation with zero shared code against `HostGrid` (`GPL-3.0-only`). Once `/etc/hostgrid/agent.json` is present on an enrolled node, `myapt` automatically blocks `upgrade`, `remove`, and `autoremove` (`exit 6`) and directs operators to `propose_patch_plan` (unless explicitly overridden with `--allow-managed-host`), while keeping `install` and read-only queries allowed.
+
 ---
 
 ## 3. Service-Layer RBAC (`4` Roles)

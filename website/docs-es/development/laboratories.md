@@ -8,13 +8,13 @@ Más allá de las pruebas unitarias y de integración, la Familia 11X verifica f
 
 | Capa | Propósito | Cobertura en el Ecosistema | Aislamiento y Modelo de Ejecución |
 | :--- | :--- | :--- | :--- |
-| **Capa 1 — Laboratorios Ground-Truth Independientes (`*-lab`)** | Verificación adversaria y de extremo a extremo independiente de un repositorio hermano sin contaminarlo | **`6` repos standalone** (`qa-11x-lab` + `5` labs Ops/CLI; `55` escenarios base + E2E de `9` etapas) | Repo destino montado `:ro`; sandbox desechable `/tmp/<lab>-sandbox`; `--network none --read-only --cap-drop=ALL`; Dual-UX `--json <= 2 KB`. |
+| **Capa 1 — Laboratorios Ground-Truth Independientes (`*-lab`)** | Verificación adversaria y de extremo a extremo independiente de un repositorio hermano sin contaminarlo | **`7` repos standalone** (`qa-11x-lab` + `6` labs Ops/CLI incl. `myapt-lab`) | Repo destino montado `:ro`; sandbox desechable `/tmp/<lab>-sandbox`; `--network none --read-only --cap-drop=ALL`; Dual-UX `--json <= 2 KB`. |
 | **Capa 2 — Laboratorios Trimodales Embebidos (`QA-LAB-11X-STD`)** | Auto-verificación estandarizada dentro del propio repo (`Virgin` / `Nominal` / `Degraded` / `Trap`) | **`10` repos** (`9` repos QA-11X `44` escenarios + `ops-11x-ecosystem` `4` escenarios) | `tests/lab/scenarios/NN-*/expected-findings.json` + `tests/lab/run-lab.{py,mjs}`; `forbid_silent_skip`, `zero_footprint_sha256`, `/tmp/graph.fixture.json`. |
 | **Capa 3 — Laboratorios Especializados y en Vivo** | Sondas de contratos OCI, simulacros Compose en red interna, pruebas trimodales de portal y flotas reales de laboratorio | `ops-11x`, `docs-11x`, `qa-11x-hub`, `mcp-mikrotik-rest` (CHR en vivo `38` escenarios) | Redes Docker `--internal` offline o flotas aisladas opt-in (`.local-lab/routers.csv` `0600`) — nunca contra hosts de producción. |
 
 ---
 
-## 2. Capa 1: Los 6 Laboratorios Ground-Truth Independientes
+## 2. Capa 1: Los 7 Laboratorios Ground-Truth Independientes
 
 ### Inventario y Licenciamiento
 
@@ -26,6 +26,7 @@ Más allá de las pruebas unitarias y de integración, la Familia 11X verifica f
 | [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) | `mcp-proxmox-rest` | `../mcp-proxmox-rest` | `MIT` | **`6`** escenarios (`01`..`06`) |
 | [`tecno-consultores/mcp-mikrotik-lab`](https://github.com/tecno-consultores/mcp-mikrotik-lab) | `mcp-mikrotik-rest` | `../mcp-mikrotik-rest` | `MIT` | **`7`** escenarios (`01`..`07`) |
 | [`sinfallas/mygit-lab`](https://github.com/sinfallas/mygit-lab) | `mygit` | `../mygit` | **`GPL-2.0-only`** | **`6`** escenarios (`01`..`06`) |
+| [`tecno-consultores/myapt-lab`](https://github.com/tecno-consultores/myapt-lab) | `myapt` | `../myapt` | `MIT` | Suite offline **`QA-LAB-11X-STD`** en Grupos `A–F` (Dual-UX, anti-SSRF, staging paralelo Range/SHA-256, OpenPGP v4 DEB822, guardrails HostGrid Día 2 y APT offline real) |
 
 *(Nota: `mcp-nginx-proxy-manager` verifica actualmente su protocolo REST mediante `tests/fakeNpmServer.ts` dentro del repo; su repositorio independiente `mcp-nginx-proxy-manager-lab` está programado en la Wave 2 de `ops-11x-ecosystem`.)*
 
@@ -44,7 +45,9 @@ workspace/
 ├── mcp-mikrotik-rest/      # Montado :ro por mcp-mikrotik-lab
 ├── mcp-mikrotik-lab/
 ├── mygit/                  # Montado :ro por mygit-lab
-└── mygit-lab/
+├── mygit-lab/
+├── myapt/                  # Montado :ro por myapt-lab
+└── myapt-lab/
 ```
 
 | Variable de Entorno | Aplica a | Valor por Defecto | Propósito |
@@ -123,6 +126,7 @@ Antes de ejecutar `qa-11x-lab`, compila `mcp-server/dist/index.js` dentro de `${
 | **`mcp-proxmox-lab` (`6`)** | `01-virgin-inventory` · `02-nominal-pve-pbs-semaphore` · `03-degraded-tls-pin-and-ssrf-trap` · `04-oidc-jwks-and-rbac-trap` · `05-safe-mode-3phase-and-chaos-proxy` · `06-mcp-tool-poisoning-and-promptfoo` |
 | **`mcp-mikrotik-lab` (`7`)** | `01-virgin-inventory` · `02-nominal-routeros-v7-capture` · `03-degraded-host-header-and-jwt-trap` · `04-dns-pinning-and-ssrf-trap` · `05-prompt-injection-unicode-trap` · `06-safe-mode-chaos-proxy` · `07-mcp-tool-poisoning-and-promptfoo` |
 | **`mygit-lab` (`6`)** | `01-virgin-repo-context` · `02-nominal-multi-remote-and-worktree` · `03-degraded-ssrf-pre-dns-trap` · `04-worktree-secret-and-symlink-trap` · `05-malicious-git-hooks-and-ssh-trap` · `06-local-forge-http-and-chaos-proxy` |
+| **`myapt-lab` (Grupos `A–F`)** | **Grupo A** (`CLI, Dual-UX, JSON y Límite de Bytes`: `--quiet-ok <= 512 B`, `context <= 4 KB`, `MYAPT_JSON=1`) · **Grupo B** (`Config O_NOFOLLOW, Entrada y Anti-SSRF`: bloqueo IMDS, RFC1918 solo descargador, redacción proxy) · **Grupo C** (`Descarga Paralela, Range 206, Staging Mismo-FS y Fallback`: aborto por alteración SHA-256, proxy `split=1`, `apt-native`) · **Grupo D** (`OpenPGP v4, Sonda Release y zstd`: paridad DEB822 HostGrid, `focal->jammy->noble`, CRC-24/Tag 6) · **Grupo E** (`Guardrails y HostGrid Día 2`: `MYAPT_READ_ONLY=1`, no-root, paquetes protegidos, `/etc/hostgrid/agent.json`) · **Grupo F** (`APT Offline Real, Logs 0640 y agent-init`) |
 
 ---
 
