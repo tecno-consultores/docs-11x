@@ -1,4 +1,4 @@
-# Contratos Congelados Inter-Repositorio (`v1.1.0` + Wave 4–5)
+# Contratos Congelados Inter-Repositorio (`v2.0.0` + `v1.1.0` + Wave 4–5)
 
 Toda evolución `v1.x` obedece estrictamente **SemVer solo aditivo**: cero cambios rupturistas en campos obligatorios, tipos escalares, IDs de reglas ni techos de herramientas MCP.
 
@@ -26,16 +26,16 @@ Toda evolución `v1.x` obedece estrictamente **SemVer solo aditivo**: cero cambi
 
 ---
 
-## 2. Ledgers Congelados de Ops-11X (`contracts/v1.1.0-freeze.json` + Histórico `v1.0.0`)
+## 2. Ledgers Congelados de Ops-11X (`contracts/v2.0.0-freeze.json` + Preservados `v1.1.0` y `v1.0.0`)
 
-`contracts/v1.0.0-freeze.json` se conserva intacto como referencia histórica; **`contracts/v1.1.0-freeze.json`** es el freeze vigente verificado criptográficamente en pruebas unitarias Python y TypeScript (`mcp_tools_ceiling: 8`, verificado mediante `mcp_tools_catalog_sha256`):
-- `schemas/client-topology.schema.json` (`"1.0"`)
+`contracts/v1.0.0-freeze.json` y `contracts/v1.1.0-freeze.json` se conservan intactos como referencias históricas; **`contracts/v2.0.0-freeze.json`** es el freeze vigente de Ola 3 verificado criptográficamente en pruebas unitarias Python y TypeScript (`mcp_tools_ceiling: 9`, añadiendo `verify_live_deployment` RO, verificado mediante `mcp_tools_catalog_sha256`):
+- `schemas/client-topology.schema.json` (`"2.0"` + compatibilidad `"1.0"`, soportando `ghcr`, `ssh_forced_command`, `provisioner: "mcp-proxmox-rest"` vs `"opentofu"` y CI Dual-Forge)
 - `schemas/ops-deploy-verdict.schema.json` (`"1.0.0"`)
 - `schemas/ops-blast-radius.schema.json` (`"1.0.0"`)
 - `schemas/ops-dr-report.schema.json` (`"1.0.0"`)
-- `docker/base-ops-11x/fleet-manifest-entry.json` (`"1.0"`, `17` probes, `15` herramientas incl. `ops-11x`, verificado por SHA-256 en el ledger congelado)
+- `docker/base-ops-11x/fleet-manifest-entry.json` (`"1.0"`, `13` binarios verificados incl. `ops-11x`, cero Ansible, verificado por SHA-256 en el ledger congelado)
 - `architecture/ops-11x.calm.json` (`16` nodos, `16` relaciones, `5` controles)
-- `mcp-server/src/server.ts` (versión sincronizada y sellada por SHA-256 en el ledger congelado)
+- `mcp-server/src/server.ts` (`9/9` herramientas, versión sincronizada y sellada por SHA-256 en el ledger congelado)
 - `engine/__init__.py` (versión sincronizada y sellada por SHA-256 en el ledger congelado)
 
 ---

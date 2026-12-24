@@ -1,6 +1,6 @@
-# Deployment, Semaphore REST & SARIF 2.1.0
+# Deployment, Guest Provisioning & SARIF 2.1.0
 
-`@sinfallas/mcp-proxmox-rest` ships production-hardened container artifacts, multi-mode HTTP authentication, opt-in Semaphore REST orchestration, `0600` compliance exports, and a `9`-subcommand CLI.
+`@sinfallas/mcp-proxmox-rest` ships production-hardened container artifacts, multi-mode HTTP authentication, curated LXC/VM guest provisioning over official `/api2/json` REST APIs, `0600` compliance exports, optional legacy Semaphore REST integration, and a `9`-subcommand CLI.
 
 ---
 
@@ -36,9 +36,19 @@ HTTP endpoints, OWASP OSHP headers, rate limiting & RED telemetry:
 
 ---
 
-## 3. Opt-In Semaphore UI HTTPS REST Connector
+## 3. Direct Wave 3 Provisioning (`proxmox_provision_guest` + `myapt`/`.deb`) & Optional Legacy Semaphore
 
-Instead of storing SSH private keys or embedding `ansible-core` inside the MCP server, `@sinfallas/mcp-proxmox-rest` delegates host-level OS remediation to [`ansible-semaphore-compose`](https://github.com/tecno-consultores/ansible-semaphore-compose) over HTTPS REST:
+Under **Ops-11X Wave 3**, Ansible and Semaphore are **no longer part of the canonical Ops-11X stack**. On-premise Proxmox guest creation and Linux hardening execute directly without `bpg/proxmox`, custom Golden Templates, or `root@pam` tickets:
+
+1. **Provision LXC or QEMU VM (`proxmox_provision_guest`, `full` profile):** Uses official Ubuntu 26.04 templates/cloud images over `PVEAPIToken` with Safe Mode v2 + `PlanStore`:
+   - **LXC with Docker (`require_docker_features: true`):** Injects `ssh-public-keys`, omits `features` (respecting Proxmox `PVE::LXC` token restriction), creates the container stopped (`start: false`), and emits a `manual_next_step` so the human enables `Nesting + keyctl` in the PVE UI and starts the guest.
+   - **QEMU Cloud-Init VM:** Clones/configures with URL-encoded `sshkeys` + `ipconfig0` + `start: true` (100% hands-free).
+   - **Post-Create PBS Check:** Verifies Proxmox Backup Server coverage automatically.
+2. **Harden Linux Guest via Signed `.deb` Packages:** Connect via SSH (or `cloud-init`) and run the native DEB822 Day-0 bootstrap (`ppa:sinfallas/stuff`, OpenPGP v4 fingerprint `6CBDF4AC1D98F36A67068B77AF4A89A7FBBEBFF2`) → `myapt` → `midocker` + `ops-11x-target-host` / `ops-11x-runner-host` (see [Launchpad `.deb` Packaging](../ops-11x/packaging-launchpad.md)).
+
+### Optional Legacy / Third-Party Semaphore UI HTTPS REST Connector
+
+For environments that still maintain an existing [`ansible-semaphore-compose`](https://github.com/tecno-consultores/ansible-semaphore-compose) instance, `@sinfallas/mcp-proxmox-rest` retains its opt-in HTTPS REST connector as a strictly optional third-party integration:
 
 ```bash
 SEMAPHORE_URL=https://semaphore.corp.local
@@ -49,7 +59,7 @@ SEMAPHORE_ALLOWED_TEMPLATE_IDS=10,12
 
 - `proxmox_semaphore_list_templates` returns **only** templates matching `SEMAPHORE_ALLOWED_TEMPLATE_IDS`.
 - `proxmox_semaphore_run_template` rejects any non-allowlisted template ID fail-closed and **requires a prior `--check` (`dry_run: true`) `dry_run_task_id` receipt** before dispatching a live `apply` task.
-- `proxmox_export_remediation_bundle` automatically emits **`4` curated domain-mapped Semaphore playbooks** (`PVE-SEC`, `PVE-HA`, `PVE-STOR`, `PBS-BAK`) aligned with detected CIS findings.
+- `proxmox_export_remediation_bundle` continues to emit domain-mapped bundles (`PVE-SEC`, `PVE-HA`, `PVE-STOR`, `PBS-BAK`) for legacy consumers.
 
 ---
 
@@ -95,4 +105,4 @@ Bare interactive TTY invocation prints concise help and exits `0` in `< 50 ms`; 
 
 - **Official MCP Registry (`server.json`):** Published live as [`io.github.tecno-consultores/mcp-proxmox-rest`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.tecno-consultores/mcp-proxmox-rest) alongside [`@sinfallas/mcp-proxmox-rest`](https://www.npmjs.com/package/@sinfallas/mcp-proxmox-rest) on npmjs.
 - **100% Local Rule-Zero Docker Release Pipeline & Split CI:** Published exclusively from a local hardened non-root Docker container via `scripts/publicar-mcp.sh` (safe `0600` `.env` parsing without `source`, mounted `0600` secret files instead of env/CLI tokens, `pnpm publish` inside `sinfallas/base-node-ionic:26` + SHA-256 verified `mcp-publisher` for the Official MCP Registry), with zero cloud CI/CD release workflows (`.github/workflows/release.yml` superseded by `ADR-0006`). A thin `Makefile` delegates exclusively to `./scripts/qa.sh`, and `.github/workflows/qa-11x-pr.yml` splits verification into Docker-only `qa`, `e2e`, and `mutation` (`60m`) jobs.
-- **QA-11X Enterprise Certification:** Vitest unit suite (`>= 95%` line+branch coverage), expanded Stryker mutation scope (`>= 80%` MSI across `security/`, `proxmox/`, `mcp/`, `runtime/`, `semaphore/`), BATS shell suite, real Docker Compose E2E (`./scripts/qa.sh e2e` + `docker-compose.e2e.yml` + live BDD), L12 chaos Compose profile (`docker-compose.chaos.yml`) + real TCP fault-injection Chaos proxy (`tests/chaos/faultProxy.int.test.ts`), DAST PASS (`test/dast-audit.mjs`), Mode 1 `$0` Tool-Poisoning + Promptfoo LLM Red Team, `0` AST cycles (`src/proxmox -> security/policy.ts`), `0` ESLint warnings (`CC <= 5`), `0` STIG/OWASP findings, `0` Trivy HIGH/CRITICAL findings, FINOS CALM validated, L13 trimodal fixtures, and standalone Ground-Truth lab [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) (`6` scenarios).
+- **QA-11X Enterprise Certification:** Vitest unit suite (`>= 95%` line+branch coverage), expanded Stryker mutation scope (`>= 80%` MSI across `security/`, `proxmox/`, `mcp/`, `runtime/`, `semaphore/`), BATS shell suite, real Docker Compose E2E (`./scripts/qa.sh e2e` + `docker-compose.e2e.yml` + live BDD), L12 chaos Compose profile (`docker-compose.chaos.yml`) + real TCP fault-injection Chaos proxy (`tests/chaos/faultProxy.int.test.ts`), DAST PASS (`test/dast-audit.mjs`), Mode 1 `$0` Tool-Poisoning + Promptfoo LLM Red Team, `0` AST cycles (`src/proxmox -> security/policy.ts`), `0` ESLint warnings (`CC <= 5`), `0` STIG/OWASP findings, `0` Trivy HIGH/CRITICAL findings, FINOS CALM validated, L13 trimodal fixtures, and standalone Ground-Truth lab [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) (`7` scenarios, incl. Scenario `05` Safe Mode v2 `PlanStore` and Scenario `07` `proxmox_provision_guest`).

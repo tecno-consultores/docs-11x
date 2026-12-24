@@ -7,14 +7,19 @@
 - `ssh` (for Git SSH transport)
 - `gnupg` (optional, for GPG-signed commits and tags via `sup` / `--sign`)
 
-## Ubuntu 24.04 LTS & Ubuntu 26.04 LTS (Launchpad PPA)
+## Ubuntu 24.04 LTS & Ubuntu 26.04 LTS (Native DEB822 Launchpad PPA + `myapt`)
 
-Official `.deb` packages are published on Launchpad at [ppa:sinfallas/stuff](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff):
+Official `.deb` packages are published on Launchpad at [ppa:sinfallas/stuff](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff) using native DEB822 `.sources` with the pinned OpenPGP v4 fingerprint `6CBDF4AC1D98F36A67068B77AF4A89A7FBBEBFF2` (zero `software-properties-common`, zero `add-apt-repository`):
 
 ```bash
-sudo add-apt-repository ppa:sinfallas/stuff
-sudo apt update
-sudo apt install mygit
+sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x6CBDF4AC1D98F36A67068B77AF4A89A7FBBEBFF2" \
+  | sudo tee /etc/apt/keyrings/sinfallas-stuff.asc >/dev/null
+printf 'Types: deb\nURIs: https://ppa.launchpadcontent.net/sinfallas/stuff/ubuntu\nSuites: %s\nComponents: main\nSigned-By: /etc/apt/keyrings/sinfallas-stuff.asc\n' \
+  "$(. /etc/os-release && printf '%s' "${VERSION_CODENAME}")" \
+  | sudo tee /etc/apt/sources.list.d/sinfallas-stuff.sources >/dev/null
+sudo apt-get update && sudo apt-get install -y myapt
+sudo myapt install mygit
 ```
 
 Verify the installation:

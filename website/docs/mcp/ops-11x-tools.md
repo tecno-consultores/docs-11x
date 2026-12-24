@@ -1,8 +1,8 @@
-# Ops-11X MCP Tools (8 Frozen Ceiling)
+# Ops-11X MCP Tools (9 Frozen Ceiling)
 
 - **Package:** [`@sinfallas/mcp-ops-11x`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x) live on npmjs & Official MCP Registry ([`io.github.tecno-consultores/mcp-ops-11x`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.tecno-consultores/mcp-ops-11x), `npx -y @sinfallas/mcp-ops-11x@latest --stdio`, `bin: mcp-ops-11x`, Node `>= 22.0.0`, `tools/list <= 5 KB`, `--test-coverage-branches=95`)
 - **Core Engine Prerequisite:** [`ops-11x`](https://pypi.org/project/ops-11x/) on PyPI (`Python >= 3.12` pure stdlib, `0` external deps)
-- **Constitutional Ceiling (`OPS-DEPLOY-GATE-01`):** Strictly frozen at **`8/8` tools** (`7` read-only/plan/gate + `1` opt-in local template scaffold with `dry_run=true` default). Zero live SSH, zero `ansible-playbook`, zero `tofu apply`, zero remote `docker compose up`.
+- **Constitutional Ceiling (`OPS-DEPLOY-GATE-01` & `contracts/v2.0.0-freeze.json`):** Strictly frozen at **`9/9` tools** (`8` read-only/plan/gate/verify + `1` opt-in local template scaffold with `dry_run=true` default). Lightweight adapter with **zero embedded SSH client**, **zero live `tofu apply`**, and **zero remote `docker compose up`**.
 
 ---
 
@@ -54,7 +54,7 @@ When executing an allowlisted module, `engineBridge.ts` resolves the Python inte
 
 ---
 
-## 2. All 8 Frozen MCP Tools
+## 2. All 9 Frozen MCP Tools
 
 | # | Tool Name | Mode | Key Parameters |
 | :-: | :--- | :--- | :--- |
@@ -62,10 +62,11 @@ When executing an allowlisted module, `engineBridge.ts` resolves the Python inte
 | 2 | `audit_infra_hardening` | Offline RO (`readOnlyHint: true`) | `workspace_path`, `external_sarif_paths?`, `detail?: "summary"\|"full"`, `limit? (1..50)`, `offset?` |
 | 3 | `evaluate_deploy_gate` | Offline RO (`readOnlyHint: true`) | `workspace_path`, `topology_path`, `target_app`, `image_digest`, `rollback_digest?`, `attestation_path?`, `fleet_lock_path?`, **`dr_receipt_path?`** (mandatory cryptographic receipt on stateful topologies; bare `backup_verified` self-attestation rejected) |
 | 4 | `generate_release_runbook` | Offline RO (`readOnlyHint: true`) | `workspace_path`, `topology_path`, `verdict_path`, `format?: "json"\|"markdown"` |
-| 5 | `bootstrap_or_merge_ops` | Local Scaffold (`destructiveHint: false`) | `workspace_path`, `client`, `provider?`, `profile?`, `dry_run?` (`true` default), **`confirm_local_write?`**, `write_examples_on_conflict?` |
+| 5 | `bootstrap_or_merge_ops` | Local Scaffold (`destructiveHint: false`) | `workspace_path`, `client`, `provider?`, `profile?`, `forge?`, `ci_mode?`, `dry_run?` (`true` default), **`confirm_local_write?`**, `write_examples_on_conflict?` |
 | 6 | `analyze_plan_blast_radius` | Offline RO (`readOnlyHint: true`) | `workspace_path`, `plan_path`, `backup_override_verified?` |
 | 7 | `verify_dr_backup_restore` | Offline RO (`readOnlyHint: true`) | `workspace_path`, `topology_path`, `report_path?`, `max_age_hours?`, `max_rto_seconds?` |
 | 8 | `audit_live_drift` | Offline / Opt-in RO (`readOnlyHint: true`) | `workspace_path`, `topology_path`, `observed_state_path?`, `target_url?`, `allow_live_ro?`, `timeout_seconds? (<=5)`, `detail?`, `limit?`, `offset?` |
+| 9 | `verify_live_deployment` | Offline / Opt-in RO (`readOnlyHint: true`) | `workspace_path`, `topology_path`, `app`, `expected_digest`, `health_url?`, `observed_file_path?`, `backup_evidence_path?`, `allow_live_ro?`, `timeout_seconds? (<=5)` — delegates to `ops-11x verify-deploy` (container health, `@sha256:` active + `N-1`, TLS/OSHP, zero exposed datastore ports, PBS/Restic receipts; zero embedded SSH) |
 
 ---
 
@@ -73,12 +74,12 @@ When executing an allowlisted module, `engineBridge.ts` resolves the Python inte
 
 - **`OPS11X_WORKSPACE_ROOTS` (`pathGuard.ts`):** Colon-separated env allowlist defaulting to `[process.cwd()]`. Enforces `SEC-PATH-01`: rejects NUL bytes, `..` segments, symlink chains (`> 16`), dangling symlinks, and any `realpathSync` escape outside allowed roots.
 - **`confirm_local_write` Guard:** Calling `bootstrap_or_merge_ops` with `dry_run: false` without `confirm_local_write: true` fails closed with `OPS-DEPLOY-GATE-01` before writing anything. Existing production files are never overwritten (`status: "skipped_existing"`, optional `.ops-11x.example` sidecar).
-- **Allowlisted Async Python Bridge (`engineBridge.ts`):** Executes async `execFile(pythonBin, ["-m", moduleName, ...])` using the 4-step resolver (`isAbsolute`+`X_OK` PATH guard, safe `1024 B` shebang read) strictly against `8` allowlisted modules with zero shell interpolation, minimal env allowlist (never leaking `PYTHONPATH`), `PYTHONDONTWRITEBYTECODE=1`, `QA_OFFLINE=1`, `NO_COLOR=1`, `stderr` secret redaction, 30s timeout, and 8 MiB max buffer.
-- **Dual CLI/MCP Anti-Hang (`QA-CLI-TTY-01`):** `npx -y @sinfallas/mcp-ops-11x --stdio` launches MCP transport; `npx -y @sinfallas/mcp-ops-11x --json` prints the 8-tool catalog; bare TTY invocation prints help and exits `0`.
+- **Allowlisted Async Python Bridge (`engineBridge.ts`):** Executes async `execFile(pythonBin, ["-m", moduleName, ...])` using the 4-step resolver (`isAbsolute`+`X_OK` PATH guard, safe `1024 B` shebang read) strictly against `9` allowlisted modules with zero shell interpolation, minimal env allowlist (never leaking `PYTHONPATH`), `PYTHONDONTWRITEBYTECODE=1`, `QA_OFFLINE=1`, `NO_COLOR=1`, `stderr` secret redaction, 30s timeout, and 8 MiB max buffer.
+- **Dual CLI/MCP Anti-Hang (`QA-CLI-TTY-01`):** `npx -y @sinfallas/mcp-ops-11x --stdio` launches MCP transport; `npx -y @sinfallas/mcp-ops-11x --json` prints the 9-tool catalog; bare TTY invocation prints help and exits `0`.
 
 ### CLI Maintenance Subcommands (`doctor` & `upgrade`)
 
-Preserving the frozen **`8/8` MCP tool ceiling** (zero new MCP tools, zero new npm dependencies, and zero silent in-memory self-updates under `OPS-DEPLOY-GATE-01`), the adapter CLI provides explicit operator maintenance subcommands:
+Preserving the frozen **`9/9` MCP tool ceiling** (zero new npm dependencies and zero silent in-memory self-updates under `OPS-DEPLOY-GATE-01`), the adapter CLI provides explicit operator maintenance subcommands:
 
 ```bash
 # Offline diagnostics by default (Python engine resolution + _npx caches; zero network egress)

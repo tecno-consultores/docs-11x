@@ -21,9 +21,9 @@ Más allá de las pruebas unitarias y de integración, la Familia 11X verifica f
 | Repositorio de Laboratorio | Destino Aguas Arriba Verificado | `TARGET_REL` por Defecto | Licencia (SPDX) | Escenarios / Alcance |
 | :--- | :--- | :--- | :---: | :--- |
 | [`tecno-consultores/qa-11x-lab`](https://github.com/tecno-consultores/qa-11x-lab) | `qa-11x` (`qa-testing-blueprints`) + `10` repos | `../qa-testing-blueprints` (`QA11X_UPSTREAM_DIR`) | `MIT` | **`23`** escenarios (`01`..`23`) + E2E `9` etapas (`E2E-01`/`E2E-02`) + `16` contratos OCI + benchmark A/B + auto-lab de `4` escenarios |
-| [`tecno-consultores/ops-11x-lab`](https://github.com/tecno-consultores/ops-11x-lab) | `ops-11x` | `../ops-11x` | `MIT` | **`6`** escenarios (`01`..`06`) |
+| [`tecno-consultores/ops-11x-lab`](https://github.com/tecno-consultores/ops-11x-lab) | `ops-11x` | `../ops-11x` | `MIT` | **`7`** escenarios (`01`..`07`, incl. Escenario `07` stack híbrido simplificado Ola 3 + `verify-deploy` + GitHub Actions CD) |
 | [`tecno-consultores/hostgrid-lab`](https://github.com/tecno-consultores/hostgrid-lab) | `HostGrid` | `../HostGrid` | **`GPL-3.0-only`** | **`7`** escenarios (`01`..`07`) |
-| [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) | `mcp-proxmox-rest` | `../mcp-proxmox-rest` | `MIT` | **`6`** escenarios (`01`..`06`) |
+| [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) | `mcp-proxmox-rest` | `../mcp-proxmox-rest` | `MIT` | **`7`** escenarios (`01`..`07`, incl. Escenario `05` Safe Mode v2 `PlanStore` + Escenario `07` `proxmox_provision_guest`) |
 | [`tecno-consultores/mcp-mikrotik-lab`](https://github.com/tecno-consultores/mcp-mikrotik-lab) | `mcp-mikrotik-rest` | `../mcp-mikrotik-rest` | `MIT` | **`7`** escenarios (`01`..`07`) |
 | [`sinfallas/mygit-lab`](https://github.com/sinfallas/mygit-lab) | `mygit` | `../mygit` | **`GPL-2.0-only`** | **`6`** escenarios (`01`..`06`) |
 | [`tecno-consultores/myapt-lab`](https://github.com/tecno-consultores/myapt-lab) | `myapt` | `../myapt` | `MIT` | Suite offline **`QA-LAB-11X-STD`** en Grupos `A–F` (Dual-UX, anti-SSRF, staging paralelo Range/SHA-256, OpenPGP v4 DEB822, guardrails HostGrid Día 2 y APT offline real) |

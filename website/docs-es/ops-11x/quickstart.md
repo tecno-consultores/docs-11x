@@ -20,15 +20,15 @@ OPS11X_WORKSPACE_ROOTS="/ruta/a/client-ops" \
 ```
 
 !!! note "Resolución Automática del Intérprete Python (`engineBridge.ts`)"
-    `@sinfallas/mcp-ops-11x` detecta automáticamente entornos aislados de `uv tool` / `pipx` leyendo de forma segura hasta `1024 B` del shebang `#!` de `ops-11x` en `PATH` (con guardia `isAbsolute`+`X_OK` y allowlist mínima de entorno, o un override explícito con `OPS11X_PYTHON_BIN`). Consulta [Herramientas MCP Ops-11X (8)](../mcp/ops-11x-tools.md) para ver el orden de 4 pasos y el JSON de configuración para clientes MCP.
+    `@sinfallas/mcp-ops-11x` detecta automáticamente entornos aislados de `uv tool` / `pipx` leyendo de forma segura hasta `1024 B` del shebang `#!` de `ops-11x` en `PATH` (con guardia `isAbsolute`+`X_OK` y allowlist mínima de entorno, o un override explícito con `OPS11X_PYTHON_BIN`). Consulta [Herramientas MCP Ops-11X (9)](../mcp/ops-11x-tools.md) para ver el orden de 4 pasos y el JSON de configuración para clientes MCP.
 
-Los 9 subcomandos imponen `NO_COLOR=1`, cero códigos ANSI y JSON minificado (`PASS <= 2 KB`, `FAIL <= 8 KB` limitado a `--limit 15`, persistiendo SARIF completo `0600` en `.agents/.cache/sarif/`):
+Los 10 subcomandos imponen `NO_COLOR=1`, cero códigos ANSI y JSON minificado (`PASS <= 2 KB`, `FAIL <= 8 KB` limitado a `--limit 15`, persistiendo SARIF completo `0600` en `.agents/.cache/sarif/`):
 
 ```bash
-# Inspeccionar client-topology.yaml y validar contra esquema 1.0
+# Inspeccionar client-topology.yaml y validar contra esquema 2.0 (o 1.0 preservado)
 ops-11x inspect --workspace /ruta/client-ops --json
 
-# Auditoría offline de Compose, GitLab CI, Greenmask, Obs, K8s y AI Gateway
+# Auditoría offline de Compose, GitLab CI, GitHub Actions, Greenmask, Obs, K8s y AI Gateway
 ops-11x audit --workspace /ruta/client-ops --summary --limit 15 --json
 
 # Evaluar compuerta GO / NO_GO (OPS11X_REQUIRE_HMAC=true por defecto; topologías stateful exigen --dr-receipt verificable)
@@ -41,9 +41,11 @@ ops-11x gate --topology client-topology.yaml --target-app api \
 ops-11x runbook --topology client-topology.yaml --verdict verdict.json --json
 
 # Inicializar plantillas locales sin sobreescribir (dry-run por defecto; --apply escribe)
-ops-11x bootstrap --target ./client-ops --client acme --provider proxmox --profile zot --json
+# Soporta --forge gitlab_ci|github_actions y --ci-mode standalone|include
+ops-11x bootstrap --target ./client-ops --client acme --provider proxmox \
+  --profile ghcr --forge github_actions --ci-mode standalone --json
 
-# Clasificar blast radius de OpenTofu / Ansible / Compose / Squawk
+# Clasificar blast radius de OpenTofu (AWS/Azure) / Compose / Squawk
 ops-11x blast-radius --plan tfplan.json --json
 
 # Verificar reporte de simulacro DR PG17
@@ -51,6 +53,11 @@ ops-11x dr-verify --topology client-topology.yaml --report dr_restore_report.jso
 
 # Detectar deriva TLS/OSHP/IaC offline contra estado observado
 ops-11x drift --topology client-topology.yaml --observed-state observed.json --json
+
+# Verificar post-deploy: salud, digest activo @sha256: + N-1, TLS/OSHP, cero puertos expuestos y recibo PBS/Restic
+ops-11x verify-deploy --topology client-topology.yaml --app api \
+  --expected-digest sha256:<64-hex> --observed-file observed.json \
+  --backup-evidence backup.json --markdown-out closure.md --json
 
 # Mostrar versión del motor y contratos
 ops-11x version --json
@@ -60,8 +67,8 @@ ops-11x version --json
 
 | Código | Estado | Prefijos Diagnósticos |
 | :---: | :--- | :--- |
-| `0` | **PASS** | `OPS-*-000` (`OPS-TOPO-000`, `OPS-AUDIT-000`, `OPS-GATE-000`, `OPS-LAB-000`, etc.) |
-| `1` | **FAIL** | Bloqueos de política/hardening/gate/drift/lab (`OPS-SEC-*`, `OPS-GL-*`, `OPS-PII-*`, `OPS-OBS-*`, `OPS-K8S-*`, `OPS-AI-*`, `OPS-DEPLOY-GATE-01`) |
+| `0` | **PASS** | `OPS-*-000` (`OPS-TOPO-000`, `OPS-AUDIT-000`, `OPS-GATE-000`, `OPS-VERIFY-000`, `OPS-LAB-000`, etc.) |
+| `1` | **FAIL** | Bloqueos de política/hardening/gate/drift/verify/lab (`OPS-SEC-*`, `OPS-GL-*`, `OPS-PII-*`, `OPS-OBS-*`, `OPS-K8S-*`, `OPS-AI-*`, `OPS-DEPLOY-GATE-01`) |
 | `2` | **Error CLI / Entrada** | `OPS-CLI-001`, `OPS-GATE-002`, `OPS-BLAST-002`, `OPS-DRIFT-002`, `OPS-BOOT-001` |
 | `20` | **NOT_APPLICABLE** | `OPS-IMG-NA-001` (imagen ausente offline), `OPS-DR-NA-001` (`--allow-stateless-na`), `OPS-QA11X-NA-001` |
 | `126` | **SSH Rechazado** | Rechazo fail-closed en `ops-11x-deploy-gate` (`OPS-GATE-126`) |
@@ -73,10 +80,10 @@ ops-11x version --json
 Ejecuta todas las auditorías IaC, de seguridad y de `ops-11x` sin instalar nada en el host mediante [`sinfallas/base-ops-11x`](https://hub.docker.com/r/sinfallas/base-ops-11x) (`linux/amd64`; `linux/arm64` pendiente de QEMU o builder nativo):
 
 - **Pin por Digest:** Resuelve el digest vigente con `docker buildx imagetools inspect sinfallas/base-ops-11x:latest` y fija `sinfallas/base-ops-11x@sha256:<DIGEST>` en CI/producción.
-- **Endurecimiento y Cadena de Suministro:** `USER 10001:10001`, `HOME=/tmp`, `QA_OFFLINE=1`, `--network none`, **11 pines SHA-256 fijos** de binarios en `docker/base-ops-11x/Dockerfile` (reemplazando descargas TOFU), `15/15` binarios verificados, `17/17` sondas en runtime PASS, `.dockerignore`, cero `curl | sh`, `uv sync --frozen`.
-- **15 Herramientas Verificadas por SHA-256:**
+- **Cadena de Suministro Adelgazada Ola 3 (Cero Ansible):** `USER 10001:10001`, `HOME=/tmp`, `QA_OFFLINE=1`, `--network none`, pines SHA-256 fijos de binarios en `docker/base-ops-11x/Dockerfile`, **`13` binarios verificados** (se eliminaron `ansible-core`, `ansible-lint` y colecciones Ansible para reducir bloat del venv y superficie CVE), `.dockerignore`, cero `curl | sh`, `uv sync --frozen`.
+- **13 Herramientas Verificadas por SHA-256:**
   - **Binarios Estáticos (`12`):** `tofu` (OpenTofu), `tflint`, `sops`, `age`, `conftest`, `trivy`, `restic`, `zstd`, `cosign`, `squawk`, `gitleaks` (MIT) y `greenmask` (Apache-2.0) — versiones exactas registradas en `/opt/ops11x/tool-versions.json`.
-  - **Entorno Python (`3` CLIs + Colecciones):** `ansible-core`, `ansible-lint`, CLI **`ops-11x` embebida**, `community.general` y `community.docker`.
+  - **Motor Python Embebido (`1`):** CLI **`ops-11x`** (`Python >= 3.12` stdlib).
 
 Verifica el contenedor offline directamente (como la imagen define `ENTRYPOINT ["/bin/bash"]`, pasa `-c '...'` directamente):
 
@@ -87,28 +94,35 @@ docker run --rm --network none --cap-drop=ALL sinfallas/base-ops-11x:latest \
 
 ---
 
-## 3. Solo Servidores Linux Remotos: PPA Oficial de Launchpad (`ppa:sinfallas/stuff`)
+## 3. Solo Servidores Linux Remotos: Bootstrap Día 0 DEB822 Nativo (`ppa:sinfallas/stuff`)
 
-Los paquetes `.deb` firmados por rol de host para **Ubuntu 24.04 LTS (`noble`)** y **Ubuntu 26.04 LTS (`resolute`)** están publicados en [`ppa:sinfallas/stuff`](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff) (con payloads Debian 12 en Git). Instálalos **únicamente en servidores Linux remotos** — nunca en estaciones de desarrollo ni ambos en el mismo servidor:
+Los paquetes `.deb` firmados para **Ubuntu 24.04 LTS (`noble`)** y **Ubuntu 26.04 LTS (`resolute`)** están publicados en [`ppa:sinfallas/stuff`](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff) (con payloads Debian 12 en Git). La Ola 3 elimina `software-properties-common` (`add-apt-repository`) y Ansible en favor de DEB822 nativo + [`myapt`](../myapt/index.md) con la huella OpenPGP v4 fijada `6CBDF4AC1D98F36A67068B77AF4A89A7FBBEBFF2`. Instálalos **únicamente en servidores Linux remotos** — nunca en estaciones de desarrollo ni ambos paquetes de rol en el mismo servidor:
 
 ```bash
-sudo add-apt-repository ppa:sinfallas/stuff
-sudo apt update
+# Bootstrap Día 0 DEB822 (cero software-properties-common, cero gnupg)
+sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x6CBDF4AC1D98F36A67068B77AF4A89A7FBBEBFF2" \
+  | sudo tee /etc/apt/keyrings/sinfallas-stuff.asc >/dev/null
+printf 'Types: deb\nURIs: https://ppa.launchpadcontent.net/sinfallas/stuff/ubuntu\nSuites: %s\nComponents: main\nSigned-By: /etc/apt/keyrings/sinfallas-stuff.asc\n' \
+  "$(. /etc/os-release && printf '%s' "${VERSION_CODENAME}")" \
+  | sudo tee /etc/apt/sources.list.d/sinfallas-stuff.sources >/dev/null
+sudo apt-get update && sudo apt-get install -y myapt
 
-# Solo servidores destino de producción (Conflicts: gitlab-runner, SSH ForceCommand ops-11x-deploy-gate)
-sudo apt install ops-11x-target-host
+# Solo servidores destino de producción (CIS SSH/sysctl, Docker endurecido, init-app, ops-11x-deploy-gate; Conflicts: gitlab-runner)
+sudo myapt install midocker ops-11x-target-host
+sudo ops-11x-host-init init-app --app api --compose-root /srv/api
 
-# Solo servidores dedicados de runners GitLab CI (ejecutor Docker BuildKit+zstd aislado, cero docker.sock)
-sudo apt install ops-11x-runner-host
+# Solo 1-LXC Dual-Forge LAN Runner Hub (GitLab Runner + GitHub Actions, HTTPS 443 saliente, cero docker.sock)
+sudo myapt install midocker ops-11x-runner-host
 ```
 
-Consulta [Empaquetado Launchpad `.deb`](packaging-launchpad.md) para ver el contenido de cada paquete, el fallback en servidor único y `make qa-payloads`.
+Consulta [Empaquetado Launchpad `.deb`](packaging-launchpad.md) para ver el contenido de cada paquete, el fallback contenedorizado en host único y `make qa-payloads`.
 
 ---
 
 ## 4. Laboratorios Offline de Verificación (Regla Cero)
 
-- **`./scripts/run-ops-lab.sh [--json]` (`make qa-lab`):** Ejecuta **8 escenarios** en red Docker `--internal` (`:ro`, 0 `docker.sock`): `virgin`, `nominal`, `degraded` (22 reglas de endurecimiento integradas + `GITLEAKS-*` = 23 aserciones + mutantes adversariales `C-01` de attestation/HMAC/Cosign), `dogfood-qa-11x-hub`, Proxmox+Zot/OpenTofu/Squawk/Drift/DR, Greenmask+`observability-lite`, `k8s-helm`+`ai-gateway` y presupuestos `OPS-AI-TOKEN-ECON-01`.
+- **`./scripts/run-ops-lab.sh [--json]` (`make qa-lab`):** Ejecuta **9 escenarios** en red Docker `--internal` (`:ro`, 0 `docker.sock`): `virgin`, `nominal`, `degraded` (reglas de endurecimiento integradas + `GITLEAKS-*` + mutantes adversariales `C-01` de attestation/HMAC/Cosign), `dogfood-qa-11x-hub`, Proxmox+Zot/OpenTofu/Squawk/Drift/DR, Greenmask+`observability-lite`, `k8s-helm`+`ai-gateway`, presupuestos `OPS-AI-TOKEN-ECON-01` y el escenario de Ola 3 (stack híbrido simplificado + `verify-deploy`).
 - **`./scripts/run-dr-restore-drill.sh [--dry-run] [--json]` (`make qa-dr`):** Simulacro serializado no-root (`999:999`) en PostgreSQL 17 desechable verificando paridad SHA-256 de tablas y filas, emitiendo `dr_restore_report.json` (`1.0.0`).
-- **`./scripts/run-image-lab.sh [--image <ref>] [--dry-run] [--skip-trivy] [--json]` (`make qa-lab-image`):** Audita el Dockerfile de `base-ops-11x`, Trivy offline `config` e `image --input` (`trivy_status` veraz, `0` HIGH/CRITICAL) y sondas de runtime bajo `--read-only --tmpfs /tmp` (`UID != 0`, cero `docker.sock`, `sha256sum -c /opt/ops11x/bin.sha256sums`, `/opt/ops11x/tool-versions.json` y los **15/15 binarios embebidos** incluida `ops-11x`; `17/17` sondas en `fleet-manifest-entry.json`).
-- **Laboratorio Ground-Truth Independiente ([`tecno-consultores/ops-11x-lab`](https://github.com/tecno-consultores/ops-11x-lab)):** Repositorio externo bajo Regla Cero que ejecuta **`6/6` escenarios** (`virgin`, despliegue stateful firmado, falsificación Cosign/HMAC, trampa de auto-atestación DR, regla `OPS-IMG-SYNTHETIC-DIGEST` y trampa Dockerfile/OpenTofu/SSRF) contra `../ops-11x` montado `:ro` con Compose QA `read_only: true` y cero `/var/run/docker.sock`.
+- **`./scripts/run-image-lab.sh [--image <ref>] [--dry-run] [--skip-trivy] [--json]` (`make qa-lab-image`):** Audita el Dockerfile de `base-ops-11x`, Trivy offline `config` e `image --input` (`trivy_status` veraz, `0` HIGH/CRITICAL) y sondas de runtime bajo `--read-only --tmpfs /tmp` (`UID != 0`, cero `docker.sock`, `sha256sum -c /opt/ops11x/bin.sha256sums`, `/opt/ops11x/tool-versions.json` y los **13 binarios adelgazados embebidos** incluida `ops-11x`, verificando cero Ansible).
+- **Laboratorio Ground-Truth Independiente ([`tecno-consultores/ops-11x-lab`](https://github.com/tecno-consultores/ops-11x-lab)):** Repositorio externo bajo Regla Cero que ejecuta **`7/7` escenarios** (`01` virgin, `02` despliegue stateful firmado, `03` falsificación Cosign/HMAC, `04` trampa de auto-atestación DR, `05` regla `OPS-IMG-SYNTHETIC-DIGEST`, `06` trampa Dockerfile/OpenTofu/SSRF y **`07` stack híbrido simplificado + `verify-deploy` + GitHub Actions CD**) contra `../ops-11x` montado `:ro` con Compose QA `read_only: true` y cero `/var/run/docker.sock`.

@@ -7,7 +7,7 @@ Zero-trust standalone Model Context Protocol (MCP) server and CLI lifecycle mana
 - **Zero SSH / Zero Telnet / Zero WinRM** — communicates exclusively over authenticated HTTPS REST (`TLS >= 1.2` + optional SHA-256 TOFU pinning).
 - **Experimental Read-Only PDM Discovery (`kind: 'pdm'`):** Supports Proxmox Datacenter Manager targets on `:8443` via `PDMAPIToken`, strictly **experimental read-only** — permanently fails closed on `allow_writes: true` or any mutation attempt.
 - **Zero External Database / Zero Embedded Ansible** — stateless process with `0600` YAML/JSON fleet inventory referencing secrets strictly via environment variables (`token_secret_env`).
-- **28 Intention-Oriented SRE Tools (`23` read-only/plan/export + `5` opt-in fail-closed Safe Mode v2 mutations)** across **5 scoped toolset profiles**, including **Official Proxmox VE & PBS REST API + Admin Guide Grounding** (`proxmox_search_docs`, `proxmox_get_doc_topic` with local PVE node `:8006` air-gap fallback), server-side `PlanStore` Safe Mode v2 with out-of-band approval and real MCP `elicitInput`, multi-tenant OIDC JWKS auth with OWASP OSHP headers & Prometheus RED `/metrics`, and 4 curated Semaphore playbooks.
+- **29 Intention-Oriented SRE Tools (`23` read-only/plan/export + `6` opt-in fail-closed Safe Mode v2 mutations)** across **5 scoped toolset profiles**, including **Curated LXC & QEMU Guest Provisioning** (`proxmox_provision_guest` over official `/api2/json` REST API using `PVEAPIToken` and official Ubuntu 26.04 templates/cloud images — replacing `bpg/proxmox` with zero custom Golden Templates), **Official Proxmox VE & PBS REST API + Admin Guide Grounding** (`proxmox_search_docs`, `proxmox_get_doc_topic` with local PVE node `:8006` air-gap fallback), server-side `PlanStore` Safe Mode v2 with out-of-band approval and real MCP `elicitInput`, multi-tenant OIDC JWKS auth with OWASP OSHP headers & Prometheus RED `/metrics`, and optional legacy Semaphore REST integration.
 
 ---
 
@@ -16,24 +16,24 @@ Zero-trust standalone Model Context Protocol (MCP) server and CLI lifecycle mana
 | Domain | Standalone Zero-Trust MCP | Control Plane / Heavy Executor |
 | :--- | :--- | :--- |
 | **Code & SDLC** | `@sinfallas/mcp-qa-11x` (`20` tools) | [`qa-11x-hub`](../qa-11x/repos/qa-11x-hub.md) |
-| **IaC & Delivery Gates** | `@sinfallas/mcp-ops-11x` (`8` tools) | [`ops-11x`](../ops-11x/index.md) (`opentofu` + `ansible-semaphore-compose`) |
+| **IaC & Delivery Gates** | `@sinfallas/mcp-ops-11x` (`9` tools) | [`ops-11x`](../ops-11x/index.md) (cloud-only OpenTofu + native `.deb` + GitLab/GitHub CD) |
 | **Network Fleet (MikroTik)** | [`@sinfallas/mcp-mikrotik-rest`](../mikrotik-mcp/index.md) (`29` tools, 0 SSH) | `RoSGrid` |
-| **Virtualization Fleet (Proxmox)** | **`@sinfallas/mcp-proxmox-rest` (`28` tools, 0 SSH)** | **`ansible-semaphore-compose` (HTTPS REST) + [`HostGrid`](../hostgrid/index.md)** |
+| **Virtualization Fleet (Proxmox)** | **`@sinfallas/mcp-proxmox-rest` (`29` tools, 0 SSH, curated LXC/VM provisioning)** | **[`HostGrid`](../hostgrid/index.md) (Day-2 Linux fleet) + optional legacy Semaphore REST** |
 
 ---
 
 ## 2. Six Constitutional Laws & Security Architecture
 
-Governed by **ADRs `0001..0008`** (covering OIDC JWKS, live capture parity, docs/NVD egress allowlist, 100% local Docker publishing, Safe Mode v2, and expanded Stryker + Compose E2E; see [Governance, Security & Licenses](../integration/governance-security-and-licenses.md)), `@sinfallas/mcp-proxmox-rest` enforces six non-negotiable architectural invariants:
+Governed by **ADRs `0001..0009`** (covering OIDC JWKS, live capture parity, docs/NVD egress allowlist, 100% local Docker publishing, Safe Mode v2, expanded Stryker + Compose E2E, and curated LXC/VM provisioning over REST; see [Governance, Security & Licenses](../integration/governance-security-and-licenses.md)), `@sinfallas/mcp-proxmox-rest` enforces six non-negotiable architectural invariants:
 
 | Law | Non-Negotiable Invariant |
 | :--- | :--- |
-| **`PVE-ZERO-SSH-01`** | Communicates strictly over HTTPS REST APIs (PVE `:8006`, PBS `:8007`, PDM `:8443`, opt-in Semaphore REST). Zero SSH clients, zero embedded `ansible-core`, zero external databases. |
-| **`PVE-READONLY-DEFAULT-01`** | Server boots read-only (`PROXMOX_ALLOW_WRITES=false`). All 5 mutation tools remain inaccessible unless global opt-in, per-target `allow_writes: true`, and `proxmox:mutate` / `proxmox:semaphore` RBAC scope all match. |
+| **`PVE-ZERO-SSH-01`** | Communicates strictly over HTTPS REST APIs (PVE `:8006`, PBS `:8007`, PDM `:8443`, optional legacy Semaphore REST). Zero SSH clients, zero embedded `ansible-core`, zero external databases. |
+| **`PVE-READONLY-DEFAULT-01`** | Server boots read-only (`PROXMOX_ALLOW_WRITES=false`). All 6 mutation tools remain inaccessible unless global opt-in, per-target `allow_writes: true`, and `proxmox:mutate` / `proxmox:semaphore` RBAC scope all match. |
 | **`PVE-SAFEMODE-MUTATE-01`** | Every live mutation requires a server-side signed `plan_id` (`PlanStore`), out-of-band approval (`stderr` code or MCP `elicitInput`), blast-radius evaluation, protected-tag clearance (`prod`/`protected`/`quorum`), preserved pre-mutation snapshot (`preSnapshotId`), post-fix verification probe, and non-destructive timeout handling (`applied: 'unknown'`). |
-| **`PVE-ZERO-CLEARTEXT-SECRETS-01`** | Fleet inventory (`0600`) stores only environment variable names (`token_secret_env`), never cleartext secrets. SSH execution keys stay exclusively in Semaphore Vault; all outputs pass through recursive redaction. |
-| **`PVE-IAC-DRIFT-AWARE-01`** | Workloads carrying OpenTofu/Terraform metadata tags (`managed-by:opentofu`, `terraform`, `iac`) trigger explicit drift warnings and emit `bpg/proxmox` HCL snippets before direct API mutation. |
-| **`PVE-TOKEN-ECONOMY-01`** | Compact tool surface (`28` tools), `5` scoped toolset profiles (`PROXMOX_TOOLSET_PROFILE`), strict pagination (`limit <= 100`), dual `content` + `structuredContent` validated by Zod `outputSchema`, and zero raw 1:1 REST bloat. |
+| **`PVE-ZERO-CLEARTEXT-SECRETS-01`** | Fleet inventory (`0600`) stores only environment variable names (`token_secret_env`), never cleartext secrets. All outputs pass through recursive redaction (`SEC-06`). |
+| **`PVE-IAC-DRIFT-AWARE-01`** | Curated on-prem guest provisioning runs natively via `proxmox_provision_guest` over official `/api2/json` (`100%` `PVEAPIToken`, zero `bpg/proxmox`, zero custom Golden Templates); workloads carrying legacy OpenTofu/Terraform metadata tags (`managed-by:opentofu`, `terraform`, `iac`) still trigger explicit drift warnings before direct API mutation. |
+| **`PVE-TOKEN-ECONOMY-01`** | Compact tool surface (`29` tools), `5` scoped toolset profiles (`PROXMOX_TOOLSET_PROFILE`), strict pagination (`limit <= 100`), dual `content` + `structuredContent` validated by Zod `outputSchema`, and zero raw 1:1 REST bloat. |
 
 ### Runtime Enforcement Details
 
@@ -92,6 +92,6 @@ mcp-proxmox-rest serve --stdio --check
 
 ## Explore Proxmox MCP Documentation
 
-- [Tools, Profiles & Safe Mode](tools-and-profiles.md) — Complete `28`-tool catalog (including `proxmox_search_docs` & `proxmox_get_doc_topic`), `5` profiles, triple-lock write gate, and bounded UPID polling.
+- [Tools, Profiles & Safe Mode](tools-and-profiles.md) — Complete `29`-tool catalog (including `proxmox_provision_guest`, `proxmox_search_docs` & `proxmox_get_doc_topic`), `5` profiles, triple-lock write gate, and bounded UPID polling.
 - [CIS Audit, CVEs, Drift & VMware Migration](cis-cve-and-migration.md) — `30` PVE+PBS hardening directives, offline/NVD CVE matching, Ed25519 drift, blast radius, and VMware→Proxmox readiness.
-- [Deployment, Semaphore REST & SARIF 2.1.0](deployment-and-semaphore.md) — UID `10001` container hardening, JWT/OIDC HTTP auth with OWASP OSHP headers, rate-limiting, NDJSON audit & Prometheus `/metrics`, opt-in Semaphore REST connector, compliance exports, `9` CLI subcommands (`doctor --live` + `docs_reachable`), QA-11X Enterprise certification, and `mcp-proxmox-lab` (`6/6`).
+- [Deployment, Guest Provisioning & SARIF 2.1.0](deployment-and-semaphore.md) — UID `10001` container hardening, JWT/OIDC HTTP auth with OWASP OSHP headers, direct `proxmox_provision_guest` + SSH `myapt`/`.deb` workflow (Semaphore demoted to optional legacy connector), compliance exports, `9` CLI subcommands (`doctor --live` + `docs_reachable`), QA-11X Enterprise certification, and `mcp-proxmox-lab` (`7/7`).

@@ -1,20 +1,17 @@
 # Blueprints Soberanos (`blueprints/`)
 
-Todas las plantillas de Ops-11X imponen digests `@sha256:` inmutables, contenedores no-root `read_only: true`, `cap_drop: [ALL]`, secretos SOPS+age y cero exposición directa de bases de datos (`OPS-ZERO-EXPOSURE-01`).
+Todas las plantillas de Ops-11X imponen digests `@sha256:` inmutables, contenedores no-root `read_only: true`, `cap_drop: [ALL]`, secretos SOPS+age y cero exposición directa de bases de datos (`OPS-ZERO-EXPOSURE-01`). En la **Ola 3**, se eliminan los legados `blueprints/ansible-semaphore/`, `deploy-semaphore-manual.yml` y `blueprints/opentofu/modules/proxmox/` (`bpg/proxmox`) en favor de paquetes `.deb` nativos (`myapt` + `midocker` + `ops-11x-{target,runner}-host`), aprovisionamiento Proxmox vía [`@sinfallas/mcp-proxmox-rest`](../proxmox-mcp/index.md) y OpenTofu exclusivamente en nube pública.
 
 ---
 
-## 1. Ansible y Semaphore (`blueprints/ansible-semaphore/`, 11 Roles)
+## 1. Endurecimiento Linux Nativo vía `.deb` (Reemplazo de Ansible/Semaphore)
 
-El playbook maestro `site.yml` (`hosts: ops11x_targets`) orquesta 11 roles endurecidos:
-- **`cis_hardening`:** Instala `ufw`, `unattended-upgrades`, `auditd`; aplica SSH endurecido (`PermitRootLogin no`, `PasswordAuthentication no`, `MaxAuthTries 3`, sin forwarding), `sysctl` (`tcp_syncookies=1`, `kptr_restrict=2`, `yama.ptrace_scope=2`) y UFW deny-by-default (solo SSH y `443/tcp`).
-- **`docker_hardened`:** Configura `/etc/docker/daemon.json` (`live-restore: true`, `no-new-privileges: true`, `icc: false`, solo socket Unix) y crea `ops11x_data_internal` (`internal: true`).
-- **`traefik_proxy` y `nginx_proxy`:** Traefik (`65532:65532`, `--api.dashboard=false`, `exposedbydefault=false`) vía `docker-socket-proxy` solo lectura (`CONTAINERS=1`, `POST=0`, `EXEC=0`, `SECRETS=0`, `BUILD=0`) o `file_provider` (`/etc/ops-11x/routes.d`), con TLS 1.2+ (`sniStrict: true`), 6 cabeceras OWASP OSHP y eliminación de cabecera `Server`. `nginx_proxy` opcional impone `server_tokens off` y upstreams loopback.
-- **`restic_backup`:** Volcado pre-despliegue `pg_dump -Fc` / `mysqldump --single-transaction` -> Restic cifrado (`7d/4w/6m`) + simulacro DR semanal.
-- **`gitlab_registry` y `zot_registry` (Perfil B OCI Air-Gapped):** Zot (`UID 10001`, `192m`, `127.0.0.1:5000`, `distSpecVersion: 1.1.0`, `dedupe: true`, GC, htpasswd SOPS `0400`, `/metrics`).
-- **`pg_anonymize` (Greenmask Apache-2.0):** Cero extensiones en servidor PostgreSQL; volcado solo lectura (`default_transaction_read_only=on`), subsetting referencial de 30 días, transformadores deterministas (`RandomEmail`, `RandomPerson`, `Hash` con semilla SOPS, `Masking`, `RandomIp`), verificación DNS prod!=staging (`getent ahosts`) y auditoría `OPS-PII-002` (`exit 3` si hay fuga) antes de restaurar en staging.
-- **`crowdsec_traefik` y `beszel_agent`:** CrowdSec (logs `:ro` únicamente, cero `docker.sock`, cero `source: docker`) + bouncer Traefik; agente Beszel (`65532:65532`, `48m`, `127.0.0.1:45876`, clave pública SSH SOPS, rechaza wildcard binds).
-- **`ai_gateway`:** Despliega `Ollama` + `Bifrost` endurecidos bloqueando `LiteLLM` y enlaces wildcard.
+La configuración base de hosts Linux pasa de playbooks Ansible a paquetes `.deb` firmados y versionados en `ppa:sinfallas/stuff` (ver [Empaquetado Launchpad `.deb`](packaging-launchpad.md)):
+- **Endurecimiento CIS y Firewall (`ops-11x-target-host`):** Instala SSH endurecido (`PermitRootLogin no`, `PasswordAuthentication no`, `MaxAuthTries 3`, sin forwarding), `sysctl` (`tcp_syncookies=1`, `kptr_restrict=2`, `yama.ptrace_scope=2`), baseline UFW/nftables y compuerta SSH `ForceCommand` (`ops-11x-deploy-gate`).
+- **Docker Endurecido (`midocker` + `ops-11x-target-host`):** Instala Docker Engine + plugins oficiales (`compose`, `buildx`, `docker-model-plugin`, `cagent`, `docker-sbx`), configura `/etc/docker/daemon.json` (`live-restore: true`, `no-new-privileges: true`, `icc: false`, solo socket Unix), crea `ops11x_data_internal` (`internal: true`) y registra aplicaciones de forma idempotente mediante `ops-11x-host-init` (`init-app`).
+- **Respaldos Cifrados (`ops-11x-target-host` + PBS):** Incluye un timer `systemd` opcional deshabilitado por defecto (`ops-11x-restic-backup`) para volcados lógicos (`pg_dump -Fc` / `mysqldump --single-transaction`) hacia Restic cifrado, complementado con verificación de cobertura Proxmox Backup Server (PBS) vía `mcp-proxmox-rest`.
+- **Parcheo y Drift de Día 2:** Operado exclusivamente por [`HostGrid`](../hostgrid/index.md) (`GPL-3.0-only`) sin Ansible.
+- **Sovereign AI Gateway y Anonimización Greenmask:** Los blueprints Compose imponen `Ollama` + `Bifrost` endurecidos (bloqueando `LiteLLM` y enlaces wildcard) y anonimización de staging en solo lectura con Greenmask (`Apache-2.0`, `OPS-PII-002`).
 
 ---
 
@@ -30,73 +27,80 @@ El playbook maestro `site.yml` (`hosts: ops11x_targets`) orquesta 11 roles endur
 
 ---
 
-## 3. Componentes GitLab CD (`blueprints/gitlab-cd-components/`, 7 Plantillas)
+## 3. Blueprints CD Dual-Forge: GitLab CI y GitHub Actions
 
-Implementa la **Frontera de Confianza GitLab de 3 Capas** (Repo App -> `ops-11x-templates` solo lectura -> `<cliente>-ops` solo Ops):
-- **3 Perfiles de Build (todos con `moby/buildkit` pineado, cero ejecutor `shell`, cero `docker.sock`):** Perfil A (`gitlab-registry`), Perfil B (`zot-registry`) y Perfil C (`zero-registry-zstd` con `.tar.zst` verificados por SHA-256).
-- **Compuertas y Disparadores:** `ops-11x-qa-gate.yml` (compuerta criptográfica opt-in de veredicto `QA-11X` + `fleet.lock` que delega directamente al CLI `ops-11x` sin criptografía Python inline duplicada), `deploy-semaphore-manual.yml` y `deploy-ssh-forced-command.yml` (exigen `$CI_COMMIT_REF_PROTECTED == "true"` y `when: manual`).
+Ops-11X soporta tanto **GitLab CI** (`blueprints/gitlab-cd-components/`) como **GitHub Actions** (`blueprints/github-cd-workflows/`) con cero ejecutor `shell` y cero `/var/run/docker.sock`:
 
----
-
-## 4. OpenTofu Unificado (`blueprints/opentofu/`)
-
-- **Estado HTTP Gestionado por GitLab (`>= 1.8.0`):** Bloqueo `POST`/`DELETE`, credenciales exclusivamente vía `TF_HTTP_*`.
-- **4 Módulos de Proveedor + Salida de Inventario Compartida:** `proxmox` (`bpg/proxmox`), `aws` (IMDSv2 obligatorio, `gp3` cifrado, sin IP pública, SG deny-by-default), `azure` (solo clave SSH, NSG `DenyAllInbound`, discos privados) y `ssh_existing`, emitiendo inventario Ansible idéntico vía `modules/inventory_output/`.
-- **3 Políticas OPA/Conftest Rego v1 (`policies/`):** `no_public_datastores.rego` (`5432/6379/3306`), `require_encryption_and_imds.rego` y `block_destructive_stateful.rego` (`prevent_destroy = true`), verificadas offline con 4 suites `mock_provider` `.tftest.hcl`.
+- **GitLab CD (`--forge gitlab_ci`, `--ci-mode standalone|include`):**
+  - **3 Perfiles de Build (`moby/buildkit` pineado):** Perfil A (`gitlab-registry`), Perfil B (`zot-registry`) y Perfil C (`zero-registry-zstd` `.tar.zst`).
+  - **Compuertas y Disparadores:** `ops-11x-qa-gate.yml` (compuerta criptográfica opt-in de veredicto `QA-11X` + `fleet.lock` delegando al CLI `ops-11x`) y `deploy-ssh-forced-command.yml` (exige `$CI_COMMIT_REF_PROTECTED == "true"` y `when: manual`; se eliminó el legado `deploy-semaphore-manual.yml`). `--ci-mode standalone` emite un `.gitlab-ci.yml` autocontenido para clientes de un solo repo sin necesidad de espejo de plantillas.
+- **GitHub Actions CD (`blueprints/github-cd-workflows/`, `--forge github_actions`):**
+  - `profile-a-ghcr.yml` (build inmutable `@sha256:` en GitHub Container Registry `ghcr.io`), `profile-b-zot.yml`, `profile-c-zero-registry-zstd.yml` y `deploy-ssh-forced-command.yml` (aprobación manual en GitHub Environment protegido → SSH `ForceCommand` `ops-11x-deploy-gate`, compatible con 1-LXC LAN Runner Hub saliente por HTTPS `443`).
 
 ---
 
-## 5. Modelo Declarativo Unificado (`client-topology.yaml`) y Modo Standalone vs. Puenteado
+## 4. OpenTofu Exclusivo para Nube (`blueprints/opentofu/`)
 
-Para eliminar reescrituras de scripts por cliente, los datos de topología se desacoplan completamente de los módulos OpenTofu y roles Ansible compartidos:
+OpenTofu permanece como motor IaC canónico **estrictamente para nubes públicas con providers oficiales**, mientras el aprovisionamiento on-premise en Proxmox opera sobre la API REST oficial `/api2/json` mediante [`@sinfallas/mcp-proxmox-rest`](../proxmox-mcp/index.md):
+
+- **Estado Remoto Gestionado (`>= 1.8.0`):** Estado HTTP GitLab (`TF_HTTP_*`) o backend cifrado S3/Azure Blob con bloqueo.
+- **Módulos Oficiales de Nube + `cloud-init` DEB822 Nativo:** `aws` (IMDSv2 obligatorio, `gp3` cifrado, sin IP pública, SG deny-by-default) y `azure` (solo clave SSH, NSG `DenyAllInbound`, discos privados) integrados con `cloud-init-deb822-myapt.yaml.tftpl` (huella OpenPGP v4 fijada `6CBDF4AC1D98F36A67068B77AF4A89A7FBBEBFF2` de `ppa:sinfallas/stuff`, instalando `myapt` sin `software-properties-common` ni Ansible), más `ssh_existing` para hosts Linux preexistentes. *(El módulo comunitario `modules/proxmox/` / `bpg/proxmox` fue eliminado en Ola 3.)*
+- **3 Políticas OPA/Conftest Rego v1 (`policies/`):** `no_public_datastores.rego` (`5432/6379/3306`), `require_encryption_and_imds.rego` y `block_destructive_stateful.rego` (`prevent_destroy = true`), verificadas offline con suites `mock_provider` `.tftest.hcl`.
+
+---
+
+## 5. Modelo Declarativo Unificado (`client-topology.yaml`, `schema_version: "2.0"`)
+
+Los datos de topología del cliente permanecen desacoplados de las plantillas y soportan `schema_version: "2.0"` (Ola 3) junto con `"1.0"` preservado:
 
 ```yaml
 # Ejemplo conceptual en <cliente>-ops/topology/prod.yaml (cero secretos en texto claro)
-schema_version: "1.0"
+schema_version: "2.0"
 client: "acme-corp"
 environment: "production"
-provider: "proxmox"               # proxmox | ssh_existing | aws | azure
+provider: "proxmox"                 # proxmox | ssh_existing | aws | azure
+provisioner: "mcp-proxmox-rest"     # mcp-proxmox-rest (en tierra) | opentofu (aws/azure)
 
 artifact_delivery:
-  profile: "gitlab_registry"      # gitlab_registry | zot | zero_registry_zstd
-  require_qa11x_verdict: true     # usar false en modo 100% standalone sin QA-11X
+  profile: "ghcr"                   # gitlab_registry | ghcr | zot | zero_registry_zstd
+  deploy_transport: "ssh_forced_command"
+  require_qa11x_verdict: true       # usar false en modo 100% standalone sin QA-11X
 
 proxy:
-  engine: "traefik"               # traefik | nginx
-  tls_mode: "corporate_ca"        # letsencrypt | corporate_ca | internal
+  engine: "traefik"                 # traefik | nginx | nginx_proxy_manager
+  tls_mode: "letsencrypt"           # letsencrypt | corporate_ca | internal
 
 backup:
-  engine: "restic"
-  target: "sftp://backup-nas.internal/backups/acme"  # sftp | s3 | azure | r2
-  verify_restore_cron: "0 4 * * 0"                   # simulacro semanal DR en Docker efímero
+  engine: "restic"                  # restic | pbs
+  target: "sftp://backup-nas.internal/backups/acme"  # sftp | s3 | azure | r2 | pbs
+  verify_restore_cron: "0 4 * * 0"
 
 nodes:
-  - name: "ops-ctrl-01"
-    roles: ["runner", "semaphore"]
+  - name: "ops-runner-hub-01"
+    roles: ["runner"]
     spec: { cpu: 4, ram_mb: 8192, disk_gb: 80, vlan: 20 }
   - name: "app-prod-01"
     roles: ["target_host", "traefik", "postgres17"]
     spec: { cpu: 8, ram_mb: 16384, disk_gb: 200, vlan: 30 }
 ```
 
-- **Paridad de Inventario Multi-Proveedor:** `proxmox` (`bpg/proxmox`), `ssh_existing` (bare-metal, VMware, Hyper-V o VPS), `aws` y `azure` emiten el mismo contrato de inventario Ansible para que **Semaphore + Ansible ejecuten los mismos playbooks sin cambiar una línea**.
 - **Standalone vs. Puenteado:** Configura `require_qa11x_verdict: false` para operar `ops-11x` 100 % independiente, o `true` para exigir atestaciones firmadas de QA-11X (`pr_verdict_attestation.json` + `fleet.lock.json`) antes de desplegar.
 
 ---
 
-## 6. Las 12 Decisiones Arquitectónicas Ratificadas
+## 6. Decisiones Arquitectónicas Ratificadas (Ola 3)
 
 | # | Área de Diseño | Decisión Ratificada |
 | :-: | :--- | :--- |
-| 1 | **Topología de Hosts** | Separación primaria (`VM/LXC Runner+Semaphore` ≠ `VM/LXC Prod`) + fallback endurecido de servidor único (`Docker executor` + SSH forced-command, **nunca** `shell executor`). |
-| 2 | **Disparo y Custodia** | GitLab CI protegido (`when: manual`) → **API Semaphore** (custodio único de llaves SSH/SOPS), con fallback **SSH forced-command** (`ops-11x-deploy-gate`) para clientes pequeños. |
-| 3 | **Entrega de Imágenes** | 3 perfiles inmutables `@sha256:`: **A)** GitLab Container Registry, **B)** `Zot` OCI ligero (~50 MB RAM, air-gapped), **C)** Zero-Registry (`BuildKit` + `docker save \| zstd`). |
-| 4 | **Proveedores Infra** | Núcleo de 4: **Proxmox VE** (`bpg/proxmox`), **Host Linux Existente (`ssh_existing`)**, **AWS** y **Azure**. |
-| 5 | **Estado y Secretos** | **GitLab Managed Terraform State** (S3/Azure Blob opcional) + **`SOPS + age`** en Git + **Semaphore Vault** para llaves de ejecución. |
-| 6 | **SO y Payloads `.deb`** | **Ubuntu LTS + Debian Stable**; `ops-11x` verifica payloads bajo `packaging/deb-payloads/` y el operador empaqueta y publica manualmente los `.deb` en Launchpad.net. |
-| 7 | **Stack Interno** | Adaptador MCP TypeScript/Node fino (`@sinfallas/mcp-ops-11x`) + motor Python stdlib puro (`ops-11x`) + Bash/BATS + imagen única `sinfallas/base-ops-11x`. |
-| 8 | **Proxy Inverso y TLS** | **Traefik** estándar (vía socket proxy solo lectura o file provider por app, Let's Encrypt o CA corporativa, cabeceras OSHP, Prometheus) + perfil opcional **Nginx**. |
-| 9 | **Respaldos y DR** | **Restic** cifrado (SFTP/S3/Azure/R2) + volcados lógicos consistentes (`pg_dump`/`mysqldump`) + simulacro semanal automático de restauración en Docker efímero desde Semaphore. |
-| 10 | **Repos GitLab Cliente** | Separación estricta en **3 capas**: (1) `ops-11x-templates` solo lectura, (2) `<cliente>-ops` solo Ops, (3) repos app (`include:` + solo variables seguras). |
-| 11 | **Licencia y Gobernanza** | `tecno-consultores/ops-11x` es **100 % MIT Open Source** (ver [Gobernanza, Seguridad y Licencias](../integration/governance-security-and-licenses.md)). |
-| 12 | **Herramientas Externas** | Adopta **`Gitleaks`** (MIT offline `--redact`), reglas estáticas GitLab **`OPS-GL-*`**, **`Squawk`** (PG17), **`Greenmask`** (anonimizador Apache-2.0), **`observability-lite/`** (`< 1 GB RAM`) y **`Ollama` + `Bifrost`** opt-in (Go Apache-2.0) — prohibiendo permanentemente **`LiteLLM Proxy`** (`OPS-AI-001`). |
+| 1 | **Topología de Hosts** | Separación primaria (`1-LXC Dual-Forge LAN Runner Hub` ≠ `Host Destino Prod`, solo HTTPS `443` saliente, cero puertos entrantes en NAT) + fallback contenedorizado aislado en host único invocando `ops-11x-deploy-gate` por `host-gateway` (**nunca** `shell` executor ni `.deb` `gitlab-runner` en producción). |
+| 2 | **Disparo y Custodia** | GitLab CI protegido (`when: manual`) o aprobación de GitHub Actions Environment → **SSH `ForceCommand` (`ops-11x-deploy-gate`)** con llaves en secretos CI protegidos (y archivos env `0600` en destino). Ansible y Semaphore salen del stack canónico. |
+| 3 | **Entrega de Imágenes** | 4 perfiles inmutables `@sha256:`: **GitLab Container Registry**, **GitHub Container Registry (`ghcr`)**, **`Zot` OCI** ligero (air-gapped) y **Zero-Registry (`BuildKit` + `zstd`)**. |
+| 4 | **Aprovisionamiento Infra** | **Proxmox VE** vía API REST oficial `/api2/json` ([`@sinfallas/mcp-proxmox-rest`](../proxmox-mcp/index.md), cero `bpg/proxmox`, plantillas/imágenes oficiales Ubuntu 26.04); **AWS y Azure** vía **OpenTofu** (providers oficiales + `cloud-init` DEB822 `myapt`); **Host Linux Existente (`ssh_existing`)**. |
+| 5 | **Estado y Secretos** | Estado remoto gestionado OpenTofu (solo nube) + **`SOPS + age`** en Git + secretos CI protegidos y archivos env `0600` en el host. |
+| 6 | **SO y Paquetes `.deb`** | **Ubuntu 24.04/26.04 LTS + Debian 12**; bootstrap Día 0 DEB822 nativo + `myapt` + `midocker` + `ops-11x-{target,runner}-host` en `ppa:sinfallas/stuff` (deprecando `precicd`/`cicd`). |
+| 7 | **Stack Interno** | Adaptador MCP TypeScript fino (`@sinfallas/mcp-ops-11x`, `9` tools) + motor Python stdlib puro (`ops-11x`) + Bash/BATS + imagen adelgazada `sinfallas/base-ops-11x` (`13` binarios, cero Ansible). |
+| 8 | **Proxy Inverso y TLS** | **Traefik**, **Nginx Proxy Manager** (gobernado por [`@sinfallas/mcp-nginx-proxy-manager`](../nginx-proxy-manager-mcp/index.md)) o **Nginx** opcional con TLS 1.2+/1.3 + 6 cabeceras OSHP. |
+| 9 | **Respaldos y DR** | Verificación de cobertura **Proxmox Backup Server (PBS)** + timer `systemd` **Restic** cifrado opcional (`ops-11x-target-host`) + simulacro DR PG17 (`ops-11x dr-verify`) + verificación post-deploy (`ops-11x verify-deploy`). |
+| 10 | **Flexibilidad de Forja** | Paridad Dual-Forge: **GitLab CI** (`--ci-mode standalone|include`) y **GitHub Actions** (`blueprints/github-cd-workflows/`). |
+| 11 | **Licencia y Gobernanza** | `tecno-consultores/ops-11x` es **100 % MIT Open Source**; el parcheo Linux Día 2 pertenece a [`HostGrid`](../hostgrid/index.md) (`GPL-3.0-only`); `midocker` y `mygit` son `GPL-2.0-only` (ver [Gobernanza, Seguridad y Licencias](../integration/governance-security-and-licenses.md)). |
+| 12 | **Herramientas Externas** | Adopta **`Gitleaks`** (MIT), **`OPS-GL-*`**, **`Squawk`** (PG17), **`Greenmask`** (Apache-2.0), **`observability-lite/`** (`< 1 GB RAM`) y **`Ollama` + `Bifrost`** opt-in — prohibiendo permanentemente **`LiteLLM Proxy`** (`OPS-AI-001`). |

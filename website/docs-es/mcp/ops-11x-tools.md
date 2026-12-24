@@ -1,8 +1,8 @@
-# Herramientas MCP Ops-11X (Techo Congelado de 8)
+# Herramientas MCP Ops-11X (Techo Congelado de 9)
 
 - **Paquete:** [`@sinfallas/mcp-ops-11x`](https://www.npmjs.com/package/@sinfallas/mcp-ops-11x) en vivo en npmjs y Official MCP Registry ([`io.github.tecno-consultores/mcp-ops-11x`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.tecno-consultores/mcp-ops-11x), `npx -y @sinfallas/mcp-ops-11x@latest --stdio`, `bin: mcp-ops-11x`, Node `>= 22.0.0`, `tools/list <= 5 KB`, `--test-coverage-branches=95`)
 - **Prerrequisito del Motor Central:** [`ops-11x`](https://pypi.org/project/ops-11x/) en PyPI (`Python >= 3.12` stdlib puro, `0` deps externas)
-- **Techo Constitucional (`OPS-DEPLOY-GATE-01`):** Congelado estrictamente en **`8/8` herramientas** (`7` solo lectura/plan/gate + `1` scaffold local opt-in con `dry_run=true` por defecto). Cero SSH vivo, cero `ansible-playbook`, cero `tofu apply`, cero `docker compose up` remoto.
+- **Techo Constitucional (`OPS-DEPLOY-GATE-01` y `contracts/v2.0.0-freeze.json`):** Congelado estrictamente en **`9/9` herramientas** (`8` solo lectura/plan/gate/verificación + `1` scaffold local opt-in con `dry_run=true` por defecto). Adaptador ligero con **cero cliente SSH embebido**, **cero `tofu apply` vivo** y **cero `docker compose up` remoto**.
 
 ---
 
@@ -54,7 +54,7 @@ Al invocar un módulo autorizado, `engineBridge.ts` resuelve el intérprete Pyth
 
 ---
 
-## 2. Las 8 Herramientas MCP Congeladas
+## 2. Las 9 Herramientas MCP Congeladas
 
 | # | Herramienta | Modo | Parámetros Clave |
 | :-: | :--- | :--- | :--- |
@@ -62,10 +62,11 @@ Al invocar un módulo autorizado, `engineBridge.ts` resuelve el intérprete Pyth
 | 2 | `audit_infra_hardening` | Offline RO (`readOnlyHint: true`) | `workspace_path`, `external_sarif_paths?`, `detail?: "summary"\|"full"`, `limit? (1..50)`, `offset?` |
 | 3 | `evaluate_deploy_gate` | Offline RO (`readOnlyHint: true`) | `workspace_path`, `topology_path`, `target_app`, `image_digest`, `rollback_digest?`, `attestation_path?`, `fleet_lock_path?`, **`dr_receipt_path?`** (recibo criptográfico obligatorio en topologías stateful; `backup_verified` sin recibo se rechaza) |
 | 4 | `generate_release_runbook` | Offline RO (`readOnlyHint: true`) | `workspace_path`, `topology_path`, `verdict_path`, `format?: "json"\|"markdown"` |
-| 5 | `bootstrap_or_merge_ops` | Scaffold Local (`destructiveHint: false`) | `workspace_path`, `client`, `provider?`, `profile?`, `dry_run?` (`true` por defecto), **`confirm_local_write?`**, `write_examples_on_conflict?` |
+| 5 | `bootstrap_or_merge_ops` | Scaffold Local (`destructiveHint: false`) | `workspace_path`, `client`, `provider?`, `profile?`, `forge?`, `ci_mode?`, `dry_run?` (`true` por defecto), **`confirm_local_write?`**, `write_examples_on_conflict?` |
 | 6 | `analyze_plan_blast_radius` | Offline RO (`readOnlyHint: true`) | `workspace_path`, `plan_path`, `backup_override_verified?` |
 | 7 | `verify_dr_backup_restore` | Offline RO (`readOnlyHint: true`) | `workspace_path`, `topology_path`, `report_path?`, `max_age_hours?`, `max_rto_seconds?` |
 | 8 | `audit_live_drift` | Offline / Opt-in RO (`readOnlyHint: true`) | `workspace_path`, `topology_path`, `observed_state_path?`, `target_url?`, `allow_live_ro?`, `timeout_seconds? (<=5)`, `detail?`, `limit?`, `offset?` |
+| 9 | `verify_live_deployment` | Offline / Opt-in RO (`readOnlyHint: true`) | `workspace_path`, `topology_path`, `app`, `expected_digest`, `health_url?`, `observed_file_path?`, `backup_evidence_path?`, `allow_live_ro?`, `timeout_seconds? (<=5)` — delega a `ops-11x verify-deploy` (salud de contenedores, `@sha256:` activo + `N-1`, TLS/OSHP, cero puertos de bases de datos expuestos, recibos PBS/Restic; cero SSH embebido) |
 
 ---
 
@@ -73,12 +74,12 @@ Al invocar un módulo autorizado, `engineBridge.ts` resuelve el intérprete Pyth
 
 - **`OPS11X_WORKSPACE_ROOTS` (`pathGuard.ts`):** Lista de directorios separados por `:` (por defecto `[process.cwd()]`). Aplica `SEC-PATH-01`: rechaza bytes NUL, segmentos `..`, cadenas de symlinks (`> 16`), symlinks rotos y cualquier escape por `realpathSync`.
 - **Guardia `confirm_local_write`:** Invocar `bootstrap_or_merge_ops` con `dry_run: false` sin `confirm_local_write: true` falla cerrado con `OPS-DEPLOY-GATE-01` antes de escribir. Nunca sobreescribe archivos productivos existentes (`status: "skipped_existing"`, sidecar `.ops-11x.example` opcional).
-- **Puente Python Asíncrono con Lista Blanca (`engineBridge.ts`):** Invoca `execFile(pythonBin, ["-m", moduleName, ...])` asíncrono mediante el resolvedor de 4 pasos (guardia `isAbsolute`+`X_OK` en `PATH`, lectura segura de shebang de `1024 B`) únicamente contra `8` módulos autorizados sin interpolación shell, con allowlist mínima de entorno (sin filtrar `PYTHONPATH`), `PYTHONDONTWRITEBYTECODE=1`, `QA_OFFLINE=1`, `NO_COLOR=1`, redacción de `stderr`, timeout 30s y buffer máx. 8 MiB.
-- **Anti-Bloqueo CLI/MCP (`QA-CLI-TTY-01`):** `npx -y @sinfallas/mcp-ops-11x --stdio` inicia el transporte MCP; `npx -y @sinfallas/mcp-ops-11x --json` imprime el catálogo de 8 herramientas; en TTY sin argumentos imprime ayuda y sale `0`.
+- **Puente Python Asíncrono con Lista Blanca (`engineBridge.ts`):** Invoca `execFile(pythonBin, ["-m", moduleName, ...])` asíncrono mediante el resolvedor de 4 pasos (guardia `isAbsolute`+`X_OK` en `PATH`, lectura segura de shebang de `1024 B`) únicamente contra `9` módulos autorizados sin interpolación shell, con allowlist mínima de entorno (sin filtrar `PYTHONPATH`), `PYTHONDONTWRITEBYTECODE=1`, `QA_OFFLINE=1`, `NO_COLOR=1`, redacción de `stderr`, timeout 30s y buffer máx. 8 MiB.
+- **Anti-Bloqueo CLI/MCP (`QA-CLI-TTY-01`):** `npx -y @sinfallas/mcp-ops-11x --stdio` inicia el transporte MCP; `npx -y @sinfallas/mcp-ops-11x --json` imprime el catálogo de 9 herramientas; en TTY sin argumentos imprime ayuda y sale `0`.
 
 ### Subcomandos CLI de Mantenimiento (`doctor` y `upgrade`)
 
-Preservando intacto el techo constitucional congelado de **`8/8` herramientas MCP** (cero herramientas MCP nuevas, cero dependencias npm nuevas y cero auto-actualizaciones silenciosas en memoria bajo `OPS-DEPLOY-GATE-01`), la CLI del adaptador ofrece subcomandos explícitos para operadores:
+Preservando intacto el techo constitucional congelado de **`9/9` herramientas MCP** (cero dependencias npm nuevas y cero auto-actualizaciones silenciosas en memoria bajo `OPS-DEPLOY-GATE-01`), la CLI del adaptador ofrece subcomandos explícitos para operadores:
 
 ```bash
 # Diagnóstico offline por defecto (resolución del motor Python + cachés _npx; cero egreso de red)

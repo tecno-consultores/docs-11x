@@ -65,7 +65,7 @@ nav = [
     { "Seguridad, DR y Drift" = "ops-11x/security-and-dr.md" },
     { "Motor, Reglas y Esquemas" = "ops-11x/engine-and-rules.md" },
     { "Empaquetado Launchpad .deb" = "ops-11x/packaging-launchpad.md" },
-    { "Herramientas MCP Ops-11X (8)" = "mcp/ops-11x-tools.md" },
+    { "Herramientas MCP Ops-11X (9)" = "mcp/ops-11x-tools.md" },
     { "HostGrid" = [
       { "Visión General HostGrid" = "hostgrid/index.md" },
       { "Arquitectura y Topologías" = "hostgrid/architecture-and-topologies.md" },
@@ -73,11 +73,11 @@ nav = [
       { "Seguridad, DISA STIG y MCP (10)" = "hostgrid/security-and-mcp.md" },
       { "Inicio Rápido y Despliegue HA" = "hostgrid/quickstart-and-deployment.md" },
     ] },
-    { "Proxmox MCP (28)" = [
+    { "Proxmox MCP (29)" = [
       { "Visión General Proxmox MCP" = "proxmox-mcp/index.md" },
       { "Tools, Perfiles y Safe Mode" = "proxmox-mcp/tools-and-profiles.md" },
       { "CIS, CVEs y Migración VMware" = "proxmox-mcp/cis-cve-and-migration.md" },
-      { "Despliegue, Semaphore y SARIF" = "proxmox-mcp/deployment-and-semaphore.md" },
+      { "Despliegue, Aprovisionamiento y SARIF" = "proxmox-mcp/deployment-and-semaphore.md" },
     ] },
     { "MikroTik MCP (29)" = [
       { "Visión General MikroTik MCP" = "mikrotik-mcp/index.md" },

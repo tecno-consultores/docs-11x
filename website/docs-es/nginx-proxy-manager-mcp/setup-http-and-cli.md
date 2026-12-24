@@ -106,4 +106,4 @@ NPM_HOMELAB_PASSWORD="<from-secret-manager>" \
 !!! warning "Higiene CLI (`QA-CLI-TTY-01` y Cero Flags de Secretos en Texto Plano)"
     Ejecutar el binario sin argumentos en una TTY interactiva muestra la ayuda y sale con código `0` inmediatamente (anti-cuelgue). Pasar flags de secretos en claro (`--password`, `--secret`, `--token`, `--totp-secret`, `--cf-secret`, `--api-token`) se rechaza *fail-closed* con **código de salida `6`** — utiliza siempre variables de entorno o un gestor de secretos.
 
-Volver a [Visión General NPM MCP](index.md) · [Catálogo MCP (`135` Herramientas)](../mcp/index.md) · [Mapa del Ecosistema y `mcp_config.json`](../integration/ecosystem-map-and-setup.md).
+Volver a [Visión General NPM MCP](index.md) · [Catálogo MCP (`137` Herramientas)](../mcp/index.md) · [Mapa del Ecosistema y `mcp_config.json`](../integration/ecosystem-map-and-setup.md).

@@ -20,8 +20,8 @@ Cada proyecto funciona **100% de forma independiente**, o se integra limpiamente
 │  mygit CLI   │                  │   QA-11X     │ │         Ops-11X           │   │  MCPs Flota   │
 │  (PyPI/PPA)  │                  │  (Rule Zero) │ │      (5 Leyes Const.)     │   │  (0 SSH)      │
 │              │                  │              │ │                           │   │               │
-│ • Git/forjas │                  │ • 20 tools   │ │ • 8 tools MCP congeladas  │   │ • Proxmox MCP │
-│ • Worktrees  │                  │   MCP        │ │   (@sinfallas/mcp-ops-11x)│   │   (28 tools)  │
+│ • Git/forjas │                  │ • 20 tools   │ │ • 9 tools MCP congeladas  │   │ • Proxmox MCP │
+│ • Worktrees  │                  │   MCP        │ │   (@sinfallas/mcp-ops-11x)│   │   (29 tools)  │
 │ • Releases   │                  │ • 13 skills  │ │ • CLI ops-11x (PyPI)      │   │ • MikroTik MCP│
 │ • --json     │                  │ • 15 stacks  │ │ • Docker base-ops-11x     │   │   (29 tools)  │
 └──────┬───────┘                  │ • 46 reglas  │ │ • Hosts Launchpad .deb    │   └───────┬───────┘
@@ -36,10 +36,10 @@ Cada proyecto funciona **100% de forma independiente**, o se integra limpiamente
                                          ▼                                                 ▼
                          ┌───────────────────────────────┐        ┌─────────────────────────────────┐
                          │   Gobernanza y Cumplimiento   │        │  Ejecutores Pesados / Planos    │
-                         │ • qa-11x-hub (PG17 RLS+WORM)  │        │ • ansible-semaphore-compose     │
-                         │ • qa-11x-compliance-bundle    │        │ • HostGrid (flota PVE/Linux)    │
-                         │   (NIST OSCAL 1.1.3 / SLSA)   │        │ • RoSGrid (flota MikroTik)      │
-                         │ • qa-11x-ui (estudio SEP-1865)│        │ • ops-11x-target/runner-host    │
+                         │ • qa-11x-hub (PG17 RLS+WORM)  │        │ • ops-11x-target/runner-host    │
+                         │ • qa-11x-compliance-bundle    │        │   (myapt + midocker .deb)       │
+                         │   (NIST OSCAL 1.1.3 / SLSA)   │        │ • HostGrid (flota Linux Día 2)  │
+                         │ • qa-11x-ui (estudio SEP-1865)│        │ • RoSGrid (flota MikroTik)      │
                          └───────────────────────────────┘        └─────────────────────────────────┘
 ```
 
@@ -51,7 +51,7 @@ Cada proyecto funciona **100% de forma independiente**, o se integra limpiamente
 | **`myapt` ↔ `HostGrid`** | DEB822 `Signed-By: /etc/apt/keyrings/myapt-*.asc` + marcador `/etc/hostgrid/agent.json` | Cero código compartido (`MIT` ↔ `GPL-3.0-only`); `MYAPT_READ_ONLY=1`; `upgrade`/`remove`/`autoremove` bloqueados (`exit 6`) en nodos enrolados en HostGrid (`OPS-DEPLOY-GATE-01`). |
 | **`QA-11X` → `Ops-11X`** | `pr_verdict_attestation.json` + `dist/fleet.lock.json` (`.sha256` / `.hmac` / `.cosign.bundle`) | Verificado offline por `ops-11x gate` (Cosign *fail-closed*, `OPS11X_REQUIRE_HMAC=true` por defecto, `--dr-receipt` criptográfico obligatorio); cero credenciales prod dentro de `QA-11X`. |
 | **`Ops-11X` → `QA-11X`** | `*.sarif` (`2.1.0`) redactado (`SEC-06`) + `ops_deploy_verdict.json` | Ingerido por `qa-11x-hub`, `qa-11x-ui` y `qa-11x-compliance-bundle` sin subir código fuente. |
-| **`Proxmox MCP` → `Semaphore` / `Hub`** | HTTPS REST (`/api2/json`), plantillas Semaphore REST filtradas, SARIF local `0600` + Bundle [HostGrid](../hostgrid/index.md) | Cero SSH; solo lectura por defecto (`PROXMOX_ALLOW_WRITES=false`); Safe Mode triple bloqueo; Semaphore exige recibo `--check` previo. |
+| **`Proxmox MCP` → `PVE` / `PBS` / `Hub`** | HTTPS REST (`/api2/json`, `proxmox_provision_guest` + chequeos PBS), SARIF local `0600` + Bundle [HostGrid](../hostgrid/index.md) | Cero SSH; solo lectura por defecto (`PROXMOX_ALLOW_WRITES=false`); Safe Mode v2 (`PlanStore`); reemplaza `bpg/proxmox` con plantillas/imágenes oficiales Ubuntu 26.04. |
 | **`HostGrid` ↔ `Proxmox` / `Hub`** | Agentes pull TLS 1.3/mTLS, `hostgrid-mcp` (`10` tools, RBAC), SARIF 2.1.0 local + Bundle de Federación v1 | `GPL-3.0-only` independiente; agente solo lectura por defecto; `propose_patch_plan` nunca aplica sin Dry-Run + Maker-Checker + Step-Up MFA + `--allow-mutation`. |
 | **`MikroTik MCP` → `RoSGrid` / `Hub`** | HTTPS REST (`/rest/*`, RouterOS `>= 7.13`), SARIF local `0600` + Bundle RoSGrid | Cero SSH; solo lectura por defecto (`--read-only`); Safe Mode 60s doble bloqueo (`1..10` ops con rollback LIFO); `24` menús destructivos bloqueados. |
 | **`Nginx Proxy Manager MCP` → `Hub`** | HTTP/HTTPS REST (`/api`, NPM `v2.11–v2.17+`), SARIF 2.1.0 local `0600` + `.sha256` | Cero SSH; solo lectura por defecto (`sre-ro` `24`, `NPM_ALLOW_WRITES=false`); guardrails `S1`–`S8` (`S7` autocuenta inalterable); planes HMAC Safe Mode Híbrido (`TTL <= 300s`). |
@@ -67,8 +67,8 @@ Usa esta tabla de enrutamiento (tanto para ingenieros como para agentes IA):
 | Consultar estado/diffs/historial Git, gestionar worktrees paralelos, espejar forjas o crear releases SemVer | **[`mygit CLI`](../mygit/index.md)** | `mygit context --json` · `mygit diff-summary --json` · `mygit wt` · `mygit release` |
 | Aprovisionar paquetes Debian/Ubuntu/Proxmox LXC y gestionar PPAs DEB822 y repos HTTPS firmados sin ruido de `dpkg` | **[`myapt CLI`](../myapt/index.md)** | `myapt context --json` · `myapt install --update --clean --quiet-ok --json` · `myapt ppa add` |
 | Ejecutar lint, tipado, tests (`>= 95%`), SAST/STIG (`46` reglas), blast radius AST, CALM o certificar antes de commit | **[`QA-11X`](../qa-11x/index.md)** | `@sinfallas/mcp-qa-11x` (`20` tools, `13` skills) · `make qa-ci` |
-| Auditar IaC (Compose/GitLab/OpenTofu/K8s/AI Gateway), evaluar deploy gate, blast radius Squawk DDL, simulacro DR o drift Anti-SSRF | **[`Ops-11X`](../ops-11x/index.md)** | CLI `ops-11x` (PyPI) · `@sinfallas/mcp-ops-11x` (`8` tools) · `sinfallas/base-ops-11x` |
-| Diagnosticar flotas Proxmox VE 8/9, PBS 3/4 y PDM solo lectura (`:8443`), Ceph/ZFS, `30` reglas CIS, CVEs, migración VMware→Proxmox, consultar docs oficiales de la API PVE/PBS o lanzar plantillas Semaphore | **[`Proxmox MCP`](../proxmox-mcp/index.md)** | `@sinfallas/mcp-proxmox-rest` (`28` tools, `5` perfiles) |
+| Auditar IaC (Compose/GitLab/GitHub Actions/OpenTofu solo nube/K8s/AI Gateway), evaluar deploy gate, blast radius Squawk DDL, simulacro DR, drift Anti-SSRF o post-deploy `verify-deploy` | **[`Ops-11X`](../ops-11x/index.md)** | CLI `ops-11x` (PyPI) · `@sinfallas/mcp-ops-11x` (`9` tools) · `sinfallas/base-ops-11x` |
+| Aprovisionar huéspedes LXC/QEMU (`proxmox_provision_guest`), diagnosticar flotas Proxmox VE 8/9, PBS 3/4 y PDM solo lectura (`:8443`), Ceph/ZFS, `30` reglas CIS, CVEs, migración VMware→Proxmox o consultar docs oficiales de la API PVE/PBS | **[`Proxmox MCP`](../proxmox-mcp/index.md)** | `@sinfallas/mcp-proxmox-rest` (`29` tools, `5` perfiles) |
 | Diagnosticar flotas MikroTik RouterOS v7.13+, BGP/OSPF, upgrades L2/PoE, `36` reglas CIS, CVEs NVD o aplicar cambios Safe Mode 60s | **[`MikroTik MCP`](../mikrotik-mcp/index.md)** | `@sinfallas/mcp-mikrotik-rest` (`29` tools, `5` perfiles) |
 | Endurecer hosts destino Ubuntu 24.04/26.04 LTS o servidores dedicados de runners GitLab CI | **[`PPA Launchpad Ops-11X`](../ops-11x/packaging-launchpad.md)** | `ppa:sinfallas/stuff` (`ops-11x-target-host` / `ops-11x-runner-host`) |
 | Auditar postura Día 2 en flotas Linux (offline/air-gapped/legacy), rastrear CVEs/EOL distro-aware o aplicar parcheo canario Maker-Checker | **[`HostGrid`](../hostgrid/index.md)** | `sinfallas/hostgrid-{server,web,relay}` (`GPL-3.0-only`) · `hostgrid-mcp` (`10` tools) |
@@ -102,7 +102,7 @@ Usa esta tabla de enrutamiento (tanto para ingenieros como para agentes IA):
     Ideal para desarrollo diario con Git eficiente en tokens y QA-11X bajo Regla Cero:
 
     ```bash
-    # 1. Instalar CLI mygit (PyPI vía uv, o PPA Ubuntu: sudo add-apt-repository ppa:sinfallas/stuff && sudo apt install mygit)
+    # 1. Instalar CLI mygit (PyPI vía uv, o PPA DEB822 nativo ppa:sinfallas/stuff + sudo myapt install mygit)
     uv tool install mygit-cli
 
     # 2. Instalar servidor MCP QA-11X + 13 skills globales en los IDEs detectados (una sola vez por máquina)
@@ -128,7 +128,7 @@ Usa esta tabla de enrutamiento (tanto para ingenieros como para agentes IA):
     # 1. Instalar motor Python stdlib Ops-11X (prerrequisito obligatorio del MCP de Ops)
     uv tool install ops-11x
 
-    # 2. Verificar CLI y caja Docker offline (15 herramientas IaC/seguridad verificadas por SHA-256 sin instalar nada en el host)
+    # 2. Verificar CLI y caja Docker offline adelgazada (13 herramientas IaC/seguridad verificadas por SHA-256, cero Ansible, sin instalar nada en el host)
     ops-11x version --json
     docker run --rm --network none --cap-drop=ALL sinfallas/base-ops-11x:latest \
       -c 'tofu version && sops --version && gitleaks version && ops-11x version --json'
@@ -155,22 +155,28 @@ Usa esta tabla de enrutamiento (tanto para ingenieros como para agentes IA):
     npx -y @sinfallas/mcp-mikrotik-rest doctor
     ```
 
-=== "Perfil D — Servidores Linux Remotos (PPA)"
+=== "Perfil D — Servidores Linux Remotos (DEB822 + PPA)"
 
-    Instalar **únicamente en servidores remotos Ubuntu 24.04/26.04 LTS** (nunca en portátiles ni ambos roles en el mismo servidor):
+    Instalar **únicamente en servidores remotos Ubuntu 24.04/26.04 LTS** usando DEB822 nativo + `myapt` (cero `software-properties-common`, cero Ansible; nunca en portátiles ni ambos roles en el mismo servidor):
 
     ```bash
-    sudo add-apt-repository ppa:sinfallas/stuff
-    sudo apt update
+    # Bootstrap Día 0 DEB822 (huella OpenPGP v4 fijada)
+    sudo install -d -m 0755 /etc/apt/keyrings
+    curl -fsSL "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x6CBDF4AC1D98F36A67068B77AF4A89A7FBBEBFF2" \
+      | sudo tee /etc/apt/keyrings/sinfallas-stuff.asc >/dev/null
+    printf 'Types: deb\nURIs: https://ppa.launchpadcontent.net/sinfallas/stuff/ubuntu\nSuites: %s\nComponents: main\nSigned-By: /etc/apt/keyrings/sinfallas-stuff.asc\n' \
+      "$(. /etc/os-release && printf '%s' "${VERSION_CODENAME}")" \
+      | sudo tee /etc/apt/sources.list.d/sinfallas-stuff.sources >/dev/null
+    sudo apt-get update && sudo apt-get install -y myapt
 
-    # SOLO en servidores destino de producción (Conflicts: gitlab-runner)
-    sudo apt install ops-11x-target-host
+    # SOLO en servidores destino de producción (CIS + init-app + deploy-gate; Conflicts: gitlab-runner)
+    sudo myapt install midocker ops-11x-target-host
 
-    # SOLO en servidores dedicados de runners GitLab CI (BuildKit+zstd aislado, cero docker.sock)
-    sudo apt install ops-11x-runner-host
+    # SOLO en 1-LXC Dual-Forge LAN Runner Hub dedicado (GitLab + GitHub Actions, cero docker.sock)
+    sudo myapt install midocker ops-11x-runner-host
 
     # CLIs de plataforma opcionales en nodos de operación/cumplimiento y LXCs
-    sudo apt install qa-11x-fleet-sync qa-11x-compliance-bundle mygit myapt
+    sudo myapt install qa-11x-fleet-sync qa-11x-compliance-bundle mygit
     ```
 
 ---
@@ -250,7 +256,7 @@ Incluye únicamente los bloques que necesites en la configuración MCP de tu IDE
 ```
 
 !!! tip "Mantén el Contexto Ligero (`QA-AI-TOKEN-ECON-01`)"
-    Usa `--toolset auto` en `qa-11x`, `sre-ro` en `proxmox-rest` y `nginx-proxy-manager`, y `noc-l1` / `secops-audit` en `mikrotik-rest` para exponer solo las herramientas relevantes a tu tarea activa en lugar de cargar las `135` a la vez. Para `hostgrid-mcp` (`GPL-3.0-only`), prefiere un JWT `viewer` por defecto (o conéctate por HTTPS a `POST /api/v1/mcp`; consulta [Seguridad y MCP de HostGrid](../hostgrid/security-and-mcp.md)).
+    Usa `--toolset auto` en `qa-11x`, `sre-ro` en `proxmox-rest` y `nginx-proxy-manager`, y `noc-l1` / `secops-audit` en `mikrotik-rest` para exponer solo las herramientas relevantes a tu tarea activa en lugar de cargar las `137` a la vez. Para `hostgrid-mcp` (`GPL-3.0-only`), prefiere un JWT `viewer` por defecto (o conéctate por HTTPS a `POST /api/v1/mcp`; consulta [Seguridad y MCP de HostGrid](../hostgrid/security-and-mcp.md)).
 
 !!! info "Instalación Local Offline con `node` Directo y Plugins Nativos"
     Para arranque offline instantáneo (sin la sobrecarga de caché de `npx`), instala los paquetes en un prefijo aislado (ej. `npm --prefix "$HOME/.local/lib/qa-11x-ui" install --no-save @sinfallas/qa-11x-ui`) y apunta `"command": "node"` directamente a `dist/server/index.js`. Consulta [Instalación y Configuración Multi-Agente de `qa-11x-ui`](../qa-11x/repos/qa-11x-ui.md#metodos-de-instalacion-elige-uno) para ver ejemplos completos en Antigravity (plugin nativo), VS Code, Claude Code/Desktop, Cursor, Windsurf, Codex CLI, Gemini CLI, OpenCode, Cline/Roo Code y Zed.
@@ -273,17 +279,17 @@ Cuando un agente IA abra cualquier espacio de trabajo de este ecosistema, debe s
 
 ---
 
-## 6. Laboratorios Ground-Truth Hermanos Publicados (`32` Escenarios)
+## 6. Laboratorios Ground-Truth Hermanos Publicados (`34` Escenarios + `myapt-lab`)
 
-Junto a [`qa-11x-lab`](../qa-11x/repos/qa-11x-lab.md), el ecosistema publica **5 laboratorios Ground-Truth independientes bajo Regla Cero** (paridad 1:1 con `qa-11x-lab`: `--network none --read-only --cap-drop=ALL`, montaje `:ro` del repo auditado, cero `/var/run/docker.sock`, Dual-UX `--json <= 2 KB`, cero ANSI y Zero-Footprint):
+Junto a [`qa-11x-lab`](../qa-11x/repos/qa-11x-lab.md), el ecosistema publica **6 laboratorios Ground-Truth independientes bajo Regla Cero** (paridad 1:1 con `qa-11x-lab`: `--network none --read-only --cap-drop=ALL`, montaje `:ro` del repo auditado, cero `/var/run/docker.sock`, Dual-UX `--json <= 2 KB`, cero ANSI y Zero-Footprint):
 
 | Repositorio de Laboratorio | Destino Upstream Verificado | Escenarios (`run-lab.sh --json all`) |
 | :--- | :--- | :---: |
-| [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) | `mcp-proxmox-rest` | **`6/6` PASS** |
+| [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) | `mcp-proxmox-rest` | **`7/7` PASS** |
 | [`tecno-consultores/mcp-mikrotik-lab`](https://github.com/tecno-consultores/mcp-mikrotik-lab) | `mcp-mikrotik-rest` | **`7/7` PASS** |
-| [`tecno-consultores/ops-11x-lab`](https://github.com/tecno-consultores/ops-11x-lab) | `ops-11x` | **`6/6` PASS** |
+| [`tecno-consultores/ops-11x-lab`](https://github.com/tecno-consultores/ops-11x-lab) | `ops-11x` | **`7/7` PASS** |
 | [`tecno-consultores/hostgrid-lab`](https://github.com/tecno-consultores/hostgrid-lab) | `HostGrid` | **`7/7` PASS** |
 | [`sinfallas/mygit-lab`](https://github.com/sinfallas/mygit-lab) | `mygit` | **`6/6` PASS** |
 | [`tecno-consultores/myapt-lab`](https://github.com/tecno-consultores/myapt-lab) | `myapt` | **`QA-LAB-11X-STD` (Grupos `A–F`)** |
 
-Siguiente: [9 Satélites QA-11X (Guía Sencilla y Quién los Controla)](../qa-11x/repos/qa-11x-ecosystem.md) · [Piezas de Ops-11X y Quién las Controla](../ops-11x/index.md) · [HostGrid Flotas Linux Día 2](../hostgrid/index.md) · [Nginx Proxy Manager MCP (39)](../nginx-proxy-manager-mcp/index.md) · [Arquitectura Desacoplada QA↔Ops](index.md) · [Contratos Congelados](contracts.md) · [Catálogo MCP (`135` Herramientas)](../mcp/index.md) · [Playbook para Agentes IA](../mcp/agent-playbook.md).
+Siguiente: [9 Satélites QA-11X (Guía Sencilla y Quién los Controla)](../qa-11x/repos/qa-11x-ecosystem.md) · [Piezas de Ops-11X y Quién las Controla](../ops-11x/index.md) · [HostGrid Flotas Linux Día 2](../hostgrid/index.md) · [Nginx Proxy Manager MCP (39)](../nginx-proxy-manager-mcp/index.md) · [Arquitectura Desacoplada QA↔Ops](index.md) · [Contratos Congelados](contracts.md) · [Catálogo MCP (`137` Herramientas)](../mcp/index.md) · [Playbook para Agentes IA](../mcp/agent-playbook.md).

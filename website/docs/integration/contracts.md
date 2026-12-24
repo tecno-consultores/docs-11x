@@ -1,4 +1,4 @@
-# Frozen Cross-Repository Contracts (`v1.1.0` + Wave 4–5)
+# Frozen Cross-Repository Contracts (`v2.0.0` + `v1.1.0` + Wave 4–5)
 
 All `v1.x` evolution strictly obeys **additive-only SemVer**: zero breaking changes to required fields, scalar types, rule IDs, or MCP tool ceilings.
 
@@ -26,16 +26,16 @@ All `v1.x` evolution strictly obeys **additive-only SemVer**: zero breaking chan
 
 ---
 
-## 2. Ops-11X Frozen Ledgers (`contracts/v1.1.0-freeze.json` + Historical `v1.0.0`)
+## 2. Ops-11X Frozen Ledgers (`contracts/v2.0.0-freeze.json` + Preserved `v1.1.0` & `v1.0.0`)
 
-`contracts/v1.0.0-freeze.json` is preserved intact as the historical baseline; **`contracts/v1.1.0-freeze.json`** is the active frozen ledger asserted cryptographically in Python & TypeScript unit tests (`mcp_tools_ceiling: 8`, verified via `mcp_tools_catalog_sha256`):
-- `schemas/client-topology.schema.json` (`"1.0"`)
+`contracts/v1.0.0-freeze.json` and `contracts/v1.1.0-freeze.json` are preserved intact as historical baselines; **`contracts/v2.0.0-freeze.json`** is the active Wave 3 frozen ledger asserted cryptographically in Python & TypeScript unit tests (`mcp_tools_ceiling: 9`, adding read-only `verify_live_deployment`, verified via `mcp_tools_catalog_sha256`):
+- `schemas/client-topology.schema.json` (`"2.0"` + backward-compatible `"1.0"`, supporting `ghcr`, `ssh_forced_command`, `provisioner: "mcp-proxmox-rest"` vs `"opentofu"`, and dual-forge CI)
 - `schemas/ops-deploy-verdict.schema.json` (`"1.0.0"`)
 - `schemas/ops-blast-radius.schema.json` (`"1.0.0"`)
 - `schemas/ops-dr-report.schema.json` (`"1.0.0"`)
-- `docker/base-ops-11x/fleet-manifest-entry.json` (`"1.0"`, `17` probes, `15` tools incl. `ops-11x`, verified by SHA-256 in the frozen ledger)
+- `docker/base-ops-11x/fleet-manifest-entry.json` (`"1.0"`, slimmed `13` verified binaries incl. `ops-11x`, zero Ansible, verified by SHA-256 in the frozen ledger)
 - `architecture/ops-11x.calm.json` (`16` nodes, `16` relationships, `5` controls)
-- `mcp-server/src/server.ts` (version-synced and SHA-256 sealed in the frozen ledger)
+- `mcp-server/src/server.ts` (`9/9` tools, version-synced and SHA-256 sealed in the frozen ledger)
 - `engine/__init__.py` (version-synced and SHA-256 sealed in the frozen ledger)
 
 ---

@@ -1,6 +1,6 @@
-# Despliegue, Semaphore REST y SARIF 2.1.0
+# Despliegue, Aprovisionamiento y SARIF 2.1.0
 
-`@sinfallas/mcp-proxmox-rest` incluye artefactos de contenedor endurecidos para producción, autenticación HTTP multimodo, orquestación REST opt-in con Semaphore, exportaciones de cumplimiento `0600` y una CLI de `9` subcomandos.
+`@sinfallas/mcp-proxmox-rest` incluye artefactos de contenedor endurecidos para producción, autenticación HTTP multimodo, aprovisionamiento curado de LXC/VM sobre la API REST oficial `/api2/json`, exportaciones de cumplimiento `0600`, integración opcional legacy con Semaphore REST y una CLI de `9` subcomandos.
 
 ---
 
@@ -36,9 +36,19 @@ Endpoints HTTP, cabeceras OWASP OSHP, *rate-limit* y telemetría RED:
 
 ---
 
-## 3. Conector HTTPS REST Opt-In hacia Semaphore UI
+## 3. Aprovisionamiento Directo Ola 3 (`proxmox_provision_guest` + `myapt`/`.deb`) y Semaphore Legacy Opcional
 
-En lugar de almacenar llaves privadas SSH o embeber `ansible-core` dentro del servidor MCP, `@sinfallas/mcp-proxmox-rest` delega la remediación de sistema operativo en [`ansible-semaphore-compose`](https://github.com/tecno-consultores/ansible-semaphore-compose) sobre HTTPS REST:
+En **Ops-11X Ola 3**, Ansible y Semaphore **dejan de formar parte del stack canónico de Ops-11X**. La creación de huéspedes Proxmox en tierra y el endurecimiento Linux se ejecutan directamente sin `bpg/proxmox`, Golden Templates personalizadas ni tickets `root@pam`:
+
+1. **Aprovisionar LXC o VM QEMU (`proxmox_provision_guest`, perfil `full`):** Usa plantillas/imágenes oficiales Ubuntu 26.04 sobre `PVEAPIToken` con Safe Mode v2 + `PlanStore`:
+   - **LXC con Docker (`require_docker_features: true`):** Inyecta `ssh-public-keys`, omite `features` (respetando la restricción de token de `PVE::LXC`), crea el contenedor apagado (`start: false`) y emite `manual_next_step` para que el humano active `Nesting + keyctl` en la UI de PVE y lo encienda.
+   - **VM QEMU Cloud-Init:** Clona/configura con `sshkeys` URL-encoded + `ipconfig0` + `start: true` (100% desatendido).
+   - **Verificación PBS Post-Creación:** Comprueba automáticamente la cobertura en Proxmox Backup Server.
+2. **Endurecer el Huésped Linux vía Paquetes `.deb` Firmados:** Conecta por SSH (o `cloud-init`) y ejecuta el bootstrap Día 0 DEB822 nativo (`ppa:sinfallas/stuff`, huella OpenPGP v4 `6CBDF4AC1D98F36A67068B77AF4A89A7FBBEBFF2`) → `myapt` → `midocker` + `ops-11x-target-host` / `ops-11x-runner-host` (ver [Empaquetado Launchpad `.deb`](../ops-11x/packaging-launchpad.md)).
+
+### Conector HTTPS REST Opcional Legacy / Terceros hacia Semaphore UI
+
+Para entornos que aún operan una instancia existente de [`ansible-semaphore-compose`](https://github.com/tecno-consultores/ansible-semaphore-compose), `@sinfallas/mcp-proxmox-rest` conserva su conector HTTPS REST opt-in estrictamente como integración opcional de terceros:
 
 ```bash
 SEMAPHORE_URL=https://semaphore.corp.local
@@ -49,7 +59,7 @@ SEMAPHORE_ALLOWED_TEMPLATE_IDS=10,12
 
 - `proxmox_semaphore_list_templates` devuelve **únicamente** los templates presentes en `SEMAPHORE_ALLOWED_TEMPLATE_IDS`.
 - `proxmox_semaphore_run_template` rechaza cualquier template fuera de la lista blanca y **exige un recibo previo `--check` (`dry_run: true`, `dry_run_task_id`)** antes de disparar un `apply` real.
-- `proxmox_export_remediation_bundle` emite automáticamente **`4` playbooks curados de Semaphore mapeados por dominio** (`PVE-SEC`, `PVE-HA`, `PVE-STOR`, `PBS-BAK`) alineados con los hallazgos CIS detectados.
+- `proxmox_export_remediation_bundle` sigue emitiendo bundles mapeados por dominio (`PVE-SEC`, `PVE-HA`, `PVE-STOR`, `PBS-BAK`) para consumidores legacy.
 
 ---
 
@@ -95,4 +105,4 @@ La invocación interactiva sin argumentos muestra ayuda concisa y sale con `0` e
 
 - **Official MCP Registry (`server.json`):** Publicado en vivo como [`io.github.tecno-consultores/mcp-proxmox-rest`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.tecno-consultores/mcp-proxmox-rest) junto a [`@sinfallas/mcp-proxmox-rest`](https://www.npmjs.com/package/@sinfallas/mcp-proxmox-rest) en npmjs.
 - **Pipeline de Lanzamiento 100% Local en Docker Regla Cero y CI Dividido:** Publicado exclusivamente desde un contenedor Docker local non-root endurecido mediante `scripts/publicar-mcp.sh` (parseo seguro de `.env` `0600` sin `source`, montaje de archivos secretos `0600` en lugar de env/CLI tokens, `pnpm publish` dentro de `sinfallas/base-node-ionic:26` + `mcp-publisher` verificado por SHA-256 para el Official MCP Registry), sin pipelines de publicación en CI/CD en la nube (`.github/workflows/release.yml` sustituido por `ADR-0006`). Un `Makefile` delgado delega exclusivamente en `./scripts/qa.sh`, y `.github/workflows/qa-11x-pr.yml` divide la verificación en trabajos Docker-only `qa`, `e2e` y `mutation` (`60m`).
-- **Certificación QA-11X Enterprise:** Suite unitaria Vitest (`>= 95%` líneas y ramas), alcance Stryker ampliado (`>= 80%` MSI en `security/`, `proxmox/`, `mcp/`, `runtime/`, `semaphore/`), suite BATS, E2E real con Docker Compose (`./scripts/qa.sh e2e` + `docker-compose.e2e.yml` + BDD vivo), perfil Compose chaos L12 (`docker-compose.chaos.yml`) + proxy Chaos con inyección real de fallos TCP (`tests/chaos/faultProxy.int.test.ts`), DAST PASS (`test/dast-audit.mjs`), Tool-Poisoning Modo 1 `$0` + LLM Red Team Promptfoo, `0` ciclos AST (`src/proxmox -> security/policy.ts`), `0` advertencias ESLint (`CC <= 5`), `0` hallazgos STIG/OWASP, `0` hallazgos Trivy HIGH/CRITICAL, FINOS CALM validado, fixtures trimodales L13 y laboratorio Ground-Truth independiente [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) (`6` escenarios).
+- **Certificación QA-11X Enterprise:** Suite unitaria Vitest (`>= 95%` líneas y ramas), alcance Stryker ampliado (`>= 80%` MSI en `security/`, `proxmox/`, `mcp/`, `runtime/`, `semaphore/`), suite BATS, E2E real con Docker Compose (`./scripts/qa.sh e2e` + `docker-compose.e2e.yml` + BDD vivo), perfil Compose chaos L12 (`docker-compose.chaos.yml`) + proxy Chaos con inyección real de fallos TCP (`tests/chaos/faultProxy.int.test.ts`), DAST PASS (`test/dast-audit.mjs`), Tool-Poisoning Modo 1 `$0` + LLM Red Team Promptfoo, `0` ciclos AST (`src/proxmox -> security/policy.ts`), `0` advertencias ESLint (`CC <= 5`), `0` hallazgos STIG/OWASP, `0` hallazgos Trivy HIGH/CRITICAL, FINOS CALM validado, fixtures trimodales L13 y laboratorio Ground-Truth independiente [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) (`7` escenarios, incl. Escenario `05` Safe Mode v2 `PlanStore` y Escenario `07` `proxmox_provision_guest`).

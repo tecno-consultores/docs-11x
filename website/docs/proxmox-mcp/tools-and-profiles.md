@@ -1,6 +1,6 @@
-# Tools, Profiles & Safe Mode (`28` MCP Tools)
+# Tools, Profiles & Safe Mode (`29` MCP Tools)
 
-`@sinfallas/mcp-proxmox-rest` exposes **28 intention-oriented SRE tools** (`23` read-only/plan/export + `5` opt-in fail-closed Safe Mode v2 mutations). All `28` tools enforce strict per-tool Zod input schemas (`src/mcp/toolSchemas.ts`) and return validated dual `content` + `structuredContent` envelopes (`ToolOutputEnvelopeSchema`) with zero `NOT_CONFIGURED` stubs in the live runtime.
+`@sinfallas/mcp-proxmox-rest` exposes **29 intention-oriented SRE tools** (`23` read-only/plan/export + `6` opt-in fail-closed Safe Mode v2 mutations). All `29` tools enforce strict per-tool Zod input schemas (`src/mcp/toolSchemas.ts`) and return validated dual `content` + `structuredContent` envelopes (`ToolOutputEnvelopeSchema`) with zero `NOT_CONFIGURED` stubs in the live runtime.
 
 ---
 
@@ -12,11 +12,11 @@
 | `secops-audit` | **`12`** · Read-Only / Export | `30`-directive CIS audit, offline/NVD CVE scan, Ed25519 config drift, SARIF 2.1.0 export, remediation planning & IaC/Ansible bundle export, plus official PVE/PBS docs grounding (`2`) |
 | `pbs-backup` | **`10`** · Read-Only (+ opt-in snapshot/backup) | PBS datastore health, RPO/verify coverage, stale snapshots, task logs, official PVE/PBS docs grounding (`2`), plus opt-in `proxmox_manage_snapshot` and `proxmox_trigger_backup_or_verify` |
 | `vmware-migration` | **`13`** · Read-Only / Plan | Pre/post VMware→Proxmox readiness audit, storage/network/workload/backup checks, blast radius, remediation planning & bundle export, plus official PVE/PBS docs grounding (`2`) |
-| `full` | **`28`** · All Tools | Complete diagnostic, audit, official docs grounding (`2`), Safe Mode mutation (`5`), and opt-in Semaphore REST surface (still gated by `PROXMOX_ALLOW_WRITES` + RBAC) |
+| `full` | **`29`** · All Tools | Complete diagnostic, audit, official docs grounding (`2`), Safe Mode mutation (`6`, incl. `proxmox_provision_guest`), and optional legacy Semaphore REST surface (still gated by `PROXMOX_ALLOW_WRITES` + RBAC) |
 
 ---
 
-## 2. Complete 28-Tool Catalog
+## 2. Complete 29-Tool Catalog
 
 ### Read-Only Fleet Diagnostics, PBS & Official Docs Grounding (`15` Tools)
 
@@ -51,15 +51,16 @@
 | `proxmox_plan_remediation` | `proxmox:read` | **Safe Mode v2:** Stores canonical HMAC-SHA256 signed plans (binding `method`, `endpoint`, `bodySha256`, `guest`, and single-use `nonce`) server-side in a bounded single-use `PlanStore` (`<= 256` entries, `TTL <= 300s`). Returns `plan_id` only — **never** `approvalCode` or `signatureHex` — plus `bpg/proxmox` HCL snippets for IaC guests. |
 | `proxmox_export_remediation_bundle` | `proxmox:audit` | Generate dynamic Ansible inventory, **`4` curated Semaphore playbooks** (`CURATED_SEMAPHORE_PLAYBOOKS`) auto-filtered by CIS domain (`PVE-SEC`, `PVE-HA`, `PVE-STOR`, `PBS-BAK`), and OpenTofu `bpg/proxmox` HCL bundle. |
 
-### Opt-In Fail-Closed Safe Mode Mutations (`5` Tools)
+### Opt-In Fail-Closed Safe Mode Mutations (`6` Tools)
 
 | Tool | Scope | Default Guardrails |
 | :--- | :--- | :--- |
+| `proxmox_provision_guest` | `proxmox:mutate` | **`full` profile, `dry_run=true` default, Safe Mode v2 + `PlanStore` (`100%` `PVEAPIToken`, replacing `bpg/proxmox`):** Provisions unprivileged **LXCs** (`ostemplate` + `ssh-public-keys` using official Ubuntu 26.04 templates) and **QEMU Cloud-Init VMs** (`sshkeys` URL-encoded + `ipconfig0` + `start: true`, 100% hands-free). Because Proxmox `PVE::LXC` rejects `features` from API tokens (`500 only root can set 'features' config`), setting `require_docker_features: true` **never sends `features`**, creates the LXC stopped (`start: false`), and emits a structured `manual_next_step` so the human toggles `Nesting + keyctl` in the UI before starting. Concludes every creation with a live **PBS backup coverage** verification. |
 | `proxmox_apply_planned_change` | `proxmox:mutate` | **Safe Mode v2 (Breaking, `src/proxmox/liveSafeMode.ts`):** Accepts `plan_id` only (removed caller-supplied `signed_plan` and self-approvable `explicit_approved`). Under `PROXMOX_APPROVAL_MODE=code-only` (default), an independent 128-bit Base32 code is emitted exclusively to server `stderr`; under `elicitation-required`, invokes real MCP SDK `elicitInput` (`APPROVAL_UNAVAILABLE` if unsupported); `auto` is **stdio-only** (rejected on HTTP with `EXIT_CONFIG`). Uses `guest` exclusively from the signed plan (`enable_guest_firewall` targets `/api2/json/nodes/{n}/{qemu\|lxc}/{id}/firewall/options`), preserves pre-mutation snapshots (`preSnapshotId`), returns `applied: 'unknown'` on `UPID_TIMEOUT` without destructive auto-rollback, and permanently rejects writes on `kind: 'pdm'`. |
 | `proxmox_manage_snapshot` | `proxmox:mutate` | `dry_run=true` default (previews allowed without `PROXMOX_ALLOW_WRITES=true`, zero mutating network calls); `create` / `rollback` / `delete` gated by protected-tag lock and bounded UPID polling. |
 | `proxmox_trigger_backup_or_verify` | `proxmox:mutate` | `dry_run=true` default (previews allowed without `PROXMOX_ALLOW_WRITES=true`); triggers PVE `vzdump` or PBS `verify` with bounded UPID polling. |
 | `proxmox_live_migrate_workload` | `proxmox:mutate` | `dry_run=true` default (previews allowed without `PROXMOX_ALLOW_WRITES=true`); blocks protected tags and `DESTRUCTIVE` blast-radius assessments before live migration. |
-| `proxmox_semaphore_run_template` | `proxmox:semaphore` | Uses `snake_case` inputs (`template_id`, `dry_run_task_id`), enforces `SEMAPHORE_ALLOWED_TEMPLATE_IDS`, and requires a single-use `15m` TTL `--check` `dry_run_task_id` binding + triple-lock write gate before live `apply` (`dry_run=true` allowed without `PROXMOX_ALLOW_WRITES=true`). |
+| `proxmox_semaphore_run_template` | `proxmox:semaphore` | Optional legacy Semaphore connector (`snake_case` inputs `template_id`, `dry_run_task_id`); enforces `SEMAPHORE_ALLOWED_TEMPLATE_IDS` and requires a single-use `15m` TTL `--check` `dry_run_task_id` binding + triple-lock write gate before live `apply` (`dry_run=true` allowed without `PROXMOX_ALLOW_WRITES=true`). |
 
 ---
 

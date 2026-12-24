@@ -19,7 +19,7 @@ mygit capabilities --command release --json
 
 Si `mygit` no está instalado (obtén siempre aprobación explícita del usuario antes de instalar software en un host o sandbox):
 
-- **Ubuntu 24.04 / 26.04 LTS (PPA):** `sudo add-apt-repository -y ppa:sinfallas/stuff && sudo apt update && sudo apt install -y mygit`
+- **Ubuntu 24.04 / 26.04 LTS (PPA DEB822 + `myapt`):** bootstrap de `ppa:sinfallas/stuff` (huella `6CBDF4AC1D98F36A67068B77AF4A89A7FBBEBFF2`) + `sudo myapt install mygit` (ver [Instalación](../getting-started/installation.md))
 - **PyPI (`uv` / `pipx` — Linux, macOS, Windows, contenedores):** `uv tool install mygit-cli` o `pipx install mygit-cli` (o ejecución efímera sin instalación: `uvx --from mygit-cli mygit context --json`)
 
 Genera o instala de forma idempotente el bloque compacto de instrucciones en `AGENTS.md`, `CLAUDE.md` o `.cursorrules`:

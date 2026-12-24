@@ -23,12 +23,11 @@
     uvx --from mygit-cli mygit --help
     ```
 
-=== "Ubuntu 24.04 y 26.04 LTS (PPA)"
+=== "Ubuntu 24.04 y 26.04 LTS (PPA DEB822 + myapt)"
 
     ```bash
-    sudo add-apt-repository ppa:sinfallas/stuff
-    sudo apt update
-    sudo apt install mygit
+    # Tras el bootstrap DEB822 nativo de ppa:sinfallas/stuff (ver Instalación)
+    sudo myapt install mygit
     ```
 
 === "Código fuente local"

@@ -563,7 +563,7 @@ def test_req_002_ops11x_four_piece_distribution_parity() -> None:
             "io.github.tecno-consultores/mcp-ops-11x",
             "sinfallas/base-ops-11x",
             "ppa:sinfallas/stuff",
-            "contracts/v1.1.0-freeze.json",
+            "contracts/v2.0.0-freeze.json",
         ):
             assert token in ops_index
         assert "uv tool install ops-11x" in ops_quick
@@ -630,7 +630,7 @@ def test_req_011_to_req_014_proxmox_mcp_and_mygit_consolidation() -> None:
         assert "mygit/index.md" in home_text
         assert "@sinfallas/mcp-proxmox-rest" in mcp_text
         assert "@sinfallas/mcp-mikrotik-rest" in mcp_text
-        assert "135" in mcp_text
+        assert "137" in mcp_text
         assert mikrotik_url in mk_index
         assert "mcp-mikrotik-rest.tecnoconsultores.net" not in mk_index
         assert "mcp-mikrotik-rest.tecnoconsultores.net" not in home_text
@@ -1201,9 +1201,9 @@ def test_req_030_proxmox_mcp_v120_docs_grounding_and_qa11x_parity() -> None:
         )
         dl = (docs_root / "downloads.md").read_text(encoding="utf-8")
 
-        assert "`135`" in home
-        assert "`135`" in mcp_idx
-        assert "`135`" in dl
+        assert "`137`" in home
+        assert "`137`" in mcp_idx
+        assert "`137`" in dl
         assert "@sinfallas/mcp-proxmox-rest" in mcp_idx
         assert "@sinfallas/mcp-proxmox-rest" in p_idx
         assert "proxmox_search_docs" in p_idx
@@ -1212,7 +1212,7 @@ def test_req_030_proxmox_mcp_v120_docs_grounding_and_qa11x_parity() -> None:
         assert "proxmox_get_doc_topic" in p_tools
         assert "apidoc.js" in p_tools
         assert "source: 'local_node'" in p_tools
-        assert "`28`" in p_tools
+        assert "`29`" in p_tools
         assert "`15`" in p_tools
         assert "`12`" in p_tools
         assert "`10`" in p_tools
@@ -1225,7 +1225,7 @@ def test_req_030_proxmox_mcp_v120_docs_grounding_and_qa11x_parity() -> None:
         assert "docker-compose.chaos.yml" in p_dep
         assert "@sinfallas/mcp-proxmox-rest@latest" in eco
         assert "@sinfallas/mcp-proxmox-rest@1.1.0" not in eco
-        assert "`135`" in eco
+        assert "`137`" in eco
 
 
 def test_req_031_to_req_036_hostgrid_onboarding_and_compact_llms() -> None:
@@ -1376,15 +1376,15 @@ def test_req_037_to_req_041_nginx_proxy_manager_mcp_onboarding() -> None:
         assert "npm_certificate_expiry_timestamp_seconds" in npm_cli
         assert "init-inventory" in npm_cli
         assert "nginx-proxy-manager-mcp/index.md" in home
-        assert "`135`" in home
+        assert "`137`" in home
         assert "../nginx-proxy-manager-mcp/index.md" in ops_idx
         assert "@sinfallas/mcp-nginx-proxy-manager" in mcp_idx
-        assert "`135`" in mcp_idx
+        assert "`137`" in mcp_idx
         assert "../nginx-proxy-manager-mcp/index.md" in playbook
         assert "npm_export_compliance_sarif" in int_idx
         assert '"nginx-proxy-manager"' in eco
         assert "@sinfallas/mcp-nginx-proxy-manager@latest" in eco
-        assert "`135`" in hg_sec
+        assert "`137`" in hg_sec
         assert "nginx-proxy-manager-mcp/index.md" in dl
 
     llms_txt = (DOCS_ROOT / "llms.txt").read_text(encoding="utf-8")
@@ -1707,7 +1707,7 @@ def test_proxmox_safe_mode_v2_ops_ecosystem_and_qa11x_evergreen_parity() -> None
 
         assert all(
             tok in px_idx
-            for tok in ("0001..0008", "maxCachedSessions: 0", "PROXMOX_UID")
+            for tok in ("0001..0009", "maxCachedSessions: 0", "PROXMOX_UID")
         )
         assert all(
             tok in px_tools
@@ -1743,7 +1743,13 @@ def test_proxmox_safe_mode_v2_ops_ecosystem_and_qa11x_evergreen_parity() -> None
         assert "EXIT_RUNTIME" not in px_dep
         assert all(
             tok in gov
-            for tok in ("19 ADRs", "ADR-0007", "ADR-0008", "ops-11x-ecosystem")
+            for tok in (
+                "21 ADRs",
+                "ADR-0007",
+                "ADR-0008",
+                "ADR-0009",
+                "ops-11x-ecosystem",
+            )
         )
         assert "ops-11x-ecosystem.calm.json" in dev_idx
         assert "../development/index.md" in ops_idx
@@ -1896,3 +1902,70 @@ def test_req_053_to_req_056_project_aligned_nav_and_myapt_onboarding() -> None:
     assert "https://docs-11x.tecnoconsultores.net/myapt/" in llms_txt
     assert "https://docs-11x.tecnoconsultores.net/mygit/" in llms_txt
     assert "https://docs-11x.tecnoconsultores.net/mcp/" in llms_txt
+
+
+def test_ops11x_wave3_simplified_hybrid_stack_en_es_parity() -> None:
+    """Ops-11X Wave 3 (no Ansible/Semaphore/bpg/proxmox, 29 PVE + 9 Ops MCP, DEB822) EN/ES parity."""
+    fingerprint = "6CBDF4AC1D98F36A67068B77AF4A89A7FBBEBFF2"
+    for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
+        ops_idx = (docs_root / "ops-11x" / "index.md").read_text(encoding="utf-8")
+        ops_q = (docs_root / "ops-11x" / "quickstart.md").read_text(encoding="utf-8")
+        ops_bp = (docs_root / "ops-11x" / "blueprints.md").read_text(encoding="utf-8")
+        ops_sec = (docs_root / "ops-11x" / "security-and-dr.md").read_text(
+            encoding="utf-8"
+        )
+        ops_eng = (docs_root / "ops-11x" / "engine-and-rules.md").read_text(
+            encoding="utf-8"
+        )
+        ops_pkg = (docs_root / "ops-11x" / "packaging-launchpad.md").read_text(
+            encoding="utf-8"
+        )
+        mcp_ops = (docs_root / "mcp" / "ops-11x-tools.md").read_text(encoding="utf-8")
+        px_idx = (docs_root / "proxmox-mcp" / "index.md").read_text(encoding="utf-8")
+        px_tools = (docs_root / "proxmox-mcp" / "tools-and-profiles.md").read_text(
+            encoding="utf-8"
+        )
+        px_dep = (docs_root / "proxmox-mcp" / "deployment-and-semaphore.md").read_text(
+            encoding="utf-8"
+        )
+        contracts = (docs_root / "integration" / "contracts.md").read_text(
+            encoding="utf-8"
+        )
+        e2e = (docs_root / "integration" / "end-to-end-flow.md").read_text(
+            encoding="utf-8"
+        )
+        mygit_inst = (
+            docs_root / "mygit" / "getting-started" / "installation.md"
+        ).read_text(encoding="utf-8")
+        labs = (docs_root / "development" / "laboratories.md").read_text(
+            encoding="utf-8"
+        )
+
+        assert "contracts/v2.0.0-freeze.json" in ops_idx
+        assert "verify-deploy" in ops_idx
+        assert "verify-deploy" in ops_q
+        assert fingerprint in ops_q
+        assert "blueprints/github-cd-workflows/" in ops_bp
+        assert "--ci-mode standalone" in ops_bp
+        assert "ops-11x-restic-backup" in ops_sec
+        assert "verify_live_deployment" in ops_sec
+        assert "contracts/v2.0.0-freeze.json" in ops_eng
+        assert 'schema_version: "2.0"' in ops_bp
+        assert "ops-11x-host-init" in ops_pkg
+        assert "ops-11x-runner-register" in ops_pkg
+        assert "docker-model-plugin" in ops_pkg
+        assert "cagent" in ops_pkg
+        assert "docker-sbx" in ops_pkg
+        assert fingerprint in ops_pkg
+        assert "verify_live_deployment" in mcp_ops
+        assert "9/9" in mcp_ops
+        assert "proxmox_provision_guest" in px_idx
+        assert "proxmox_provision_guest" in px_tools
+        assert "require_docker_features" in px_tools
+        assert "manual_next_step" in px_tools
+        assert "proxmox_provision_guest" in px_dep
+        assert "contracts/v2.0.0-freeze.json" in contracts
+        assert "verify_live_deployment" in e2e
+        assert fingerprint in mygit_inst
+        assert "proxmox_provision_guest" in labs
+        assert "verify-deploy" in labs

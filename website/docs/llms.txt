@@ -19,9 +19,9 @@ Canonical English links for AI coding agents and documentation tools:
 ## Ops-11X
 
 - **[Ops-11X](https://docs-11x.tecnoconsultores.net/ops-11x/)** (`<slug>/`): `quickstart`, `blueprints`, `kubernetes-and-ai-gateway`, `security-and-dr`, `engine-and-rules`, `packaging-launchpad`
-- [Ops-11X MCP Tools (8)](https://docs-11x.tecnoconsultores.net/mcp/ops-11x-tools/)
+- [Ops-11X MCP Tools (9)](https://docs-11x.tecnoconsultores.net/mcp/ops-11x-tools/)
 - **[HostGrid](https://docs-11x.tecnoconsultores.net/hostgrid/)** (`<slug>/`): `architecture-and-topologies`, `patching-and-governance`, `security-and-mcp`, `quickstart-and-deployment`
-- **[Proxmox MCP (28)](https://docs-11x.tecnoconsultores.net/proxmox-mcp/)** (`<slug>/`): `tools-and-profiles`, `cis-cve-and-migration`, `deployment-and-semaphore`
+- **[Proxmox MCP (29)](https://docs-11x.tecnoconsultores.net/proxmox-mcp/)** (`<slug>/`): `tools-and-profiles`, `cis-cve-and-migration`, `deployment-and-semaphore`
 - **[MikroTik MCP (29)](https://docs-11x.tecnoconsultores.net/mikrotik-mcp/)** (`<slug>/`): `tools-and-profiles`, `cis-cve-and-drift`, `setup-http-and-cli`
 - **[Nginx Proxy Manager MCP (39)](https://docs-11x.tecnoconsultores.net/nginx-proxy-manager-mcp/)** (`<slug>/`): `tools-and-profiles`, `guardrails-secops-and-docs`, `setup-http-and-cli`
 - [mygit Overview](https://docs-11x.tecnoconsultores.net/mygit/)
