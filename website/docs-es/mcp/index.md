@@ -1,10 +1,10 @@
 # Catálogo MCP y Economía de Tokens IA
 
-La Familia 11X ofrece **7 servidores Model Context Protocol (MCP) endurecidos**, diseñados para verificación determinista, confinamiento estricto de espacio de trabajo y consumo mínimo de ventana de contexto (`QA-AI-TOKEN-ECON-01`).
+La Familia 11X ofrece **8 servidores Model Context Protocol (MCP) endurecidos**, diseñados para verificación determinista, confinamiento estricto de espacio de trabajo y consumo mínimo de ventana de contexto (`QA-AI-TOKEN-ECON-01`).
 
 ---
 
-## 1. Inventario de Servidores MCP (`137` Herramientas Visibles al Modelo)
+## 1. Inventario de Servidores MCP (`173` Herramientas Visibles al Modelo)
 
 | Servidor MCP | Paquete / Versión | Herramientas Modelo | Recursos / Solo-App | Propósito |
 | :--- | :--- | :---: | :--- | :--- |
@@ -15,6 +15,7 @@ La Familia 11X ofrece **7 servidores Model Context Protocol (MCP) endurecidos**,
 | **QA-11X UI** | [`@sinfallas/qa-11x-ui`](https://www.npmjs.com/package/@sinfallas/qa-11x-ui) (Official MCP Registry `io.github.tecno-consultores/qa-11x-ui`) | **`1`** (`open_qa11x_studio`) | `1` recurso UI + `5` solo-app | Estudio visual `SEP-1865` solo lectura (`< 2 MiB`) para Antigravity / VS Code / MCP Apps |
 | **HostGrid MCP** | [`hostgrid-mcp`](../hostgrid/security-and-mcp.md) (embebido en `tecno-consultores/HostGrid`, **`GPL-3.0-only`**) | **`10`** (`9` RO + `1` `propose_patch_plan`) | HTTP `POST /api/v1/mcp` + stdio `python3 -m app.mcp --stdio` | RBAC en capa de servicios para postura Linux Día 2, drift, CVEs/EOL, verificación WORM HMAC, exportación SARIF y borradores gobernados de parcheo (exige Maker-Checker + Step-Up MFA humano para aplicar) |
 | **Nginx Proxy Manager MCP** | [`@sinfallas/mcp-nginx-proxy-manager`](../nginx-proxy-manager-mcp/index.md) (MIT, Official MCP Registry `io.github.tecno-consultores/mcp-nginx-proxy-manager`) | **`39`** (`sre-ro` `24` por defecto) | `4` perfiles + `4` recursos `npm://` + `4` prompts `sop_*` | Gobierno cero-SSH de proxy inverso y flotas TLS en Nginx Proxy Manager `v2.11–v2.17+`, guardrails `S1`–`S8`, planes HMAC Safe Mode Híbrido, `20` reglas `NPM-SEC`, drift Ed25519, CVEs NVD, SARIF 2.1.0 `0600`, grounding oficial de docs y Streamable HTTP endurecido |
+| **Docker Hub MCP** | [`@sinfallas/mcp-dockerhub-rest`](../dockerhub-mcp/index.md) (MIT, Official MCP Registry `io.github.tecno-consultores/mcp-dockerhub-rest`) | **`36`** (`sre-ro` `19` por defecto) | `4` perfiles + `4` recursos `dockerhub://` + `4` prompts `sop_*` | Gobierno cero-`docker.sock` y cero-SSH sobre Docker Hub REST API v2 + OCI Registry v2, guardrails `D1`–`D8`, planes HMAC-SHA256 Safe Mode Híbrido, `16` reglas `HUB-SEC`, verificación `OPS-IMG-SYNTHETIC-DIGEST` + `N-1`, drift y SARIF 2.1.0 `0600`, Streamable HTTP y `12` subcomandos CLI |
 
 ---
 
@@ -26,4 +27,4 @@ Para evitar saturar la ventana de contexto en sesiones multi-repositorio:
 - **Gobernanza Acotada:** Todo repositorio impone `AGENTS.md <= 8 KB` y `llms.txt <= 4 KB`, además de skills de carga progresiva (`0` sobrecarga de prompt hasta que apliquen).
 - **Navegación AST-First:** Consultar `inspect_ast_blast_radius` (`graphify-out/graph.json`) antes de usar `grep` o lecturas acotadas de `40–80L`.
 
-Explora: [Mapa del Ecosistema e Instalación Fácil](../integration/ecosystem-map-and-setup.md) · [Herramientas MCP QA-11X (20)](qa-11x-tools.md) · [Herramientas MCP Ops-11X (9)](ops-11x-tools.md) · [Nginx Proxy Manager MCP (39)](../nginx-proxy-manager-mcp/index.md) · [MikroTik MCP (29)](../mikrotik-mcp/index.md) · [Proxmox MCP (29)](../proxmox-mcp/index.md) · [HostGrid MCP (10)](../hostgrid/security-and-mcp.md) · [mygit CLI](../mygit/index.md) · [myapt CLI](../myapt/index.md) · [Playbook para Agentes IA](agent-playbook.md) · [Índice de Skills (16)](skills/index.md).
+Explora: [Mapa del Ecosistema e Instalación Fácil](../integration/ecosystem-map-and-setup.md) · [Herramientas MCP QA-11X (20)](qa-11x-tools.md) · [Herramientas MCP Ops-11X (9)](ops-11x-tools.md) · [Docker Hub MCP (36)](../dockerhub-mcp/index.md) · [Nginx Proxy Manager MCP (39)](../nginx-proxy-manager-mcp/index.md) · [MikroTik MCP (29)](../mikrotik-mcp/index.md) · [Proxmox MCP (29)](../proxmox-mcp/index.md) · [HostGrid MCP (10)](../hostgrid/security-and-mcp.md) · [mygit CLI](../mygit/index.md) · [myapt CLI](../myapt/index.md) · [Playbook para Agentes IA](agent-playbook.md) · [Índice de Skills (16)](skills/index.md).

@@ -106,4 +106,4 @@ NPM_HOMELAB_PASSWORD="<from-secret-manager>" \
 !!! warning "CLI Hygiene (`QA-CLI-TTY-01` & Zero Cleartext Secret Flags)"
     Running the bare binary on an interactive TTY prints help and exits `0` immediately (anti-hang). Passing cleartext secret CLI flags (`--password`, `--secret`, `--token`, `--totp-secret`, `--cf-secret`, `--api-token`) is rejected fail-closed with **exit code `6`** — always supply secrets via environment variables or a secret manager.
 
-Back to [NPM MCP Overview](index.md) · [MCP Catalog (`137` Tools)](../mcp/index.md) · [Ecosystem Map & `mcp_config.json`](../integration/ecosystem-map-and-setup.md).
+Back to [NPM MCP Overview](index.md) · [MCP Catalog (`173` Tools)](../mcp/index.md) · [Ecosystem Map & `mcp_config.json`](../integration/ecosystem-map-and-setup.md).

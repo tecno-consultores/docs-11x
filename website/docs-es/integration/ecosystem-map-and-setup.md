@@ -55,6 +55,7 @@ Cada proyecto funciona **100% de forma independiente**, o se integra limpiamente
 | **`HostGrid` ↔ `Proxmox` / `Hub`** | Agentes pull TLS 1.3/mTLS, `hostgrid-mcp` (`10` tools, RBAC), SARIF 2.1.0 local + Bundle de Federación v1 | `GPL-3.0-only` independiente; agente solo lectura por defecto; `propose_patch_plan` nunca aplica sin Dry-Run + Maker-Checker + Step-Up MFA + `--allow-mutation`. |
 | **`MikroTik MCP` → `RoSGrid` / `Hub`** | HTTPS REST (`/rest/*`, RouterOS `>= 7.13`), SARIF local `0600` + Bundle RoSGrid | Cero SSH; solo lectura por defecto (`--read-only`); Safe Mode 60s doble bloqueo (`1..10` ops con rollback LIFO); `24` menús destructivos bloqueados. |
 | **`Nginx Proxy Manager MCP` → `Hub`** | HTTP/HTTPS REST (`/api`, NPM `v2.11–v2.17+`), SARIF 2.1.0 local `0600` + `.sha256` | Cero SSH; solo lectura por defecto (`sre-ro` `24`, `NPM_ALLOW_WRITES=false`); guardrails `S1`–`S8` (`S7` autocuenta inalterable); planes HMAC Safe Mode Híbrido (`TTL <= 300s`). |
+| **`Docker Hub MCP` → `Ops-11X` / `Hub`** | HTTPS `:443` REST (Hub API v2 + OCI Registry v2), `hub_verify_ops11x_digest` (`OPS-IMG-SYNTHETIC-DIGEST` + `OPS-BACKUP-BEFORE-MUTATE-01`), SARIF 2.1.0 local `0600` + `.sha256` | Cero `/var/run/docker.sock`, cero SSH; solo lectura por defecto (`sre-ro` `19`, `DOCKERHUB_ALLOW_WRITES=false`); guardrails `D1`–`D8` (`D7` auto-token no anulable); Safe Mode Híbrido HMAC-SHA256 (`TTL <= 300s`). |
 
 ---
 
@@ -73,6 +74,7 @@ Usa esta tabla de enrutamiento (tanto para ingenieros como para agentes IA):
 | Endurecer hosts destino Ubuntu 24.04/26.04 LTS o servidores dedicados de runners GitLab CI | **[`PPA Launchpad Ops-11X`](../ops-11x/packaging-launchpad.md)** | `ppa:sinfallas/stuff` (`ops-11x-target-host` / `ops-11x-runner-host`) |
 | Auditar postura Día 2 en flotas Linux (offline/air-gapped/legacy), rastrear CVEs/EOL distro-aware o aplicar parcheo canario Maker-Checker | **[`HostGrid`](../hostgrid/index.md)** | `sinfallas/hostgrid-{server,web,relay}` (`GPL-3.0-only`) · `hostgrid-mcp` (`10` tools) |
 | Auditar o gobernar flotas de proxy inverso Nginx Proxy Manager (`v2.11–v2.17+`), certificados TLS Let's Encrypt, `20` reglas `NPM-SEC` o drift firmado | **[`Nginx Proxy Manager MCP`](../nginx-proxy-manager-mcp/index.md)** | `@sinfallas/mcp-nginx-proxy-manager` (`39` tools, `4` perfiles, `sre-ro` por defecto) |
+| Gobernar repositorios Docker Hub, manifiestos OCI multi-arch, digests `OPS-IMG-SYNTHETIC-DIGEST` + rollback `N-1`, poda segura de tags (`D1`–`D8`) o postura `HUB-SEC-001..016` | **[`Docker Hub MCP`](../dockerhub-mcp/index.md)** | `@sinfallas/mcp-dockerhub-rest` (`36` tools, `4` perfiles, `sre-ro` por defecto, `0` `docker.sock`) |
 | Inspeccionar compuertas QA, grafo AST, forense de sesiones y SARIF visualmente en tu IDE (`SEP-1865`, RO) | **[`QA-11X UI`](../qa-11x/repos/qa-11x-ui.md)** | `@sinfallas/qa-11x-ui` (`1` tool modelo + `5` solo-app) |
 | Consolidar postura QA/seguridad/cumplimiento multi-repo en un panel autoalojado | **[`QA-11X Hub`](../qa-11x/repos/qa-11x-hub.md)** | `docker compose -f docker-compose.prod.yml up -d` (`sinfallas/qa-11x-hub-{api,web}`) |
 
@@ -96,6 +98,7 @@ Usa esta tabla de enrutamiento (tanto para ingenieros como para agentes IA):
 | `ops-11x-target-host` / `runner-host` | Ubuntu 24.04 (`noble`) o 26.04 (`resolute`) | **Solo servidores Linux remotos** (nunca portátiles) |
 | `HostGrid` (`GPL-3.0-only`) *(flota Linux Día 2 opcional)* | Docker Engine + Compose v2 (control plane) · binario Go `1.27` sin dependencias o POSIX `sh` (hosts Linux monitoreados) | Servidor de control plane + flota Linux remota |
 | `@sinfallas/mcp-nginx-proxy-manager` (MIT) *(Flota Perimetral Nginx Proxy Manager opcional)* | Node.js `>= 20.19.0` (o Docker local / Streamable HTTP) | Estación SRE / agente IA o host NOC |
+| `@sinfallas/mcp-dockerhub-rest` (MIT) *(Gobierno de Docker Hub y Registro OCI opcional)* | Node.js `>= 20.19.0` (sin Docker Engine ni `docker.sock`) | Estación SRE / DevSecOps / agente IA |
 
 === "Perfil A — Desarrollador + Agente IA"
 
@@ -250,13 +253,22 @@ Incluye únicamente los bloques que necesites en la configuración MCP de tu IDE
         "NPM_TOOLSET_PROFILE": "sre-ro",
         "NPM_ALLOW_WRITES": "false"
       }
+    },
+    "dockerhub-rest": {
+      "command": "npx",
+      "args": ["-y", "@sinfallas/mcp-dockerhub-rest@latest", "serve", "--stdio"],
+      "env": {
+        "DOCKERHUB_INVENTORY_FILE": "$HOME/.config/mcp-dockerhub-rest/accounts.yaml",
+        "DOCKERHUB_PROFILE": "sre-ro",
+        "DOCKERHUB_ALLOW_WRITES": "false"
+      }
     }
   }
 }
 ```
 
 !!! tip "Mantén el Contexto Ligero (`QA-AI-TOKEN-ECON-01`)"
-    Usa `--toolset auto` en `qa-11x`, `sre-ro` en `proxmox-rest` y `nginx-proxy-manager`, y `noc-l1` / `secops-audit` en `mikrotik-rest` para exponer solo las herramientas relevantes a tu tarea activa en lugar de cargar las `137` a la vez. Para `hostgrid-mcp` (`GPL-3.0-only`), prefiere un JWT `viewer` por defecto (o conéctate por HTTPS a `POST /api/v1/mcp`; consulta [Seguridad y MCP de HostGrid](../hostgrid/security-and-mcp.md)).
+    Usa `--toolset auto` en `qa-11x`, `sre-ro` en `proxmox-rest`, `nginx-proxy-manager` y `dockerhub-rest`, y `noc-l1` / `secops-audit` en `mikrotik-rest` para exponer solo las herramientas relevantes a tu tarea activa en lugar de cargar las `173` a la vez. Para `hostgrid-mcp` (`GPL-3.0-only`), prefiere un JWT `viewer` por defecto (o conéctate por HTTPS a `POST /api/v1/mcp`; consulta [Seguridad y MCP de HostGrid](../hostgrid/security-and-mcp.md)).
 
 !!! info "Instalación Local Offline con `node` Directo y Plugins Nativos"
     Para arranque offline instantáneo (sin la sobrecarga de caché de `npx`), instala los paquetes en un prefijo aislado (ej. `npm --prefix "$HOME/.local/lib/qa-11x-ui" install --no-save @sinfallas/qa-11x-ui`) y apunta `"command": "node"` directamente a `dist/server/index.js`. Consulta [Instalación y Configuración Multi-Agente de `qa-11x-ui`](../qa-11x/repos/qa-11x-ui.md#metodos-de-instalacion-elige-uno) para ver ejemplos completos en Antigravity (plugin nativo), VS Code, Claude Code/Desktop, Cursor, Windsurf, Codex CLI, Gemini CLI, OpenCode, Cline/Roo Code y Zed.
@@ -279,17 +291,18 @@ Cuando un agente IA abra cualquier espacio de trabajo de este ecosistema, debe s
 
 ---
 
-## 6. Laboratorios Ground-Truth Hermanos Publicados (`34` Escenarios + `myapt-lab`)
+## 6. Laboratorios Ground-Truth Hermanos Publicados (`40` Escenarios + `myapt-lab`)
 
-Junto a [`qa-11x-lab`](../qa-11x/repos/qa-11x-lab.md), el ecosistema publica **6 laboratorios Ground-Truth independientes bajo Regla Cero** (paridad 1:1 con `qa-11x-lab`: `--network none --read-only --cap-drop=ALL`, montaje `:ro` del repo auditado, cero `/var/run/docker.sock`, Dual-UX `--json <= 2 KB`, cero ANSI y Zero-Footprint):
+Junto a [`qa-11x-lab`](../qa-11x/repos/qa-11x-lab.md), el ecosistema publica **7 laboratorios Ground-Truth independientes bajo Regla Cero** (paridad 1:1 con `qa-11x-lab`: `--network none --read-only --cap-drop=ALL`, montaje `:ro` del repo auditado, cero `/var/run/docker.sock`, Dual-UX `--json <= 2 KB`, cero ANSI y Zero-Footprint):
 
 | Repositorio de Laboratorio | Destino Upstream Verificado | Escenarios (`run-lab.sh --json all`) |
 | :--- | :--- | :---: |
 | [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) | `mcp-proxmox-rest` | **`7/7` PASS** |
 | [`tecno-consultores/mcp-mikrotik-lab`](https://github.com/tecno-consultores/mcp-mikrotik-lab) | `mcp-mikrotik-rest` | **`7/7` PASS** |
+| [`tecno-consultores/mcp-dockerhub-lab`](https://github.com/tecno-consultores/mcp-dockerhub-lab) | `mcp-dockerhub-rest` | **`6/6` PASS** |
 | [`tecno-consultores/ops-11x-lab`](https://github.com/tecno-consultores/ops-11x-lab) | `ops-11x` | **`7/7` PASS** |
 | [`tecno-consultores/hostgrid-lab`](https://github.com/tecno-consultores/hostgrid-lab) | `HostGrid` | **`7/7` PASS** |
 | [`sinfallas/mygit-lab`](https://github.com/sinfallas/mygit-lab) | `mygit` | **`6/6` PASS** |
 | [`tecno-consultores/myapt-lab`](https://github.com/tecno-consultores/myapt-lab) | `myapt` | **`QA-LAB-11X-STD` (Grupos `A–F`)** |
 
-Siguiente: [9 Satélites QA-11X (Guía Sencilla y Quién los Controla)](../qa-11x/repos/qa-11x-ecosystem.md) · [Piezas de Ops-11X y Quién las Controla](../ops-11x/index.md) · [HostGrid Flotas Linux Día 2](../hostgrid/index.md) · [Nginx Proxy Manager MCP (39)](../nginx-proxy-manager-mcp/index.md) · [Arquitectura Desacoplada QA↔Ops](index.md) · [Contratos Congelados](contracts.md) · [Catálogo MCP (`137` Herramientas)](../mcp/index.md) · [Playbook para Agentes IA](../mcp/agent-playbook.md).
+Siguiente: [9 Satélites QA-11X (Guía Sencilla y Quién los Controla)](../qa-11x/repos/qa-11x-ecosystem.md) · [Piezas de Ops-11X y Quién las Controla](../ops-11x/index.md) · [HostGrid Flotas Linux Día 2](../hostgrid/index.md) · [Docker Hub MCP (36)](../dockerhub-mcp/index.md) · [Nginx Proxy Manager MCP (39)](../nginx-proxy-manager-mcp/index.md) · [Arquitectura Desacoplada QA↔Ops](index.md) · [Contratos Congelados](contracts.md) · [Catálogo MCP (`173` Herramientas)](../mcp/index.md) · [Playbook para Agentes IA](../mcp/agent-playbook.md).

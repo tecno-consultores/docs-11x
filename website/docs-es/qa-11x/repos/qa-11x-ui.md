@@ -11,7 +11,7 @@
 1. **Compuertas y Flight Recorder:** `.qa-11x.json`, `certify_state.json` (`BREAKER-42`), `session_checkpoint.json`, `ACTIVE_TASK.md`, `pr_verdict_attestation.json`, `.cosign.bundle`, `ci_gate_result.json` y `mutation_summary.json`.
 2. **Explorador AST Blast-Radius:** Clústeres paginados de `graphify-out/graph.json` (`max_nodes <= 250`, `hop_depth <= 4`), ciclos SCC Tarjan y violaciones de `.agents/boundaries.json`.
 3. **Forense de Sesiones:** 5 dimensiones forenses, línea de tiempo de skills y estadísticas de tokens desde `.agents/.cache/forensics/case.json`.
-4. **SARIF e Higiene de Gobernanza:** Conteos SARIF `R6` en 4 niveles, inventario `qa-11x-ignore` (límite 400 archivos) y desglose `sarif-baseline.json` (Activo/Base/Expirado/Prohibido).
+4. **SARIF e Higiene de Gobernanza:** Conteos SARIF `R6` en 4 niveles, renderizado accesible nativo de `codeFlows`/`threadFlows` saneados sin código fuente (`SarifPanel.vue`, `sarifReader.ts`) con `<details>`/`<summary>` + `<ol>` y etiquetas EN/ES (`0` violaciones Axe WCAG 2.1 AA), inventario `qa-11x-ignore` (límite 400 archivos) y desglose `sarif-baseline.json` (Activo/Base/Expirado/Prohibido).
 
 ## Superficie Congelada SEP-1865 (`schemas/sep1865-server-contract.v1.schema.json`)
 

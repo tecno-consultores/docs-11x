@@ -40,15 +40,17 @@ Complementing the [`10`-repository `qa-11x-ecosystem` inventory](../qa-11x/repos
 | **Control Plane** | [`tecno-consultores/ops-11x-ecosystem`](https://github.com/tecno-consultores/ops-11x-ecosystem) | `MIT` | Git (`DOCS_ONLY` governance) |
 | **Core Engine** | [`tecno-consultores/ops-11x`](https://github.com/tecno-consultores/ops-11x) | `MIT` | PyPI (`ops-11x`), npmjs (`@sinfallas/mcp-ops-11x`) + MCP Registry, Docker Hub (`sinfallas/base-ops-11x`), Launchpad PPA |
 | **Day-2 Fleet CP** | [`tecno-consultores/HostGrid`](https://github.com/tecno-consultores/HostGrid) | **`GPL-3.0-only`** | GitHub Releases (static Go binaries, `.deb`/`.rpm`, CycloneDX 1.5 SBOM), Docker Hub multi-arch (`sinfallas/hostgrid-{server,web,relay}`) |
-| **Hypervisor MCP** | [`tecno-consultores/mcp-proxmox-rest`](https://github.com/tecno-consultores/mcp-proxmox-rest) | `MIT` | npmjs (`@sinfallas/mcp-proxmox-rest`) + Official MCP Registry (`28` tools) |
+| **Hypervisor MCP** | [`tecno-consultores/mcp-proxmox-rest`](https://github.com/tecno-consultores/mcp-proxmox-rest) | `MIT` | npmjs (`@sinfallas/mcp-proxmox-rest`) + Official MCP Registry (`29` tools) |
 | **Network MCP** | [`tecno-consultores/mcp-mikrotik-rest`](https://github.com/tecno-consultores/mcp-mikrotik-rest) | `MIT` | npmjs (`@sinfallas/mcp-mikrotik-rest`) + Official MCP Registry (`29` tools) |
 | **Edge Proxy MCP** | [`tecno-consultores/mcp-nginx-proxy-manager`](https://github.com/tecno-consultores/mcp-nginx-proxy-manager) | `MIT` | npmjs (`@sinfallas/mcp-nginx-proxy-manager`) + Official MCP Registry (`39` tools) |
+| **Container Registry MCP** | [`tecno-consultores/mcp-dockerhub-rest`](https://github.com/tecno-consultores/mcp-dockerhub-rest) | `MIT` | npmjs (`@sinfallas/mcp-dockerhub-rest`) + Official MCP Registry (`36` tools) |
 | **GitOps Peer** | [`sinfallas/mygit`](https://github.com/sinfallas/mygit) | **`GPL-2.0-only`** | PyPI (`mygit-cli`), GitHub Releases, Launchpad PPA (`ppa:sinfallas/stuff`) |
 | **Parallel APT CLI** | [`tecno-consultores/myapt`](https://github.com/tecno-consultores/myapt) | `MIT` | Launchpad PPA `.deb`-only (`ppa:sinfallas/stuff`, `Architecture: all`, Guard `G5`) |
-| **Ground-Truth Lab** | [`tecno-consultores/ops-11x-lab`](https://github.com/tecno-consultores/ops-11x-lab) | `MIT` | Local Git clone + Rule Zero Docker (`6` scenarios) |
+| **Ground-Truth Lab** | [`tecno-consultores/ops-11x-lab`](https://github.com/tecno-consultores/ops-11x-lab) | `MIT` | Local Git clone + Rule Zero Docker (`7` scenarios) |
 | **Ground-Truth Lab** | [`tecno-consultores/hostgrid-lab`](https://github.com/tecno-consultores/hostgrid-lab) | **`GPL-3.0-only`** | Local Git clone + Rule Zero Docker (`7` scenarios) |
-| **Ground-Truth Lab** | [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) | `MIT` | Local Git clone + Rule Zero Docker (`6` scenarios) |
+| **Ground-Truth Lab** | [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) | `MIT` | Local Git clone + Rule Zero Docker (`7` scenarios) |
 | **Ground-Truth Lab** | [`tecno-consultores/mcp-mikrotik-lab`](https://github.com/tecno-consultores/mcp-mikrotik-lab) | `MIT` | Local Git clone + Rule Zero Docker (`7` scenarios) |
+| **Ground-Truth Lab** | [`tecno-consultores/mcp-dockerhub-lab`](https://github.com/tecno-consultores/mcp-dockerhub-lab) | `MIT` | Local Git clone + Rule Zero Docker (`6` scenarios, `QA-LAB-11X-STD`) |
 | **Ground-Truth Lab** | [`sinfallas/mygit-lab`](https://github.com/sinfallas/mygit-lab) | **`GPL-2.0-only`** | Local Git clone + Rule Zero Docker (`6` scenarios) |
 | **Ground-Truth Lab** | [`tecno-consultores/myapt-lab`](https://github.com/tecno-consultores/myapt-lab) | `MIT` | Local Git clone + Rule Zero Docker (`QA-LAB-11X-STD`, Groups `A–F`) |
 | **Public Portal** | [`tecno-consultores/ops-11x-website`](https://github.com/tecno-consultores/ops-11x-website) | `MIT` | Cloudflare Pages (`https://ops-11x.tecnoconsultores.net/`) |
@@ -61,7 +63,7 @@ Complementing the [`10`-repository `qa-11x-ecosystem` inventory](../qa-11x/repos
 
 ### Strict SPDX License Isolation (`MIT` ↔ `GPL-3.0-only` ↔ `GPL-2.0-only`)
 
-- **`MIT` Zone:** All `10` `QA-11X` repos, `docs-11x`, `ops-11x-ecosystem`, `ops-11x`, `ops-11x-lab`, `ops-11x-website`, `mcp-proxmox-rest`, `mcp-proxmox-lab`, `mcp-mikrotik-rest`, `mcp-mikrotik-lab`, `mcp-nginx-proxy-manager`, `myapt`, and `myapt-lab`.
+- **`MIT` Zone:** All `10` `QA-11X` repos, `docs-11x`, `ops-11x-ecosystem`, `ops-11x`, `ops-11x-lab`, `ops-11x-website`, `mcp-dockerhub-rest`, `mcp-dockerhub-lab`, `mcp-proxmox-rest`, `mcp-proxmox-lab`, `mcp-mikrotik-rest`, `mcp-mikrotik-lab`, `mcp-nginx-proxy-manager`, `myapt`, and `myapt-lab`.
 - **`GPL-3.0-only` Zone:** `HostGrid` and `hostgrid-lab`. Exchanges data with `MIT` repositories strictly via local `0600` JSON/SARIF artifacts (Proxmox Federation Bundle v1 and `SEC-06`-redacted SARIF 2.1.0) — **zero shared libraries or vendored code**.
 - **`GPL-2.0-only` Zone:** `mygit` and `mygit-lab`. Invoked strictly as an external CLI binary (`mygit --json`) — **zero Python code imports across license zones**.
 

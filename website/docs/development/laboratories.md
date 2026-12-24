@@ -8,13 +8,13 @@ Beyond unit and integration tests, the 11X Family verifies real-world security b
 
 | Layer | Purpose | Scope Across Ecosystem | Isolation & Execution Model |
 | :--- | :--- | :--- | :--- |
-| **Layer 1 — Standalone Ground-Truth Labs (`*-lab`)** | Independent adversarial & end-to-end verification of a sibling repository without polluting it | **`7` standalone repos** (`qa-11x-lab` + `6` Ops/CLI labs incl. `myapt-lab`) | Target repo mounted `:ro`; disposable `/tmp/<lab>-sandbox`; `--network none --read-only --cap-drop=ALL`; Dual-UX `--json <= 2 KB`. |
+| **Layer 1 — Standalone Ground-Truth Labs (`*-lab`)** | Independent adversarial & end-to-end verification of a sibling repository without polluting it | **`8` standalone repos** (`qa-11x-lab` + `7` Ops/CLI labs incl. `mcp-dockerhub-lab` & `myapt-lab`) | Target repo mounted `:ro`; disposable `/tmp/<lab>-sandbox`; `--network none --read-only --cap-drop=ALL`; Dual-UX `--json <= 2 KB`. |
 | **Layer 2 — Embedded Trimodal Labs (`QA-LAB-11X-STD`)** | Standardized in-repo self-verification (`Virgin` / `Nominal` / `Degraded` / `Trap`) | **`10` repos** (`9` QA-11X repos `44` scenarios + `ops-11x-ecosystem` `4` scenarios) | `tests/lab/scenarios/NN-*/expected-findings.json` + `tests/lab/run-lab.{py,mjs}`; `forbid_silent_skip`, `zero_footprint_sha256`, `/tmp/graph.fixture.json`. |
 | **Layer 3 — Specialized & Live Labs** | Image contract probes, internal-network Compose drills, portal trimodal checks, and real hardware/VM lab fleets | `ops-11x`, `docs-11x`, `qa-11x-hub`, `mcp-mikrotik-rest` (Live CHR `38` scenarios) | Offline `--internal` Docker networks or opt-in isolated lab fleets (`.local-lab/routers.csv` `0600`) — never targeting production hosts. |
 
 ---
 
-## 2. Layer 1: The 7 Independent Ground-Truth Laboratories
+## 2. Layer 1: The 8 Independent Ground-Truth Laboratories
 
 ### Inventory & Licensing
 
@@ -25,6 +25,7 @@ Beyond unit and integration tests, the 11X Family verifies real-world security b
 | [`tecno-consultores/hostgrid-lab`](https://github.com/tecno-consultores/hostgrid-lab) | `HostGrid` | `../HostGrid` | **`GPL-3.0-only`** | **`7`** scenarios (`01`..`07`) |
 | [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) | `mcp-proxmox-rest` | `../mcp-proxmox-rest` | `MIT` | **`7`** scenarios (`01`..`07`, incl. Scenario `05` Safe Mode v2 `PlanStore` + Scenario `07` `proxmox_provision_guest`) |
 | [`tecno-consultores/mcp-mikrotik-lab`](https://github.com/tecno-consultores/mcp-mikrotik-lab) | `mcp-mikrotik-rest` | `../mcp-mikrotik-rest` | `MIT` | **`7`** scenarios (`01`..`07`) |
+| [`tecno-consultores/mcp-dockerhub-lab`](https://github.com/tecno-consultores/mcp-dockerhub-lab) | `mcp-dockerhub-rest` | `../mcp-dockerhub-rest` | `MIT` | **`6`** scenarios (`01`..`06`, `QA-LAB-11X-STD`, `--network none`, `--json <= 2 KB`, Zero-Footprint SHA-256: virgin TTY/fileGuard, nominal `sre-ro`/OCI/SARIF, Safe Mode prune `D1`–`D8`, adversarial `D5`/`D6`/`D7`/SSRF/retired, rate-limit/circuit-breaker, Streamable HTTP RBAC/`SEC-17`) |
 | [`sinfallas/mygit-lab`](https://github.com/sinfallas/mygit-lab) | `mygit` | `../mygit` | **`GPL-2.0-only`** | **`6`** scenarios (`01`..`06`) |
 | [`tecno-consultores/myapt-lab`](https://github.com/tecno-consultores/myapt-lab) | `myapt` | `../myapt` | `MIT` | **`QA-LAB-11X-STD`** offline suite across Groups `A–F` (Dual-UX, anti-SSRF, parallel Range/SHA-256 staging, OpenPGP v4 DEB822, HostGrid Day-2 guardrails, real offline APT) |
 

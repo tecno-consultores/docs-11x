@@ -60,4 +60,4 @@ HostGrid bundles an authenticated **MCP server** (`serverInfo: hostgrid-mcp`, `G
 !!! warning "`OPS-DEPLOY-GATE-01` Alignment — AI Agents Never Execute Live Patches"
     `propose_patch_plan` can **only** create a governed plan draft. Executing packages on real Linux hosts always requires: (1) completed `REPO_PRECHECK` + `Dry-Run` with offline rollback prefetch, (2) human `Maker-Checker` approval (`approver != creator`) with live **Step-Up MFA**, and (3) a host agent explicitly running with `--allow-mutation`.
 
-Next: [Quickstart & HA Deployment](quickstart-and-deployment.md) · [MCP Catalog (`137` Tools)](../mcp/index.md) · [Ecosystem Map & `mcp_config.json`](../integration/ecosystem-map-and-setup.md).
+Next: [Quickstart & HA Deployment](quickstart-and-deployment.md) · [MCP Catalog (`173` Tools)](../mcp/index.md) · [Ecosystem Map & `mcp_config.json`](../integration/ecosystem-map-and-setup.md).

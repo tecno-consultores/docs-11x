@@ -1,6 +1,6 @@
 # docs-11x
 
-> Unified bilingual technical docs for the Tecno Consultores 11X Family: QA-11X, Ops-11X, HostGrid, Nginx Proxy Manager MCP, MikroTik MCP, Proxmox MCP, mygit CLI, and myapt CLI.
+> Unified bilingual technical docs for the Tecno Consultores 11X Family: QA-11X, Ops-11X, HostGrid, Docker Hub MCP, Nginx Proxy Manager MCP, MikroTik MCP, Proxmox MCP, mygit CLI, and myapt CLI.
 
 Canonical English links for AI coding agents and documentation tools:
 
@@ -24,6 +24,7 @@ Canonical English links for AI coding agents and documentation tools:
 - **[Proxmox MCP (29)](https://docs-11x.tecnoconsultores.net/proxmox-mcp/)** (`<slug>/`): `tools-and-profiles`, `cis-cve-and-migration`, `deployment-and-semaphore`
 - **[MikroTik MCP (29)](https://docs-11x.tecnoconsultores.net/mikrotik-mcp/)** (`<slug>/`): `tools-and-profiles`, `cis-cve-and-drift`, `setup-http-and-cli`
 - **[Nginx Proxy Manager MCP (39)](https://docs-11x.tecnoconsultores.net/nginx-proxy-manager-mcp/)** (`<slug>/`): `tools-and-profiles`, `guardrails-secops-and-docs`, `setup-http-and-cli`
+- **[Docker Hub MCP (36)](https://docs-11x.tecnoconsultores.net/dockerhub-mcp/)** (`<slug>/`): `tools-and-profiles`, `guardrails-secops-and-ops11x`, `setup-http-and-cli`
 - [mygit Overview](https://docs-11x.tecnoconsultores.net/mygit/)
 - **Getting Started** (`https://docs-11x.tecnoconsultores.net/mygit/getting-started/<slug>/`): `installation`, `quick-start`, `why-mygit`
 - **Guides** (`https://docs-11x.tecnoconsultores.net/mygit/guides/<slug>/`): `configuration`, `mirroring`, `releases-and-worktrees`

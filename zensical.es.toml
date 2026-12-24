@@ -3,7 +3,7 @@
 
 [project]
 site_name = "docs-11x"
-site_description = "Documentación técnica bilingüe de la Familia 11X de Tecno Consultores: QA-11X, Ops-11X, HostGrid, Nginx Proxy Manager MCP, MikroTik MCP, Proxmox MCP, mygit CLI y myapt CLI."
+site_description = "Documentación técnica bilingüe de la Familia 11X de Tecno Consultores: QA-11X, Ops-11X, HostGrid, Docker Hub MCP, Nginx Proxy Manager MCP, MikroTik MCP, Proxmox MCP, mygit CLI y myapt CLI."
 site_author = "Tecno Consultores"
 site_url = "https://docs-11x.tecnoconsultores.net/es/"
 copyright = "Copyright &copy; 2026 Tecno Consultores — Licencia MIT"
@@ -90,6 +90,12 @@ nav = [
       { "Tools, Perfiles y Safe Mode" = "nginx-proxy-manager-mcp/tools-and-profiles.md" },
       { "Guardrails S1–S8, SecOps y Docs Grounding" = "nginx-proxy-manager-mcp/guardrails-secops-and-docs.md" },
       { "Flota, Streamable HTTP y CLI" = "nginx-proxy-manager-mcp/setup-http-and-cli.md" },
+    ] },
+    { "Docker Hub MCP (36)" = [
+      { "Visión General Docker Hub MCP" = "dockerhub-mcp/index.md" },
+      { "Tools, Perfiles y Safe Mode" = "dockerhub-mcp/tools-and-profiles.md" },
+      { "Guardrails D1–D8, SecOps y Ops-11X" = "dockerhub-mcp/guardrails-secops-and-ops11x.md" },
+      { "Multi-Cuenta, Streamable HTTP y CLI" = "dockerhub-mcp/setup-http-and-cli.md" },
     ] },
     { "mygit CLI" = [
       { "Visión General mygit" = "mygit/index.md" },

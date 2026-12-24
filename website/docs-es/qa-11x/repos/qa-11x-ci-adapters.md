@@ -7,12 +7,15 @@
 
 ## Propósito y Plataformas Soportadas
 
-`qa-11x-ci-adapters` replica las compuertas proporcionales AST de QA-11X (`docs-only` / `pr-targeted` / `nightly-full` / `full-regression`) en 4 plataformas CI fuera de GitHub con **cero imágenes Docker nuevas** y **cero permisos de despliegue o `git push`** (`QA-GIT-GATE-01`):
+`qa-11x-ci-adapters` replica las compuertas proporcionales AST de QA-11X (`docs-only` / `pr-targeted` / `nightly-full` / `full-regression`) en **7 plataformas CI fuera de GitHub** con **cero imágenes Docker nuevas**, autodetección de proveedor/evento/diff en `core/qa-11x-ci-runner.sh` y **cero permisos de despliegue o `git push`** (`QA-GIT-GATE-01`):
 
-- **GitLab CI/CD Components:** `templates/qa-11x-gate/template.yml` (emite GitLab SAST `v15.0.7` y Code Quality JSON)
+- **GitLab CI/CD Components:** `templates/qa-11x-gate/template.yml` (emite GitLab SAST **`15.2.5`** por defecto vía `core/_sarif_renderers.py` alineado con `schemas/gitlab-sast.v15.schema.json`, más Code Quality JSON)
 - **Azure DevOps Pipelines:** `azure-pipelines/qa-11x-gate.yml` (anotaciones `##vso[task.logissue]`)
 - **Bitbucket Pipelines:** `bitbucket/qa-11x-gate.yml` (Code Insights JSON limitado a `1,000` anotaciones)
 - **Forgejo / Gitea Actions:** `forgejo/qa-11x-gate/action.yml` (anotaciones `::error` / `::warning`)
+- **Jenkins:** `jenkins/Jenkinsfile.qa-11x` (Pipeline Declarativo Solo Verificación)
+- **CircleCI:** `circleci/qa-11x-gate.yml` (Configuración de workflow Solo Verificación)
+- **Buildkite:** `buildkite/qa-11x-gate.yml` (Pasos de pipeline Solo Verificación)
 
 ## Matriz de Consumo y Espejado por Proveedor
 
@@ -24,6 +27,7 @@ Cada plataforma reutiliza contenedores pineados por digest (`sinfallas/base-bash
 | **Azure DevOps Pipelines** | **Sí** (recurso de repositorio `type: github`) | Opcional | `checkout: qa11xAdapters` explícito (`fetchDepth: 1`, `persistCredentials: false`, `path: _qa11x_adapters`); publica `*.sarif` en el artefacto nativo **`CodeAnalysisLogs`** (pestaña SARIF SAST Scans), `##vso[task.logissue]`, `PublishTestResults@2` y `PublishCodeCoverageResults@2`. |
 | **GitLab CI/CD Components** | **No** *(limitación nativa de GitLab)* | **Espejo GitLab obligatorio** | **Opción A:** `git checkout --detach` fail-closed por SHA-40 dentro de `sinfallas/base-bash-qa@sha256:...` — u **Opción B (air-gapped):** `runner_path` vendoreado (+ `runner_sha256` 64-hex opcional). |
 | **Bitbucket Pipelines** | Snippet + SHA-40 / vendoreado | Opcional | **Opción A:** `git checkout --detach` fail-closed por SHA-40 dentro de `sinfallas/base-bash-qa@sha256:...` — u **Opción B:** `QA_RUNNER_PATH` vendoreado (+ `QA_RUNNER_SHA256` 64-hex opcional). |
+| **Jenkins / CircleCI / Buildkite** | Plantilla + SHA-40 / vendoreado | Opcional | `jenkins/Jenkinsfile.qa-11x`, `circleci/qa-11x-gate.yml`, `buildkite/qa-11x-gate.yml` — autodetección de proveedor/evento/diff en `core/qa-11x-ci-runner.sh`, paridad de enums en `ci-gate-result.v1.schema.json`, verificación estática (`0` pasos de despliegue/push). |
 
 ## Interfaz CLI y Contratos Congelados
 

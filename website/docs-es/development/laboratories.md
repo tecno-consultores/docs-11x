@@ -8,13 +8,13 @@ Más allá de las pruebas unitarias y de integración, la Familia 11X verifica f
 
 | Capa | Propósito | Cobertura en el Ecosistema | Aislamiento y Modelo de Ejecución |
 | :--- | :--- | :--- | :--- |
-| **Capa 1 — Laboratorios Ground-Truth Independientes (`*-lab`)** | Verificación adversaria y de extremo a extremo independiente de un repositorio hermano sin contaminarlo | **`7` repos standalone** (`qa-11x-lab` + `6` labs Ops/CLI incl. `myapt-lab`) | Repo destino montado `:ro`; sandbox desechable `/tmp/<lab>-sandbox`; `--network none --read-only --cap-drop=ALL`; Dual-UX `--json <= 2 KB`. |
+| **Capa 1 — Laboratorios Ground-Truth Independientes (`*-lab`)** | Verificación adversaria y de extremo a extremo independiente de un repositorio hermano sin contaminarlo | **`8` repos standalone** (`qa-11x-lab` + `7` labs Ops/CLI incl. `mcp-dockerhub-lab` y `myapt-lab`) | Repo destino montado `:ro`; sandbox desechable `/tmp/<lab>-sandbox`; `--network none --read-only --cap-drop=ALL`; Dual-UX `--json <= 2 KB`. |
 | **Capa 2 — Laboratorios Trimodales Embebidos (`QA-LAB-11X-STD`)** | Auto-verificación estandarizada dentro del propio repo (`Virgin` / `Nominal` / `Degraded` / `Trap`) | **`10` repos** (`9` repos QA-11X `44` escenarios + `ops-11x-ecosystem` `4` escenarios) | `tests/lab/scenarios/NN-*/expected-findings.json` + `tests/lab/run-lab.{py,mjs}`; `forbid_silent_skip`, `zero_footprint_sha256`, `/tmp/graph.fixture.json`. |
 | **Capa 3 — Laboratorios Especializados y en Vivo** | Sondas de contratos OCI, simulacros Compose en red interna, pruebas trimodales de portal y flotas reales de laboratorio | `ops-11x`, `docs-11x`, `qa-11x-hub`, `mcp-mikrotik-rest` (CHR en vivo `38` escenarios) | Redes Docker `--internal` offline o flotas aisladas opt-in (`.local-lab/routers.csv` `0600`) — nunca contra hosts de producción. |
 
 ---
 
-## 2. Capa 1: Los 7 Laboratorios Ground-Truth Independientes
+## 2. Capa 1: Los 8 Laboratorios Ground-Truth Independientes
 
 ### Inventario y Licenciamiento
 
@@ -25,6 +25,7 @@ Más allá de las pruebas unitarias y de integración, la Familia 11X verifica f
 | [`tecno-consultores/hostgrid-lab`](https://github.com/tecno-consultores/hostgrid-lab) | `HostGrid` | `../HostGrid` | **`GPL-3.0-only`** | **`7`** escenarios (`01`..`07`) |
 | [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) | `mcp-proxmox-rest` | `../mcp-proxmox-rest` | `MIT` | **`7`** escenarios (`01`..`07`, incl. Escenario `05` Safe Mode v2 `PlanStore` + Escenario `07` `proxmox_provision_guest`) |
 | [`tecno-consultores/mcp-mikrotik-lab`](https://github.com/tecno-consultores/mcp-mikrotik-lab) | `mcp-mikrotik-rest` | `../mcp-mikrotik-rest` | `MIT` | **`7`** escenarios (`01`..`07`) |
+| [`tecno-consultores/mcp-dockerhub-lab`](https://github.com/tecno-consultores/mcp-dockerhub-lab) | `mcp-dockerhub-rest` | `../mcp-dockerhub-rest` | `MIT` | **`6`** escenarios (`01`..`06`, `QA-LAB-11X-STD`, `--network none`, `--json <= 2 KB`, Zero-Footprint SHA-256: virgin TTY/fileGuard, nominal `sre-ro`/OCI/SARIF, poda Safe Mode `D1`–`D8`, adversarial `D5`/`D6`/`D7`/SSRF/retired, rate-limit/circuit-breaker, Streamable HTTP RBAC/`SEC-17`) |
 | [`sinfallas/mygit-lab`](https://github.com/sinfallas/mygit-lab) | `mygit` | `../mygit` | **`GPL-2.0-only`** | **`6`** escenarios (`01`..`06`) |
 | [`tecno-consultores/myapt-lab`](https://github.com/tecno-consultores/myapt-lab) | `myapt` | `../myapt` | `MIT` | Suite offline **`QA-LAB-11X-STD`** en Grupos `A–F` (Dual-UX, anti-SSRF, staging paralelo Range/SHA-256, OpenPGP v4 DEB822, guardrails HostGrid Día 2 y APT offline real) |
 

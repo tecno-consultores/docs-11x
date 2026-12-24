@@ -35,4 +35,4 @@
 ./scripts/bench.sh run-lab-ab
 ```
 
-Exit codes: `0` PASS, `1` validation/ingest/integrity FAIL, `2` CLI argument error. Frozen schemas: `schemas/results-index.v1.schema.json` and `schemas/leaderboard.v1.schema.json`. Certified QA baseline: mobile-safe `375px` layout (`stylesheet.ts`), 3-viewport (`375/768/1440px`) Playwright WCAG 2.1 AA E2E + `UI-11X-01`, `lighthouserc.cjs`, Stryker L08 (`MSI >= 80%`, `>= 30%` production scope), Vitest `>= 95%`, BATS (`>= 95%` kcov), Graphify AST `0` violations, and a `5`-scenario `QA-LAB-11X-STD` offline lab.
+Exit codes: `0` PASS, `1` validation/ingest/integrity FAIL, `2` CLI argument error. Frozen schemas: `schemas/results-index.v1.schema.json` and `schemas/leaderboard.v1.schema.json` (additively expanding `RunnerKind` to accept `"gemini"` alongside `"claude" | "codex" | "custom"`, `R4` parity). Certified QA baseline: mobile-safe `375px` layout (`stylesheet.ts`), 3-viewport (`375/768/1440px`) Playwright WCAG 2.1 AA E2E + `UI-11X-01`, `lighthouserc.cjs`, Stryker L08 (`MSI >= 80%`, `>= 30%` production scope), Vitest `>= 95%`, BATS (`>= 95%` kcov), Graphify AST `0` violations, and a `5`-scenario `QA-LAB-11X-STD` offline lab.

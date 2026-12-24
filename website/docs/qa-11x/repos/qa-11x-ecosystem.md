@@ -36,7 +36,7 @@ Think of **QA-11X** as a software quality factory where [`qa-11x`](qa-11x.md) (`
 - **[`qa-11x-hub`](qa-11x-hub.md) — The Company-Wide Control Panel:** For organizations managing dozens of repositories, it aggregates health scores, security trends, and immutable audit logs in one self-hosted dashboard without ever uploading source code.
 
 ### 2. Automating & Certifying at Scale (Helpers & Auditors)
-- **[`qa-11x-ci-adapters`](qa-11x-ci-adapters.md) — Ready-Made CI Templates:** Drop-in YAML templates for GitLab CI, Azure DevOps, Bitbucket Pipelines, and Forgejo/Gitea so repositories run automatic verification-only checks on every push or PR.
+- **[`qa-11x-ci-adapters`](qa-11x-ci-adapters.md) — Ready-Made CI Templates:** Drop-in YAML/Groovy templates for GitLab CI, Azure DevOps, Bitbucket Pipelines, Forgejo/Gitea, Jenkins, CircleCI, and Buildkite so repositories run automatic verification-only checks on every push or PR.
 - **[`qa-11x-fleet-sync`](qa-11x-fleet-sync.md) — The Multi-Repo Fleet Caretaker:** Audits container image digests (`@sha256:`), verifies container contracts offline, and safely rotates pinned digests across multiple repositories instead of updating them one by one.
 - **[`qa-11x-compliance-bundle`](qa-11x-compliance-bundle.md) — The Audit "Notary":** Packages local reports, requirements traceability, and cryptographic signatures into a deterministic, source-code-free folder ready to hand to formal auditors (ISO 27001, SOC 2, EU CRA, DORA, NIST OSCAL).
 
@@ -80,6 +80,8 @@ Think of **QA-11X** as a software quality factory where [`qa-11x`](qa-11x.md) (`
 - **Wave 5.5:** Closed all `23` consensus hardening items (`C-01..C-03`, `H-01..H-09`, `M-01..M-09`, `L-01..L-02`), Pure Thin-Repo across 10/10 repos, direct Hub Cosign verification, Stage 9 `ops-11x` bridge, and `QA-AI-TOKEN-ECON-01`.
 - **Audit Hardening & `QA-LAB-11X-STD`:** Froze additive **`QA-LAB-11X-STD`** (`"1.0.0"`, `44` offline scenarios across 9 repos) in `CONTRACTS.{md,es.md}`, added Rule Zero `Makefile`, `docker-compose.qa.yml`, `lefthook.yml`, `tests/test_control_plane.unit.py`, and a 4-scenario control-plane offline lab, alongside suite-wide security hardening (`SEC-10`, intra-network TLSv1.3 in Hub, strict SHA-256 CSP in UI, isolated PR verdicts in CI Adapters, and host-bound auth in Fleet Sync).
 
-## Verification
+## Verification & Read-Only Ecosystem Status Monitor (`make qa-status`)
 
-`qa-11x-ecosystem` now ships a Rule Zero `Makefile`, `docker-compose.qa.yml`, `lefthook.yml`, `tests/test_control_plane.unit.py` (`5/5` PASS), and a 4-scenario `QA-LAB-11X-STD` offline lab alongside `.github/workflows/ci.yml`, validating `.qa-11x.json` v3 (`architecture/calm.json: "declined"`), `AGENTS.md <= 8 KB`, `llms.txt <= 4 KB`, 8 EN/ES document mirrors, and living-roadmap graduation rules.
+`qa-11x-ecosystem` ships a Rule Zero `Makefile`, `docker-compose.qa.yml`, `lefthook.yml`, `tests/test_control_plane.unit.py`, and a 4-scenario `QA-LAB-11X-STD` offline lab alongside `.github/workflows/ci.yml`, validating `.qa-11x.json` v3 (`architecture/calm.json: "declined"`), `AGENTS.md <= 8 KB`, `llms.txt <= 4 KB`, 8 EN/ES document mirrors, and living-roadmap graduation rules.
+
+- **Offline Status Monitor (`scripts/ecosystem-status.py` / `make qa-status`):** Pure Python 3.15 stdlib script (`100755`) executed via the read-only `qa-status` Compose service (`--network none`, `:ro`) verifying all `9` QA-11X sibling repositories (`.qa-11x.json` v3 / core `manifest.json`, living `ROADMAP.md`, `llms.txt <= 4 KB`, `AGENTS.md <= 8 KB`, `QA-LAB-11X-STD` runner) and emitting compact ANSI-free JSON (`<= 2 KB` on PASS) or tabular output.

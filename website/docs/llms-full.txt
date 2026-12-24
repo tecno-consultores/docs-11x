@@ -1,6 +1,6 @@
 # docs-11x — Complete Documentation
 
-> Unified bilingual technical docs for the Tecno Consultores 11X Family: QA-11X, Ops-11X, HostGrid, Nginx Proxy Manager MCP, MikroTik MCP, Proxmox MCP, mygit CLI, and myapt CLI.
+> Unified bilingual technical docs for the Tecno Consultores 11X Family: QA-11X, Ops-11X, HostGrid, Docker Hub MCP, Nginx Proxy Manager MCP, MikroTik MCP, Proxmox MCP, mygit CLI, and myapt CLI.
 > Canonical site: https://docs-11x.tecnoconsultores.net/
 
 ---
@@ -11,7 +11,7 @@ Summary: Welcome to the unified bilingual technical reference for the **Tecno Co
 
 # 11X Family Technical Documentation
 
-Welcome to the unified bilingual technical reference for the **Tecno Consultores 11X Family** (`https://docs-11x.tecnoconsultores.net/`), covering **QA-11X** (core, MCP & 16 skills), **Ops-11X** (core, HostGrid, Proxmox/MikroTik/Nginx Proxy Manager MCPs, **`mygit` CLI**, and **`myapt` CLI**), **QA↔Ops Integration** (frozen contracts, MCP catalog & AI agent playbook), and **Development & Laboratories**.
+Welcome to the unified bilingual technical reference for the **Tecno Consultores 11X Family** (`https://docs-11x.tecnoconsultores.net/`), covering **QA-11X** (core, MCP & 16 skills), **Ops-11X** (core, HostGrid, Proxmox/MikroTik/Nginx Proxy Manager/Docker Hub MCPs, **`mygit` CLI**, and **`myapt` CLI**), **QA↔Ops Integration** (frozen contracts, MCP catalog & AI agent playbook), and **Development & Laboratories**.
 
 !!! info "Product Portals vs. Technical Manual"
     - **New Here? Start with:** [Ecosystem Map & Easy Install (Humans & AI Agents)](integration/ecosystem-map-and-setup.md) — visual interconnection map, tool decision matrix, copy-paste setup by profile, and unified `mcp_config.json`.
@@ -30,9 +30,9 @@ The 11X Family strictly separates **what is verified** (`QA-11X`, air-gapped off
 | **QA-11X** | 13-layer verification pyramid, 15 polyglot stacks, 22 STIG/ASVS controls (46 static rules), Wave 4–5, **`20` QA MCP tools**, **`16` modular skills**, **`qa-11x-ui` (`1` MCP tool)**, `QA-LAB-11X-STD`, 10 repos | `@sinfallas/mcp-qa-11x` (npmjs / Official MCP Registry) | [QA-11X Overview](qa-11x/index.md) · [QA-11X MCP (20)](mcp/qa-11x-tools.md) · [Skills (16)](mcp/skills/index.md) |
 | **Ops-11X** | 5 Constitutional Laws, **`9` Ops MCP tools**, Wave 3 Simplified Hybrid Stack (cloud-only OpenTofu, GitLab + GitHub Actions CD, `verify-deploy`, Zot, Greenmask, Observability-Lite, K8s Helm, Ollama+Bifrost, Launchpad `.deb` hosts `myapt`+`midocker`), plus **HostGrid**, **Fleet MCPs**, **`mygit`**, and **`myapt`** | `ops-11x` (PyPI) · `@sinfallas/mcp-ops-11x` (npm) · `sinfallas/base-ops-11x` | [Ops-11X Overview](ops-11x/index.md) · [Ops-11X MCP (9)](mcp/ops-11x-tools.md) |
 | **HostGrid** *(Ops-11X)* | Day-2 offline-first Linux fleet control plane: Go `1.27` static agent + DMZ relay + POSIX fallback, PG17 HA (`22` ORM tables, zero Redis, `NOSUPERUSER NOBYPASSRLS`), Maker-Checker canary patching, DISA STIG V6R5, HMAC WORM, `10` MCP tools | `HostGrid` (`GPL-3.0-only`, `sinfallas/hostgrid-{server,web,relay}`) | [HostGrid Overview](hostgrid/index.md) · [Security & MCP (10)](hostgrid/security-and-mcp.md) |
-| **Ops-11X Fleet MCPs** | Zero-SSH REST MCP servers: **[Proxmox MCP (29)](proxmox-mcp/index.md)** (PVE/PBS/PDM, `proxmox_provision_guest`, Safe Mode v2, `30` CIS), **[MikroTik MCP (29)](mikrotik-mcp/index.md)** (RouterOS v7, Safe Mode 60s, `36` CIS), **[Nginx Proxy Manager MCP (39)](nginx-proxy-manager-mcp/index.md)** (`S1`–`S8`, Hybrid Safe Mode, `20` `NPM-SEC`) | `@sinfallas/mcp-{proxmox-rest,mikrotik-rest,nginx-proxy-manager}` (MIT, npmjs / MCP Registry) | [Proxmox MCP](proxmox-mcp/index.md) · [MikroTik MCP](mikrotik-mcp/index.md) · [NPM MCP](nginx-proxy-manager-mcp/index.md) |
+| **Ops-11X Fleet MCPs** | Zero-SSH REST MCP servers: **[Proxmox MCP (29)](proxmox-mcp/index.md)** (PVE/PBS/PDM, `proxmox_provision_guest`, Safe Mode v2, `30` CIS), **[MikroTik MCP (29)](mikrotik-mcp/index.md)** (RouterOS v7, Safe Mode 60s, `36` CIS), **[Nginx Proxy Manager MCP (39)](nginx-proxy-manager-mcp/index.md)** (`S1`–`S8`, Hybrid Safe Mode, `20` `NPM-SEC`), **[Docker Hub MCP (36)](dockerhub-mcp/index.md)** (Hub API v2 + OCI v2, `D1`–`D8`, `16` `HUB-SEC`, `0` `docker.sock`) | `@sinfallas/mcp-{proxmox-rest,mikrotik-rest,nginx-proxy-manager,dockerhub-rest}` (MIT, npmjs / MCP Registry) | [Proxmox MCP](proxmox-mcp/index.md) · [MikroTik MCP](mikrotik-mcp/index.md) · [NPM MCP](nginx-proxy-manager-mcp/index.md) · [Docker Hub MCP](dockerhub-mcp/index.md) |
 | **`mygit` & `myapt` CLIs** *(Ops-11X)* | Zero-dependency Python `3.11+` Dual-UX `--json` CLIs: **[`mygit`](mygit/index.md)** (multi-forge Git mirroring, SemVer releases, parallel worktrees) and **[`myapt`](myapt/index.md)** (parallel stdlib APT downloads, native DEB822 + OpenPGP v4 PPAs, HostGrid Day-2 guardrails) | `mygit-cli` (PyPI / PPA) · `myapt` (`.deb`-only Launchpad PPA `ppa:sinfallas/stuff`) | [mygit Overview](mygit/index.md) · [myapt Overview](myapt/index.md) |
-| **QA↔Ops Integration & MCP Catalog** | 11 frozen QA contracts + Ops frozen ledger (`v2.0.0`) + `myapt`↔`HostGrid` contract, Cosign/HMAC attestation verification, cross-ecosystem catalog (`137` MCP tools across `7` servers) & AI Agent Playbook | Frozen Contracts + `137` MCP tools (`7` servers) + `16` skills | [Ecosystem Map](integration/ecosystem-map-and-setup.md) · [MCP Catalog](mcp/index.md) · [AI Playbook](mcp/agent-playbook.md) |
+| **QA↔Ops Integration & MCP Catalog** | 11 frozen QA contracts + Ops frozen ledger (`v2.0.0`) + `myapt`↔`HostGrid` contract, Cosign/HMAC attestation verification, cross-ecosystem catalog (`173` MCP tools across `8` servers) & AI Agent Playbook | Frozen Contracts + `173` MCP tools (`8` servers) + `16` skills | [Ecosystem Map](integration/ecosystem-map-and-setup.md) · [MCP Catalog](mcp/index.md) · [AI Playbook](mcp/agent-playbook.md) |
 
 ---
 
@@ -41,7 +41,7 @@ The 11X Family strictly separates **what is verified** (`QA-11X`, air-gapped off
 - **New User or AI Agent Onboarding:** Start with [Ecosystem Map & Easy Install](integration/ecosystem-map-and-setup.md) to see how all 5 pillars interconnect and copy-paste the exact install recipe and unified `mcp_config.json` for your role.
 - **Application Developer:** Run a 15-second zero-LLM audit in [QA-11X Quick Start](qa-11x/quickstart.md) and explore your language stack in [Polyglot Blueprints](qa-11x/blueprints.md).
 - **Platform / DevSecOps Engineer:** Review [Security, STIG & AI Governance](qa-11x/security.md), [Ops-11X Sovereign Blueprints](ops-11x/blueprints.md), [HostGrid Day-2 Linux Fleet](hostgrid/index.md), [Nginx Proxy Manager MCP](nginx-proxy-manager-mcp/index.md), and the [End-to-End Signed Delivery Flow](integration/end-to-end-flow.md).
-- **AI Coding Agent & IDE Operator:** Configure MCP servers in [MCP Catalog](mcp/index.md), review [QA-11X MCP Tools](mcp/qa-11x-tools.md), [Ops-11X MCP Tools](mcp/ops-11x-tools.md), [Nginx Proxy Manager MCP](nginx-proxy-manager-mcp/index.md), [MikroTik MCP](mikrotik-mcp/index.md), [Proxmox MCP](proxmox-mcp/index.md), [HostGrid MCP](hostgrid/security-and-mcp.md), [`mygit` CLI](mygit/index.md), and [`myapt` CLI](myapt/index.md), and browse the [Skills Index (16)](mcp/skills/index.md).
+- **AI Coding Agent & IDE Operator:** Configure MCP servers in [MCP Catalog](mcp/index.md), review [QA-11X MCP Tools](mcp/qa-11x-tools.md), [Ops-11X MCP Tools](mcp/ops-11x-tools.md), [Docker Hub MCP](dockerhub-mcp/index.md), [Nginx Proxy Manager MCP](nginx-proxy-manager-mcp/index.md), [MikroTik MCP](mikrotik-mcp/index.md), [Proxmox MCP](proxmox-mcp/index.md), [HostGrid MCP](hostgrid/security-and-mcp.md), [`mygit` CLI](mygit/index.md), and [`myapt` CLI](myapt/index.md), and browse the [Skills Index (16)](mcp/skills/index.md).
 - **Compliance & Security Auditor:** Inspect [Wave 4–5 Features](qa-11x/wave4-5-features.md), [`qa-11x-compliance-bundle`](qa-11x/repos/qa-11x-compliance-bundle.md) (NIST OSCAL 1.1.3 / SLSA / OpenVEX), and [`qa-11x-hub`](qa-11x/repos/qa-11x-hub.md).
 - **Contributors, Maintainers & Lab Operators:** Use the dedicated [Development](development/index.md) section (strictly separated from end-user guides) for the `qa-11x-ecosystem` & `ops-11x-ecosystem` control planes, [SDD/EARS Workflow](development/workflow-and-sdd.md), [Ground-Truth & Trimodal Laboratories](development/laboratories.md), [Sovereign Publishing](development/releases-and-publishing.md), and [Maintaining `docs-11x`](development/docs-11x-maintenance.md).
 - **Offline Reader / Print Distribution:** Grab the complete manual or individual pillar books in [Downloads (PDF & ePUB 3)](downloads.md).
@@ -1220,7 +1220,7 @@ Think of **QA-11X** as a software quality factory where [`qa-11x`](qa-11x.md) (`
 - **[`qa-11x-hub`](qa-11x-hub.md) — The Company-Wide Control Panel:** For organizations managing dozens of repositories, it aggregates health scores, security trends, and immutable audit logs in one self-hosted dashboard without ever uploading source code.
 
 ### 2. Automating & Certifying at Scale (Helpers & Auditors)
-- **[`qa-11x-ci-adapters`](qa-11x-ci-adapters.md) — Ready-Made CI Templates:** Drop-in YAML templates for GitLab CI, Azure DevOps, Bitbucket Pipelines, and Forgejo/Gitea so repositories run automatic verification-only checks on every push or PR.
+- **[`qa-11x-ci-adapters`](qa-11x-ci-adapters.md) — Ready-Made CI Templates:** Drop-in YAML/Groovy templates for GitLab CI, Azure DevOps, Bitbucket Pipelines, Forgejo/Gitea, Jenkins, CircleCI, and Buildkite so repositories run automatic verification-only checks on every push or PR.
 - **[`qa-11x-fleet-sync`](qa-11x-fleet-sync.md) — The Multi-Repo Fleet Caretaker:** Audits container image digests (`@sha256:`), verifies container contracts offline, and safely rotates pinned digests across multiple repositories instead of updating them one by one.
 - **[`qa-11x-compliance-bundle`](qa-11x-compliance-bundle.md) — The Audit "Notary":** Packages local reports, requirements traceability, and cryptographic signatures into a deterministic, source-code-free folder ready to hand to formal auditors (ISO 27001, SOC 2, EU CRA, DORA, NIST OSCAL).
 
@@ -1264,9 +1264,11 @@ Think of **QA-11X** as a software quality factory where [`qa-11x`](qa-11x.md) (`
 - **Wave 5.5:** Closed all `23` consensus hardening items (`C-01..C-03`, `H-01..H-09`, `M-01..M-09`, `L-01..L-02`), Pure Thin-Repo across 10/10 repos, direct Hub Cosign verification, Stage 9 `ops-11x` bridge, and `QA-AI-TOKEN-ECON-01`.
 - **Audit Hardening & `QA-LAB-11X-STD`:** Froze additive **`QA-LAB-11X-STD`** (`"1.0.0"`, `44` offline scenarios across 9 repos) in `CONTRACTS.{md,es.md}`, added Rule Zero `Makefile`, `docker-compose.qa.yml`, `lefthook.yml`, `tests/test_control_plane.unit.py`, and a 4-scenario control-plane offline lab, alongside suite-wide security hardening (`SEC-10`, intra-network TLSv1.3 in Hub, strict SHA-256 CSP in UI, isolated PR verdicts in CI Adapters, and host-bound auth in Fleet Sync).
 
-## Verification
+## Verification & Read-Only Ecosystem Status Monitor (`make qa-status`)
 
-`qa-11x-ecosystem` now ships a Rule Zero `Makefile`, `docker-compose.qa.yml`, `lefthook.yml`, `tests/test_control_plane.unit.py` (`5/5` PASS), and a 4-scenario `QA-LAB-11X-STD` offline lab alongside `.github/workflows/ci.yml`, validating `.qa-11x.json` v3 (`architecture/calm.json: "declined"`), `AGENTS.md <= 8 KB`, `llms.txt <= 4 KB`, 8 EN/ES document mirrors, and living-roadmap graduation rules.
+`qa-11x-ecosystem` ships a Rule Zero `Makefile`, `docker-compose.qa.yml`, `lefthook.yml`, `tests/test_control_plane.unit.py`, and a 4-scenario `QA-LAB-11X-STD` offline lab alongside `.github/workflows/ci.yml`, validating `.qa-11x.json` v3 (`architecture/calm.json: "declined"`), `AGENTS.md <= 8 KB`, `llms.txt <= 4 KB`, 8 EN/ES document mirrors, and living-roadmap graduation rules.
+
+- **Offline Status Monitor (`scripts/ecosystem-status.py` / `make qa-status`):** Pure Python 3.15 stdlib script (`100755`) executed via the read-only `qa-status` Compose service (`--network none`, `:ro`) verifying all `9` QA-11X sibling repositories (`.qa-11x.json` v3 / core `manifest.json`, living `ROADMAP.md`, `llms.txt <= 4 KB`, `AGENTS.md <= 8 KB`, `QA-LAB-11X-STD` runner) and emitting compact ANSI-free JSON (`<= 2 KB` on PASS) or tabular output.
 
 ---
 
@@ -1292,7 +1294,7 @@ Summary: `qa-11x` is the authoritative core engine bundling:
 ## Core Capabilities
 
 - **Headless Certification (`certify`) & Signed Attestation (`generate_pr_verdict.py`):** `mcp-qa-11x certify` executes the `13+1`-check gate (incl. opt-in cryptographic `RED -> GREEN` TDD check) and optional Release Gate; `.agents/scripts/generate_pr_verdict.py` (`make pr-verdict`) emits signed `.agents/artifacts/pr_verdict_attestation.json` (`"APTO PARA MERGE"` or `"BLOQUEADO"`), `attestation_sha256`, optional `.hmac`, and detached Wave 5 `.cosign.bundle` sidecar (`I1`).
-- **Static Security Auditor (`audit`):** Runs **46** deterministic rules (`+QA-IGNORE-FORBIDDEN`) mapped to 22 DISA ASD STIG V6R5 & OWASP ASVS 5.0 controls with SARIF 2.1.0 output (`SEC-06` redacted), Day-1 SARIF Baseline (`M45`), and FINOS CALM validation (`7` mandatory controls).
+- **Static Security Auditor (`audit`):** Runs **46** deterministic rules (`+QA-IGNORE-FORBIDDEN`) mapped to 22 DISA ASD STIG V6R5 & OWASP ASVS 5.0 controls with SARIF 2.1.0 output (`SEC-06` redacted), additive zero-source `codeFlows`/`threadFlows` sanitization in `_sarif_sanitizer.py` & `sarif-profile.v1.schema.json` (`MAX_CODE_FLOWS=5`, `MAX_THREAD_FLOWS=3`, `MAX_THREAD_FLOW_LOCATIONS=32`, relative POSIX URIs, zero forbidden keys `snippet`/`contextRegion`/`contents`/`rendered`, omitted when absent), Day-1 SARIF Baseline (`M45`), and FINOS CALM validation (`7` mandatory controls).
 - **Core Hardening, `QA-LAB-11X-STD` & Native Antigravity Packager:** Includes `SEC-10` live `.env` permission checks (`mode > 0600`), expanded `SENSITIVE_HOME_SUBDIRS`, fail-closed `TRIVY_OFFLINE_DB_MISSING`, `ENTERPRISE_HOLLOW_GATE`, CALM auto-discovery + `"architecture/calm.json": "declined"` (strictly scoped to docs-only / control-plane repos; runtime `enterprise` repos remain required to ship valid FINOS CALM) + duplicate-key/dangling-control checks, refined L04 ORM detection (`isPlainDtoOnlyModelFile`, keeping pure `@dataclass`/`TypedDict`/`BaseModel` DTOs `NOT_APPLICABLE` `CON-26` without suppressing SQLAlchemy/Laravel/Doctrine/Alembic models), `QA11X_REFERENCE_DATE`, `<30%` L08 mutation scope guard, Playwright SPA L07 equivalence, `0` AST package cycles (`jsonDuplicateKey.ts`), a `6`-scenario `QA-LAB-11X-STD` offline lab (`tests/lab/run-lab.mjs`), `scripts/package-antigravity-plugin.sh`, `grep`-free fail-closed `scripts/install-skill.sh`, 2-step DNS rebinding guards in TMS HTTP clients, and Wave 4–5 modules (`squawk`, `sinfallas/base-sast-opengrep`, `M46`, `cosign v3`, and `diagnose-session`).
 
 ## Quick CLI Examples
@@ -1350,19 +1352,23 @@ make verify-all              # Full ground-truth suite
 ```
 
 ### Opt-In Agentic A/B Benchmark (`benchmarks/agentic/run.mjs`)
-Emits `results.json` (`schema_version: "1.2.0"`, 64-hex `arm_fingerprints`, `claude|codex|custom`, `--suite core` `N=8` or `extended` `N=12`) consumed by [`qa-11x-bench`](qa-11x-bench.md).
+Emits `results.json` (`schema_version: "1.2.0"`, 64-hex `arm_fingerprints`, `claude|codex|gemini|custom`, `--suite core` `N=8` or `extended` `N=12`) consumed by [`qa-11x-bench`](qa-11x-bench.md):
+- **Native Headless `gemini` Runner:** Strict baseline isolation (`GEMINI_CLI_HOME`, `.gemini/settings.json` strictly on non-baseline arms).
+- **Extended Statistics & Inspect AI Export (`compare.mjs`):** Opt-in `--bootstrap-resamples 10000`, deterministic 64-bit `PCG32` (`--prng pcg32`), exact McNemar two-sided test + Holm-Bonferroni p-value adjustment (`--stats-extended`), and sanitized Inspect AI JSONL export (`--export-inspect-jsonl <path>`, `SEC-PATH-01`/`SEC-06`).
 
-## Canonical Sibling Ground-Truth Laboratories (`32` Scenarios)
+## Canonical Sibling Ground-Truth Laboratories (`40` Scenarios + `myapt-lab`)
 
-Five standalone sibling laboratories extend the `qa-11x-lab` Rule Zero pattern (`QA_MAX_CONCURRENT_CONTAINERS=1`, non-root UID, `--network none --read-only --cap-drop=ALL`, `:ro` target mount, `0` `/var/run/docker.sock`, Dual-UX `--json <= 2 KB`, `0` ANSI, CALM VALID / ShellCheck `0` / Trivy `0`, negative gates `exit 2` on invalid args & `CONCURRENT=2`) across the Ops-11X & CLI ecosystem:
+Seven standalone sibling laboratories extend the `qa-11x-lab` Rule Zero pattern (`QA_MAX_CONCURRENT_CONTAINERS=1`, non-root UID, `--network none --read-only --cap-drop=ALL`, `:ro` target mount, `0` `/var/run/docker.sock`, Dual-UX `--json <= 2 KB`, `0` ANSI, CALM VALID / ShellCheck `0` / Trivy `0`, negative gates `exit 2` on invalid args & `CONCURRENT=2`) across the Ops-11X & CLI ecosystem:
 
 | Laboratory Repository | Target Sibling | Scenarios (`run-lab.sh --json all`) |
 | :--- | :--- | :---: |
-| [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) | `mcp-proxmox-rest` | **`6/6` PASS** |
+| [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) | `mcp-proxmox-rest` | **`7/7` PASS** |
 | [`tecno-consultores/mcp-mikrotik-lab`](https://github.com/tecno-consultores/mcp-mikrotik-lab) | `mcp-mikrotik-rest` | **`7/7` PASS** |
-| [`tecno-consultores/ops-11x-lab`](https://github.com/tecno-consultores/ops-11x-lab) | `ops-11x` | **`6/6` PASS** |
+| [`tecno-consultores/mcp-dockerhub-lab`](https://github.com/tecno-consultores/mcp-dockerhub-lab) | `mcp-dockerhub-rest` | **`6/6` PASS** |
+| [`tecno-consultores/ops-11x-lab`](https://github.com/tecno-consultores/ops-11x-lab) | `ops-11x` | **`7/7` PASS** |
 | [`tecno-consultores/hostgrid-lab`](https://github.com/tecno-consultores/hostgrid-lab) | `HostGrid` | **`7/7` PASS** |
 | [`sinfallas/mygit-lab`](https://github.com/sinfallas/mygit-lab) | `mygit` | **`6/6` PASS** |
+| [`tecno-consultores/myapt-lab`](https://github.com/tecno-consultores/myapt-lab) | `myapt` | **`QA-LAB-11X-STD` (Groups `A–F`)** |
 
 Every sibling lab exposes the identical CLI contract (`./harness/run-lab.sh --json all`, `./harness/run-lab.sh scenario <id> --json`, `./harness/run-lab.sh clean`) and enforces fail-closed negative gates (`exit 2` on invalid flags or `QA_MAX_CONCURRENT_CONTAINERS=2`):
 
@@ -1434,19 +1440,24 @@ Summary: `qa-11x-fleet-sync` verifies live multi-architecture OCI digests, execu
 ## CLI Commands & Exit Codes
 
 ```bash
-# Optional: install system-wide on Ubuntu 24.04 LTS (noble) / 26.04 LTS (resolute) via Launchpad PPA
-sudo add-apt-repository ppa:sinfallas/stuff
-sudo apt update && sudo apt install qa-11x-fleet-sync
+# Optional: install system-wide on Ubuntu 24.04 LTS (noble) / 26.04 LTS (resolute) via DEB822 Launchpad PPA + myapt
+sudo myapt install qa-11x-fleet-sync
 
 # Check live registry digests against fleet-manifest.json (Anti-SSRF hardened; supports --limit N / --full)
 ./scripts/fleet-sync.sh check --group qa-11x --json
 ./scripts/fleet-sync.sh check --group ops-11x --json --limit 20
 
-# Run serialized host runtime probes + Trivy certification (QA_MAX_CONCURRENT_CONTAINERS=1)
-./scripts/fleet-sync.sh verify-contracts --group qa-11x --all
+# Read-only audit of upstream Docker QA sources (SEC-PATH-01 confined)
+./scripts/fleet-sync.sh audit-sources --docker-qa-dir /path/to/docker-qa --include-matrix --json
 
-# Dry-run or apply fail-closed @sha256: rotation (requires fresh <=24h certified cache)
-./scripts/fleet-sync.sh rotate --dry-run --repo ../qa-testing-blueprints --json
+# Run serialized host runtime probes + Trivy certification (online or air-gapped offline DB/tarball)
+./scripts/fleet-sync.sh verify-contracts --group qa-11x --all
+./scripts/fleet-sync.sh verify-contracts --group qa-11x --trivy-cache-dir /var/cache/trivy \
+  --offline-trivy-db --image-tarball /path/to/image.tar
+
+# Dry-run (--strict exits 10 on drift), generate SEC-06 Markdown report, or apply fail-closed @sha256: rotation
+./scripts/fleet-sync.sh rotate --dry-run --strict --repo ../qa-testing-blueprints \
+  --report-md rotation-report.md --json
 ./scripts/fleet-sync.sh rotate --apply --repo ../qa-testing-blueprints
 
 # Export deterministic fleet.lock.json (+ .sha256, optional .hmac & offline .cosign.bundle)
@@ -1463,13 +1474,14 @@ sudo apt update && sudo apt install qa-11x-fleet-sync
 | :---: | :--- |
 | `0` | PASS / OK |
 | `1` | CLI error, uncertified cache, tamper failure, or rotation blocked |
-| `10` | `DRIFT_STALE` detected by `check` |
+| `10` | `DRIFT_STALE` detected by `check` or drift detected by `rotate --strict` |
 | `20` | `BROKEN_404`, `ARCH_MISMATCH`, or transport error in `check` |
 
 ## Security & Fail-Closed Guardrails
 
 - **Anti-SSRF & Registry Scoping (`SEC-SSRF-01`):** HTTPS-only, blocks credentials in URL, localhost, metadata IPs, RFC1918, CGNAT `100.64.0.0/10`, and IPv6-mapped IPv4; pins TCP connections to validated IP with TLS SNI, caps redirects (`<= 5`), binds Docker Hub Basic Auth strictly to Docker Hub target hosts, keys bearer token caches by `target_host`, strips cross-origin `Authorization`, regex-validates OCI `config.digest`, enforces `root:*` user guard & safe trap in `fleet-sync.sh`, and caps responses (`<= 8 MiB`).
 - **Fail-Closed Rotation (`R2`) & Offline Lab:** Certification cache (`0700` dir / `0600` file, 24h TTL, verified by 3-phase TTL & atomic concurrency tests) binds `manifest_sha256` and optional `FLEET_SIGNING_KEY` HMAC. `rotate --apply` skips historical paths (`CHANGELOG*.md`, `manifest.json`, `graphify-out/**`) and re-anchors `manifest_sha256` atomically. Ships `.agents/boundaries.json` and a `5`-scenario `QA-LAB-11X-STD` offline lab (including a `127.0.0.1` loopback 0-byte SSRF trap).
+- **Air-Gap Trivy, Source Audit & Rotation Reports:** `verify-contracts` supports `--trivy-cache-dir`, `--offline-trivy-db`, and `--image-tarball` for completely air-gapped Trivy certification; `audit-sources` (`src/fleet_sync/source_audit.py`, `SEC-PATH-01`) audits upstream Docker QA source trees read-only; `rotate --strict` exits `10` on dry-run drift and `--report-md <path>` (`src/fleet_sync/reporting.py`, `SEC-06` safe) emits Markdown rotation summaries (both modules registered in `packaging/deb-payloads/qa-11x-fleet-sync/MANIFEST.json`).
 - **Offline Cosign (`I1`):** Rejects private keys inside Git worktrees or symlinks (`QA-COSIGN-KEY-IN-REPO`, `exit 1`) and writes detached `.cosign.bundle` sidecars without mutating `fleet.lock.json`. All `fleet_sync.cli` commands support `--limit <N>` (default `20`) and `--full` (`QA-AI-TOKEN-ECON-01`).
 
 ---
@@ -1487,12 +1499,15 @@ Summary: `qa-11x-ci-adapters` mirrors QA-11X proportional AST gates (`docs-only`
 
 ## Purpose & Supported Platforms
 
-`qa-11x-ci-adapters` mirrors QA-11X proportional AST gates (`docs-only` / `pr-targeted` / `nightly-full` / `full-regression`) across 4 non-GitHub CI platforms with **zero new Docker images** and **strictly zero deployment or push permissions** (`QA-GIT-GATE-01`):
+`qa-11x-ci-adapters` mirrors QA-11X proportional AST gates (`docs-only` / `pr-targeted` / `nightly-full` / `full-regression`) across **7 non-GitHub CI platforms** with **zero new Docker images**, automatic provider/event/diff detection in `core/qa-11x-ci-runner.sh`, and **strictly zero deployment or push permissions** (`QA-GIT-GATE-01`):
 
-- **GitLab CI/CD Components:** `templates/qa-11x-gate/template.yml` (outputs GitLab SAST `v15.0.7` & Code Quality JSON)
+- **GitLab CI/CD Components:** `templates/qa-11x-gate/template.yml` (emits GitLab SAST **`15.2.5`** by default via `core/_sarif_renderers.py` matching `schemas/gitlab-sast.v15.schema.json`, plus Code Quality JSON)
 - **Azure DevOps Pipelines:** `azure-pipelines/qa-11x-gate.yml` (`##vso[task.logissue]` annotations)
 - **Bitbucket Pipelines:** `bitbucket/qa-11x-gate.yml` (Code Insights JSON capped at `1,000` annotations)
 - **Forgejo / Gitea Actions:** `forgejo/qa-11x-gate/action.yml` (`::error` / `::warning` annotations)
+- **Jenkins:** `jenkins/Jenkinsfile.qa-11x` (Verification-Only Declarative Pipeline)
+- **CircleCI:** `circleci/qa-11x-gate.yml` (Verification-Only workflow config)
+- **Buildkite:** `buildkite/qa-11x-gate.yml` (Verification-Only pipeline steps)
 
 ## Per-Provider Consumption & Mirroring Matrix
 
@@ -1504,6 +1519,7 @@ Every platform reuses digest-pinned `sinfallas/base-bash-qa`, `sinfallas/base-py
 | **Azure DevOps Pipelines** | **Yes** (`type: github` repository resource) | Optional | Explicit `checkout: qa11xAdapters` (`fetchDepth: 1`, `persistCredentials: false`, `path: _qa11x_adapters`); stages `*.sarif` in native **`CodeAnalysisLogs`** artifact (SARIF SAST Scans Tab), `##vso[task.logissue]`, `PublishTestResults@2`, and `PublishCodeCoverageResults@2`. |
 | **GitLab CI/CD Components** | **No** *(GitLab native limitation)* | **Mandatory GitLab mirror** | **Option A:** fail-closed SHA-40 `git checkout --detach` inside pinned `sinfallas/base-bash-qa@sha256:...` — or **Option B (air-gapped):** vendored `runner_path` (+ optional 64-hex `runner_sha256`). |
 | **Bitbucket Pipelines** | Snippet + SHA-40 / vendored | Optional | **Option A:** fail-closed SHA-40 `git checkout --detach` inside pinned `sinfallas/base-bash-qa@sha256:...` — or **Option B:** vendored `QA_RUNNER_PATH` (+ optional 64-hex `QA_RUNNER_SHA256`). |
+| **Jenkins / CircleCI / Buildkite** | Template + SHA-40 / vendored | Optional | `jenkins/Jenkinsfile.qa-11x`, `circleci/qa-11x-gate.yml`, `buildkite/qa-11x-gate.yml` — provider/event/diff auto-detection in `core/qa-11x-ci-runner.sh`, `ci-gate-result.v1.schema.json` enum parity, statically verified (`0` deploy/push steps). |
 
 ## CLI Surface & Frozen Contracts
 
@@ -1600,7 +1616,7 @@ Summary: `qa-11x-hub` is a self-hosted DevSecOps governance and trend analytics 
 # `qa-11x-hub` — Self-Hosted Multi-Tenant PG17 RLS Governance Hub
 
 - **Repository:** [`tecno-consultores/qa-11x-hub`](https://github.com/tecno-consultores/qa-11x-hub)
-- **Distribution:** [GitHub Releases](https://github.com/tecno-consultores/qa-11x-hub/releases/latest) · **Docker Hub (`amd64`/`arm64`):** [`sinfallas/qa-11x-hub-api`](https://hub.docker.com/r/sinfallas/qa-11x-hub-api), [`sinfallas/qa-11x-hub-web`](https://hub.docker.com/r/sinfallas/qa-11x-hub-web) · MIT License
+- **Distribution:** [GitHub Releases](https://github.com/tecno-consultores/qa-11x-hub/releases/latest) · **Server (Docker Hub `amd64`/`arm64` only):** [`sinfallas/qa-11x-hub-api`](https://hub.docker.com/r/sinfallas/qa-11x-hub-api), [`sinfallas/qa-11x-hub-web`](https://hub.docker.com/r/sinfallas/qa-11x-hub-web) · **Optional Ingestion Client `.deb`:** manual Launchpad PPA payload `qa-11x-hub-ingest` on [`ppa:sinfallas/stuff`](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff) · MIT License
 
 ---
 
@@ -1633,6 +1649,10 @@ Summary: `qa-11x-hub` is a self-hosted DevSecOps governance and trend analytics 
 
 Tokens passed on CLI argv (`--token`/`--api-token`) fail closed with exit code `2`; `--token-file` enforces mode `0600`/`0400`.
 
+### Optional Launchpad PPA Package (`qa-11x-hub-ingest`)
+
+`qa-11x-hub` ships a verified manual Launchpad.net payload manifest (`packaging/deb-payloads/qa-11x-hub-ingest/MANIFEST.json`, `policy: "manual-launchpad-ppa-only"`, `Architecture: all`, Ubuntu `24.04`/`26.04` + Debian `12`) installing `/usr/bin/qa-11x-hub-ingest -> /usr/share/qa-11x-hub-ingest/scripts/hub-ingest.sh` (verified via Pytest and BATS `readlink -f`). The Hub server itself (`api` + `web`) remains distributed strictly via multi-arch Docker Hub images.
+
 ---
 
 <!-- Section: QA-11X | Title: qa-11x-ui | URL: https://docs-11x.tecnoconsultores.net/qa-11x/repos/qa-11x-ui/ -->
@@ -1652,7 +1672,7 @@ Summary: `qa-11x-ui` is a strictly read-only **SEP-1865 MCP App** bundled as a *
 1. **Gates & Flight Recorder:** `.qa-11x.json`, `certify_state.json` (`BREAKER-42`), `session_checkpoint.json`, `ACTIVE_TASK.md`, `pr_verdict_attestation.json`, `.cosign.bundle`, `ci_gate_result.json`, and `mutation_summary.json`.
 2. **AST Blast-Radius Explorer:** Paginated `graphify-out/graph.json` clusters (`max_nodes <= 250`, `hop_depth <= 4`), Tarjan SCC cycles, and `.agents/boundaries.json` violations.
 3. **Session Forensics:** 5 forensic dimensions, skill timeline, and token stats from `.agents/.cache/forensics/case.json`.
-4. **SARIF & Governance Hygiene:** `R6` 4-level SARIF counts, `qa-11x-ignore` inventory (400-file cap), and `sarif-baseline.json` Active/Baselined/Expired/Forbidden breakdown.
+4. **SARIF & Governance Hygiene:** `R6` 4-level SARIF counts, sanitized zero-source `codeFlows`/`threadFlows` (`SarifPanel.vue`, `sarifReader.ts`) rendered via native accessible `<details>`/`<summary>` + `<ol>` with EN/ES labels (`0` Axe WCAG 2.1 AA violations), `qa-11x-ignore` inventory (400-file cap), and `sarif-baseline.json` Active/Baselined/Expired/Forbidden breakdown.
 
 ## Frozen SEP-1865 Tool Surface (`schemas/sep1865-server-contract.v1.schema.json`)
 
@@ -1964,7 +1984,7 @@ Summary: `qa-11x-bench` validates empirical A/B benchmark runs (`results.json` `
 ./scripts/bench.sh run-lab-ab
 ```
 
-Exit codes: `0` PASS, `1` validation/ingest/integrity FAIL, `2` CLI argument error. Frozen schemas: `schemas/results-index.v1.schema.json` and `schemas/leaderboard.v1.schema.json`. Certified QA baseline: mobile-safe `375px` layout (`stylesheet.ts`), 3-viewport (`375/768/1440px`) Playwright WCAG 2.1 AA E2E + `UI-11X-01`, `lighthouserc.cjs`, Stryker L08 (`MSI >= 80%`, `>= 30%` production scope), Vitest `>= 95%`, BATS (`>= 95%` kcov), Graphify AST `0` violations, and a `5`-scenario `QA-LAB-11X-STD` offline lab.
+Exit codes: `0` PASS, `1` validation/ingest/integrity FAIL, `2` CLI argument error. Frozen schemas: `schemas/results-index.v1.schema.json` and `schemas/leaderboard.v1.schema.json` (additively expanding `RunnerKind` to accept `"gemini"` alongside `"claude" | "codex" | "custom"`, `R4` parity). Certified QA baseline: mobile-safe `375px` layout (`stylesheet.ts`), 3-viewport (`375/768/1440px`) Playwright WCAG 2.1 AA E2E + `UI-11X-01`, `lighthouserc.cjs`, Stryker L08 (`MSI >= 80%`, `>= 30%` production scope), Vitest `>= 95%`, BATS (`>= 95%` kcov), Graphify AST `0` violations, and a `5`-scenario `QA-LAB-11X-STD` offline lab.
 
 ---
 
@@ -2100,7 +2120,7 @@ Every blueprint, engine rule, MCP tool, and operator runbook enforces these 5 no
 - **`packaging/deb-payloads/` & `ops-11x-lab`:** Verified manual Launchpad.net `.deb` payloads on [`ppa:sinfallas/stuff`](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff) (`ops-11x-target-host` + `ops-11x-runner-host` for Ubuntu `24.04`/`26.04` LTS, BATS + `>= 95%` kcov) and standalone Ground-Truth laboratory [`tecno-consultores/ops-11x-lab`](https://github.com/tecno-consultores/ops-11x-lab) (`7` scenarios).
 - **`ops-11x-website` (Unified Product Portal):** Bilingual Vue 3 pure SSG site deployed on Cloudflare Pages ([ops-11x.tecnoconsultores.net](https://ops-11x.tecnoconsultores.net/), MIT) prerendering **`48` EN/ES routes** (12 OPS-11X + 12 MikroTik MCP + 12 Proxmox MCP + 12 HostGrid) plus per-product `llms.txt` endpoints, persistent `SuiteStrip` switcher (including Nginx Proxy Manager MCP pointing to `docs-11x`), `data-product` WCAG 2.1/2.2 AA semantic accent tokens, SHA-256 CSP headers (`0` `'unsafe-inline'`), and Rule Zero Enterprise QA (`>= 95%` V8 coverage + LHCI).
 
-Next: [Quick Start & CLI](quickstart.md) · [Engine, Rules & Schemas](engine-and-rules.md) · [Launchpad `.deb` Packaging](packaging-launchpad.md) · [Ops-11X MCP Tools (9)](../mcp/ops-11x-tools.md) · [HostGrid Day-2 Linux Fleet](../hostgrid/index.md) · [Proxmox MCP (29)](../proxmox-mcp/index.md) · [MikroTik MCP (29)](../mikrotik-mcp/index.md) · [Nginx Proxy Manager MCP (39)](../nginx-proxy-manager-mcp/index.md) · [`mygit` CLI](../mygit/index.md) · [`myapt` CLI](../myapt/index.md) · [`ops-11x-ecosystem` Control Plane](../development/index.md).
+Next: [Quick Start & CLI](quickstart.md) · [Engine, Rules & Schemas](engine-and-rules.md) · [Launchpad `.deb` Packaging](packaging-launchpad.md) · [Ops-11X MCP Tools (9)](../mcp/ops-11x-tools.md) · [HostGrid Day-2 Linux Fleet](../hostgrid/index.md) · [Proxmox MCP (29)](../proxmox-mcp/index.md) · [MikroTik MCP (29)](../mikrotik-mcp/index.md) · [Nginx Proxy Manager MCP (39)](../nginx-proxy-manager-mcp/index.md) · [Docker Hub MCP (36)](../dockerhub-mcp/index.md) · [`mygit` CLI](../mygit/index.md) · [`myapt` CLI](../myapt/index.md) · [`ops-11x-ecosystem` Control Plane](../development/index.md).
 
 ---
 
@@ -2946,7 +2966,7 @@ HostGrid bundles an authenticated **MCP server** (`serverInfo: hostgrid-mcp`, `G
 !!! warning "`OPS-DEPLOY-GATE-01` Alignment — AI Agents Never Execute Live Patches"
     `propose_patch_plan` can **only** create a governed plan draft. Executing packages on real Linux hosts always requires: (1) completed `REPO_PRECHECK` + `Dry-Run` with offline rollback prefetch, (2) human `Maker-Checker` approval (`approver != creator`) with live **Step-Up MFA**, and (3) a host agent explicitly running with `--allow-mutation`.
 
-Next: [Quickstart & HA Deployment](quickstart-and-deployment.md) · [MCP Catalog (`137` Tools)](../mcp/index.md) · [Ecosystem Map & `mcp_config.json`](../integration/ecosystem-map-and-setup.md).
+Next: [Quickstart & HA Deployment](quickstart-and-deployment.md) · [MCP Catalog (`173` Tools)](../mcp/index.md) · [Ecosystem Map & `mcp_config.json`](../integration/ecosystem-map-and-setup.md).
 
 ---
 
@@ -4141,7 +4161,263 @@ NPM_HOMELAB_PASSWORD="<from-secret-manager>" \
 !!! warning "CLI Hygiene (`QA-CLI-TTY-01` & Zero Cleartext Secret Flags)"
     Running the bare binary on an interactive TTY prints help and exits `0` immediately (anti-hang). Passing cleartext secret CLI flags (`--password`, `--secret`, `--token`, `--totp-secret`, `--cf-secret`, `--api-token`) is rejected fail-closed with **exit code `6`** — always supply secrets via environment variables or a secret manager.
 
-Back to [NPM MCP Overview](index.md) · [MCP Catalog (`137` Tools)](../mcp/index.md) · [Ecosystem Map & `mcp_config.json`](../integration/ecosystem-map-and-setup.md).
+Back to [NPM MCP Overview](index.md) · [MCP Catalog (`173` Tools)](../mcp/index.md) · [Ecosystem Map & `mcp_config.json`](../integration/ecosystem-map-and-setup.md).
+
+---
+
+<!-- Section: Ops-11X | Title: Docker Hub MCP Overview | URL: https://docs-11x.tecnoconsultores.net/dockerhub-mcp/ -->
+Source: https://docs-11x.tecnoconsultores.net/dockerhub-mcp/
+Summary: Zero-trust standalone Model Context Protocol (MCP) server and 12-subcommand CLI lifecycle manager for **Docker Hub REST 
+
+# Docker Hub MCP (`@sinfallas/mcp-dockerhub-rest`)
+
+- **Repository:** [`tecno-consultores/mcp-dockerhub-rest`](https://github.com/tecno-consultores/mcp-dockerhub-rest) ([GitHub Releases](https://github.com/tecno-consultores/mcp-dockerhub-rest/releases/latest)) · **npmjs:** [`@sinfallas/mcp-dockerhub-rest`](https://www.npmjs.com/package/@sinfallas/mcp-dockerhub-rest) (`Node >= 20.19.0`, MIT)
+- **Official MCP Registry:** [`io.github.tecno-consultores/mcp-dockerhub-rest`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.tecno-consultores/mcp-dockerhub-rest) · **Ground-Truth Lab:** [`tecno-consultores/mcp-dockerhub-lab`](https://github.com/tecno-consultores/mcp-dockerhub-lab) (`6/6` scenarios) · **Tier:** `enterprise` · **License:** **MIT**
+
+Zero-trust standalone Model Context Protocol (MCP) server and 12-subcommand CLI lifecycle manager for **Docker Hub REST API v2** and **OCI Registry v2** — covering **Container Registry & Image Lifecycle Governance** inside Ops-11X with **zero `/var/run/docker.sock`, zero SSH, HTTPS `:443`-only egress**, read-only default (`sre-ro`), layered `D1`–`D8` guardrails, and HMAC-SHA256 Hybrid Safe Mode plans.
+
+---
+
+## 1. Positioning Inside the Ops-11X Family (Zero Overlap)
+
+Nested inside **Ops-11X** alongside [`HostGrid`](../hostgrid/index.md), `@sinfallas/mcp-dockerhub-rest` is the dedicated **container registry & OCI image lifecycle** sibling of [`@sinfallas/mcp-proxmox-rest`](../proxmox-mcp/index.md), [`@sinfallas/mcp-mikrotik-rest`](../mikrotik-mcp/index.md), and [`@sinfallas/mcp-nginx-proxy-manager`](../nginx-proxy-manager-mcp/index.md):
+
+| Operational Domain | Standalone Zero-Trust MCP | Control Plane / Target |
+| :--- | :--- | :--- |
+| **IaC & Delivery Gates** | [`@sinfallas/mcp-ops-11x`](../mcp/ops-11x-tools.md) (`9` tools) | [`ops-11x`](../ops-11x/index.md) (cloud-only OpenTofu + native `.deb` + GitLab/GitHub CD) |
+| **Container Registry & OCI Lifecycle** | **`@sinfallas/mcp-dockerhub-rest` (`36` tools, `0` `docker.sock`, `0` SSH)** | **Docker Hub API v2 + OCI Registry v2 (`registry-1.docker.io`)** |
+| **Day-2 Linux Fleet** | [`hostgrid-mcp`](../hostgrid/security-and-mcp.md) (`10` tools, `GPL-3.0-only`) | [`HostGrid`](../hostgrid/index.md) |
+| **Edge Reverse Proxy & TLS** | [`@sinfallas/mcp-nginx-proxy-manager`](../nginx-proxy-manager-mcp/index.md) (`39` tools, `0` SSH) | Nginx Proxy Manager fleet (`/api`, `v2.11–v2.17+`) |
+| **Virtualization Fleet (Proxmox)** | [`@sinfallas/mcp-proxmox-rest`](../proxmox-mcp/index.md) (`29` tools, `0` SSH) | Proxmox VE / PBS / PDM (`/api2/json`) + [`HostGrid`](../hostgrid/index.md) |
+| **Network Fleet (MikroTik)** | [`@sinfallas/mcp-mikrotik-rest`](../mikrotik-mcp/index.md) (`29` tools, `0` SSH) | `RoSGrid` |
+
+---
+
+## 2. Dual Native Client & Trust Boundaries
+
+`@sinfallas/mcp-dockerhub-rest` enforces HTTPS `:443`-only egress with zero host Docker daemon access (`/var/run/docker.sock` never mounted or invoked), zero SSH, and a declarative FINOS CALM 1.2 model (`6` nodes, `5` relationships, `3` controls):
+
+- **Docker Hub REST API v2 Client (`hubClient.ts`):** Native `/v2/namespaces/{ns}/...` client with single-flight `POST /v2/auth/token`, `X-RateLimit-*` + `429 Retry-After` backoff, per-account circuit breakers (`CLOSED -> OPEN -> HALF_OPEN`), and bounded pagination.
+- **OCI Registry v2 Client (`ociClient.ts`):** Native `auth.docker.io` / `registry-1.docker.io` client inspecting multi-architecture OCI indexes, manifest digests, image config/labels, referrers, and `RateLimit-*` pull telemetry.
+- **Retired Endpoint Fail-Closed Block (`RETIRED_ENDPOINT_FORBIDDEN`):** Blocks locally with **`0` network egress** all Dec-2023 retired Docker Hub Image Management endpoints (`/delete-images`, `/images-summary`, `/repositories/{repo}/images`, `/images/{digest}/tags`).
+- **Recursive Secret Redaction (`SEC-06` / `SEC-10`):** Scrubs PATs/OATs, bearer tokens, JWTs, auth headers, and private keys before any MCP envelope, CLI output, or `0600` SARIF export leaves the process.
+
+---
+
+## 3. QA-11X Enterprise Certification Baseline
+
+| Verification Gate | Verified Standard Bar |
+| :--- | :--- |
+| **Unit, Security & Protocol Suites** | Vitest + real `@modelcontextprotocol/sdk` `InMemoryTransport` + unmocked local `FakeDockerHubServer` (Hub API v2 + OCI Registry v2) |
+| **Coverage (`perFile: true`)** | **`>= 95%`** lines, statements, branches, and functions enforced on every individual source file |
+| **Stryker Mutation Testing** | **`>= 80%` MSI** across critical security, client, HTTP, and output-envelope modules |
+| **Static Quality & Supply Chain** | `0` TypeScript errors, `0` ESLint warnings (`CC <= 5`, Cognitive `<= 5`, `max-params <= 4`, `max-depth <= 3`), `0` HIGH/CRITICAL in `pnpm audit --prod` & Trivy |
+| **Architecture & Ground-Truth Lab** | FINOS CALM 1.2 valid (`6/5/3` server; `4/3/3` lab), clean-room live npmjs smoke PASS, and standalone [`mcp-dockerhub-lab`](https://github.com/tecno-consultores/mcp-dockerhub-lab) (`6/6` offline `QA-LAB-11X-STD` scenarios, `--network none`, `--json <= 2 KB`, Zero-Footprint SHA-256) |
+
+---
+
+## 4. Documentation Map
+
+- [Tools, Profiles & Safe Mode](tools-and-profiles.md) — Complete `36`-tool catalog across `4` scoped profiles (`sre-ro`, `release-ops`, `admin-ops`, `full`), `4` `dockerhub://` resources, `4` `SEC-17` prompts, and HMAC-SHA256 Hybrid Safe Mode plans.
+- [Guardrails D1–D8, SecOps & Ops-11X](guardrails-secops-and-ops11x.md) — Destructive guardrail chain (`D1`–`D8`), `OPS-IMG-SYNTHETIC-DIGEST` & `OPS-BACKUP-BEFORE-MUTATE-01` (`hub_verify_ops11x_digest`), `HUB-SEC-001..016` posture checks, `0600` drift snapshots, and SARIF 2.1.0 export.
+- [Multi-Account Setup, Streamable HTTP & CLI](setup-http-and-cli.md) — Single-account env and `0600` multi-account YAML inventory, hardened Stateless Streamable HTTP (`Bearer` / RBAC YAML / `ES256`–`RS256` JWT, OWASP OSHP, `/metrics`), and all `12` agent-first CLI subcommands.
+
+---
+
+<!-- Section: Ops-11X | Title: Tools, Profiles & Safe Mode | URL: https://docs-11x.tecnoconsultores.net/dockerhub-mcp/tools-and-profiles/ -->
+Source: https://docs-11x.tecnoconsultores.net/dockerhub-mcp/tools-and-profiles/
+Summary: `@sinfallas/mcp-dockerhub-rest` exposes **36 intention-oriented tools** across **4 scoped profiles**, **4 `dockerhub://`
+
+# Tools, Profiles & Safe Mode (`36` MCP Tools)
+
+`@sinfallas/mcp-dockerhub-rest` exposes **36 intention-oriented tools** across **4 scoped profiles**, **4 `dockerhub://` resources**, and **4 `SEC-17` sanitized SOP prompts**. Every tool returns a dual `content` + `structuredContent` envelope validated by Zod `outputSchema`, capped at `<= 16 KiB` with bounded truncation and fail-closed `SEC-06`/`SEC-10` redaction.
+
+---
+
+## 1. Scoped Toolset Profiles (`DOCKERHUB_PROFILE`)
+
+| Profile | Tools | Default Mode | Included Scope |
+| :--- | :---: | :--- | :--- |
+| `sre-ro` *(default)* | **`19`** | Read-Only | Account/org discovery, public search, pull rate limits, repo & tag inspection, OCI manifest & tag comparison, immutable tag audit, webhooks & audit logs, `HUB-SEC-001..016` posture audit, `hub_verify_ops11x_digest`, namespace drift diff, and `0600` SARIF 2.1.0 export |
+| `release-ops` | **`28`** | Read + Release Writes (gated) | All `sre-ro` (`19`) + repo creation/update, immutable tag rules, webhook creation/delete plan, Safe Mode tag delete & policy prune plans (`hub_prune_tags_plan`), plan inspection, and plan execution (`hub_execute_safe_plan`) |
+| `admin-ops` | **`35`** | Read + Admin Writes (gated) | All `release-ops` (`28`) + repository visibility changes (`D4`), PAT/OAT inventory/create/revoke plan (`D6`/`D7`), org groups/members, and repo-group RBAC management |
+| `full` | **`36`** | Complete Surface (gated) | All `admin-ops` (`35`) + repository deletion planning (`hub_delete_repository_plan`, additionally gated by `D5` `DOCKERHUB_ALLOW_REPO_DELETE=true`) |
+
+All mutating tools remain blocked by default (`DOCKERHUB_ALLOW_WRITES=false`) regardless of profile until explicit operator opt-in is enabled.
+
+---
+
+## 2. Complete 36-Tool Catalog
+
+### `sre-ro` — Read-Only Diagnostics, OCI Inspection & SecOps (`19` Tools)
+
+| Tool | Purpose |
+| :--- | :--- |
+| `hub_whoami` | Verify active Docker Hub identity, scopes, and account connectivity. |
+| `hub_list_accounts` | List configured Docker Hub accounts from env or `0600` inventory with circuit-breaker state. |
+| `hub_search_public` | Search public Docker Hub repositories with bounded pagination. |
+| `hub_get_rate_limits` | Inspect live OCI pull rate limits (`RateLimit-Limit` / `RateLimit-Remaining`) and Hub API quotas. |
+| `hub_list_repositories` | List repositories in a namespace with bounded pagination. |
+| `hub_get_repository` | Retrieve repository metadata, visibility, pull counts, and description. |
+| `hub_list_tags` | List repository tags with digest, size, architecture, and pull/push timestamps. |
+| `hub_get_tag` | Inspect detailed metadata and platform digests for a specific tag. |
+| `hub_inspect_oci_manifest` | Fetch raw multi-arch OCI manifest index, platform digests, config labels, and referrers via `registry-1.docker.io`. |
+| `hub_compare_tags` | Compare architectures, digests, sizes, and labels across two tags. |
+| `hub_get_immutable_tags` | Read configured Docker Hub immutable tag rules for a repository. |
+| `hub_verify_immutable_tags` | Verify active tags against expected immutability policies (`D3`). |
+| `hub_list_webhooks` | List configured repository webhooks (redacting callback secrets). |
+| `hub_get_webhook_history` | Inspect bounded delivery history for a webhook. |
+| `hub_list_audit_logs` | Read bounded namespace/organization audit logs. |
+| `hub_audit_security_posture` | Run deterministic `HUB-SEC-001..016` posture evaluation (returning `SKIPPED` when evidence is missing — zero hardcoded `PASS`). |
+| `hub_verify_ops11x_digest` | Verify active & `N-1` rollback `@sha256:` digests against `OPS-IMG-SYNTHETIC-DIGEST` and `OPS-BACKUP-BEFORE-MUTATE-01`. |
+| `hub_diff_namespace_state` | Compare live namespace state against a `0600` canonical drift snapshot (SHA-256 + optional Ed25519). |
+| `hub_export_compliance_sarif` | Export `SEC-06`-redacted `0600` SARIF 2.1.0 + `.sha256` sidecar for [`qa-11x-hub`](../qa-11x/repos/qa-11x-hub.md). |
+
+### `release-ops` (`+9` → `28` Tools)
+
+| Tool | Mode | Purpose |
+| :--- | :---: | :--- |
+| `hub_create_repository` | Mutating | Create a new repository (defaulting to private visibility). |
+| `hub_update_repository` | Mutating | Update repository description and metadata. |
+| `hub_delete_tag_plan` | Plan (RO) | Generate an HMAC-SHA256 Safe Mode plan to delete a single tag (enforcing `D1`–`D3`, `D8`). |
+| `hub_prune_tags_plan` | Plan (RO) | Generate a policy-driven Safe Mode tag pruning plan (`keep_last >= 2`, `max_delete <= 100`, `older_than_days`, `stale_pull_days`, ReDoS-safe regexes). |
+| `hub_inspect_safe_plan` | Read-Only | Inspect a pending Safe Mode plan's target list, guardrail findings, and expiration before execution. |
+| `hub_execute_safe_plan` | Mutating | Execute a single-use HMAC-SHA256 signed Safe Mode plan verified with `crypto.timingSafeEqual` within `TTL <= 300s`. |
+| `hub_update_immutable_tags` | Mutating | Configure repository immutable tag rules. |
+| `hub_create_webhook` | Mutating | Create a repository webhook with HTTPS validation. |
+| `hub_delete_webhook_plan` | Plan (RO) | Generate a Safe Mode plan to delete a webhook. |
+
+### `admin-ops` (`+7` → `35` Tools) & `full` (`+1` → `36` Tools)
+
+| Tool | Profile / Mode | Purpose |
+| :--- | :---: | :--- |
+| `hub_set_repository_privacy` | `admin-ops` · Mutating | Change repository visibility (`private -> public` requires Safe Mode plan under `D4`). |
+| `hub_list_access_tokens` | `admin-ops` · Read-Only | List account Personal/Organization Access Tokens (never returning secret values). |
+| `hub_create_access_token` | `admin-ops` · Mutating | Create a scoped access token (gated by `D6` `DOCKERHUB_ALLOW_TOKEN_MUTATIONS=true`). |
+| `hub_revoke_access_token_plan` | `admin-ops` · Plan (RO) | Plan access-token revocation (`D6` gated + `D7` non-overridable self-token protection). |
+| `hub_list_org_groups` | `admin-ops` · Read-Only | List organization groups/teams. |
+| `hub_list_org_members` | `admin-ops` · Read-Only | List organization members and roles. |
+| `hub_manage_repo_group_access` | `admin-ops` · Mutating | Grant/update repository group permissions (gated by `D6` `DOCKERHUB_ALLOW_ORG_MUTATIONS=true`). |
+| `hub_delete_repository_plan` | `full` · Plan (RO) | Generate a Safe Mode plan for repository deletion (gated by `D1` + `D5` `DOCKERHUB_ALLOW_REPO_DELETE=true`). |
+
+---
+
+## 3. MCP Resources (`4`), Prompts (`4`) & HMAC-SHA256 Hybrid Safe Mode
+
+- **4 `dockerhub://` Resources:** `dockerhub://accounts`, `dockerhub://profiles`, `dockerhub://rate-limits`, `dockerhub://guardrails`.
+- **4 `SEC-17` Sanitized Prompts:** `sop_safe_tag_prune`, `sop_release_digest_verification`, `sop_security_posture_audit`, `sop_token_rotation_checklist`.
+- **HMAC-SHA256 Hybrid Safe Mode:** Destructive and high-risk actions never execute directly in a single call. Planning tools emit a canonical JSON plan signed with HMAC-SHA256 (`TTL <= 300s`, single-use in-memory anti-replay store); `hub_execute_safe_plan` validates the signature in constant time (`crypto.timingSafeEqual`), re-evaluates `D1`–`D8` guardrails, and consumes the plan atomically so it cannot be replayed.
+
+---
+
+<!-- Section: Ops-11X | Title: Guardrails D1–D8, SecOps & Ops-11X | URL: https://docs-11x.tecnoconsultores.net/dockerhub-mcp/guardrails-secops-and-ops11x/ -->
+Source: https://docs-11x.tecnoconsultores.net/dockerhub-mcp/guardrails-secops-and-ops11x/
+Summary: `@sinfallas/mcp-dockerhub-rest` enforces an 8-rule destructive guardrail chain (`D1`–`D8`), deterministic container regi
+
+# Guardrails `D1`–`D8`, SecOps & Ops-11X Integration
+
+`@sinfallas/mcp-dockerhub-rest` enforces an 8-rule destructive guardrail chain (`D1`–`D8`), deterministic container registry security posture auditing (`HUB-SEC-001..016`), canonical drift snapshots, and direct contract integration with [`ops-11x`](../ops-11x/index.md) and [`qa-11x-hub`](../qa-11x/repos/qa-11x-hub.md).
+
+---
+
+## 1. Destructive Guardrail Chain (`D1`–`D8`)
+
+| Rule | Scope | Fail-Closed Invariant |
+| :---: | :--- | :--- |
+| **`D1`** | Protected Repositories | Blocks destructive operations on repositories matching `DOCKERHUB_PROTECTED_REPOS` wildcard patterns. |
+| **`D2`** | Critical Tag & `N-1` Protection | Protects `latest`, SemVer tags, and the active **`N-1` rollback digest** from accidental pruning or deletion (`D2_PROTECTED_LATEST`, `D2_PROTECTED_SEMVER`, `D2_PROTECTED_N_MINUS_1`). |
+| **`D3`** | Immutable Tags | Verifies repository immutable tag rules before deletion or prune plans (`D3_IMMUTABLE_TAG`). |
+| **`D4`** | Visibility Escalation | Requires an HMAC-SHA256 Safe Mode plan before changing any repository from `private` to `public`. |
+| **`D5`** | Repository Deletion Opt-In | Blocks `hub_delete_repository_plan` unless `DOCKERHUB_ALLOW_REPO_DELETE=true` is explicitly set. |
+| **`D6`** | Token & Org Mutation Opt-In | Blocks token and organization/group mutations unless `DOCKERHUB_ALLOW_TOKEN_MUTATIONS=true` or `DOCKERHUB_ALLOW_ORG_MUTATIONS=true` is explicitly set. |
+| **`D7`** | Self-Token Lockout *(Non-Overridable)* | Permanently forbids revoking or deleting the active session PAT/OAT so an operator or agent cannot lock itself out. |
+| **`D8`** | Shared Digest Honesty | Detects tags sharing an OCI digest with protected tags, emitting explicit warnings and preventing false storage-reclaim assumptions. |
+
+---
+
+## 2. Ops-11X Contract Integration
+
+- **`hub_verify_ops11x_digest` (`OPS-IMG-SYNTHETIC-DIGEST` & `OPS-BACKUP-BEFORE-MUTATE-01`):** Verifies directly against OCI Registry v2 that a release image digest is a real multi-arch `@sha256:<64-hex>` manifest (rejecting synthetic/placeholder digests) and confirms that a distinct retained `N-1` rollback digest exists in Docker Hub before `ops-11x gate` approves a production deployment.
+- **Deterministic Posture Engine (`HUB-SEC-001..016`):** Evaluates `16` container-registry hygiene and security checks across repositories, tags, immutability, webhooks, audit logs, and access tokens. Missing permissions or unavailable plan features return **`SKIPPED`** truthfully — zero hardcoded `PASS` results.
+- **Canonical `0600` Drift Snapshots (`hub_diff_namespace_state`):** Captures and compares canonical namespace state snapshots protected with POSIX `0600` permissions, SHA-256 sidecars, and optional Ed25519 signature verification.
+- **`0600` SARIF 2.1.0 Compliance Export (`hub_export_compliance_sarif`):** Writes atomic `0600` (`O_CREAT | O_EXCL | O_NOFOLLOW`) `SEC-06`-redacted SARIF 2.1.0 reports plus `.sha256` sidecars confined inside the configured export directory for seamless ingestion into [`qa-11x-hub`](../qa-11x/repos/qa-11x-hub.md) and [`qa-11x-compliance-bundle`](../qa-11x/repos/qa-11x-compliance-bundle.md).
+
+---
+
+<!-- Section: Ops-11X | Title: Multi-Account Setup, Streamable HTTP & CLI | URL: https://docs-11x.tecnoconsultores.net/dockerhub-mcp/setup-http-and-cli/ -->
+Source: https://docs-11x.tecnoconsultores.net/dockerhub-mcp/setup-http-and-cli/
+Summary: `@sinfallas/mcp-dockerhub-rest` runs over **stdio** for local AI coding agents or as a hardened **Stateless Streamable H
+
+# Multi-Account Setup, Streamable HTTP & 12-Command CLI
+
+`@sinfallas/mcp-dockerhub-rest` runs over **stdio** for local AI coding agents or as a hardened **Stateless Streamable HTTP** server, backed by either single-account environment variables or a `chmod 0600` multi-account YAML/JSON inventory.
+
+---
+
+## 1. Stdio Configuration & `0600` Multi-Account Inventory
+
+=== "Single-Account (`stdio`, Read-Only Default)"
+
+    ```json
+    {
+      "mcpServers": {
+        "dockerhub-rest": {
+          "command": "npx",
+          "args": ["-y", "@sinfallas/mcp-dockerhub-rest@latest", "serve", "--stdio"],
+          "env": {
+            "DOCKERHUB_USERNAME": "my-org-bot",
+            "DOCKERHUB_TOKEN": "<pat-or-oat-from-env>",
+            "DOCKERHUB_PROFILE": "sre-ro",
+            "DOCKERHUB_ALLOW_WRITES": "false"
+          }
+        }
+      }
+    }
+    ```
+
+=== "Multi-Account `0600` Inventory (`*_env` Only)"
+
+    Generate a split-credential `0600` inventory referencing secrets strictly by environment variable name (`*_env`, anti-symlink `O_NOFOLLOW` enforced):
+
+    ```bash
+    npx -y @sinfallas/mcp-dockerhub-rest@latest init-inventory \
+      --output ~/.config/mcp-dockerhub-rest/accounts.yaml
+    chmod 0600 ~/.config/mcp-dockerhub-rest/accounts.yaml
+    ```
+
+    Point `DOCKERHUB_INVENTORY_FILE` to `~/.config/mcp-dockerhub-rest/accounts.yaml` with `DOCKERHUB_PROFILE=sre-ro` and `DOCKERHUB_ALLOW_WRITES=false`.
+
+---
+
+## 2. Hardened Stateless Streamable HTTP (`serve --transport http`)
+
+Launching `mcp-dockerhub-rest serve --transport http` **fails closed** unless an authentication mechanism is configured:
+
+- **Authentication Modes:** Static Bearer token (`>= 32` chars, constant-time comparison), `0600` RBAC YAML mapping principals to roles/scopes/profiles, or local `ES256`/`RS256` JWT PEM verification.
+- **HTTP Hardening:** Strict `Host` and client CIDR allowlists, 6 OWASP OSHP security headers, pre-parse `Content-Type` validation (`415`), bounded payload limit (`413`), per-client rate limiting (`429`), private `/healthz` liveness probe, authenticated Prometheus `/metrics`, and persistent `0600` NDJSON audit logging.
+
+---
+
+## 3. All 12 Agent-First CLI Subcommands (`QA-CLI-TTY-01`)
+
+Bare interactive TTY invocation prints concise help and exits `0` without hanging; cleartext secret flags fail closed with **exit code `6`**. Every operational command supports `--json` and `--quiet-ok` (`<= 512 B` compact PASS):
+
+| Subcommand | Purpose |
+| :--- | :--- |
+| `serve [--stdio \| --transport http]` | Launch the MCP server over stdio or hardened Stateless Streamable HTTP. |
+| `doctor [--offline \| --live] [--json]` | Validate Node version (`>= 20.19.0`), `0600` inventory permissions, env bindings, and optional live Hub/OCI connectivity. |
+| `init-inventory [--output path]` | Write a `0600` split-credential multi-account inventory template (`*_env` references only). |
+| `install-skill [--dry-run] [--dir path]` | Install the bundled operator `SKILL.md` into detected IDE skill directories. |
+| `mcp-config` | Emit a ready-to-paste `mcpServers` JSON snippet. |
+| `export-compliance --output-dir <dir>` | Export `0600` `SEC-06`-redacted SARIF 2.1.0 posture report + `.sha256` sidecar. |
+| `repo` | Inspect or manage Docker Hub repositories (list, get, metadata, privacy checks). |
+| `tag` | List, inspect, compare OCI manifests, or verify `OPS-IMG-SYNTHETIC-DIGEST` + `N-1` tags. |
+| `prune` | Generate or inspect Safe Mode policy-driven tag pruning plans (`keep_last >= 2`, `D1`–`D3`, `D8`). |
+| `audit` | Execute `HUB-SEC-001..016` posture audits and namespace drift diffs (`0600` snapshots). |
+| `upgrade` | Print deterministic upgrade guidance and cache checks without mutating workspaces. |
+| `completion [bash\|zsh\|fish]` | Emit shell completion scripts. |
+
+Back to [Docker Hub MCP Overview](index.md) · [MCP Catalog (`173` Tools)](../mcp/index.md) · [Ecosystem Map & `mcp_config.json`](../integration/ecosystem-map-and-setup.md).
 
 ---
 
@@ -5422,6 +5698,7 @@ Every project works **100% standalone**, or connects cleanly through **zero-coup
 | **`HostGrid` ↔ `Proxmox` / `Hub`** | Pull-only TLS 1.3/mTLS agents, `hostgrid-mcp` (`10` tools, RBAC), local SARIF 2.1.0 + Federation Bundle v1 | `GPL-3.0-only` standalone; read-only agent default; `propose_patch_plan` never applies without Dry-Run + Maker-Checker + Step-Up MFA + `--allow-mutation`. |
 | **`MikroTik MCP` → `RoSGrid` / `Hub`** | HTTPS REST (`/rest/*`, RouterOS `>= 7.13`), local `0600` SARIF + RoSGrid Bundle | Zero SSH; read-only default (`--read-only`); double-lock Safe Mode 60s (`1..10` ops LIFO rollback); `24` destructive menus permanently blocked. |
 | **`Nginx Proxy Manager MCP` → `Hub`** | HTTP/HTTPS REST (`/api`, NPM `v2.11–v2.17+`), local `0600` SARIF 2.1.0 + `.sha256` | Zero SSH; read-only default (`sre-ro` `24`, `NPM_ALLOW_WRITES=false`); `S1`–`S8` guardrails (`S7` self-account non-overridable); Hybrid Safe Mode HMAC plans (`TTL <= 300s`). |
+| **`Docker Hub MCP` → `Ops-11X` / `Hub`** | HTTPS `:443` REST (Hub API v2 + OCI Registry v2), `hub_verify_ops11x_digest` (`OPS-IMG-SYNTHETIC-DIGEST` + `OPS-BACKUP-BEFORE-MUTATE-01`), local `0600` SARIF 2.1.0 + `.sha256` | Zero `/var/run/docker.sock`, zero SSH; read-only default (`sre-ro` `19`, `DOCKERHUB_ALLOW_WRITES=false`); `D1`–`D8` guardrails (`D7` non-overridable self-token lock); HMAC-SHA256 Hybrid Safe Mode (`TTL <= 300s`). |
 
 ---
 
@@ -5440,6 +5717,7 @@ Use this routing table (for both human engineers and AI agent dispatch):
 | Harden remote Ubuntu 24.04/26.04 LTS production target hosts or isolated GitLab CI runner hosts | **[`Ops-11X Launchpad PPA`](../ops-11x/packaging-launchpad.md)** | `ppa:sinfallas/stuff` (`ops-11x-target-host` / `ops-11x-runner-host`) |
 | Audit Day-2 Linux fleet posture (offline/air-gapped/legacy), track distro-aware CVEs/EOL, or run Maker-Checker canary patching | **[`HostGrid`](../hostgrid/index.md)** | `sinfallas/hostgrid-{server,web,relay}` (`GPL-3.0-only`) · `hostgrid-mcp` (`10` tools) |
 | Audit or govern Nginx Proxy Manager (`v2.11–v2.17+`) edge reverse-proxy hosts, Let's Encrypt TLS certificates, `20` `NPM-SEC` rules, or signed config drift | **[`Nginx Proxy Manager MCP`](../nginx-proxy-manager-mcp/index.md)** | `@sinfallas/mcp-nginx-proxy-manager` (`39` tools, `4` profiles, `sre-ro` default) |
+| Govern Docker Hub repositories, OCI multi-arch manifests, `OPS-IMG-SYNTHETIC-DIGEST` + `N-1` rollback digests, safe tag pruning (`D1`–`D8`), or `HUB-SEC-001..016` posture | **[`Docker Hub MCP`](../dockerhub-mcp/index.md)** | `@sinfallas/mcp-dockerhub-rest` (`36` tools, `4` profiles, `sre-ro` default, `0` `docker.sock`) |
 | Inspect QA gates, Graphify AST, session forensics, and SARIF visually inside your IDE (`SEP-1865`, RO) | **[`QA-11X UI`](../qa-11x/repos/qa-11x-ui.md)** | `@sinfallas/qa-11x-ui` (`1` model tool + `5` app-only tools) |
 | Consolidate multi-repo QA/security/compliance posture in a self-hosted dashboard | **[`QA-11X Hub`](../qa-11x/repos/qa-11x-hub.md)** | `docker compose -f docker-compose.prod.yml up -d` (`sinfallas/qa-11x-hub-{api,web}`) |
 
@@ -5463,6 +5741,7 @@ You **do not** need to install every package on the same machine. Pick the profi
 | `ops-11x-target-host` / `runner-host` | Ubuntu 24.04 (`noble`) or 26.04 (`resolute`) | **Remote Linux servers only** (never laptops) |
 | `HostGrid` (`GPL-3.0-only`) *(optional Day-2 Linux fleet)* | Docker Engine + Compose v2 (control plane) · zero-dep Go `1.27` binary or POSIX `sh` (monitored Linux hosts) | Control plane server + remote Linux fleet |
 | `@sinfallas/mcp-nginx-proxy-manager` (MIT) *(optional Nginx Proxy Manager Edge Fleet)* | Node.js `>= 20.19.0` (or local Docker / Streamable HTTP) | SRE / AI workstation or NOC host |
+| `@sinfallas/mcp-dockerhub-rest` (MIT) *(optional Docker Hub & OCI Registry Governance)* | Node.js `>= 20.19.0` (zero Docker Engine / `docker.sock` required) | SRE / DevSecOps / AI workstation |
 
 === "Profile A — Developer + AI Agent"
 
@@ -5617,13 +5896,22 @@ Drop only the blocks you need into your IDE's MCP configuration (`~/.gemini/conf
         "NPM_TOOLSET_PROFILE": "sre-ro",
         "NPM_ALLOW_WRITES": "false"
       }
+    },
+    "dockerhub-rest": {
+      "command": "npx",
+      "args": ["-y", "@sinfallas/mcp-dockerhub-rest@latest", "serve", "--stdio"],
+      "env": {
+        "DOCKERHUB_INVENTORY_FILE": "$HOME/.config/mcp-dockerhub-rest/accounts.yaml",
+        "DOCKERHUB_PROFILE": "sre-ro",
+        "DOCKERHUB_ALLOW_WRITES": "false"
+      }
     }
   }
 }
 ```
 
 !!! tip "Keep Context Lean (`QA-AI-TOKEN-ECON-01`)"
-    Use `--toolset auto` on `qa-11x`, `sre-ro` on `proxmox-rest` and `nginx-proxy-manager`, and `noc-l1` / `secops-audit` on `mikrotik-rest` to expose only the tools relevant to your active task instead of loading all `137` tools at once. For `hostgrid-mcp` (`GPL-3.0-only`), prefer a `viewer` JWT by default (or connect over HTTPS to `POST /api/v1/mcp`; see [HostGrid Security & MCP](../hostgrid/security-and-mcp.md)).
+    Use `--toolset auto` on `qa-11x`, `sre-ro` on `proxmox-rest`, `nginx-proxy-manager`, and `dockerhub-rest`, and `noc-l1` / `secops-audit` on `mikrotik-rest` to expose only the tools relevant to your active task instead of loading all `173` tools at once. For `hostgrid-mcp` (`GPL-3.0-only`), prefer a `viewer` JWT by default (or connect over HTTPS to `POST /api/v1/mcp`; see [HostGrid Security & MCP](../hostgrid/security-and-mcp.md)).
 
 !!! info "Offline Direct-`node` Installs & Native Plugins"
     For zero-latency offline startup (without `npx` cache overhead), install packages into an isolated prefix (e.g., `npm --prefix "$HOME/.local/lib/qa-11x-ui" install --no-save @sinfallas/qa-11x-ui`) and point `"command": "node"` directly to `dist/server/index.js`. See [`qa-11x-ui` Installation & Multi-Agent Setup](../qa-11x/repos/qa-11x-ui.md#installation-methods-choose-one) for complete snippets across Antigravity (native plugin), VS Code, Claude Code/Desktop, Cursor, Windsurf, Codex CLI, Gemini CLI, OpenCode, Cline/Roo Code, and Zed.
@@ -5646,20 +5934,21 @@ When an AI agent opens any workspace in this ecosystem, execute this exact 4-ste
 
 ---
 
-## 6. Published Sibling Ground-Truth Laboratories (`34` Scenarios + `myapt-lab`)
+## 6. Published Sibling Ground-Truth Laboratories (`40` Scenarios + `myapt-lab`)
 
-Alongside [`qa-11x-lab`](../qa-11x/repos/qa-11x-lab.md), the ecosystem ships **6 standalone Rule Zero Ground-Truth laboratories** (1:1 parity with `qa-11x-lab`: `--network none --read-only --cap-drop=ALL`, `:ro` upstream mount, zero `/var/run/docker.sock`, Dual-UX `--json <= 2 KB`, zero ANSI, Zero-Footprint):
+Alongside [`qa-11x-lab`](../qa-11x/repos/qa-11x-lab.md), the ecosystem ships **7 standalone Rule Zero Ground-Truth laboratories** (1:1 parity with `qa-11x-lab`: `--network none --read-only --cap-drop=ALL`, `:ro` upstream mount, zero `/var/run/docker.sock`, Dual-UX `--json <= 2 KB`, zero ANSI, Zero-Footprint):
 
 | Laboratory Repository | Verified Upstream Target | Scenarios (`run-lab.sh --json all`) |
 | :--- | :--- | :---: |
 | [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) | `mcp-proxmox-rest` | **`7/7` PASS** |
 | [`tecno-consultores/mcp-mikrotik-lab`](https://github.com/tecno-consultores/mcp-mikrotik-lab) | `mcp-mikrotik-rest` | **`7/7` PASS** |
+| [`tecno-consultores/mcp-dockerhub-lab`](https://github.com/tecno-consultores/mcp-dockerhub-lab) | `mcp-dockerhub-rest` | **`6/6` PASS** |
 | [`tecno-consultores/ops-11x-lab`](https://github.com/tecno-consultores/ops-11x-lab) | `ops-11x` | **`7/7` PASS** |
 | [`tecno-consultores/hostgrid-lab`](https://github.com/tecno-consultores/hostgrid-lab) | `HostGrid` | **`7/7` PASS** |
 | [`sinfallas/mygit-lab`](https://github.com/sinfallas/mygit-lab) | `mygit` | **`6/6` PASS** |
 | [`tecno-consultores/myapt-lab`](https://github.com/tecno-consultores/myapt-lab) | `myapt` | **`QA-LAB-11X-STD` (Groups `A–F`)** |
 
-Next: [QA-11X 9 Satellites (Plain-Language & Ownership Guide)](../qa-11x/repos/qa-11x-ecosystem.md) · [Ops-11X Pieces & Ownership Guide](../ops-11x/index.md) · [HostGrid Day-2 Linux Fleet](../hostgrid/index.md) · [Nginx Proxy Manager MCP (39)](../nginx-proxy-manager-mcp/index.md) · [Decoupled QA↔Ops Architecture](index.md) · [Frozen Contracts](contracts.md) · [MCP Catalog (`137` Tools)](../mcp/index.md) · [AI Agent Playbook](../mcp/agent-playbook.md).
+Next: [QA-11X 9 Satellites (Plain-Language & Ownership Guide)](../qa-11x/repos/qa-11x-ecosystem.md) · [Ops-11X Pieces & Ownership Guide](../ops-11x/index.md) · [HostGrid Day-2 Linux Fleet](../hostgrid/index.md) · [Docker Hub MCP (36)](../dockerhub-mcp/index.md) · [Nginx Proxy Manager MCP (39)](../nginx-proxy-manager-mcp/index.md) · [Decoupled QA↔Ops Architecture](index.md) · [Frozen Contracts](contracts.md) · [MCP Catalog (`173` Tools)](../mcp/index.md) · [AI Agent Playbook](../mcp/agent-playbook.md).
 
 ---
 
@@ -5711,14 +6000,14 @@ All `v1.x` evolution strictly obeys **additive-only SemVer**: zero breaking chan
 | 1 | `.qa-11x.json` | `qa-11x` | `3` (int) | `tier`, `stacks`, `governanceDocs` (`enabled\|declined\|legacy_preserved`) |
 | 2 | `manifest.json` | `qa-11x` | `"1.0.0"` | `321` SHA-256 artifacts + `mcp_tools_catalog_sha256` + `9` Draft 2020-12 schemas |
 | 3 | `pr_verdict_attestation.json` | `qa-11x` | `1` (int) | `R1` (`manifest_sha256: string\|null`), `I1` immutable root, `"APTO PARA MERGE"\|"BLOQUEADO"`, `worktree_clean`, `attestation_sha256`, `.hmac`/`.cosign.bundle` |
-| 4 | `*.sarif` | `qa-11x` | `"2.1.0"` | `R6` 4 severity levels, ignore `status: "rejected"`, `SEC-06`/`I4` zero source snippets, `partialFingerprints` |
+| 4 | `*.sarif` | `qa-11x` | `"2.1.0"` | `R6` 4 severity levels, ignore `status: "rejected"`, `SEC-06`/`I4` zero source snippets, additive bounded `codeFlows`/`threadFlows` (`5`/`3`/`32`, relative POSIX URIs, zero `snippet`/`contextRegion`/`contents`/`rendered`), `partialFingerprints` |
 | 5 | `session_checkpoint.json` / `certify_state.json` / `graph.json` | `qa-11x` | `"1.0"` / `2` | Atomic `0600` flight recorder, `BREAKER-42` state, Graphify AST |
 | 6 | `diagnose-session` (`case.json`) | `qa-11x` | `"1.0.0"` | `R3` `.agents/.cache/forensics/` + `{report}` wrapper |
 | 7 | EARS `*.spec.md`, CALM, CycloneDX SBOM | `qa-11x` | EARS / 1.2 / CDX | `R5` discovers `{calm.json, *.calm.json}` & `{sbom.cyclonedx.json, *.cdx.json}` |
 | 8 | `dist/fleet.lock.json` | `qa-11x-fleet-sync` | `"1.0"` | `R2` `45` certified images (`21` `qa-11x` + `16` `third-party` = `37` QA suite + `8` `ops-11x`), `.sha256`/`.hmac`/`.cosign.bundle` |
 | 9 | `ci_gate_result.json` | `qa-11x-ci-adapters` | `"1.0.0"` | Additive `mutation_msi_pct` & `mutation_mode` + 3 forge report schemas |
 | 10 | `bundle-manifest.json` / OSCAL / `provenance.intoto.jsonl` | `qa-11x-compliance-bundle` | `1` / `1.1.3` / v1 | Deterministic `mtime=0`, zero source, multi-framework `--frameworks`, `.cosign.bundle` |
-| 11 | `results.json` -> `index.json` -> `dist/leaderboard.json` | `qa-11x-lab` -> `bench` | `"1.2.0"` -> `"1.0.0"` | `R4` 64-hex `arm_fingerprints`, `selftest_passed`, `claude\|codex\|custom` |
+| 11 | `results.json` -> `index.json` -> `dist/leaderboard.json` | `qa-11x-lab` -> `bench` | `"1.2.0"` -> `"1.0.0"` | `R4` 64-hex `arm_fingerprints`, `selftest_passed`, `claude\|codex\|gemini\|custom` |
 
 ### Additive Wave 4–5 & Audit Hardening Extensions
 - `sarif-baseline.schema.json` (`"1.0"`) · `mutation-summary.v1.schema.json` (`"1.0"`, `I8`) · Multi-framework OSCAL (`iso27001,soc2,eu-cra,dora` + OpenVEX `v0.2.0`) · `squawk-migrations.sarif` & `opengrep.sarif` (`I4`) · Offline detached `.cosign.bundle` sidecars (`I1`).
@@ -5839,7 +6128,7 @@ Not every repository in the 11X Family shares the same open-source license. Veri
 
 | License (SPDX) | Repositories | Scope & Obligations |
 | :--- | :--- | :--- |
-| **`MIT`** *(Permissive)* | All **10 `QA-11X` repositories** (`qa-11x` / `qa-testing-blueprints`, `qa-11x-ecosystem`, `qa-11x-lab`, `qa-11x-website`, `qa-11x-fleet-sync`, `qa-11x-ci-adapters`, `qa-11x-compliance-bundle`, `qa-11x-hub`, `qa-11x-ui`, `qa-11x-bench`), **`ops-11x-ecosystem`**, **`ops-11x`**, **`ops-11x-lab`**, **`ops-11x-website`**, **`docs-11x`**, **`mcp-nginx-proxy-manager`**, **`mcp-proxmox-rest`**, **`mcp-proxmox-lab`**, **`mcp-mikrotik-rest`**, **`mcp-mikrotik-lab`**, **[`myapt`](../myapt/index.md)**, **`myapt-lab`** | Permissive commercial and internal use; preserve copyright & MIT notice. |
+| **`MIT`** *(Permissive)* | All **10 `QA-11X` repositories** (`qa-11x` / `qa-testing-blueprints`, `qa-11x-ecosystem`, `qa-11x-lab`, `qa-11x-website`, `qa-11x-fleet-sync`, `qa-11x-ci-adapters`, `qa-11x-compliance-bundle`, `qa-11x-hub`, `qa-11x-ui`, `qa-11x-bench`), **`ops-11x-ecosystem`**, **`ops-11x`**, **`ops-11x-lab`**, **`ops-11x-website`**, **`docs-11x`**, **`mcp-dockerhub-rest`**, **`mcp-dockerhub-lab`**, **`mcp-nginx-proxy-manager`**, **`mcp-proxmox-rest`**, **`mcp-proxmox-lab`**, **`mcp-mikrotik-rest`**, **`mcp-mikrotik-lab`**, **[`myapt`](../myapt/index.md)**, **`myapt-lab`** | Permissive commercial and internal use; preserve copyright & MIT notice. |
 | **`GPL-3.0-only`** *(Strong Copyleft)* | **[`HostGrid`](../hostgrid/index.md)** (`tecno-consultores/HostGrid`) and **`hostgrid-lab`** (`tecno-consultores/hostgrid-lab`) | Standalone Day-2 Linux fleet control plane, Go agent & Ground-Truth lab; derivative works distributed externally must be licensed under `GPL-3.0-only`. Integrates with `ops-11x` and MCPs strictly over decoupled JSON/SARIF contracts (`0` code coupling). |
 | **`GPL-2.0-only`** *(Copyleft)* | **[`mygit`](../mygit/index.md)** (`sinfallas/mygit`), **`mygit-lab`** (`sinfallas/mygit-lab`), and **`midocker`** (`ppa:sinfallas/stuff`) | Sovereign multi-remote Git CLI (`mygit-cli`), standalone Ground-Truth lab, and Docker Engine `.deb` metapackage (`midocker`, DEP-5 `GPL-2`); derivative distributions must preserve `GPL-2.0-only`. *(Legacy `precicd` and `cicd` packages are deprecated in Wave 3.)* |
 
@@ -5864,7 +6153,7 @@ Not every repository in the 11X Family shares the same open-source license. Veri
 | **Ops-11X** (`ops-11x` + `@sinfallas/mcp-ops-11x` + `base-ops-11x`) | Active latest release (`PyPI`, `npmjs`, `Docker Hub`, Wave 3) | Frozen contracts (`contracts/v2.0.0-freeze.json` + preserved `v1.0.0`/`v1.1.0`) intact; zero Ansible/Semaphore/`bpg/proxmox`. |
 | **Ops-11X Ecosystem Control Plane** (`ops-11x-ecosystem`) | Active governance baseline (`MIT`, Wave 3 graduated) | Governs Ops-11X family; FINOS CALM (`8/8/5`) + `4`-scenario `QA-LAB-11X-STD` offline lab. |
 | **HostGrid** | Active latest release (`GPL-3.0-only`) | Certified with `hostgrid-lab` (`7/7`). |
-| **Standalone Fleet MCPs** | `mcp-nginx-proxy-manager` · `mcp-proxmox-rest` · `mcp-mikrotik-rest` (latest GA) | Verified via standalone Ground-Truth labs (`7/7` for Proxmox & MikroTik). |
+| **Standalone Fleet MCPs** | `mcp-dockerhub-rest` · `mcp-nginx-proxy-manager` · `mcp-proxmox-rest` · `mcp-mikrotik-rest` (latest GA) | Verified via standalone Ground-Truth labs (`6/6` Docker Hub, `7/7` Proxmox & MikroTik). |
 | **`mygit` CLI** | Active `2.x` release line (`PyPI` / `Launchpad PPA`) | `1.4.x` archived; see [GitHub Releases](https://github.com/sinfallas/mygit/releases/latest). |
 | **`myapt` CLI** | Active `.deb`-only release (`Launchpad PPA`) | `MIT`; Guard `G5` Ubuntu `24.04`/`26.04` (`ppa:sinfallas/stuff`); verified with `myapt-lab` (`QA-LAB-11X-STD`). |
 
@@ -5919,7 +6208,7 @@ All 15 polyglot stack directories inside `qa-testing-blueprints` follow a strict
 | Repository / Track | Current Status | Next Planned Milestones |
 | :--- | :--- | :--- |
 | **`qa-11x-ecosystem`** | **`23 / 24` steps complete** (`Waves 1–3`, `Wave 5`, `Wave 5.5` graduated; `Wave 4` `3/4` offline steps complete) | **Wave 4 Step 13 (`4.1`):** Opt-in live public A/B agentic benchmark study (`--suite extended`, `N=12`, `runs=5`) across `qa-11x-lab` → `qa-11x-bench` → `qa-11x-website`. |
-| **`qa-11x-lab`** | **`23` ground-truth scenarios** + `9`-stage E2E + `4`-scenario self-lab | **Backlog:** Opt-in native `gemini` CLI driver in `benchmarks/agentic/run.mjs` and optional `B=10000` PCG32 bootstrap / Holm-Bonferroni statistical exporters. |
+| **`qa-11x-lab`** | **`23` ground-truth scenarios** + `9`-stage E2E + `4`-scenario self-lab + native `gemini` runner (`B=10000`, `PCG32`, McNemar/Holm-Bonferroni, Inspect AI JSONL) | **Active:** Ready for opt-in multi-model A/B studies (`claude`, `codex`, `gemini`, `custom`). |
 | **`ops-11x-ecosystem`** | **Wave 1 & Wave 3 graduated; Wave 2 active** (FINOS CALM `8/8/5`, `4`-scenario lab) | **Wave 2:** Multi-arch `linux/arm64` for `sinfallas/base-ops-11x`, standalone `mcp-nginx-proxy-manager-lab`, HostGrid/MCP minor milestones, and unified cross-family release gate. |
 | **`ops-11x`** | **GA (Wave 3)** (`linux/amd64`, slimmed `13` binaries, `9` MCP tools, `contracts/v2.0.0-freeze.json`, `ops-11x-lab` `7/7`) | Publish multi-arch **`linux/arm64`** digest for `sinfallas/base-ops-11x` once QEMU or native ARM64 builder is available. |
 | **`mcp-mikrotik-rest`** | **GA** (`29` tools, `38` CHR scenarios, `mcp-mikrotik-lab` `7/7`) | **Backlog:** Native RouterOS REST mutual TLS (`mTLS`) client certificates and scheduled multi-router maintenance waves. |
@@ -5944,15 +6233,15 @@ Related guides: [Ecosystem Map & Easy Install](ecosystem-map-and-setup.md) · [L
 
 <!-- Section: QA↔Ops Integration | Title: Catalog & Token Economy | URL: https://docs-11x.tecnoconsultores.net/mcp/ -->
 Source: https://docs-11x.tecnoconsultores.net/mcp/
-Summary: The 11X Family provides **7 hardened Model Context Protocol (MCP) servers** engineered for deterministic verification, s
+Summary: The 11X Family provides **8 hardened Model Context Protocol (MCP) servers** engineered for deterministic verification, s
 
 # MCP Catalog & AI Token Economy
 
-The 11X Family provides **7 hardened Model Context Protocol (MCP) servers** engineered for deterministic verification, strict workspace confinement, and minimal context-window overhead (`QA-AI-TOKEN-ECON-01`).
+The 11X Family provides **8 hardened Model Context Protocol (MCP) servers** engineered for deterministic verification, strict workspace confinement, and minimal context-window overhead (`QA-AI-TOKEN-ECON-01`).
 
 ---
 
-## 1. MCP Server Inventory (`137` Total Model-Visible Tools)
+## 1. MCP Server Inventory (`173` Total Model-Visible Tools)
 
 | MCP Server | Package / Version | Model Tools | Resources / App Tools | Purpose |
 | :--- | :--- | :---: | :--- | :--- |
@@ -5963,6 +6252,7 @@ The 11X Family provides **7 hardened Model Context Protocol (MCP) servers** engi
 | **QA-11X UI** | [`@sinfallas/qa-11x-ui`](https://www.npmjs.com/package/@sinfallas/qa-11x-ui) (Official MCP Registry `io.github.tecno-consultores/qa-11x-ui`) | **`1`** (`open_qa11x_studio`) | `1` UI resource + `5` app-only tools | Read-only `SEP-1865` visual studio (`< 2 MiB`) for Antigravity / VS Code / MCP Apps |
 | **HostGrid MCP** | [`hostgrid-mcp`](../hostgrid/security-and-mcp.md) (embedded in `tecno-consultores/HostGrid`, **`GPL-3.0-only`**) | **`10`** (`9` RO + `1` `propose_patch_plan`) | HTTP `POST /api/v1/mcp` + stdio `python3 -m app.mcp --stdio` | Service-layer RBAC Day-2 Linux fleet posture, drift, CVEs/EOL, HMAC WORM verification, SARIF export & governed patch plan drafts (human Maker-Checker + Step-Up MFA required to apply) |
 | **Nginx Proxy Manager MCP** | [`@sinfallas/mcp-nginx-proxy-manager`](../nginx-proxy-manager-mcp/index.md) (MIT, Official MCP Registry `io.github.tecno-consultores/mcp-nginx-proxy-manager`) | **`39`** (`sre-ro` `24` default) | `4` profiles + `4` `npm://` resources + `4` `sop_*` prompts | Zero-SSH Nginx Proxy Manager `v2.11–v2.17+` edge reverse-proxy & TLS fleet governance, `S1`–`S8` guardrails, Hybrid Safe Mode HMAC plans, `20` `NPM-SEC` checks, Ed25519 drift, NVD CVEs, `0600` SARIF 2.1.0, official docs grounding & hardened Streamable HTTP |
+| **Docker Hub MCP** | [`@sinfallas/mcp-dockerhub-rest`](../dockerhub-mcp/index.md) (MIT, Official MCP Registry `io.github.tecno-consultores/mcp-dockerhub-rest`) | **`36`** (`sre-ro` `19` default) | `4` profiles + `4` `dockerhub://` resources + `4` `sop_*` prompts | Zero-`docker.sock`, zero-SSH Docker Hub REST API v2 + OCI Registry v2 image lifecycle governance, `D1`–`D8` guardrails, HMAC-SHA256 Hybrid Safe Mode plans, `16` `HUB-SEC` checks, `OPS-IMG-SYNTHETIC-DIGEST` + `N-1` digest verification, `0600` drift & SARIF 2.1.0, Streamable HTTP & `12` CLI subcommands |
 
 ---
 
@@ -5974,7 +6264,7 @@ To prevent context-window saturation across multi-repo coding sessions:
 - **Bounded Root Governance:** Every repository enforces `AGENTS.md <= 8 KB` and `llms.txt <= 4 KB`, plus progressive-disclosure skills loaded only on demand (`0` prompt overhead until matched).
 - **AST-First Navigation:** Query `inspect_ast_blast_radius` (`graphify-out/graph.json`) before running `grep` or targeted `40–80L` reads.
 
-Explore: [Ecosystem Map & Easy Install](../integration/ecosystem-map-and-setup.md) · [QA-11X MCP Tools (20)](qa-11x-tools.md) · [Ops-11X MCP Tools (9)](ops-11x-tools.md) · [Nginx Proxy Manager MCP (39)](../nginx-proxy-manager-mcp/index.md) · [MikroTik MCP (29)](../mikrotik-mcp/index.md) · [Proxmox MCP (29)](../proxmox-mcp/index.md) · [HostGrid MCP (10)](../hostgrid/security-and-mcp.md) · [mygit CLI](../mygit/index.md) · [myapt CLI](../myapt/index.md) · [AI Agent Playbook](agent-playbook.md) · [Skills Index (16)](skills/index.md).
+Explore: [Ecosystem Map & Easy Install](../integration/ecosystem-map-and-setup.md) · [QA-11X MCP Tools (20)](qa-11x-tools.md) · [Ops-11X MCP Tools (9)](ops-11x-tools.md) · [Docker Hub MCP (36)](../dockerhub-mcp/index.md) · [Nginx Proxy Manager MCP (39)](../nginx-proxy-manager-mcp/index.md) · [MikroTik MCP (29)](../mikrotik-mcp/index.md) · [Proxmox MCP (29)](../proxmox-mcp/index.md) · [HostGrid MCP (10)](../hostgrid/security-and-mcp.md) · [mygit CLI](../mygit/index.md) · [myapt CLI](../myapt/index.md) · [AI Agent Playbook](agent-playbook.md) · [Skills Index (16)](skills/index.md).
 
 ---
 
@@ -6011,7 +6301,7 @@ This playbook defines the operational protocol for AI coding agents (Antigravity
 - **3-Layer Context Search:** `inspect_ast_blast_radius` -> targeted `grep` -> `40–80L` reads (never dump full files blindly).
 - **Zero Parallel Subagent `docker run`:** Parallel subagents may read or edit disjoint files concurrently, but **only the coordinator (or serialized `run_ephemeral_qa`) executes Docker QA** (`QA_MAX_CONCURRENT_CONTAINERS=1`).
 - **Dual-UX `--json` Consumption:** Always pass `--json` to 11X CLIs (`PASS <= 2 KB`, `FAIL <= 8 KB`) and `mygit` (`mygit context --recent 5 --with-diff-stat --json`, `mygit diff-summary --json`) to avoid noisy terminal logs.
-- **Standalone Fleet MCP & Wave 3 Delivery Discipline:** For network, virtualization, edge reverse-proxy, or Day-2 Linux fleet operations, operate under read-only defaults with [MikroTik MCP](../mikrotik-mcp/index.md) (`29` tools, Safe Mode 60s), [Proxmox MCP](../proxmox-mcp/index.md) (`29` tools, Safe Mode v2 + `PlanStore` incl. `proxmox_provision_guest`), [Nginx Proxy Manager MCP](../nginx-proxy-manager-mcp/index.md) (`39` tools, `sre-ro` default `24`, `S1`–`S8` guardrails + Hybrid Safe Mode), [Ops-11X MCP](ops-11x-tools.md) (`9` tools incl. read-only `verify_live_deployment`, zero embedded SSH/live `tofu apply`), and [HostGrid MCP](../hostgrid/security-and-mcp.md) (`10` tools, `9` RO + RBAC-gated `propose_patch_plan`). For Wave 3 client delivery readiness, pair active MCPs with local CLIs (`mygit`, `gh`, `glab`, and cloud-only `tofu`), stopping strictly at `QA-GIT-GATE-01` and Safe Mode v2 human approval checkpoints.
+- **Standalone Fleet MCP & Wave 3 Delivery Discipline:** For network, virtualization, container registry, edge reverse-proxy, or Day-2 Linux fleet operations, operate under read-only defaults with [MikroTik MCP](../mikrotik-mcp/index.md) (`29` tools, Safe Mode 60s), [Proxmox MCP](../proxmox-mcp/index.md) (`29` tools, Safe Mode v2 + `PlanStore` incl. `proxmox_provision_guest`), [Nginx Proxy Manager MCP](../nginx-proxy-manager-mcp/index.md) (`39` tools, `sre-ro` default `24`, `S1`–`S8` guardrails + Hybrid Safe Mode), [Docker Hub MCP](../dockerhub-mcp/index.md) (`36` tools, `sre-ro` default `19`, `D1`–`D8` guardrails + HMAC-SHA256 Hybrid Safe Mode, `0` `docker.sock`), [Ops-11X MCP](ops-11x-tools.md) (`9` tools incl. read-only `verify_live_deployment`, zero embedded SSH/live `tofu apply`), and [HostGrid MCP](../hostgrid/security-and-mcp.md) (`10` tools, `9` RO + RBAC-gated `propose_patch_plan`). For Wave 3 client delivery readiness, pair active MCPs with local CLIs (`mygit`, `gh`, `glab`, and cloud-only `tofu`), stopping strictly at `QA-GIT-GATE-01` and Safe Mode v2 human approval checkpoints.
 - **Objective Technical Critique:** Skip sycophantic praise; verify premises against AST, files, and budgets; cite defects or simpler designs directly.
 - **Closure Gate (`QA-GIT-GATE-01`):** Always verify fresh Docker output after the last edit, purge L1 caches (`clean_workspace_11x`), create clean local `git commit`(s), and **STOP** (never auto-`git push` or auto-deploy).
 
@@ -6121,15 +6411,17 @@ Complementing the [`10`-repository `qa-11x-ecosystem` inventory](../qa-11x/repos
 | **Control Plane** | [`tecno-consultores/ops-11x-ecosystem`](https://github.com/tecno-consultores/ops-11x-ecosystem) | `MIT` | Git (`DOCS_ONLY` governance) |
 | **Core Engine** | [`tecno-consultores/ops-11x`](https://github.com/tecno-consultores/ops-11x) | `MIT` | PyPI (`ops-11x`), npmjs (`@sinfallas/mcp-ops-11x`) + MCP Registry, Docker Hub (`sinfallas/base-ops-11x`), Launchpad PPA |
 | **Day-2 Fleet CP** | [`tecno-consultores/HostGrid`](https://github.com/tecno-consultores/HostGrid) | **`GPL-3.0-only`** | GitHub Releases (static Go binaries, `.deb`/`.rpm`, CycloneDX 1.5 SBOM), Docker Hub multi-arch (`sinfallas/hostgrid-{server,web,relay}`) |
-| **Hypervisor MCP** | [`tecno-consultores/mcp-proxmox-rest`](https://github.com/tecno-consultores/mcp-proxmox-rest) | `MIT` | npmjs (`@sinfallas/mcp-proxmox-rest`) + Official MCP Registry (`28` tools) |
+| **Hypervisor MCP** | [`tecno-consultores/mcp-proxmox-rest`](https://github.com/tecno-consultores/mcp-proxmox-rest) | `MIT` | npmjs (`@sinfallas/mcp-proxmox-rest`) + Official MCP Registry (`29` tools) |
 | **Network MCP** | [`tecno-consultores/mcp-mikrotik-rest`](https://github.com/tecno-consultores/mcp-mikrotik-rest) | `MIT` | npmjs (`@sinfallas/mcp-mikrotik-rest`) + Official MCP Registry (`29` tools) |
 | **Edge Proxy MCP** | [`tecno-consultores/mcp-nginx-proxy-manager`](https://github.com/tecno-consultores/mcp-nginx-proxy-manager) | `MIT` | npmjs (`@sinfallas/mcp-nginx-proxy-manager`) + Official MCP Registry (`39` tools) |
+| **Container Registry MCP** | [`tecno-consultores/mcp-dockerhub-rest`](https://github.com/tecno-consultores/mcp-dockerhub-rest) | `MIT` | npmjs (`@sinfallas/mcp-dockerhub-rest`) + Official MCP Registry (`36` tools) |
 | **GitOps Peer** | [`sinfallas/mygit`](https://github.com/sinfallas/mygit) | **`GPL-2.0-only`** | PyPI (`mygit-cli`), GitHub Releases, Launchpad PPA (`ppa:sinfallas/stuff`) |
 | **Parallel APT CLI** | [`tecno-consultores/myapt`](https://github.com/tecno-consultores/myapt) | `MIT` | Launchpad PPA `.deb`-only (`ppa:sinfallas/stuff`, `Architecture: all`, Guard `G5`) |
-| **Ground-Truth Lab** | [`tecno-consultores/ops-11x-lab`](https://github.com/tecno-consultores/ops-11x-lab) | `MIT` | Local Git clone + Rule Zero Docker (`6` scenarios) |
+| **Ground-Truth Lab** | [`tecno-consultores/ops-11x-lab`](https://github.com/tecno-consultores/ops-11x-lab) | `MIT` | Local Git clone + Rule Zero Docker (`7` scenarios) |
 | **Ground-Truth Lab** | [`tecno-consultores/hostgrid-lab`](https://github.com/tecno-consultores/hostgrid-lab) | **`GPL-3.0-only`** | Local Git clone + Rule Zero Docker (`7` scenarios) |
-| **Ground-Truth Lab** | [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) | `MIT` | Local Git clone + Rule Zero Docker (`6` scenarios) |
+| **Ground-Truth Lab** | [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) | `MIT` | Local Git clone + Rule Zero Docker (`7` scenarios) |
 | **Ground-Truth Lab** | [`tecno-consultores/mcp-mikrotik-lab`](https://github.com/tecno-consultores/mcp-mikrotik-lab) | `MIT` | Local Git clone + Rule Zero Docker (`7` scenarios) |
+| **Ground-Truth Lab** | [`tecno-consultores/mcp-dockerhub-lab`](https://github.com/tecno-consultores/mcp-dockerhub-lab) | `MIT` | Local Git clone + Rule Zero Docker (`6` scenarios, `QA-LAB-11X-STD`) |
 | **Ground-Truth Lab** | [`sinfallas/mygit-lab`](https://github.com/sinfallas/mygit-lab) | **`GPL-2.0-only`** | Local Git clone + Rule Zero Docker (`6` scenarios) |
 | **Ground-Truth Lab** | [`tecno-consultores/myapt-lab`](https://github.com/tecno-consultores/myapt-lab) | `MIT` | Local Git clone + Rule Zero Docker (`QA-LAB-11X-STD`, Groups `A–F`) |
 | **Public Portal** | [`tecno-consultores/ops-11x-website`](https://github.com/tecno-consultores/ops-11x-website) | `MIT` | Cloudflare Pages (`https://ops-11x.tecnoconsultores.net/`) |
@@ -6142,7 +6434,7 @@ Complementing the [`10`-repository `qa-11x-ecosystem` inventory](../qa-11x/repos
 
 ### Strict SPDX License Isolation (`MIT` ↔ `GPL-3.0-only` ↔ `GPL-2.0-only`)
 
-- **`MIT` Zone:** All `10` `QA-11X` repos, `docs-11x`, `ops-11x-ecosystem`, `ops-11x`, `ops-11x-lab`, `ops-11x-website`, `mcp-proxmox-rest`, `mcp-proxmox-lab`, `mcp-mikrotik-rest`, `mcp-mikrotik-lab`, `mcp-nginx-proxy-manager`, `myapt`, and `myapt-lab`.
+- **`MIT` Zone:** All `10` `QA-11X` repos, `docs-11x`, `ops-11x-ecosystem`, `ops-11x`, `ops-11x-lab`, `ops-11x-website`, `mcp-dockerhub-rest`, `mcp-dockerhub-lab`, `mcp-proxmox-rest`, `mcp-proxmox-lab`, `mcp-mikrotik-rest`, `mcp-mikrotik-lab`, `mcp-nginx-proxy-manager`, `myapt`, and `myapt-lab`.
 - **`GPL-3.0-only` Zone:** `HostGrid` and `hostgrid-lab`. Exchanges data with `MIT` repositories strictly via local `0600` JSON/SARIF artifacts (Proxmox Federation Bundle v1 and `SEC-06`-redacted SARIF 2.1.0) — **zero shared libraries or vendored code**.
 - **`GPL-2.0-only` Zone:** `mygit` and `mygit-lab`. Invoked strictly as an external CLI binary (`mygit --json`) — **zero Python code imports across license zones**.
 
@@ -6298,13 +6590,13 @@ Beyond unit and integration tests, the 11X Family verifies real-world security b
 
 | Layer | Purpose | Scope Across Ecosystem | Isolation & Execution Model |
 | :--- | :--- | :--- | :--- |
-| **Layer 1 — Standalone Ground-Truth Labs (`*-lab`)** | Independent adversarial & end-to-end verification of a sibling repository without polluting it | **`7` standalone repos** (`qa-11x-lab` + `6` Ops/CLI labs incl. `myapt-lab`) | Target repo mounted `:ro`; disposable `/tmp/<lab>-sandbox`; `--network none --read-only --cap-drop=ALL`; Dual-UX `--json <= 2 KB`. |
+| **Layer 1 — Standalone Ground-Truth Labs (`*-lab`)** | Independent adversarial & end-to-end verification of a sibling repository without polluting it | **`8` standalone repos** (`qa-11x-lab` + `7` Ops/CLI labs incl. `mcp-dockerhub-lab` & `myapt-lab`) | Target repo mounted `:ro`; disposable `/tmp/<lab>-sandbox`; `--network none --read-only --cap-drop=ALL`; Dual-UX `--json <= 2 KB`. |
 | **Layer 2 — Embedded Trimodal Labs (`QA-LAB-11X-STD`)** | Standardized in-repo self-verification (`Virgin` / `Nominal` / `Degraded` / `Trap`) | **`10` repos** (`9` QA-11X repos `44` scenarios + `ops-11x-ecosystem` `4` scenarios) | `tests/lab/scenarios/NN-*/expected-findings.json` + `tests/lab/run-lab.{py,mjs}`; `forbid_silent_skip`, `zero_footprint_sha256`, `/tmp/graph.fixture.json`. |
 | **Layer 3 — Specialized & Live Labs** | Image contract probes, internal-network Compose drills, portal trimodal checks, and real hardware/VM lab fleets | `ops-11x`, `docs-11x`, `qa-11x-hub`, `mcp-mikrotik-rest` (Live CHR `38` scenarios) | Offline `--internal` Docker networks or opt-in isolated lab fleets (`.local-lab/routers.csv` `0600`) — never targeting production hosts. |
 
 ---
 
-## 2. Layer 1: The 7 Independent Ground-Truth Laboratories
+## 2. Layer 1: The 8 Independent Ground-Truth Laboratories
 
 ### Inventory & Licensing
 
@@ -6315,6 +6607,7 @@ Beyond unit and integration tests, the 11X Family verifies real-world security b
 | [`tecno-consultores/hostgrid-lab`](https://github.com/tecno-consultores/hostgrid-lab) | `HostGrid` | `../HostGrid` | **`GPL-3.0-only`** | **`7`** scenarios (`01`..`07`) |
 | [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) | `mcp-proxmox-rest` | `../mcp-proxmox-rest` | `MIT` | **`7`** scenarios (`01`..`07`, incl. Scenario `05` Safe Mode v2 `PlanStore` + Scenario `07` `proxmox_provision_guest`) |
 | [`tecno-consultores/mcp-mikrotik-lab`](https://github.com/tecno-consultores/mcp-mikrotik-lab) | `mcp-mikrotik-rest` | `../mcp-mikrotik-rest` | `MIT` | **`7`** scenarios (`01`..`07`) |
+| [`tecno-consultores/mcp-dockerhub-lab`](https://github.com/tecno-consultores/mcp-dockerhub-lab) | `mcp-dockerhub-rest` | `../mcp-dockerhub-rest` | `MIT` | **`6`** scenarios (`01`..`06`, `QA-LAB-11X-STD`, `--network none`, `--json <= 2 KB`, Zero-Footprint SHA-256: virgin TTY/fileGuard, nominal `sre-ro`/OCI/SARIF, Safe Mode prune `D1`–`D8`, adversarial `D5`/`D6`/`D7`/SSRF/retired, rate-limit/circuit-breaker, Streamable HTTP RBAC/`SEC-17`) |
 | [`sinfallas/mygit-lab`](https://github.com/sinfallas/mygit-lab) | `mygit` | `../mygit` | **`GPL-2.0-only`** | **`6`** scenarios (`01`..`06`) |
 | [`tecno-consultores/myapt-lab`](https://github.com/tecno-consultores/myapt-lab) | `myapt` | `../myapt` | `MIT` | **`QA-LAB-11X-STD`** offline suite across Groups `A–F` (Dual-UX, anti-SSRF, parallel Range/SHA-256 staging, OpenPGP v4 DEB822, HostGrid Day-2 guardrails, real offline APT) |
 
@@ -6682,9 +6975,9 @@ Download the complete **docs-11x** technical documentation or individual pillar 
 | :--- | :--- | :---: | :---: |
 | **Complete Reference Manual** | Full portal (`QA-11X` incl. MCP & skills, `Ops-11X` incl. `HostGrid`, Fleet MCPs, `mygit` & `myapt`, `QA↔Ops Integration`, `Development`) | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-complete-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-complete-en.epub) |
 | **QA-11X Standard, MCP & 16 Skills** | Rule Zero Docker, 13-layer pyramid, 15 stacks, 46 STIG/OWASP rules, QA-11X MCP (`20` tools), `16` skills & all 10 repos | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-qa-11x-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-qa-11x-en.epub) |
-| **Ops-11X, HostGrid, Fleet MCPs & CLIs** | 5 Constitutional Laws, Ops-11X MCP (`9`), Launchpad `.deb` (`myapt` + `midocker`), [HostGrid](hostgrid/index.md) (`10`), [Proxmox](proxmox-mcp/index.md) (`29`), [MikroTik](mikrotik-mcp/index.md) (`29`), [Nginx Proxy Manager MCP](nginx-proxy-manager-mcp/index.md) (`39`), [`mygit`](mygit/index.md) & [`myapt`](myapt/index.md) | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-ops-11x-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-ops-11x-en.epub) |
-| **Ecosystem Map, Integration & AI Agents** | Interconnection map, easy-install recipes, frozen contracts, E2E flow, cross-ecosystem MCP catalog (`137` tools) & AI Agent Playbook | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-integration-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-integration-en.epub) |
-| **All 7 MCP Servers & AI Agents Handbook** | Thematic cross-ecosystem handbook (`137` tools across all `7` MCP servers: QA-11X, Ops-11X, Proxmox, MikroTik, Nginx Proxy Manager, HostGrid) & `16` skills | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-mcp-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-mcp-en.epub) |
+| **Ops-11X, HostGrid, Fleet MCPs & CLIs** | 5 Constitutional Laws, Ops-11X MCP (`9`), Launchpad `.deb` (`myapt` + `midocker`), [HostGrid](hostgrid/index.md) (`10`), [Proxmox](proxmox-mcp/index.md) (`29`), [MikroTik](mikrotik-mcp/index.md) (`29`), [Nginx Proxy Manager MCP](nginx-proxy-manager-mcp/index.md) (`39`), [Docker Hub MCP](dockerhub-mcp/index.md) (`36`), [`mygit`](mygit/index.md) & [`myapt`](myapt/index.md) | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-ops-11x-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-ops-11x-en.epub) |
+| **Ecosystem Map, Integration & AI Agents** | Interconnection map, easy-install recipes, frozen contracts, E2E flow, cross-ecosystem MCP catalog (`173` tools) & AI Agent Playbook | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-integration-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-integration-en.epub) |
+| **All 8 MCP Servers & AI Agents Handbook** | Thematic cross-ecosystem handbook (`173` tools across all `8` MCP servers: QA-11X, Ops-11X, Proxmox, MikroTik, Nginx Proxy Manager, Docker Hub, HostGrid) & `16` skills | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-mcp-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-mcp-en.epub) |
 | **`mygit` & `myapt` Ops-11X CLIs Guide** | Focused CLI guide: [`mygit`](mygit/index.md) (multi-forge mirroring, parallel worktrees, SemVer releases) & [`myapt`](myapt/index.md) (parallel stdlib APT, DEB822 PPAs, HostGrid guardrails) | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-mygit-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-mygit-en.epub) |
 | **Development, Laboratories & Sovereign Publishing** | Control planes (`qa-11x-ecosystem` + `ops-11x-ecosystem`), SDD/EARS workflow, 3-layer laboratories, guards `G1–G5`, 6-channel publishing, `docs-11x` evergreen maintenance | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-development-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-development-en.epub) |
 
@@ -6696,9 +6989,9 @@ Download the complete **docs-11x** technical documentation or individual pillar 
 | :--- | :--- | :---: | :---: |
 | **Manual de Referencia Completo** | Portal completo (`QA-11X` incl. MCP y skills, `Ops-11X` incl. `HostGrid`, MCPs de Flota, `mygit` y `myapt`, `Integración QA↔Ops`, `Desarrollo`) | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-complete-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-complete-es.epub) |
 | **Estándar QA-11X, MCP y 16 Skills** | Regla Cero, pirámide de 13 capas, 15 stacks, 46 reglas STIG/OWASP, MCP QA-11X (`20` tools), `16` skills y 10 repos | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-qa-11x-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-qa-11x-es.epub) |
-| **Ops-11X, HostGrid, MCPs de Flota y CLIs** | 5 Leyes Constitucionales, MCP Ops-11X (`9`), Launchpad `.deb` (`myapt` + `midocker`), [HostGrid](hostgrid/index.md) (`10`), [Proxmox](proxmox-mcp/index.md) (`29`), [MikroTik](mikrotik-mcp/index.md) (`29`), [Nginx Proxy Manager MCP](nginx-proxy-manager-mcp/index.md) (`39`), [`mygit`](mygit/index.md) y [`myapt`](myapt/index.md) | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-ops-11x-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-ops-11x-es.epub) |
-| **Mapa del Ecosistema, Integración y Agentes IA** | Mapa de interconexión, recetas por perfil, contratos congelados, flujo E2E, catálogo MCP (`137` tools) y Playbook IA | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-integration-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-integration-es.epub) |
-| **Manual de los 7 Servidores MCP y Agentes IA** | Manual temático transversal (`137` tools en los `7` servidores MCP: QA-11X, Ops-11X, Proxmox, MikroTik, Nginx Proxy Manager, HostGrid) y `16` skills | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-mcp-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-mcp-es.epub) |
+| **Ops-11X, HostGrid, MCPs de Flota y CLIs** | 5 Leyes Constitucionales, MCP Ops-11X (`9`), Launchpad `.deb` (`myapt` + `midocker`), [HostGrid](hostgrid/index.md) (`10`), [Proxmox](proxmox-mcp/index.md) (`29`), [MikroTik](mikrotik-mcp/index.md) (`29`), [Nginx Proxy Manager MCP](nginx-proxy-manager-mcp/index.md) (`39`), [Docker Hub MCP](dockerhub-mcp/index.md) (`36`), [`mygit`](mygit/index.md) y [`myapt`](myapt/index.md) | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-ops-11x-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-ops-11x-es.epub) |
+| **Mapa del Ecosistema, Integración y Agentes IA** | Mapa de interconexión, recetas por perfil, contratos congelados, flujo E2E, catálogo MCP (`173` tools) y Playbook IA | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-integration-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-integration-es.epub) |
+| **Manual de los 8 Servidores MCP y Agentes IA** | Manual temático transversal (`173` tools en los `8` servidores MCP: QA-11X, Ops-11X, Proxmox, MikroTik, Nginx Proxy Manager, Docker Hub, HostGrid) y `16` skills | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-mcp-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-mcp-es.epub) |
 | **Guía de CLIs Ops-11X: `mygit` y `myapt`** | Guía enfocada de CLIs: [`mygit`](mygit/index.md) (espejado multi-forja, worktrees paralelos, releases SemVer) y [`myapt`](myapt/index.md) (APT paralelo stdlib, PPAs DEB822, guardrails HostGrid) | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-mygit-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-mygit-es.epub) |
 | **Desarrollo, Laboratorios y Publicación Soberana** | Planos de control (`qa-11x-ecosystem` + `ops-11x-ecosystem`), flujo SDD/EARS, laboratorios en 3 capas, guardias `G1–G5`, publicación en 6 canales y mantenimiento evergreen de `docs-11x` | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-development-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-development-es.epub) |
 
@@ -6716,9 +7009,10 @@ Always pull the latest version and verified OCI digest directly from each projec
 | **Proxmox MCP** | [`@sinfallas/mcp-proxmox-rest`](https://www.npmjs.com/package/@sinfallas/mcp-proxmox-rest) (`npx -y @sinfallas/mcp-proxmox-rest@latest serve --stdio`, npmjs + Official MCP Registry `io.github.tecno-consultores/mcp-proxmox-rest`) · [GitHub Releases](https://github.com/tecno-consultores/mcp-proxmox-rest/releases/latest) |
 | **MikroTik MCP** | [`@sinfallas/mcp-mikrotik-rest`](https://www.npmjs.com/package/@sinfallas/mcp-mikrotik-rest) (`npx -y @sinfallas/mcp-mikrotik-rest@latest serve --read-only`, npmjs + Official MCP Registry `io.github.tecno-consultores/mcp-mikrotik-rest`) · [GitHub Releases](https://github.com/tecno-consultores/mcp-mikrotik-rest/releases/latest) |
 | **Nginx Proxy Manager MCP** | [`@sinfallas/mcp-nginx-proxy-manager`](https://www.npmjs.com/package/@sinfallas/mcp-nginx-proxy-manager) (`npx -y @sinfallas/mcp-nginx-proxy-manager@latest serve --stdio`, npmjs + Official MCP Registry `io.github.tecno-consultores/mcp-nginx-proxy-manager`) · [GitHub Releases](https://github.com/tecno-consultores/mcp-nginx-proxy-manager/releases/latest) |
+| **Docker Hub MCP** | [`@sinfallas/mcp-dockerhub-rest`](https://www.npmjs.com/package/@sinfallas/mcp-dockerhub-rest) (`npx -y @sinfallas/mcp-dockerhub-rest@latest serve --stdio`, npmjs + Official MCP Registry `io.github.tecno-consultores/mcp-dockerhub-rest`) · [GitHub Releases](https://github.com/tecno-consultores/mcp-dockerhub-rest/releases/latest) |
 | **`mygit` CLI** | [`mygit-cli`](https://pypi.org/project/mygit-cli/) (`uv tool install mygit-cli`, PyPI) · [GitHub Releases](https://github.com/sinfallas/mygit/releases/latest) · [Launchpad PPA](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff) |
 | **`myapt` CLI** (`MIT`) | Exclusive `.deb` (`Architecture: all`, Guard `G5`) on [Launchpad PPA `ppa:sinfallas/stuff`](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff) (native DEB822 bootstrap, OpenPGP v4 fingerprint `6CBDF4AC1D98F36A67068B77AF4A89A7FBBEBFF2`) · [GitHub Releases](https://github.com/tecno-consultores/myapt/releases/latest) |
-| **[Ground-Truth Labs](development/laboratories.md) (`7` standalone repos)** | [`qa-11x-lab`](https://github.com/tecno-consultores/qa-11x-lab) (`23`) · [`mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) (`7/7`) · [`mcp-mikrotik-lab`](https://github.com/tecno-consultores/mcp-mikrotik-lab) (`7/7`) · [`ops-11x-lab`](https://github.com/tecno-consultores/ops-11x-lab) (`7/7`) · [`hostgrid-lab`](https://github.com/tecno-consultores/hostgrid-lab) (`7/7`) · [`mygit-lab`](https://github.com/sinfallas/mygit-lab) (`6/6`) · [`myapt-lab`](https://github.com/tecno-consultores/myapt-lab) (`QA-LAB-11X-STD` Groups `A–F`) |
+| **[Ground-Truth Labs](development/laboratories.md) (`8` standalone repos)** | [`qa-11x-lab`](https://github.com/tecno-consultores/qa-11x-lab) (`23`) · [`mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) (`7/7`) · [`mcp-mikrotik-lab`](https://github.com/tecno-consultores/mcp-mikrotik-lab) (`7/7`) · [`mcp-dockerhub-lab`](https://github.com/tecno-consultores/mcp-dockerhub-lab) (`6/6`) · [`ops-11x-lab`](https://github.com/tecno-consultores/ops-11x-lab) (`7/7`) · [`hostgrid-lab`](https://github.com/tecno-consultores/hostgrid-lab) (`7/7`) · [`mygit-lab`](https://github.com/sinfallas/mygit-lab) (`6/6`) · [`myapt-lab`](https://github.com/tecno-consultores/myapt-lab) (`QA-LAB-11X-STD` Groups `A–F`) |
 
 ---
 

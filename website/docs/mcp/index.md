@@ -1,10 +1,10 @@
 # MCP Catalog & AI Token Economy
 
-The 11X Family provides **7 hardened Model Context Protocol (MCP) servers** engineered for deterministic verification, strict workspace confinement, and minimal context-window overhead (`QA-AI-TOKEN-ECON-01`).
+The 11X Family provides **8 hardened Model Context Protocol (MCP) servers** engineered for deterministic verification, strict workspace confinement, and minimal context-window overhead (`QA-AI-TOKEN-ECON-01`).
 
 ---
 
-## 1. MCP Server Inventory (`137` Total Model-Visible Tools)
+## 1. MCP Server Inventory (`173` Total Model-Visible Tools)
 
 | MCP Server | Package / Version | Model Tools | Resources / App Tools | Purpose |
 | :--- | :--- | :---: | :--- | :--- |
@@ -15,6 +15,7 @@ The 11X Family provides **7 hardened Model Context Protocol (MCP) servers** engi
 | **QA-11X UI** | [`@sinfallas/qa-11x-ui`](https://www.npmjs.com/package/@sinfallas/qa-11x-ui) (Official MCP Registry `io.github.tecno-consultores/qa-11x-ui`) | **`1`** (`open_qa11x_studio`) | `1` UI resource + `5` app-only tools | Read-only `SEP-1865` visual studio (`< 2 MiB`) for Antigravity / VS Code / MCP Apps |
 | **HostGrid MCP** | [`hostgrid-mcp`](../hostgrid/security-and-mcp.md) (embedded in `tecno-consultores/HostGrid`, **`GPL-3.0-only`**) | **`10`** (`9` RO + `1` `propose_patch_plan`) | HTTP `POST /api/v1/mcp` + stdio `python3 -m app.mcp --stdio` | Service-layer RBAC Day-2 Linux fleet posture, drift, CVEs/EOL, HMAC WORM verification, SARIF export & governed patch plan drafts (human Maker-Checker + Step-Up MFA required to apply) |
 | **Nginx Proxy Manager MCP** | [`@sinfallas/mcp-nginx-proxy-manager`](../nginx-proxy-manager-mcp/index.md) (MIT, Official MCP Registry `io.github.tecno-consultores/mcp-nginx-proxy-manager`) | **`39`** (`sre-ro` `24` default) | `4` profiles + `4` `npm://` resources + `4` `sop_*` prompts | Zero-SSH Nginx Proxy Manager `v2.11–v2.17+` edge reverse-proxy & TLS fleet governance, `S1`–`S8` guardrails, Hybrid Safe Mode HMAC plans, `20` `NPM-SEC` checks, Ed25519 drift, NVD CVEs, `0600` SARIF 2.1.0, official docs grounding & hardened Streamable HTTP |
+| **Docker Hub MCP** | [`@sinfallas/mcp-dockerhub-rest`](../dockerhub-mcp/index.md) (MIT, Official MCP Registry `io.github.tecno-consultores/mcp-dockerhub-rest`) | **`36`** (`sre-ro` `19` default) | `4` profiles + `4` `dockerhub://` resources + `4` `sop_*` prompts | Zero-`docker.sock`, zero-SSH Docker Hub REST API v2 + OCI Registry v2 image lifecycle governance, `D1`–`D8` guardrails, HMAC-SHA256 Hybrid Safe Mode plans, `16` `HUB-SEC` checks, `OPS-IMG-SYNTHETIC-DIGEST` + `N-1` digest verification, `0600` drift & SARIF 2.1.0, Streamable HTTP & `12` CLI subcommands |
 
 ---
 
@@ -26,4 +27,4 @@ To prevent context-window saturation across multi-repo coding sessions:
 - **Bounded Root Governance:** Every repository enforces `AGENTS.md <= 8 KB` and `llms.txt <= 4 KB`, plus progressive-disclosure skills loaded only on demand (`0` prompt overhead until matched).
 - **AST-First Navigation:** Query `inspect_ast_blast_radius` (`graphify-out/graph.json`) before running `grep` or targeted `40–80L` reads.
 
-Explore: [Ecosystem Map & Easy Install](../integration/ecosystem-map-and-setup.md) · [QA-11X MCP Tools (20)](qa-11x-tools.md) · [Ops-11X MCP Tools (9)](ops-11x-tools.md) · [Nginx Proxy Manager MCP (39)](../nginx-proxy-manager-mcp/index.md) · [MikroTik MCP (29)](../mikrotik-mcp/index.md) · [Proxmox MCP (29)](../proxmox-mcp/index.md) · [HostGrid MCP (10)](../hostgrid/security-and-mcp.md) · [mygit CLI](../mygit/index.md) · [myapt CLI](../myapt/index.md) · [AI Agent Playbook](agent-playbook.md) · [Skills Index (16)](skills/index.md).
+Explore: [Ecosystem Map & Easy Install](../integration/ecosystem-map-and-setup.md) · [QA-11X MCP Tools (20)](qa-11x-tools.md) · [Ops-11X MCP Tools (9)](ops-11x-tools.md) · [Docker Hub MCP (36)](../dockerhub-mcp/index.md) · [Nginx Proxy Manager MCP (39)](../nginx-proxy-manager-mcp/index.md) · [MikroTik MCP (29)](../mikrotik-mcp/index.md) · [Proxmox MCP (29)](../proxmox-mcp/index.md) · [HostGrid MCP (10)](../hostgrid/security-and-mcp.md) · [mygit CLI](../mygit/index.md) · [myapt CLI](../myapt/index.md) · [AI Agent Playbook](agent-playbook.md) · [Skills Index (16)](skills/index.md).

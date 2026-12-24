@@ -32,19 +32,23 @@ make verify-all              # Suite completa ground-truth
 ```
 
 ### Benchmark Agéntico A/B Opt-In (`benchmarks/agentic/run.mjs`)
-Emite `results.json` (`schema_version: "1.2.0"`, `arm_fingerprints` 64-hex, `claude|codex|custom`, `--suite core` `N=8` o `extended` `N=12`) consumido por [`qa-11x-bench`](qa-11x-bench.md).
+Emite `results.json` (`schema_version: "1.2.0"`, `arm_fingerprints` 64-hex, `claude|codex|gemini|custom`, `--suite core` `N=8` o `extended` `N=12`) consumido por [`qa-11x-bench`](qa-11x-bench.md):
+- **Runner Nativo Headless `gemini`:** Aislamiento estricto de línea base (`GEMINI_CLI_HOME`, `.gemini/settings.json` exclusivamente en brazos no-baseline).
+- **Estadísticas Extendidas y Exportación Inspect AI (`compare.mjs`):** Opt-in `--bootstrap-resamples 10000`, `PCG32` determinista de 64 bits (`--prng pcg32`), prueba exacta de McNemar bilateral + ajuste de p-valores Holm-Bonferroni (`--stats-extended`) y exportación JSONL saneada para Inspect AI (`--export-inspect-jsonl <ruta>`, `SEC-PATH-01`/`SEC-06`).
 
-## Laboratorios Ground-Truth Hermanos Canónicos (`32` Escenarios)
+## Laboratorios Ground-Truth Hermanos Canónicos (`40` Escenarios + `myapt-lab`)
 
-Cinco laboratorios hermanos independientes replican con paridad 1:1 el patrón Regla Cero de `qa-11x-lab` (`QA_MAX_CONCURRENT_CONTAINERS=1`, UID no-root, `--network none --read-only --cap-drop=ALL`, montaje `:ro` del destino, `0` `/var/run/docker.sock`, Dual-UX `--json <= 2 KB`, `0` ANSI, CALM VALID / ShellCheck `0` / Trivy `0`, compuertas negativas `exit 2` ante argumentos inválidos o `CONCURRENT=2`) sobre el ecosistema Ops-11X y CLI:
+Siete laboratorios hermanos independientes replican con paridad 1:1 el patrón Regla Cero de `qa-11x-lab` (`QA_MAX_CONCURRENT_CONTAINERS=1`, UID no-root, `--network none --read-only --cap-drop=ALL`, montaje `:ro` del destino, `0` `/var/run/docker.sock`, Dual-UX `--json <= 2 KB`, `0` ANSI, CALM VALID / ShellCheck `0` / Trivy `0`, compuertas negativas `exit 2` ante argumentos inválidos o `CONCURRENT=2`) sobre el ecosistema Ops-11X y CLI:
 
 | Repositorio de Laboratorio | Destino Hermano | Escenarios (`run-lab.sh --json all`) |
 | :--- | :--- | :---: |
-| [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) | `mcp-proxmox-rest` | **`6/6` PASS** |
+| [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) | `mcp-proxmox-rest` | **`7/7` PASS** |
 | [`tecno-consultores/mcp-mikrotik-lab`](https://github.com/tecno-consultores/mcp-mikrotik-lab) | `mcp-mikrotik-rest` | **`7/7` PASS** |
-| [`tecno-consultores/ops-11x-lab`](https://github.com/tecno-consultores/ops-11x-lab) | `ops-11x` | **`6/6` PASS** |
+| [`tecno-consultores/mcp-dockerhub-lab`](https://github.com/tecno-consultores/mcp-dockerhub-lab) | `mcp-dockerhub-rest` | **`6/6` PASS** |
+| [`tecno-consultores/ops-11x-lab`](https://github.com/tecno-consultores/ops-11x-lab) | `ops-11x` | **`7/7` PASS** |
 | [`tecno-consultores/hostgrid-lab`](https://github.com/tecno-consultores/hostgrid-lab) | `HostGrid` | **`7/7` PASS** |
 | [`sinfallas/mygit-lab`](https://github.com/sinfallas/mygit-lab) | `mygit` | **`6/6` PASS** |
+| [`tecno-consultores/myapt-lab`](https://github.com/tecno-consultores/myapt-lab) | `myapt` | **`QA-LAB-11X-STD` (Grupos `A–F`)** |
 
 Todos los laboratorios hermanos exponen el mismo contrato CLI (`./harness/run-lab.sh --json all`, `./harness/run-lab.sh scenario <id> --json`, `./harness/run-lab.sh clean`) e imponen compuertas negativas fail-closed (`exit 2` ante flags inválidos o `QA_MAX_CONCURRENT_CONTAINERS=2`):
 

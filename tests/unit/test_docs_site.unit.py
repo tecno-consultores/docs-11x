@@ -110,8 +110,8 @@ def test_req_002_all_10_repos_13_skills_ops_and_phase2_slugs() -> None:
     val_mod = _load_script_module("validate_docs_req002", VALIDATE_SCRIPT)
     findings, stats = val_mod.validate_portal(ZENSICAL_TOML, ZENSICAL_ES_TOML)
     assert findings == [], f"Unexpected findings: {findings}"
-    assert stats["en_pages"] == 86
-    assert stats["es_pages"] == 86
+    assert stats["en_pages"] == 90
+    assert stats["es_pages"] == 90
     assert stats["phase2_slugs"] == 27
 
     for slug in val_mod.REQUIRED_PHASE2_SLUGS:
@@ -630,7 +630,7 @@ def test_req_011_to_req_014_proxmox_mcp_and_mygit_consolidation() -> None:
         assert "mygit/index.md" in home_text
         assert "@sinfallas/mcp-proxmox-rest" in mcp_text
         assert "@sinfallas/mcp-mikrotik-rest" in mcp_text
-        assert "137" in mcp_text
+        assert "173" in mcp_text
         assert mikrotik_url in mk_index
         assert "mcp-mikrotik-rest.tecnoconsultores.net" not in mk_index
         assert "mcp-mikrotik-rest.tecnoconsultores.net" not in home_text
@@ -1201,9 +1201,9 @@ def test_req_030_proxmox_mcp_v120_docs_grounding_and_qa11x_parity() -> None:
         )
         dl = (docs_root / "downloads.md").read_text(encoding="utf-8")
 
-        assert "`137`" in home
-        assert "`137`" in mcp_idx
-        assert "`137`" in dl
+        assert "`173`" in home
+        assert "`173`" in mcp_idx
+        assert "`173`" in dl
         assert "@sinfallas/mcp-proxmox-rest" in mcp_idx
         assert "@sinfallas/mcp-proxmox-rest" in p_idx
         assert "proxmox_search_docs" in p_idx
@@ -1225,7 +1225,7 @@ def test_req_030_proxmox_mcp_v120_docs_grounding_and_qa11x_parity() -> None:
         assert "docker-compose.chaos.yml" in p_dep
         assert "@sinfallas/mcp-proxmox-rest@latest" in eco
         assert "@sinfallas/mcp-proxmox-rest@1.1.0" not in eco
-        assert "`137`" in eco
+        assert "`173`" in eco
 
 
 def test_req_031_to_req_036_hostgrid_onboarding_and_compact_llms() -> None:
@@ -1376,15 +1376,15 @@ def test_req_037_to_req_041_nginx_proxy_manager_mcp_onboarding() -> None:
         assert "npm_certificate_expiry_timestamp_seconds" in npm_cli
         assert "init-inventory" in npm_cli
         assert "nginx-proxy-manager-mcp/index.md" in home
-        assert "`137`" in home
+        assert "`173`" in home
         assert "../nginx-proxy-manager-mcp/index.md" in ops_idx
         assert "@sinfallas/mcp-nginx-proxy-manager" in mcp_idx
-        assert "`137`" in mcp_idx
+        assert "`173`" in mcp_idx
         assert "../nginx-proxy-manager-mcp/index.md" in playbook
         assert "npm_export_compliance_sarif" in int_idx
         assert '"nginx-proxy-manager"' in eco
         assert "@sinfallas/mcp-nginx-proxy-manager@latest" in eco
-        assert "`137`" in hg_sec
+        assert "`173`" in hg_sec
         assert "nginx-proxy-manager-mcp/index.md" in dl
 
     llms_txt = (DOCS_ROOT / "llms.txt").read_text(encoding="utf-8")
@@ -1969,3 +1969,81 @@ def test_ops11x_wave3_simplified_hybrid_stack_en_es_parity() -> None:
         assert fingerprint in mygit_inst
         assert "proxmox_provision_guest" in labs
         assert "verify-deploy" in labs
+
+
+def test_qa11x_backlog_wave_and_dockerhub_mcp_en_es_parity() -> None:
+    """QA-11X Post-Wave-6 backlog features and Docker Hub MCP (36 tools) + mcp-dockerhub-lab EN/ES parity."""
+    from scripts.evergreen_rules import check_evergreen_markdown
+
+    for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
+        qa_core = (docs_root / "qa-11x" / "repos" / "qa-11x.md").read_text(
+            encoding="utf-8"
+        )
+        qa_ui = (docs_root / "qa-11x" / "repos" / "qa-11x-ui.md").read_text(
+            encoding="utf-8"
+        )
+        qa_lab = (docs_root / "qa-11x" / "repos" / "qa-11x-lab.md").read_text(
+            encoding="utf-8"
+        )
+        qa_bench = (docs_root / "qa-11x" / "repos" / "qa-11x-bench.md").read_text(
+            encoding="utf-8"
+        )
+        qa_ci = (docs_root / "qa-11x" / "repos" / "qa-11x-ci-adapters.md").read_text(
+            encoding="utf-8"
+        )
+        qa_fs = (docs_root / "qa-11x" / "repos" / "qa-11x-fleet-sync.md").read_text(
+            encoding="utf-8"
+        )
+        qa_hub = (docs_root / "qa-11x" / "repos" / "qa-11x-hub.md").read_text(
+            encoding="utf-8"
+        )
+        qa_eco = (docs_root / "qa-11x" / "repos" / "qa-11x-ecosystem.md").read_text(
+            encoding="utf-8"
+        )
+        dh_idx = (docs_root / "dockerhub-mcp" / "index.md").read_text(encoding="utf-8")
+        dh_tools = (docs_root / "dockerhub-mcp" / "tools-and-profiles.md").read_text(
+            encoding="utf-8"
+        )
+        dh_sec = (
+            docs_root / "dockerhub-mcp" / "guardrails-secops-and-ops11x.md"
+        ).read_text(encoding="utf-8")
+        dh_cli = (docs_root / "dockerhub-mcp" / "setup-http-and-cli.md").read_text(
+            encoding="utf-8"
+        )
+        labs = (docs_root / "development" / "laboratories.md").read_text(
+            encoding="utf-8"
+        )
+        mcp_idx = (docs_root / "mcp" / "index.md").read_text(encoding="utf-8")
+
+        assert "MAX_CODE_FLOWS=5" in qa_core
+        assert "SarifPanel.vue" in qa_ui
+        assert "--export-inspect-jsonl" in qa_lab
+        assert "--prng pcg32" in qa_lab
+        assert '"gemini"' in qa_bench
+        assert "15.2.5" in qa_ci
+        assert "jenkins/Jenkinsfile.qa-11x" in qa_ci
+        assert "circleci/qa-11x-gate.yml" in qa_ci
+        assert "buildkite/qa-11x-gate.yml" in qa_ci
+        assert "audit-sources" in qa_fs
+        assert "--offline-trivy-db" in qa_fs
+        assert "--report-md" in qa_fs
+        assert "qa-11x-hub-ingest" in qa_hub
+        assert "ecosystem-status.py" in qa_eco
+        assert "RETIRED_ENDPOINT_FORBIDDEN" in dh_idx
+        assert "mcp-dockerhub-lab" in dh_idx
+        assert "hub_prune_tags_plan" in dh_tools
+        assert "dockerhub://guardrails" in dh_tools
+        assert "hub_verify_ops11x_digest" in dh_sec
+        assert "HUB-SEC-001..016" in dh_sec
+        assert "DOCKERHUB_ALLOW_REPO_DELETE" in dh_sec
+        assert "serve --transport http" in dh_cli
+        assert "mcp-dockerhub-lab" in labs
+        assert "@sinfallas/mcp-dockerhub-rest" in mcp_idx
+        assert "`173`" in mcp_idx
+
+    assert check_evergreen_markdown("Install `Docker Hub MCP v1.0.0`", "en/bad.md")
+    assert check_evergreen_markdown("Run `mcp-dockerhub-lab v1.0.0`", "en/bad.md")
+
+    llms_txt = (DOCS_ROOT / "llms.txt").read_text(encoding="utf-8")
+    assert len(llms_txt.encode("utf-8")) <= 4096
+    assert "https://docs-11x.tecnoconsultores.net/dockerhub-mcp/" in llms_txt

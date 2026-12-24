@@ -36,7 +36,7 @@ Piensa en **QA-11X** como una fábrica de control de calidad de software donde [
 - **[`qa-11x-hub`](qa-11x-hub.md) — El panel de control para empresas:** Cuando una organización gestiona decenas de repositorios, consolida su estado de salud, tendencias de seguridad y auditoría inalterable en un solo tablero autoalojado sin subir nunca código fuente.
 
 ### 2. Para Automatizar y Certificar a Escala (Ayudantes y Notario)
-- **[`qa-11x-ci-adapters`](qa-11x-ci-adapters.md) — Moldes CI listos para copiar y pegar:** Plantillas YAML para GitLab CI, Azure DevOps, Bitbucket Pipelines y Forgejo/Gitea para que cada cambio se verifique automáticamente sin permisos de escritura ni despliegue.
+- **[`qa-11x-ci-adapters`](qa-11x-ci-adapters.md) — Moldes CI listos para copiar y pegar:** Plantillas YAML/Groovy para GitLab CI, Azure DevOps, Bitbucket Pipelines, Forgejo/Gitea, Jenkins, CircleCI y Buildkite para que cada cambio se verifique automáticamente sin permisos de escritura ni despliegue.
 - **[`qa-11x-fleet-sync`](qa-11x-fleet-sync.md) — El encargado de mantenimiento de flotas:** Comprueba las firmas (`@sha256:`) de las imágenes Docker, valida contratos offline y actualiza pines en múltiples repositorios sin hacerlo uno por uno.
 - **[`qa-11x-compliance-bundle`](qa-11x-compliance-bundle.md) — El "notario" de auditorías:** Reúne los reportes locales, la trazabilidad de requisitos y las firmas criptográficas en una carpeta determinista y sin código fuente lista para entregar a auditores formales (ISO 27001, SOC 2, EU CRA, DORA, NIST OSCAL).
 
@@ -80,6 +80,8 @@ Piensa en **QA-11X** como una fábrica de control de calidad de software donde [
 - **Ola 5.5:** Cierre de los `23` bloques de endurecimiento (`C-01..C-03`, `H-01..H-09`, `M-01..M-09`, `L-01..L-02`), Pure Thin-Repo en 10/10 repos, verificación directa de Cosign en Hub, puente Etapa 9 con `ops-11x` y `QA-AI-TOKEN-ECON-01`.
 - **Endurecimiento de Auditoría y `QA-LAB-11X-STD`:** Congelación del contrato aditivo **`QA-LAB-11X-STD`** (`"1.0.0"`, `44` escenarios offline en 9 repos) en `CONTRACTS.{md,es.md}`, incorporación de `Makefile` Rule Zero, `docker-compose.qa.yml`, `lefthook.yml`, `tests/test_control_plane.unit.py` y laboratorio offline de 4 escenarios, junto al endurecimiento de seguridad en toda la suite (`SEC-10`, TLSv1.3 intra-red en Hub, CSP SHA-256 estricto en UI, veredictos PR aislados en CI Adapters y autenticación acotada por host en Fleet Sync).
 
-## Verificación
+## Verificación y Monitor Offline de Estado del Ecosistema (`make qa-status`)
 
-`qa-11x-ecosystem` incorpora ahora `Makefile` Rule Zero, `docker-compose.qa.yml`, `lefthook.yml`, `tests/test_control_plane.unit.py` (`5/5` PASS) y un laboratorio offline `QA-LAB-11X-STD` de 4 escenarios junto a `.github/workflows/ci.yml`, comprobando `.qa-11x.json` v3 (`architecture/calm.json: "declined"`), `AGENTS.md <= 8 KB`, `llms.txt <= 4 KB`, 8 pares bilingües EN/ES y reglas de graduación de hoja de ruta viva.
+`qa-11x-ecosystem` incorpora `Makefile` Rule Zero, `docker-compose.qa.yml`, `lefthook.yml`, `tests/test_control_plane.unit.py` y un laboratorio offline `QA-LAB-11X-STD` de 4 escenarios junto a `.github/workflows/ci.yml`, comprobando `.qa-11x.json` v3 (`architecture/calm.json: "declined"`), `AGENTS.md <= 8 KB`, `llms.txt <= 4 KB`, 8 pares bilingües EN/ES y reglas de graduación de hoja de ruta viva.
+
+- **Monitor de Estado Offline (`scripts/ecosystem-status.py` / `make qa-status`):** Script en Python 3.15 stdlib puro (`100755`) ejecutado en el servicio Compose de solo lectura `qa-status` (`--network none`, `:ro`) que verifica los `9` repositorios hermanos de QA-11X (`.qa-11x.json` v3 / `manifest.json` central, `ROADMAP.md` viva, `llms.txt <= 4 KB`, `AGENTS.md <= 8 KB`, runner `QA-LAB-11X-STD`) emitiendo JSON compacto sin ANSI (`<= 2 KB` en PASS) o salida tabular.

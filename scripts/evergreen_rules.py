@@ -42,10 +42,11 @@ _EVERGREEN_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     (
         re.compile(
             r"(?:\b(?:QA-11X|Ops-11X|HostGrid|mygit|myapt|Proxmox\s+MCP|MikroTik\s+MCP"
-            r"|Nginx\s+Proxy\s+Manager\s+MCP|hostgrid-mcp|mcp-proxmox-rest"
-            r"|mcp-mikrotik-rest|mcp-nginx-proxy-manager|mcp-ops-11x|mcp-qa-11x"
+            r"|Nginx\s+Proxy\s+Manager\s+MCP|Docker\s+Hub\s+MCP|hostgrid-mcp"
+            r"|mcp-proxmox-rest|mcp-mikrotik-rest|mcp-nginx-proxy-manager"
+            r"|mcp-dockerhub-rest|mcp-ops-11x|mcp-qa-11x"
             r"|qa-11x(?:-[a-z-]+)?|ops-11x-lab|hostgrid-lab|mygit-lab|myapt-lab"
-            r"|mcp-proxmox-lab|mcp-mikrotik-lab)(?:\*\*|`|\])?"
+            r"|mcp-proxmox-lab|mcp-mikrotik-lab|mcp-dockerhub-lab)(?:\*\*|`|\])?"
             r"(?:\s*\(\s*(?:\*\*|`)?|\s+(?:\*\*|`)?)v\d+\.\d+\.\d+"
             r"|\*\*(?:Version|Versi[oó]n):\*\*\s*`?v\d+\.\d+\.\d+)",
             re.IGNORECASE,

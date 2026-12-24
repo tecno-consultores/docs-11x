@@ -1,0 +1,52 @@
+# Docker Hub MCP (`@sinfallas/mcp-dockerhub-rest`)
+
+- **Repository:** [`tecno-consultores/mcp-dockerhub-rest`](https://github.com/tecno-consultores/mcp-dockerhub-rest) ([GitHub Releases](https://github.com/tecno-consultores/mcp-dockerhub-rest/releases/latest)) · **npmjs:** [`@sinfallas/mcp-dockerhub-rest`](https://www.npmjs.com/package/@sinfallas/mcp-dockerhub-rest) (`Node >= 20.19.0`, MIT)
+- **Official MCP Registry:** [`io.github.tecno-consultores/mcp-dockerhub-rest`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.tecno-consultores/mcp-dockerhub-rest) · **Ground-Truth Lab:** [`tecno-consultores/mcp-dockerhub-lab`](https://github.com/tecno-consultores/mcp-dockerhub-lab) (`6/6` scenarios) · **Tier:** `enterprise` · **License:** **MIT**
+
+Zero-trust standalone Model Context Protocol (MCP) server and 12-subcommand CLI lifecycle manager for **Docker Hub REST API v2** and **OCI Registry v2** — covering **Container Registry & Image Lifecycle Governance** inside Ops-11X with **zero `/var/run/docker.sock`, zero SSH, HTTPS `:443`-only egress**, read-only default (`sre-ro`), layered `D1`–`D8` guardrails, and HMAC-SHA256 Hybrid Safe Mode plans.
+
+---
+
+## 1. Positioning Inside the Ops-11X Family (Zero Overlap)
+
+Nested inside **Ops-11X** alongside [`HostGrid`](../hostgrid/index.md), `@sinfallas/mcp-dockerhub-rest` is the dedicated **container registry & OCI image lifecycle** sibling of [`@sinfallas/mcp-proxmox-rest`](../proxmox-mcp/index.md), [`@sinfallas/mcp-mikrotik-rest`](../mikrotik-mcp/index.md), and [`@sinfallas/mcp-nginx-proxy-manager`](../nginx-proxy-manager-mcp/index.md):
+
+| Operational Domain | Standalone Zero-Trust MCP | Control Plane / Target |
+| :--- | :--- | :--- |
+| **IaC & Delivery Gates** | [`@sinfallas/mcp-ops-11x`](../mcp/ops-11x-tools.md) (`9` tools) | [`ops-11x`](../ops-11x/index.md) (cloud-only OpenTofu + native `.deb` + GitLab/GitHub CD) |
+| **Container Registry & OCI Lifecycle** | **`@sinfallas/mcp-dockerhub-rest` (`36` tools, `0` `docker.sock`, `0` SSH)** | **Docker Hub API v2 + OCI Registry v2 (`registry-1.docker.io`)** |
+| **Day-2 Linux Fleet** | [`hostgrid-mcp`](../hostgrid/security-and-mcp.md) (`10` tools, `GPL-3.0-only`) | [`HostGrid`](../hostgrid/index.md) |
+| **Edge Reverse Proxy & TLS** | [`@sinfallas/mcp-nginx-proxy-manager`](../nginx-proxy-manager-mcp/index.md) (`39` tools, `0` SSH) | Nginx Proxy Manager fleet (`/api`, `v2.11–v2.17+`) |
+| **Virtualization Fleet (Proxmox)** | [`@sinfallas/mcp-proxmox-rest`](../proxmox-mcp/index.md) (`29` tools, `0` SSH) | Proxmox VE / PBS / PDM (`/api2/json`) + [`HostGrid`](../hostgrid/index.md) |
+| **Network Fleet (MikroTik)** | [`@sinfallas/mcp-mikrotik-rest`](../mikrotik-mcp/index.md) (`29` tools, `0` SSH) | `RoSGrid` |
+
+---
+
+## 2. Dual Native Client & Trust Boundaries
+
+`@sinfallas/mcp-dockerhub-rest` enforces HTTPS `:443`-only egress with zero host Docker daemon access (`/var/run/docker.sock` never mounted or invoked), zero SSH, and a declarative FINOS CALM 1.2 model (`6` nodes, `5` relationships, `3` controls):
+
+- **Docker Hub REST API v2 Client (`hubClient.ts`):** Native `/v2/namespaces/{ns}/...` client with single-flight `POST /v2/auth/token`, `X-RateLimit-*` + `429 Retry-After` backoff, per-account circuit breakers (`CLOSED -> OPEN -> HALF_OPEN`), and bounded pagination.
+- **OCI Registry v2 Client (`ociClient.ts`):** Native `auth.docker.io` / `registry-1.docker.io` client inspecting multi-architecture OCI indexes, manifest digests, image config/labels, referrers, and `RateLimit-*` pull telemetry.
+- **Retired Endpoint Fail-Closed Block (`RETIRED_ENDPOINT_FORBIDDEN`):** Blocks locally with **`0` network egress** all Dec-2023 retired Docker Hub Image Management endpoints (`/delete-images`, `/images-summary`, `/repositories/{repo}/images`, `/images/{digest}/tags`).
+- **Recursive Secret Redaction (`SEC-06` / `SEC-10`):** Scrubs PATs/OATs, bearer tokens, JWTs, auth headers, and private keys before any MCP envelope, CLI output, or `0600` SARIF export leaves the process.
+
+---
+
+## 3. QA-11X Enterprise Certification Baseline
+
+| Verification Gate | Verified Standard Bar |
+| :--- | :--- |
+| **Unit, Security & Protocol Suites** | Vitest + real `@modelcontextprotocol/sdk` `InMemoryTransport` + unmocked local `FakeDockerHubServer` (Hub API v2 + OCI Registry v2) |
+| **Coverage (`perFile: true`)** | **`>= 95%`** lines, statements, branches, and functions enforced on every individual source file |
+| **Stryker Mutation Testing** | **`>= 80%` MSI** across critical security, client, HTTP, and output-envelope modules |
+| **Static Quality & Supply Chain** | `0` TypeScript errors, `0` ESLint warnings (`CC <= 5`, Cognitive `<= 5`, `max-params <= 4`, `max-depth <= 3`), `0` HIGH/CRITICAL in `pnpm audit --prod` & Trivy |
+| **Architecture & Ground-Truth Lab** | FINOS CALM 1.2 valid (`6/5/3` server; `4/3/3` lab), clean-room live npmjs smoke PASS, and standalone [`mcp-dockerhub-lab`](https://github.com/tecno-consultores/mcp-dockerhub-lab) (`6/6` offline `QA-LAB-11X-STD` scenarios, `--network none`, `--json <= 2 KB`, Zero-Footprint SHA-256) |
+
+---
+
+## 4. Documentation Map
+
+- [Tools, Profiles & Safe Mode](tools-and-profiles.md) — Complete `36`-tool catalog across `4` scoped profiles (`sre-ro`, `release-ops`, `admin-ops`, `full`), `4` `dockerhub://` resources, `4` `SEC-17` prompts, and HMAC-SHA256 Hybrid Safe Mode plans.
+- [Guardrails D1–D8, SecOps & Ops-11X](guardrails-secops-and-ops11x.md) — Destructive guardrail chain (`D1`–`D8`), `OPS-IMG-SYNTHETIC-DIGEST` & `OPS-BACKUP-BEFORE-MUTATE-01` (`hub_verify_ops11x_digest`), `HUB-SEC-001..016` posture checks, `0600` drift snapshots, and SARIF 2.1.0 export.
+- [Multi-Account Setup, Streamable HTTP & CLI](setup-http-and-cli.md) — Single-account env and `0600` multi-account YAML inventory, hardened Stateless Streamable HTTP (`Bearer` / RBAC YAML / `ES256`–`RS256` JWT, OWASP OSHP, `/metrics`), and all `12` agent-first CLI subcommands.

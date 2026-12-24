@@ -1,7 +1,7 @@
 # `qa-11x-hub` — Self-Hosted Multi-Tenant PG17 RLS Governance Hub
 
 - **Repository:** [`tecno-consultores/qa-11x-hub`](https://github.com/tecno-consultores/qa-11x-hub)
-- **Distribution:** [GitHub Releases](https://github.com/tecno-consultores/qa-11x-hub/releases/latest) · **Docker Hub (`amd64`/`arm64`):** [`sinfallas/qa-11x-hub-api`](https://hub.docker.com/r/sinfallas/qa-11x-hub-api), [`sinfallas/qa-11x-hub-web`](https://hub.docker.com/r/sinfallas/qa-11x-hub-web) · MIT License
+- **Distribution:** [GitHub Releases](https://github.com/tecno-consultores/qa-11x-hub/releases/latest) · **Server (Docker Hub `amd64`/`arm64` only):** [`sinfallas/qa-11x-hub-api`](https://hub.docker.com/r/sinfallas/qa-11x-hub-api), [`sinfallas/qa-11x-hub-web`](https://hub.docker.com/r/sinfallas/qa-11x-hub-web) · **Optional Ingestion Client `.deb`:** manual Launchpad PPA payload `qa-11x-hub-ingest` on [`ppa:sinfallas/stuff`](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff) · MIT License
 
 ---
 
@@ -33,3 +33,7 @@
 ```
 
 Tokens passed on CLI argv (`--token`/`--api-token`) fail closed with exit code `2`; `--token-file` enforces mode `0600`/`0400`.
+
+### Optional Launchpad PPA Package (`qa-11x-hub-ingest`)
+
+`qa-11x-hub` ships a verified manual Launchpad.net payload manifest (`packaging/deb-payloads/qa-11x-hub-ingest/MANIFEST.json`, `policy: "manual-launchpad-ppa-only"`, `Architecture: all`, Ubuntu `24.04`/`26.04` + Debian `12`) installing `/usr/bin/qa-11x-hub-ingest -> /usr/share/qa-11x-hub-ingest/scripts/hub-ingest.sh` (verified via Pytest and BATS `readlink -f`). The Hub server itself (`api` + `web`) remains distributed strictly via multi-arch Docker Hub images.

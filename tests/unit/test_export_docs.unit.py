@@ -37,10 +37,10 @@ def test_req_022_renderer_nav_volumes_and_markdown_preprocessing(
     site_url, docs_root, pages = renderer.load_nav_pages(ZENSICAL_TOML)
     assert site_url == "https://docs-11x.tecnoconsultores.net/"
     assert docs_root == (REPO_ROOT / "website" / "docs").resolve()
-    assert len(pages) == 86
+    assert len(pages) == 90
 
     complete = renderer.select_volume_pages(pages, renderer.VOLUME_MAP["complete"])
-    assert len(complete) == 85
+    assert len(complete) == 89
     assert all(p.rel_path != "downloads.md" for p in complete)
     dev_pages = renderer.select_volume_pages(pages, renderer.VOLUME_MAP["development"])
     assert len(dev_pages) == 5
@@ -56,10 +56,11 @@ def test_req_022_renderer_nav_volumes_and_markdown_preprocessing(
     assert any(p.rel_path == "proxmox-mcp/index.md" for p in ops_pages)
     assert any(p.rel_path == "mikrotik-mcp/index.md" for p in ops_pages)
     assert any(p.rel_path == "nginx-proxy-manager-mcp/index.md" for p in ops_pages)
+    assert any(p.rel_path == "dockerhub-mcp/index.md" for p in ops_pages)
     assert any(p.rel_path == "mygit/index.md" for p in ops_pages)
     assert any(p.rel_path == "myapt/index.md" for p in ops_pages)
-    assert len(ops_pages) == 38
-    assert len(renderer.select_volume_pages(pages, renderer.VOLUME_MAP["mcp"])) == 31
+    assert len(ops_pages) == 42
+    assert len(renderer.select_volume_pages(pages, renderer.VOLUME_MAP["mcp"])) == 35
     assert len(renderer.select_volume_pages(pages, renderer.VOLUME_MAP["mygit"])) == 13
     assert (
         len(renderer.select_volume_pages(pages, renderer.VOLUME_MAP["integration"]))

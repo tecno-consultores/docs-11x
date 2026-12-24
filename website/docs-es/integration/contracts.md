@@ -11,14 +11,14 @@ Toda evolución `v1.x` obedece estrictamente **SemVer solo aditivo**: cero cambi
 | 1 | `.qa-11x.json` | `qa-11x` | `3` (int) | `tier`, `stacks`, `governanceDocs` (`enabled\|declined\|legacy_preserved`) |
 | 2 | `manifest.json` | `qa-11x` | `"1.0.0"` | `321` artefactos SHA-256 + `mcp_tools_catalog_sha256` + `9` esquemas Draft 2020-12 |
 | 3 | `pr_verdict_attestation.json` | `qa-11x` | `1` (int) | `R1` (`manifest_sha256: string\|null`), raíz inmutable `I1`, `"APTO PARA MERGE"\|"BLOQUEADO"`, `worktree_clean`, `attestation_sha256`, `.hmac`/`.cosign.bundle` |
-| 4 | `*.sarif` | `qa-11x` | `"2.1.0"` | `R6` 4 niveles de severidad, ignora `status: "rejected"`, `SEC-06`/`I4` cero código fuente, `partialFingerprints` |
+| 4 | `*.sarif` | `qa-11x` | `"2.1.0"` | `R6` 4 niveles de severidad, ignora `status: "rejected"`, `SEC-06`/`I4` cero código fuente, `codeFlows`/`threadFlows` aditivos acotados (`5`/`3`/`32`, URIs POSIX relativas, cero `snippet`/`contextRegion`/`contents`/`rendered`), `partialFingerprints` |
 | 5 | `session_checkpoint.json` / `certify_state.json` / `graph.json` | `qa-11x` | `"1.0"` / `2` | Flight recorder atómico `0600`, estado `BREAKER-42`, AST Graphify |
 | 6 | `diagnose-session` (`case.json`) | `qa-11x` | `"1.0.0"` | `R3` `.agents/.cache/forensics/` + envoltorio `{report}` |
 | 7 | EARS `*.spec.md`, CALM, SBOM CycloneDX | `qa-11x` | EARS / 1.2 / CDX | `R5` descubre `{calm.json, *.calm.json}` y `{sbom.cyclonedx.json, *.cdx.json}` |
 | 8 | `dist/fleet.lock.json` | `qa-11x-fleet-sync` | `"1.0"` | `R2` `45` imágenes certificadas (`21` `qa-11x` + `16` `third-party` = `37` suite QA + `8` `ops-11x`), `.sha256`/`.hmac`/`.cosign.bundle` |
 | 9 | `ci_gate_result.json` | `qa-11x-ci-adapters` | `"1.0.0"` | Campos aditivos `mutation_msi_pct` y `mutation_mode` + 3 esquemas de forja |
 | 10 | `bundle-manifest.json` / OSCAL / `provenance.intoto.jsonl` | `qa-11x-compliance-bundle` | `1` / `1.1.3` / v1 | Determinista `mtime=0`, cero código fuente, `--frameworks` multi-marco, `.cosign.bundle` |
-| 11 | `results.json` -> `index.json` -> `dist/leaderboard.json` | `qa-11x-lab` -> `bench` | `"1.2.0"` -> `"1.0.0"` | `R4` `arm_fingerprints` 64-hex, `selftest_passed`, `claude\|codex\|custom` |
+| 11 | `results.json` -> `index.json` -> `dist/leaderboard.json` | `qa-11x-lab` -> `bench` | `"1.2.0"` -> `"1.0.0"` | `R4` `arm_fingerprints` 64-hex, `selftest_passed`, `claude\|codex\|gemini\|custom` |
 
 ### Extensiones Aditivas Wave 4–5 y Endurecimiento de Auditoría
 - `sarif-baseline.schema.json` (`"1.0"`) · `mutation-summary.v1.schema.json` (`"1.0"`, `I8`) · OSCAL multi-marco (`iso27001,soc2,eu-cra,dora` + OpenVEX `v0.2.0`) · `squawk-migrations.sarif` y `opengrep.sarif` (`I4`) · Sidecars offline `.cosign.bundle` (`I1`).

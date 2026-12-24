@@ -1,7 +1,7 @@
 # `qa-11x-hub` — Hub Multi-Tenant Autoalojado PG17 RLS y WORM
 
 - **Repositorio:** [`tecno-consultores/qa-11x-hub`](https://github.com/tecno-consultores/qa-11x-hub)
-- **Distribución:** [GitHub Releases](https://github.com/tecno-consultores/qa-11x-hub/releases/latest) · **Docker Hub (`amd64`/`arm64`):** [`sinfallas/qa-11x-hub-api`](https://hub.docker.com/r/sinfallas/qa-11x-hub-api), [`sinfallas/qa-11x-hub-web`](https://hub.docker.com/r/sinfallas/qa-11x-hub-web) · Licencia MIT
+- **Distribución:** [GitHub Releases](https://github.com/tecno-consultores/qa-11x-hub/releases/latest) · **Servidor (solo Docker Hub `amd64`/`arm64`):** [`sinfallas/qa-11x-hub-api`](https://hub.docker.com/r/sinfallas/qa-11x-hub-api), [`sinfallas/qa-11x-hub-web`](https://hub.docker.com/r/sinfallas/qa-11x-hub-web) · **Cliente de Ingesta `.deb` Opcional:** payload manual Launchpad PPA `qa-11x-hub-ingest` en [`ppa:sinfallas/stuff`](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff) · Licencia MIT
 
 ---
 
@@ -33,3 +33,7 @@
 ```
 
 Pasar tokens por argv (`--token`/`--api-token`) aborta con código `2`; `--token-file` exige permisos `0600`/`0400`.
+
+### Paquete Opcional de Launchpad PPA (`qa-11x-hub-ingest`)
+
+`qa-11x-hub` incluye un manifiesto manual verificado para Launchpad.net (`packaging/deb-payloads/qa-11x-hub-ingest/MANIFEST.json`, `policy: "manual-launchpad-ppa-only"`, `Architecture: all`, Ubuntu `24.04`/`26.04` + Debian `12`) que instala `/usr/bin/qa-11x-hub-ingest -> /usr/share/qa-11x-hub-ingest/scripts/hub-ingest.sh` (verificado con Pytest y BATS `readlink -f`). El servidor Hub (`api` + `web`) sigue distribuyéndose exclusivamente mediante imágenes Docker Hub multi-arch.

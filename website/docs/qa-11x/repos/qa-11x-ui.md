@@ -11,7 +11,7 @@
 1. **Gates & Flight Recorder:** `.qa-11x.json`, `certify_state.json` (`BREAKER-42`), `session_checkpoint.json`, `ACTIVE_TASK.md`, `pr_verdict_attestation.json`, `.cosign.bundle`, `ci_gate_result.json`, and `mutation_summary.json`.
 2. **AST Blast-Radius Explorer:** Paginated `graphify-out/graph.json` clusters (`max_nodes <= 250`, `hop_depth <= 4`), Tarjan SCC cycles, and `.agents/boundaries.json` violations.
 3. **Session Forensics:** 5 forensic dimensions, skill timeline, and token stats from `.agents/.cache/forensics/case.json`.
-4. **SARIF & Governance Hygiene:** `R6` 4-level SARIF counts, `qa-11x-ignore` inventory (400-file cap), and `sarif-baseline.json` Active/Baselined/Expired/Forbidden breakdown.
+4. **SARIF & Governance Hygiene:** `R6` 4-level SARIF counts, sanitized zero-source `codeFlows`/`threadFlows` (`SarifPanel.vue`, `sarifReader.ts`) rendered via native accessible `<details>`/`<summary>` + `<ol>` with EN/ES labels (`0` Axe WCAG 2.1 AA violations), `qa-11x-ignore` inventory (400-file cap), and `sarif-baseline.json` Active/Baselined/Expired/Forbidden breakdown.
 
 ## Frozen SEP-1865 Tool Surface (`schemas/sep1865-server-contract.v1.schema.json`)
 
