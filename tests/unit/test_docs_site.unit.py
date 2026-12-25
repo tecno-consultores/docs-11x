@@ -2205,3 +2205,67 @@ def test_qa11x_docker_images_catalog_en_es_parity() -> None:
     llms_txt = (DOCS_ROOT / "llms.txt").read_text(encoding="utf-8")
     assert len(llms_txt.encode("utf-8")) <= 4096
     assert "`docker-images`" in llms_txt
+
+
+def test_proxmox_mcp_hardening_lxc_clone_and_ro_discovery_en_es_parity() -> None:
+    """Proxmox MCP LXC template clone, dir/raw config-only fallback, plan_id hydration, RO summaries & ADR-0008 Stryker scope (EN/ES, evergreen)."""
+    for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
+        p_idx = (docs_root / "proxmox-mcp" / "index.md").read_text(encoding="utf-8")
+        p_tools = (docs_root / "proxmox-mcp" / "tools-and-profiles.md").read_text(
+            encoding="utf-8"
+        )
+        p_dep = (docs_root / "proxmox-mcp" / "deployment-and-semaphore.md").read_text(
+            encoding="utf-8"
+        )
+        gov = (
+            docs_root / "integration" / "governance-security-and-licenses.md"
+        ).read_text(encoding="utf-8")
+        e2e = (docs_root / "integration" / "end-to-end-flow.md").read_text(
+            encoding="utf-8"
+        )
+
+        assert all(
+            tok in p_idx
+            for tok in ("template_vmid", "plannedBody", "config-only", "cfg_*")
+        )
+        assert all(
+            tok in p_tools
+            for tok in (
+                "memory.available",
+                "template_vmid",
+                "approve_privileged_lxc",
+                "nesting=1",
+                "keyctl=1",
+                "swap_mb",
+                "nameserver",
+                "onboot",
+                "description",
+                "network.firewall",
+                "plannedBody",
+                'snapshot_fallback: "config_only_storage_unsupported"',
+                "executeConfigRollback",
+                "nodes[]",
+                "storages[]",
+                "bridges[]",
+                "READONLY_ALLOWED_QUERY_KEYS",
+                "timeframe",
+            )
+        )
+        assert all(
+            tok in p_dep
+            for tok in (
+                "memory.available",
+                "template_vmid",
+                "approve_privileged_lxc",
+                "vitest.stryker.config.ts",
+                "`14`",
+            )
+        )
+        assert all(
+            tok in gov for tok in ("vitest.stryker.config.ts", "template_vmid", "`14`")
+        )
+        assert "template_vmid" in e2e
+        for page in (p_idx, p_tools, p_dep, gov, e2e):
+            assert "v2.3.0" not in page
+            assert "REQ-089" not in page
+            assert "docs/specs/" not in page
