@@ -1081,7 +1081,7 @@ def test_req_027_qa11x_10_repo_audit_sync_parity() -> None:
         assert "--cosign-artifact" in ci_ad
         assert "COMPLIANCE_SIGNING_KEY" in comp
         assert "--require-signature" in comp
-        assert "`16`" in lab
+        assert "`18`" in lab
         assert "/mcp/skills/" in web
         assert "upstream-snapshot.json" in web
         assert "verify-cosign" in fleet
@@ -2047,3 +2047,104 @@ def test_qa11x_backlog_wave_and_dockerhub_mcp_en_es_parity() -> None:
     llms_txt = (DOCS_ROOT / "llms.txt").read_text(encoding="utf-8")
     assert len(llms_txt.encode("utf-8")) <= 4096
     assert "https://docs-11x.tecnoconsultores.net/dockerhub-mcp/" in llms_txt
+
+
+def test_qa11x_iac_stack_and_polyglot_frameworks_kotlin_en_es_parity() -> None:
+    """QA-11X IaC stack #16 (OpenTofu/Terraform), 42-rule OpenGrep HCL, Level-1 frameworks & Kotlin JVM EN/ES parity."""
+    from scripts.evergreen_rules import check_evergreen_markdown
+
+    for cfg_path, nav_label in (
+        (ZENSICAL_TOML, "Polyglot Blueprints (16 Stacks)"),
+        (ZENSICAL_ES_TOML, "Blueprints Políglotas (16 Stacks)"),
+    ):
+        assert nav_label in cfg_path.read_text(encoding="utf-8")
+
+    for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
+        bp = (docs_root / "qa-11x" / "blueprints.md").read_text(encoding="utf-8")
+        pyr = (docs_root / "qa-11x" / "architecture-pyramid.md").read_text(
+            encoding="utf-8"
+        )
+        qs = (docs_root / "qa-11x" / "quickstart.md").read_text(encoding="utf-8")
+        w45 = (docs_root / "qa-11x" / "wave4-5-features.md").read_text(encoding="utf-8")
+        qa_core = (docs_root / "qa-11x" / "repos" / "qa-11x.md").read_text(
+            encoding="utf-8"
+        )
+        qa_fs = (docs_root / "qa-11x" / "repos" / "qa-11x-fleet-sync.md").read_text(
+            encoding="utf-8"
+        )
+        qa_lab = (docs_root / "qa-11x" / "repos" / "qa-11x-lab.md").read_text(
+            encoding="utf-8"
+        )
+        qa_eco = (docs_root / "qa-11x" / "repos" / "qa-11x-ecosystem.md").read_text(
+            encoding="utf-8"
+        )
+        tools = (docs_root / "mcp" / "qa-11x-tools.md").read_text(encoding="utf-8")
+        arch_skill = (docs_root / "mcp" / "skills" / "qa-11x-architect.md").read_text(
+            encoding="utf-8"
+        )
+        contracts = (docs_root / "integration" / "contracts.md").read_text(
+            encoding="utf-8"
+        )
+        labs = (docs_root / "development" / "laboratories.md").read_text(
+            encoding="utf-8"
+        )
+
+        assert all(
+            tok in bp
+            for tok in (
+                "329",
+                "sinfallas/base-opentofu:1.13",
+                "sinfallas/base-terraform:1.17",
+                "IAC_ENGINE=opentofu\\|terraform",
+                "19-stack-iac.md",
+                "Litestar",
+                "Astro",
+                "TanStack Start",
+                "Drizzle ORM",
+                "TypeORM",
+                "Blazor",
+                "bUnit",
+                "Quarkus",
+                "Micronaut",
+                "Ktor",
+                "Kotlin JVM",
+                "java/detekt.yml.example",
+                "JetBrains Exposed",
+                "42",
+                "47",
+            )
+        )
+        assert "16" in pyr
+        assert "45" in pyr
+        assert "01..25" in pyr
+        assert "IAC_ENGINE=opentofu|terraform" in qs
+        assert "Kotlin JVM" in qs
+        assert "42" in w45
+        assert "unrestricted-ingress-cidr" in w45
+        assert "329" in qa_core
+        assert "blueprint://iac/readme" in qa_core
+        assert "07-polyglot-frameworks-and-kotlin-jvm" in qa_core
+        assert "47" in qa_fs
+        assert "opentofu-1.13" in qa_fs
+        assert "terraform-1.17" in qa_fs
+        assert "24-v326-polyglot-frameworks-and-kotlin-parity" in qa_lab
+        assert "25-compliant-v326-polyglot-frameworks-and-kotlin" in qa_lab
+        assert "img:base-opentofu" in qa_lab
+        assert "img:base-terraform" in qa_lab
+        assert "45" in qa_eco
+        assert "47" in qa_eco
+        assert "329" in qa_eco
+        assert "blueprint://iac/readme" in tools
+        assert ".react-router" in tools
+        assert "19-stack-iac.md" in arch_skill
+        assert "01..19.md" in arch_skill
+        assert "329" in contracts
+        assert "47" in contracts
+        assert "01..25" in contracts
+        assert "07-polyglot-frameworks-and-kotlin-jvm" in labs
+        assert "45" in labs
+
+    assert check_evergreen_markdown(
+        "Use `sinfallas/base-sast-opengrep:2.2.0`", "en/bad.md"
+    )
+    assert check_evergreen_markdown("Aligned with `ops-11x v2.0.0`", "en/bad.md")

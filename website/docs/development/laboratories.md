@@ -9,7 +9,7 @@ Beyond unit and integration tests, the 11X Family verifies real-world security b
 | Layer | Purpose | Scope Across Ecosystem | Isolation & Execution Model |
 | :--- | :--- | :--- | :--- |
 | **Layer 1 — Standalone Ground-Truth Labs (`*-lab`)** | Independent adversarial & end-to-end verification of a sibling repository without polluting it | **`8` standalone repos** (`qa-11x-lab` + `7` Ops/CLI labs incl. `mcp-dockerhub-lab` & `myapt-lab`) | Target repo mounted `:ro`; disposable `/tmp/<lab>-sandbox`; `--network none --read-only --cap-drop=ALL`; Dual-UX `--json <= 2 KB`. |
-| **Layer 2 — Embedded Trimodal Labs (`QA-LAB-11X-STD`)** | Standardized in-repo self-verification (`Virgin` / `Nominal` / `Degraded` / `Trap`) | **`10` repos** (`9` QA-11X repos `44` scenarios + `ops-11x-ecosystem` `4` scenarios) | `tests/lab/scenarios/NN-*/expected-findings.json` + `tests/lab/run-lab.{py,mjs}`; `forbid_silent_skip`, `zero_footprint_sha256`, `/tmp/graph.fixture.json`. |
+| **Layer 2 — Embedded Trimodal Labs (`QA-LAB-11X-STD`)** | Standardized in-repo self-verification (`Virgin` / `Nominal` / `Degraded` / `Trap`) | **`10` repos** (`9` QA-11X repos `45` scenarios + `ops-11x-ecosystem` `4` scenarios) | `tests/lab/scenarios/NN-*/expected-findings.json` + `tests/lab/run-lab.{py,mjs}`; `forbid_silent_skip`, `zero_footprint_sha256`, `/tmp/graph.fixture.json`. |
 | **Layer 3 — Specialized & Live Labs** | Image contract probes, internal-network Compose drills, portal trimodal checks, and real hardware/VM lab fleets | `ops-11x`, `docs-11x`, `qa-11x-hub`, `mcp-mikrotik-rest` (Live CHR `38` scenarios) | Offline `--internal` Docker networks or opt-in isolated lab fleets (`.local-lab/routers.csv` `0600`) — never targeting production hosts. |
 
 ---
@@ -20,7 +20,7 @@ Beyond unit and integration tests, the 11X Family verifies real-world security b
 
 | Laboratory Repository | Verified Upstream Target | Default `TARGET_REL` | License (SPDX) | Scenarios / Scope |
 | :--- | :--- | :--- | :---: | :--- |
-| [`tecno-consultores/qa-11x-lab`](https://github.com/tecno-consultores/qa-11x-lab) | `qa-11x` (`qa-testing-blueprints`) + `10` repos | `../qa-testing-blueprints` (`QA11X_UPSTREAM_DIR`) | `MIT` | **`23`** scenarios (`01`..`23`) + `9`-stage E2E (`E2E-01`/`E2E-02`) + `16` OCI contracts + A/B benchmark + `4`-scenario self-lab |
+| [`tecno-consultores/qa-11x-lab`](https://github.com/tecno-consultores/qa-11x-lab) | `qa-11x` (`qa-testing-blueprints`) + `10` repos | `../qa-testing-blueprints` (`QA11X_UPSTREAM_DIR`) | `MIT` | **`25`** scenarios (`01`..`25`) + `9`-stage E2E (`E2E-01`/`E2E-02`) + `18` OCI contracts + A/B benchmark + `4`-scenario self-lab |
 | [`tecno-consultores/ops-11x-lab`](https://github.com/tecno-consultores/ops-11x-lab) | `ops-11x` | `../ops-11x` | `MIT` | **`7`** scenarios (`01`..`07`, incl. Scenario `07` Wave 3 simplified hybrid stack + `verify-deploy` + GitHub Actions CD) |
 | [`tecno-consultores/hostgrid-lab`](https://github.com/tecno-consultores/hostgrid-lab) | `HostGrid` | `../HostGrid` | **`GPL-3.0-only`** | **`7`** scenarios (`01`..`07`) |
 | [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) | `mcp-proxmox-rest` | `../mcp-proxmox-rest` | `MIT` | **`7`** scenarios (`01`..`07`, incl. Scenario `05` Safe Mode v2 `PlanStore` + Scenario `07` `proxmox_provision_guest`) |
@@ -88,15 +88,15 @@ Before running `qa-11x-lab`, ensure `mcp-server/dist/index.js` is built inside `
 
 ```bash
 ./harness/run-lab.sh all                        # Full ground-truth suite (MCP + CLI + reverse-specs grader)
-./harness/run-lab.sh sandbox                    # Copy scenarios/01..23 into /tmp/qa-11x-sandbox
-./harness/run-lab.sh local                      # All 23 read-only scenarios (Zero-Footprint)
+./harness/run-lab.sh sandbox                    # Copy scenarios/01..25 into /tmp/qa-11x-sandbox
+./harness/run-lab.sh local                      # All 25 read-only scenarios (Zero-Footprint)
 ./harness/run-lab.sh scenario 23-ecosystem-e2e-golden
 ./harness/run-lab.sh ecosystem                  # 9-stage E2E-01 + adversarial E2E-02 (< 90s, $0, :ro)
 ./harness/run-lab.sh ecosystem --with-live-hub  # Opt-in live qa-11x-hub Compose (PG17+KeyDB+API, internal: true)
-./harness/run-lab.sh resources                  # 13 MCP resources (?lang=en|es), 15 stacks, --toolset, promptGuard
+./harness/run-lab.sh resources                  # 13 MCP resources (?lang=en|es), 16 stacks, --toolset, promptGuard
 ./harness/run-lab.sh mutations                  # Read-only + mutating MCP tools (bootstrap, reconcile, clean, RED->GREEN)
 ./harness/run-lab.sh cli                        # End-to-end CLI suite across all 14 subcommands
-./harness/run-lab.sh images                     # Socketless sequential offline probes across 16 OCI images
+./harness/run-lab.sh images                     # Socketless sequential offline probes across 18 OCI images
 ./harness/run-lab.sh graphs                     # Sequential host-orchestrated Graphify AST builds (:ro)
 ./harness/run-lab.sh reverse-specs-selftest     # Grader self-test
 ./harness/run-lab.sh grade-reverse-specs --scenario 01-ecosystem-python-vue-ionic \
@@ -106,10 +106,10 @@ Before running `qa-11x-lab`, ensure `mcp-server/dist/index.js` is built inside `
 ./harness/run-lab.sh clean                      # Purge /tmp/qa-11x-sandbox
 ```
 
-- **Scenario Split (`01`..`23`):**
+- **Scenario Split (`01`..`25`):**
   - **Runtime-executable (`4`):** `01/api-fastapi`, `04-python-cli-and-bash`, `07-compliant-enterprise-11x`, `23-ecosystem-e2e-golden` (real `pytest`/`BATS` suites executed under `--read-only --network none`).
-  - **Positive Gold-Standard Benchmarks (`7`, zero false positives):** `07`, `13`, `16`, `18`, `20`, `22`, `23`.
-  - **Adversarial & Polyglot Trap Fixtures (`16`):** Deliberately seeded synthetic `FAKE_TEST_ONLY_...` defects covering all `15` stacks, zero-new-image frameworks, SDD/Living Roadmap anti-spoofing (`19`), `SEC-17` Unicode smuggling & zizmor (`21`), and vibe-rescue (`06`).
+  - **Positive Gold-Standard Benchmarks (`8`, zero false positives):** `07`, `13` (incl. `iac-module/` `6/6` compliant stacks), `16`, `18`, `20`, `22`, `23`, `25` (`25-compliant-v326-polyglot-frameworks-and-kotlin`).
+  - **Adversarial & Polyglot Trap Fixtures (`17`):** Deliberately seeded synthetic `FAKE_TEST_ONLY_...` defects covering all `16` stacks (incl. `iac/insecure.tf` HCL `SEC-03`), Level-1 zero-new-image frameworks & Kotlin JVM (`24-v326-polyglot-frameworks-and-kotlin-parity`), SDD/Living Roadmap anti-spoofing (`19`), `SEC-17` Unicode smuggling & zizmor (`21`), and vibe-rescue (`06`).
 
 ### Socketless Chaos Proxy & Dual-Mode MCP Red-Teaming
 
@@ -133,9 +133,9 @@ Before running `qa-11x-lab`, ensure `mcp-server/dist/index.js` is built inside `
 
 ## 3. Layer 2: Standardized In-Repo Trimodal Labs (`QA-LAB-11X-STD`)
 
-Ten repositories (`9` QA-11X repositories totaling `44` scenarios + `ops-11x-ecosystem/tests/lab` with `4` scenarios) embed an offline self-verification laboratory conforming to frozen **`QA-LAB-11X-STD` (`schema_version: "1.0.0"`)**:
+Ten repositories (`9` QA-11X repositories totaling `45` scenarios + `ops-11x-ecosystem/tests/lab` with `4` scenarios) embed an offline self-verification laboratory conforming to frozen **`QA-LAB-11X-STD` (`schema_version: "1.0.0"`)**:
 
-- **Repositories:** `qa-testing-blueprints` (`6`), `qa-11x-bench` (`5`), `qa-11x-ci-adapters` (`5`), `qa-11x-compliance-bundle` (`5`), `qa-11x-fleet-sync` (`5`), `qa-11x-hub` (`5`), `qa-11x-ui` (`5`), `qa-11x-ecosystem` (`4`), `qa-11x-lab` (`4` self-lab scenarios preserving `scenarios/01..23`), and `ops-11x-ecosystem` (`4`).
+- **Repositories:** `qa-testing-blueprints` (`7`, incl. `07-polyglot-frameworks-and-kotlin-jvm`), `qa-11x-bench` (`5`), `qa-11x-ci-adapters` (`5`), `qa-11x-compliance-bundle` (`5`), `qa-11x-fleet-sync` (`5`), `qa-11x-hub` (`5`), `qa-11x-ui` (`5`), `qa-11x-ecosystem` (`4`), `qa-11x-lab` (`4` self-lab scenarios preserving `scenarios/01..25`), and `ops-11x-ecosystem` (`4`).
 - **Standard Structure:**
   ```text
   tests/lab/

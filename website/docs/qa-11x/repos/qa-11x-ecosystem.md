@@ -14,10 +14,10 @@
 | # | Repository | Role | Distribution |
 | :-: | :--- | :--- | :--- |
 | 1 | `qa-11x-ecosystem` | Global control plane & contract ledger | Git (control plane + 4-scenario lab) |
-| 2 | [`qa-11x`](qa-11x.md) *(local: `qa-testing-blueprints`)* | Core engine (`@sinfallas/mcp-qa-11x`, `46` static rules) | npmjs + MCP Registry |
+| 2 | [`qa-11x`](qa-11x.md) *(local: `qa-testing-blueprints`)* | Core engine (`@sinfallas/mcp-qa-11x`, `16` stacks, `329` artifacts, `46` static rules) | npmjs + MCP Registry |
 | 3 | [`qa-11x-website`](qa-11x-website.md) | Product & observatory portal (`ADR-002`) | Cloudflare Pages |
-| 4 | [`qa-11x-lab`](qa-11x-lab.md) | Ground-truth 23-scenario testbed & 9-stage E2E | Git (offline lab) |
-| 5 | [`qa-11x-fleet-sync`](qa-11x-fleet-sync.md) | OCI digest verifier, certifier & rotator | Git + Launchpad `.deb` |
+| 4 | [`qa-11x-lab`](qa-11x-lab.md) | Ground-truth 25-scenario testbed & 9-stage E2E | Git (offline lab) |
+| 5 | [`qa-11x-fleet-sync`](qa-11x-fleet-sync.md) | OCI digest verifier, certifier & rotator (`47` images) | Git + Launchpad `.deb` |
 | 6 | [`qa-11x-ci-adapters`](qa-11x-ci-adapters.md) | Multi-forge verification-only CI templates | Git SHA-40 |
 | 7 | [`qa-11x-compliance-bundle`](qa-11x-compliance-bundle.md) | Deterministic OSCAL `1.1.3` & SLSA bundler | Git + Launchpad `.deb` |
 | 8 | [`qa-11x-hub`](qa-11x-hub.md) | Self-hosted PG17 RLS + WORM governance portal | Docker Hub (`amd64`/`arm64`) |
@@ -41,7 +41,7 @@ Think of **QA-11X** as a software quality factory where [`qa-11x`](qa-11x.md) (`
 - **[`qa-11x-compliance-bundle`](qa-11x-compliance-bundle.md) — The Audit "Notary":** Packages local reports, requirements traceability, and cryptographic signatures into a deterministic, source-code-free folder ready to hand to formal auditors (ISO 27001, SOC 2, EU CRA, DORA, NIST OSCAL).
 
 ### 3. Testing & Coordinating QA-11X Itself (Labs & Blueprints)
-- **[`qa-11x-lab`](qa-11x-lab.md) — The Crash-Test Track:** Contains `23` sample projects with intentional security and quality flaws to verify empirically that QA-11X actually catches them (plus a 9-stage offline end-to-end suite).
+- **[`qa-11x-lab`](qa-11x-lab.md) — The Crash-Test Track:** Contains `25` sample projects with intentional security and quality flaws (plus Gold-Standard benchmarks) to verify empirically that QA-11X actually catches them (plus a 9-stage offline end-to-end suite).
 - **[`qa-11x-bench`](qa-11x-bench.md) — The Stopwatch & Leaderboard:** Measures detection accuracy and consistency statistically (`$0` offline) and generates the verified leaderboard shown on `qa-11x-website`.
 - **`qa-11x-ecosystem` — The Master Blueprint Binder:** Documentation-only repository (zero code) that records shared JSON contracts and roadmap coordination so all 10 repositories stay compatible.
 
@@ -76,9 +76,9 @@ Think of **QA-11X** as a software quality factory where [`qa-11x`](qa-11x.md) (`
 - **Wave 1–2:** Froze core JSON schemas, closed producer contracts `R1`–`R6`, and upgraded all satellites to `tier: "enterprise"` with embedded offline labs.
 - **Wave 3:** Unified product portal (`ADR-001`), chained 8-stage offline ecosystem E2E (`scenarios/23-ecosystem-e2e-golden`), and initial contract freeze.
 - **Wave 4 (3/4 done):** Completed M45 Day-1 SARIF Baseline, M46 Graphify AST incremental mutation, and Multi-Framework OSCAL (`iso27001`, `soc2`, `eu-cra`, `dora`); Step 13 opt-in public live A/B study (`N=12`, `runs=5`) remains operator opt-in.
-- **Wave 5:** Embedded `squawk`, `cosign v3`, `zizmor`, new `sinfallas/base-sast-opengrep` (`39` OWASP rules), offline `.cosign.bundle` sidecars (`I1`), Hub SVG trends, and expanded `ci-adapters`/`ui` gates.
+- **Wave 5:** Embedded `squawk`, `cosign v3`, `zizmor`, `sinfallas/base-sast-opengrep` (`42` OWASP/ASVS rules incl. HCL), dual-engine `iac/` (`sinfallas/base-opentofu:1.13` + `sinfallas/base-terraform:1.17`, `47` fleet images: `23` `qa-11x` + `16` `third-party` + `8` `ops-11x`), offline `.cosign.bundle` sidecars (`I1`), Hub SVG trends, and expanded `ci-adapters`/`ui` gates.
 - **Wave 5.5:** Closed all `23` consensus hardening items (`C-01..C-03`, `H-01..H-09`, `M-01..M-09`, `L-01..L-02`), Pure Thin-Repo across 10/10 repos, direct Hub Cosign verification, Stage 9 `ops-11x` bridge, and `QA-AI-TOKEN-ECON-01`.
-- **Audit Hardening & `QA-LAB-11X-STD`:** Froze additive **`QA-LAB-11X-STD`** (`"1.0.0"`, `44` offline scenarios across 9 repos) in `CONTRACTS.{md,es.md}`, added Rule Zero `Makefile`, `docker-compose.qa.yml`, `lefthook.yml`, `tests/test_control_plane.unit.py`, and a 4-scenario control-plane offline lab, alongside suite-wide security hardening (`SEC-10`, intra-network TLSv1.3 in Hub, strict SHA-256 CSP in UI, isolated PR verdicts in CI Adapters, and host-bound auth in Fleet Sync).
+- **Audit Hardening & `QA-LAB-11X-STD`:** Froze additive **`QA-LAB-11X-STD`** (`"1.0.0"`, `45` offline scenarios across `9/9` repos, `329` core `manifest.json` artifacts) in `CONTRACTS.{md,es.md}`, added Rule Zero `Makefile`, `docker-compose.qa.yml`, `lefthook.yml`, `tests/test_control_plane.unit.py`, and a 4-scenario control-plane offline lab, alongside suite-wide security hardening (`SEC-10`, intra-network TLSv1.3 in Hub, strict SHA-256 CSP in UI, isolated PR verdicts in CI Adapters, and host-bound auth in Fleet Sync).
 
 ## Verification & Read-Only Ecosystem Status Monitor (`make qa-status`)
 

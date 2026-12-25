@@ -1,6 +1,6 @@
 # 13-Layer Architecture & Quality Pyramid
 
-QA-11X replaces ad-hoc test suites with a **13-layer verification pyramid** plus **4 transversal meta-gates**, engineered to prevent silent regressions, false-green mocks, and spec drift across all 15 stacks. For the exact tool mapping across all 17 matrix environments and a detailed explanation of each of the 14 testing categories, see [Testing Tools Matrix (17 Environments)](blueprints.md#3-testing-tools-matrix-17-environments) and [Detailed Guide to the 14 Testing Categories](blueprints.md#4-detailed-guide-to-the-14-testing-categories).
+QA-11X replaces ad-hoc test suites with a **13-layer verification pyramid** plus **4 transversal meta-gates**, engineered to prevent silent regressions, false-green mocks, and spec drift across all 16 stacks. For the exact tool mapping across all 18 matrix environments and a detailed explanation of each of the 14 testing categories, see [Testing Tools Matrix (18 Environments)](blueprints.md#3-testing-tools-matrix-18-environments) and [Detailed Guide to the 14 Testing Categories](blueprints.md#4-detailed-guide-to-the-14-testing-categories).
 
 ---
 
@@ -8,10 +8,10 @@ QA-11X replaces ad-hoc test suites with a **13-layer verification pyramid** plus
 
 | Layer | Name | Primary Tools / Controls | Blocking Bar |
 | :---: | :--- | :--- | :--- |
-| **L01** | Static Analysis, Secrets & SBOM | `ruff`, `eslint`, `shellcheck`, `clippy`, `golangci-lint`, CycloneDX SBOM, Trivy | `0` lint errors, `0` secrets, `0` Trivy HIGH/CRITICAL |
-| **L02** | Strict Types & Complexity | `mypy --strict`, `tsc --noEmit`, `PHPStan max`, `Radon`, `SonarJS`, `cyclop` | `0` type errors, `CC <= 5`, `MI >= A`, `max-params <= 4` |
-| **L03** | Hermetic Unit Tests | `pytest`, `vitest`, `pest`, `xUnit`, `JUnit`, `go test -race`, `bats + kcov` | `>= 95.0%` line, branch, and diff coverage (`QA-COV-01`) |
-| **L04** | Live DB & ORM Parity | Disposable `postgres:17-alpine`, Alembic/EF/Flyway/SQLx, Squawk PG17 | Live `FORCE RLS`, WORM `seq_num`, zero unsafe locks |
+| **L01** | Static Analysis, Secrets & SBOM | `ruff`, `eslint`, `shellcheck`, `clippy`, `golangci-lint`, `detekt`/`ktlint`, `tflint`/`conftest`, OpenGrep (`42` rules incl. HCL), `SEC-03` (HCL & Kotlin SQL templates), CycloneDX SBOM, Trivy | `0` lint errors, `0` secrets, `0` Trivy HIGH/CRITICAL |
+| **L02** | Strict Types & Complexity | `mypy --strict`, `tsc --noEmit`, `astro check`, `PHPStan max`, Kotlin `-Werror`/`allWarningsAsErrors`, HCL `validate`, `Radon`, `SonarJS`, `cyclop`, `detekt.yml.example` | `0` type errors, `CC <= 5`, `MI >= A`, `max-params <= 4` |
+| **L03** | Hermetic Unit Tests | `pytest`, `vitest`, `pest`, `xUnit`/bUnit (`.razor`), `JUnit 5`/`Kotest` (`*Spec.kt`), `.astro`, `go test -race`, `tofu`/`terraform test`, `bats + kcov` | `>= 95.0%` line, branch, and diff coverage (`QA-COV-01`) |
+| **L04** | Live DB & ORM Parity | Disposable `postgres:17-alpine`, Alembic/EF/Flyway/SQLx/Prisma/Drizzle/TypeORM/JetBrains Exposed, Squawk PG17 (Gate 7) | Live `FORCE RLS`, WORM `seq_num`, zero unsafe locks |
 | **L05** | Contracts & API Fuzzing | Pact V4, Schemathesis OpenAPI fuzzing, bidirectional route parity | `0` schema mismatches, `0` orphan endpoints |
 | **L06** | Black-Box API BDD | Karate Labs API (`sinfallas/karatelabs`) or proportional JVM-free runners | Dynamic UUID `Idempotency-Key` (`QA-KARATE-IDEMP`) |
 | **L07** | Black-Box UI / HTTP / SSG | Karate Labs UI, OWASP OSHP, Dual Refresh (`?refresh=true`), or **L07 SPA Equivalence** (Playwright Screenplay multi-role + 3 viewports `375/768/1440px` + `@axe-core/playwright` + LHCI for Vue/React SPAs) | `0` broken HTTP/cache/header or SPA behavioral contracts |
@@ -32,7 +32,7 @@ QA-11X replaces ad-hoc test suites with a **13-layer verification pyramid** plus
 
 ## Standardized Offline Laboratory (`QA-LAB-11X-STD`, `schema_version: "1.0.0"`)
 
-**`QA-LAB-11X-STD`** freezes a uniform, zero-network self-verification laboratory across all `9` QA-11X repositories (`44` scenarios total, preserving `qa-11x-lab/scenarios/01..23`):
+**`QA-LAB-11X-STD`** freezes a uniform, zero-network self-verification laboratory across all `9` QA-11X repositories (`45` scenarios total, preserving `qa-11x-lab/scenarios/01..25`):
 
 - **Standard Layout:** `tests/lab/scenarios/NN-*/expected-findings.json` covering **Virgin**, **Nominal**, **Degraded**, and adversarial **Trap** fixtures executed via `tests/lab/run-lab.{py,mjs}` (`make qa-lab`).
 - **Contract Guarantees:** Supports `--scenario` and token-budgeted `--json` (`<= 2 KB` PASS), enforces `forbid_silent_skip: true`, verifies `zero_footprint_sha256: true` (worktree byte-identical before and after execution), and materializes `graph.fixture.json` strictly under `/tmp` so lab fixtures never pollute production AST graphs or security scans.

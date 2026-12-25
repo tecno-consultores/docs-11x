@@ -43,11 +43,11 @@ Not every repository in the 11X Family shares the same open-source license. Veri
 
 ## 3. Contributing & Blueprint `.example` Convention (`CONTRIBUTING.md`)
 
-All 15 polyglot stack directories inside `qa-testing-blueprints` follow a strict **3-Category Convention** separating directly executable QA infrastructure from hydratable consumer project templates (`sync_governance.py` / `manifest.json`):
+All 16 polyglot stack directories inside `qa-testing-blueprints` follow a strict **3-Category Convention** separating directly executable QA infrastructure from hydratable consumer project templates (`sync_governance.py` / `manifest.json`):
 
-1. **Category 1 — Root QA Infrastructure (No `.example`):** `docker-compose.qa.yml` (`copy_if_missing_or_update_qa`) and `limpieza.sh` (`overwrite_executable`) across all 15 stacks. Executed directly under Rule Zero and synced cleanly into target repositories.
+1. **Category 1 — Root QA Infrastructure (No `.example`):** `docker-compose.qa.yml` (`copy_if_missing_or_update_qa`) and `limpieza.sh` (`overwrite_executable`) across all 16 stacks. Executed directly under Rule Zero and synced cleanly into target repositories.
 2. **Category 2 — Direct Executable Rule Zero Suites & Runtime Assets (No `.example`):** `tests/**`, `test/*.feature`, `test/*.bats`, `e2e/*.ts`, `mobile-appium/wdio.conf.ts`, `vibe-rescue/audit_vibe_prototype.py`, `vibe-rescue/templates/rls_hardening.sql`, `ai-evals/**/*.py`, and `ai-evals/promptfooconfig.yaml`. Runnable immediately without renaming.
-3. **Category 3 — Hydratable Root Configs & Sample Templates (With `.example`):** `Makefile.example`, `package.json.example`, `pyproject.toml.example`, `tsconfig.json.example`, `vite.config.ts.example`, `vitest.config.ts.example`, `playwright.config.ts.example`, `gitignore.example` (hydrates to `.gitignore`), `php.ini.example`, `nginx/default.conf.example`, and `fastapi/initdb/01-init-rls-role.sql.example`. Stripped of `.example` during hydration via `surgical_merge`, `append_missing_lines`, or `copy_if_missing`.
+3. **Category 3 — Hydratable Root Configs & Sample Templates (With `.example`):** `Makefile.example`, `package.json.example`, `pyproject.toml.example`, `tsconfig.json.example`, `vite.config.ts.example`, `vitest.config.ts.example`, `playwright.config.ts.example`, `gitignore.example` (hydrates to `.gitignore`), `php.ini.example`, `nginx/default.conf.example`, `fastapi/initdb/01-init-rls-role.sql.example`, `java/detekt.yml.example`, `iac/.tflint.hcl.example`, and `iac/policy/iac.rego.example`. Stripped of `.example` during hydration via `surgical_merge`, `append_missing_lines`, or `copy_if_missing`.
 
 ### Continuous Agent Evolution (`propose_skill_evolution_pr` & `reconcile-agents`)
 
@@ -90,7 +90,7 @@ All 15 polyglot stack directories inside `qa-testing-blueprints` follow a strict
 | Repository / Track | Current Status | Next Planned Milestones |
 | :--- | :--- | :--- |
 | **`qa-11x-ecosystem`** | **`23 / 24` steps complete** (`Waves 1–3`, `Wave 5`, `Wave 5.5` graduated; `Wave 4` `3/4` offline steps complete) | **Wave 4 Step 13 (`4.1`):** Opt-in live public A/B agentic benchmark study (`--suite extended`, `N=12`, `runs=5`) across `qa-11x-lab` → `qa-11x-bench` → `qa-11x-website`. |
-| **`qa-11x-lab`** | **`23` ground-truth scenarios** + `9`-stage E2E + `4`-scenario self-lab + native `gemini` runner (`B=10000`, `PCG32`, McNemar/Holm-Bonferroni, Inspect AI JSONL) | **Active:** Ready for opt-in multi-model A/B studies (`claude`, `codex`, `gemini`, `custom`). |
+| **`qa-11x-lab`** | **`25` ground-truth scenarios** + `18` OCI contracts + `9`-stage E2E + `4`-scenario self-lab + native `gemini` runner (`B=10000`, `PCG32`, McNemar/Holm-Bonferroni, Inspect AI JSONL) | **Active:** Ready for opt-in multi-model A/B studies (`claude`, `codex`, `gemini`, `custom`). |
 | **`ops-11x-ecosystem`** | **Wave 1 & Wave 3 graduated; Wave 2 active** (FINOS CALM `8/8/5`, `4`-scenario lab) | **Wave 2:** Multi-arch `linux/arm64` for `sinfallas/base-ops-11x`, standalone `mcp-nginx-proxy-manager-lab`, HostGrid/MCP minor milestones, and unified cross-family release gate. |
 | **`ops-11x`** | **GA (Wave 3)** (`linux/amd64`, slimmed `13` binaries, `9` MCP tools, `contracts/v2.0.0-freeze.json`, `ops-11x-lab` `7/7`) | Publish multi-arch **`linux/arm64`** digest for `sinfallas/base-ops-11x` once QEMU or native ARM64 builder is available. |
 | **`mcp-mikrotik-rest`** | **GA** (`29` tools, `38` CHR scenarios, `mcp-mikrotik-lab` `7/7`) | **Backlog:** Native RouterOS REST mutual TLS (`mTLS`) client certificates and scheduled multi-router maintenance waves. |

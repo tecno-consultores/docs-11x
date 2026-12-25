@@ -8,7 +8,7 @@ QA-11X installs **13 modular progressive-disclosure skills** globally into your 
 
 | # | Skill Slug | Primary Role | Trigger Domain |
 | :-: | :--- | :--- | :--- |
-| 1 | [`qa-11x-architect`](qa-11x-architect.md) | Master QA-11X Orchestrator (`18` refs) | Initializing/auditing repos, 3-path routing, pre-commit certification |
+| 1 | [`qa-11x-architect`](qa-11x-architect.md) | Master QA-11X Orchestrator (`19` refs) | Initializing/auditing repos, 3-path routing, pre-commit certification |
 | 2 | [`qa-11x-docker-certifier`](qa-11x-docker-certifier.md) | Rule Zero Ephemeral Docker Certifier | Running linters, tests, mutation, E2E, rootless `kcov`, cleanups |
 | 3 | [`docker-trivy-keydb-hardening`](docker-trivy-keydb-hardening.md) | Container & KeyDB Security Hardening | Dockerfiles, Compose, Trivy IaC/CVE, KeyDB ACLs, OpenVEX |
 | 4 | [`graphify-ast-navigator`](graphify-ast-navigator.md) | AST Knowledge Graph Navigator | Code Q&A, caller/callee tracing, blast radius, layer boundaries |

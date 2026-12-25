@@ -1,6 +1,6 @@
 # Visión General de QA-11X
 
-El **Estándar QA-11X** (MIT Open Source) es un estándar determinista y políglota de calidad de software, seguridad por diseño y gobernanza para agentes IA de programación desarrollado por Tecno Consultores. Su motor central se distribuye mediante [`@sinfallas/mcp-qa-11x`](https://www.npmjs.com/package/@sinfallas/mcp-qa-11x) (artefactos verificados con SHA-256, `20` herramientas MCP, `13` recursos, `14` subcomandos CLI, `13` skills modulares y `15` stacks hidratables) y se verifica mediante el contrato estandarizado de laboratorio offline **`QA-LAB-11X-STD`** (`44` escenarios offline en 9 repositorios junto a los `23` escenarios independientes de [`qa-11x-lab`](repos/qa-11x-lab.md)).
+El **Estándar QA-11X** (MIT Open Source) es un estándar determinista y políglota de calidad de software, seguridad por diseño y gobernanza para agentes IA de programación desarrollado por Tecno Consultores. Su motor central se distribuye mediante [`@sinfallas/mcp-qa-11x`](https://www.npmjs.com/package/@sinfallas/mcp-qa-11x) (`329` artefactos verificados con SHA-256, `20` herramientas MCP, `13` recursos, `14` subcomandos CLI, `13` skills modulares y `16` stacks hidratables) y se verifica mediante el contrato estandarizado de laboratorio offline **`QA-LAB-11X-STD`** (`45` escenarios offline en 9 repositorios junto a los `25` escenarios independientes de [`qa-11x-lab`](repos/qa-11x-lab.md)).
 
 ---
 

@@ -16,6 +16,8 @@ npx -y @sinfallas/mcp-qa-11x@latest audit --mode all --format text
 npx -y @sinfallas/mcp-qa-11x@latest audit --mode security --format sarif --fail-on high
 ```
 
+Auto-detection covers all **16 hydratable stacks** (including dual-engine `iac/` via `IAC_ENGINE=opentofu|terraform`) plus **zero-new-image** detection for **Astro**, **Remix / React Router v7**, **TanStack Start**, **Drizzle ORM & TypeORM** (Gate 7), **Litestar**, **Blazor / Razor** (bUnit), **Quarkus / Micronaut / Ktor**, and first-class **Kotlin JVM** (`java/detekt.yml.example`, JetBrains Exposed ORM, and `SEC-03` SQL template injection).
+
 ---
 
 ## 2. Installation by Role

@@ -23,7 +23,7 @@ Cada proyecto funciona **100% de forma independiente**, o se integra limpiamente
 │ • Git/forjas │                  │ • 20 tools   │ │ • 9 tools MCP congeladas  │   │ • Proxmox MCP │
 │ • Worktrees  │                  │   MCP        │ │   (@sinfallas/mcp-ops-11x)│   │   (29 tools)  │
 │ • Releases   │                  │ • 13 skills  │ │ • CLI ops-11x (PyPI)      │   │ • MikroTik MCP│
-│ • --json     │                  │ • 15 stacks  │ │ • Docker base-ops-11x     │   │   (29 tools)  │
+│ • --json     │                  │ • 16 stacks  │ │ • Docker base-ops-11x     │   │   (29 tools)  │
 └──────┬───────┘                  │ • 46 reglas  │ │ • Hosts Launchpad .deb    │   └───────┬───────┘
        │                          └──────┬───────┘ └─────────────┬─────────────┘           │
        │ Commit local /                  │                       │                         │

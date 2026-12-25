@@ -16,7 +16,7 @@ Las Olas 4 y 5 amplían el ecosistema `v1.0.0` congelado mediante contratos adit
 ## 2. SAST Air-Gapped con OpenGrep (M48)
 
 - **Imagen:** `sinfallas/base-sast-opengrep@sha256:<DIGEST>` (`LGPL-2.1`, cero telemetría, `--network none`).
-- **Paquete de Reglas:** `39` reglas limpias `GPL-2.0-only` OWASP/ASVS embebidas en `/opt/opengrep-rules`.
+- **Paquete de Reglas:** `42` reglas limpias `GPL-2.0-only` OWASP/ASVS en `11` paquetes / `12` lenguajes embebidas en `/opt/opengrep-rules` (incluyendo reglas HCL Terraform/OpenTofu: `unrestricted-ingress-cidr`, `public-s3-acl`, `unencrypted-storage`).
 - **Invocación:** `./scripts/auditar-sast.sh`, `make qa-sast` o MCP `run_ephemeral_qa(stage="sast")`.
 - **Salida:** `.agents/.cache/sarif/opengrep.sarif` saneado e ingerido automáticamente por `certify_11x_gate`, `qa-11x-ci-adapters`, `qa-11x-hub`, `qa-11x-ui` y `qa-11x-compliance-bundle`.
 

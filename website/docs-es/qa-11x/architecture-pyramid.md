@@ -1,6 +1,6 @@
 # Arquitectura y Pirámide de Calidad (13 Capas)
 
-QA-11X reemplaza las suites ad-hoc por una **pirámide de verificación de 13 capas** más **4 meta-compuertas transversales**, diseñada para eliminar regresiones silenciosas, falsos verdes por mocks y deriva de requisitos en los 15 stacks. Para ver el mapa exacto de herramientas en los 17 entornos y la explicación detallada de cada uno de los 14 tipos de pruebas, consulta la [Matriz de Herramientas de Pruebas (17 Entornos)](blueprints.md#3-matriz-de-herramientas-de-pruebas-17-entornos) y la [Guía Detallada de los 14 Tipos de Pruebas](blueprints.md#4-guia-detallada-de-los-14-tipos-de-pruebas).
+QA-11X reemplaza las suites ad-hoc por una **pirámide de verificación de 13 capas** más **4 meta-compuertas transversales**, diseñada para eliminar regresiones silenciosas, falsos verdes por mocks y deriva de requisitos en los 16 stacks. Para ver el mapa exacto de herramientas en los 18 entornos y la explicación detallada de cada uno de los 14 tipos de pruebas, consulta la [Matriz de Herramientas de Pruebas (18 Entornos)](blueprints.md#3-matriz-de-herramientas-de-pruebas-18-entornos) y la [Guía Detallada de los 14 Tipos de Pruebas](blueprints.md#4-guia-detallada-de-los-14-tipos-de-pruebas).
 
 ---
 
@@ -8,10 +8,10 @@ QA-11X reemplaza las suites ad-hoc por una **pirámide de verificación de 13 ca
 
 | Capa | Nombre | Herramientas / Controles Principales | Umbral Bloqueante |
 | :---: | :--- | :--- | :--- |
-| **L01** | Análisis Estático, Secretos y SBOM | `ruff`, `eslint`, `shellcheck`, `clippy`, `golangci-lint`, CycloneDX SBOM, Trivy | `0` errores lint, `0` secretos, `0` Trivy HIGH/CRITICAL |
-| **L02** | Tipado Estricto y Complejidad | `mypy --strict`, `tsc --noEmit`, `PHPStan max`, `Radon`, `SonarJS`, `cyclop` | `0` errores de tipos, `CC <= 5`, `MI >= A`, `max-params <= 4` |
-| **L03** | Pruebas Unitarias Herméticas | `pytest`, `vitest`, `pest`, `xUnit`, `JUnit`, `go test -race`, `bats + kcov` | `>= 95.0%` cobertura de líneas, ramas y diff (`QA-COV-01`) |
-| **L04** | BD Viva y Paridad ORM | `postgres:17-alpine` efímero, Alembic/EF/Flyway/SQLx, Squawk PG17 | `FORCE RLS` vivo, WORM `seq_num`, cero bloqueos inseguros |
+| **L01** | Análisis Estático, Secretos y SBOM | `ruff`, `eslint`, `shellcheck`, `clippy`, `golangci-lint`, `detekt`/`ktlint`, `tflint`/`conftest`, OpenGrep (`42` reglas incl. HCL), `SEC-03` (HCL y plantillas SQL Kotlin), CycloneDX SBOM, Trivy | `0` errores lint, `0` secretos, `0` Trivy HIGH/CRITICAL |
+| **L02** | Tipado Estricto y Complejidad | `mypy --strict`, `tsc --noEmit`, `astro check`, `PHPStan max`, Kotlin `-Werror`/`allWarningsAsErrors`, HCL `validate`, `Radon`, `SonarJS`, `cyclop`, `detekt.yml.example` | `0` errores de tipos, `CC <= 5`, `MI >= A`, `max-params <= 4` |
+| **L03** | Pruebas Unitarias Herméticas | `pytest`, `vitest`, `pest`, `xUnit`/bUnit (`.razor`), `JUnit 5`/`Kotest` (`*Spec.kt`), `.astro`, `go test -race`, `tofu`/`terraform test`, `bats + kcov` | `>= 95.0%` cobertura de líneas, ramas y diff (`QA-COV-01`) |
+| **L04** | BD Viva y Paridad ORM | `postgres:17-alpine` efímero, Alembic/EF/Flyway/SQLx/Prisma/Drizzle/TypeORM/JetBrains Exposed, Squawk PG17 (Gate 7) | `FORCE RLS` vivo, WORM `seq_num`, cero bloqueos inseguros |
 | **L05** | Contratos y Fuzzing API | Pact V4, fuzzing OpenAPI con Schemathesis, paridad bidireccional de rutas | `0` discrepancias de esquema, `0` endpoints huérfanos |
 | **L06** | BDD Caja Negra de API | Karate Labs API (`sinfallas/karatelabs`) o runners proporcionales sin JVM | UUID dinámico en `Idempotency-Key` (`QA-KARATE-IDEMP`) |
 | **L07** | Caja Negra UI / HTTP / SSG | Karate Labs UI, contratos OWASP OSHP, Refresco Dual (`?refresh=true`) o **Equivalencia L07 SPA** (Playwright Screenplay multi-rol + 3 viewports `375/768/1440px` + `@axe-core/playwright` + LHCI para SPAs Vue/React) | `0` contratos HTTP/caché/cabeceras o SPA rotos |
@@ -32,7 +32,7 @@ QA-11X reemplaza las suites ad-hoc por una **pirámide de verificación de 13 ca
 
 ## Laboratorio Offline Estandarizado (`QA-LAB-11X-STD`, `schema_version: "1.0.0"`)
 
-**`QA-LAB-11X-STD`** congela un laboratorio de autoverificación offline uniforme en los `9` repositorios QA-11X (`44` escenarios en total, preservando `qa-11x-lab/scenarios/01..23`):
+**`QA-LAB-11X-STD`** congela un laboratorio de autoverificación offline uniforme en los `9` repositorios QA-11X (`45` escenarios en total, preservando `qa-11x-lab/scenarios/01..25`):
 
 - **Estructura Estándar:** `tests/lab/scenarios/NN-*/expected-findings.json` con fixtures **Virgin**, **Nominal**, **Degraded** y **Trap** adversariales ejecutados vía `tests/lab/run-lab.{py,mjs}` (`make qa-lab`).
 - **Garantías del Contrato:** Soporta `--scenario` y `--json` acotado (`<= 2 KB` PASS), exige `forbid_silent_skip: true`, verifica `zero_footprint_sha256: true` (árbol de trabajo idéntico byte a byte antes y después) y materializa `graph.fixture.json` estrictamente bajo `/tmp` para evitar contaminar grafos AST o escaneos de seguridad productivos.

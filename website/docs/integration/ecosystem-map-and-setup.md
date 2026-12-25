@@ -23,7 +23,7 @@ Every project works **100% standalone**, or connects cleanly through **zero-coup
 │ • Git/forges │                  │ • 20 MCP     │ │ • 9 frozen MCP tools      │   │ • Proxmox MCP │
 │ • Worktrees  │                  │   tools      │ │   (@sinfallas/mcp-ops-11x)│   │   (29 tools)  │
 │ • Releases   │                  │ • 13 skills  │ │ • ops-11x PyPI CLI        │   │ • MikroTik MCP│
-│ • --json     │                  │ • 15 stacks  │ │ • base-ops-11x Docker     │   │   (29 tools)  │
+│ • --json     │                  │ • 16 stacks  │ │ • base-ops-11x Docker     │   │   (29 tools)  │
 └──────┬───────┘                  │ • 46 rules   │ │ • Launchpad .deb hosts    │   └───────┬───────┘
        │                          └──────┬───────┘ └─────────────┬─────────────┘           │
        │ Local commit /                  │                       │                         │

@@ -16,7 +16,7 @@ Waves 4 and 5 extend the frozen `v1.0.0` ecosystem with zero-breaking additive c
 ## 2. Air-Gapped OpenGrep SAST (M48)
 
 - **Image:** `sinfallas/base-sast-opengrep@sha256:<DIGEST>` (`LGPL-2.1`, zero telemetry, `--network none`).
-- **Rule Pack:** `39` clean-room `GPL-2.0-only` OWASP/ASVS security rules baked in `/opt/opengrep-rules`.
+- **Rule Pack:** `42` clean-room `GPL-2.0-only` OWASP/ASVS security rules across `11` packs / `12` languages baked in `/opt/opengrep-rules` (including Terraform/OpenTofu HCL rules: `unrestricted-ingress-cidr`, `public-s3-acl`, `unencrypted-storage`).
 - **Invocation:** `./scripts/auditar-sast.sh`, `make qa-sast`, or MCP `run_ephemeral_qa(stage="sast")`.
 - **Output:** Sanitized `.agents/.cache/sarif/opengrep.sarif` automatically ingested by `certify_11x_gate`, `qa-11x-ci-adapters`, `qa-11x-hub`, `qa-11x-ui`, and `qa-11x-compliance-bundle`.
 

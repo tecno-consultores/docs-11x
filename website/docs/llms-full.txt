@@ -27,7 +27,7 @@ The 11X Family strictly separates **what is verified** (`QA-11X`, air-gapped off
 
 | Pillar | Scope | Primary Distribution | Start Here |
 | :--- | :--- | :--- | :--- |
-| **QA-11X** | 13-layer verification pyramid, 15 polyglot stacks, 22 STIG/ASVS controls (46 static rules), Wave 4–5, **`20` QA MCP tools**, **`16` modular skills**, **`qa-11x-ui` (`1` MCP tool)**, `QA-LAB-11X-STD`, 10 repos | `@sinfallas/mcp-qa-11x` (npmjs / Official MCP Registry) | [QA-11X Overview](qa-11x/index.md) · [QA-11X MCP (20)](mcp/qa-11x-tools.md) · [Skills (16)](mcp/skills/index.md) |
+| **QA-11X** | 13-layer verification pyramid, 16 polyglot stacks, 22 STIG/ASVS controls (46 static rules), Wave 4–5, **`20` QA MCP tools**, **`16` modular skills**, **`qa-11x-ui` (`1` MCP tool)**, `QA-LAB-11X-STD`, 10 repos | `@sinfallas/mcp-qa-11x` (npmjs / Official MCP Registry) | [QA-11X Overview](qa-11x/index.md) · [QA-11X MCP (20)](mcp/qa-11x-tools.md) · [Skills (16)](mcp/skills/index.md) |
 | **Ops-11X** | 5 Constitutional Laws, **`9` Ops MCP tools**, Wave 3 Simplified Hybrid Stack (cloud-only OpenTofu, GitLab + GitHub Actions CD, `verify-deploy`, Zot, Greenmask, Observability-Lite, K8s Helm, Ollama+Bifrost, Launchpad `.deb` hosts `myapt`+`midocker`), plus **HostGrid**, **Fleet MCPs**, **`mygit`**, and **`myapt`** | `ops-11x` (PyPI) · `@sinfallas/mcp-ops-11x` (npm) · `sinfallas/base-ops-11x` | [Ops-11X Overview](ops-11x/index.md) · [Ops-11X MCP (9)](mcp/ops-11x-tools.md) |
 | **HostGrid** *(Ops-11X)* | Day-2 offline-first Linux fleet control plane: Go `1.27` static agent + DMZ relay + POSIX fallback, PG17 HA (`22` ORM tables, zero Redis, `NOSUPERUSER NOBYPASSRLS`), Maker-Checker canary patching, DISA STIG V6R5, HMAC WORM, `10` MCP tools | `HostGrid` (`GPL-3.0-only`, `sinfallas/hostgrid-{server,web,relay}`) | [HostGrid Overview](hostgrid/index.md) · [Security & MCP (10)](hostgrid/security-and-mcp.md) |
 | **Ops-11X Fleet MCPs** | Zero-SSH REST MCP servers: **[Proxmox MCP (29)](proxmox-mcp/index.md)** (PVE/PBS/PDM, `proxmox_provision_guest`, Safe Mode v2, `30` CIS), **[MikroTik MCP (29)](mikrotik-mcp/index.md)** (RouterOS v7, Safe Mode 60s, `36` CIS), **[Nginx Proxy Manager MCP (39)](nginx-proxy-manager-mcp/index.md)** (`S1`–`S8`, Hybrid Safe Mode, `20` `NPM-SEC`), **[Docker Hub MCP (36)](dockerhub-mcp/index.md)** (Hub API v2 + OCI v2, `D1`–`D8`, `16` `HUB-SEC`, `0` `docker.sock`) | `@sinfallas/mcp-{proxmox-rest,mikrotik-rest,nginx-proxy-manager,dockerhub-rest}` (MIT, npmjs / MCP Registry) | [Proxmox MCP](proxmox-mcp/index.md) · [MikroTik MCP](mikrotik-mcp/index.md) · [NPM MCP](nginx-proxy-manager-mcp/index.md) · [Docker Hub MCP](dockerhub-mcp/index.md) |
@@ -54,7 +54,7 @@ Summary: **Standard QA-11X** (MIT Open Source) is a deterministic, polyglot soft
 
 # QA-11X Overview
 
-**Standard QA-11X** (MIT Open Source) is a deterministic, polyglot software quality, security-by-design, and AI coding agent governance standard engineered by Tecno Consultores. Its core engine is distributed via [`@sinfallas/mcp-qa-11x`](https://www.npmjs.com/package/@sinfallas/mcp-qa-11x) (SHA-256 verified blueprint artifacts, `20` MCP tools, `13` resources, `14` CLI subcommands, `13` modular skills, and `15` hydratable stacks) and verified by the standardized offline laboratory contract **`QA-LAB-11X-STD`** (`44` offline scenarios across 9 repositories alongside `23` standalone scenarios in [`qa-11x-lab`](repos/qa-11x-lab.md)).
+**Standard QA-11X** (MIT Open Source) is a deterministic, polyglot software quality, security-by-design, and AI coding agent governance standard engineered by Tecno Consultores. Its core engine is distributed via [`@sinfallas/mcp-qa-11x`](https://www.npmjs.com/package/@sinfallas/mcp-qa-11x) (`329` SHA-256 verified blueprint artifacts, `20` MCP tools, `13` resources, `14` CLI subcommands, `13` modular skills, and `16` hydratable stacks) and verified by the standardized offline laboratory contract **`QA-LAB-11X-STD`** (`45` offline scenarios across 9 repositories alongside `25` standalone scenarios in [`qa-11x-lab`](repos/qa-11x-lab.md)).
 
 ---
 
@@ -122,6 +122,8 @@ npx -y @sinfallas/mcp-qa-11x@latest audit --mode all --format text
 # Machine-readable SARIF 2.1.0 output with severity gate
 npx -y @sinfallas/mcp-qa-11x@latest audit --mode security --format sarif --fail-on high
 ```
+
+Auto-detection covers all **16 hydratable stacks** (including dual-engine `iac/` via `IAC_ENGINE=opentofu|terraform`) plus **zero-new-image** detection for **Astro**, **Remix / React Router v7**, **TanStack Start**, **Drizzle ORM & TypeORM** (Gate 7), **Litestar**, **Blazor / Razor** (bUnit), **Quarkus / Micronaut / Ktor**, and first-class **Kotlin JVM** (`java/detekt.yml.example`, JetBrains Exposed ORM, and `SEC-03` SQL template injection).
 
 ---
 
@@ -222,7 +224,7 @@ Summary: QA-11X replaces ad-hoc test suites with a **13-layer verification pyram
 
 # 13-Layer Architecture & Quality Pyramid
 
-QA-11X replaces ad-hoc test suites with a **13-layer verification pyramid** plus **4 transversal meta-gates**, engineered to prevent silent regressions, false-green mocks, and spec drift across all 15 stacks. For the exact tool mapping across all 17 matrix environments and a detailed explanation of each of the 14 testing categories, see [Testing Tools Matrix (17 Environments)](blueprints.md#3-testing-tools-matrix-17-environments) and [Detailed Guide to the 14 Testing Categories](blueprints.md#4-detailed-guide-to-the-14-testing-categories).
+QA-11X replaces ad-hoc test suites with a **13-layer verification pyramid** plus **4 transversal meta-gates**, engineered to prevent silent regressions, false-green mocks, and spec drift across all 16 stacks. For the exact tool mapping across all 18 matrix environments and a detailed explanation of each of the 14 testing categories, see [Testing Tools Matrix (18 Environments)](blueprints.md#3-testing-tools-matrix-18-environments) and [Detailed Guide to the 14 Testing Categories](blueprints.md#4-detailed-guide-to-the-14-testing-categories).
 
 ---
 
@@ -230,10 +232,10 @@ QA-11X replaces ad-hoc test suites with a **13-layer verification pyramid** plus
 
 | Layer | Name | Primary Tools / Controls | Blocking Bar |
 | :---: | :--- | :--- | :--- |
-| **L01** | Static Analysis, Secrets & SBOM | `ruff`, `eslint`, `shellcheck`, `clippy`, `golangci-lint`, CycloneDX SBOM, Trivy | `0` lint errors, `0` secrets, `0` Trivy HIGH/CRITICAL |
-| **L02** | Strict Types & Complexity | `mypy --strict`, `tsc --noEmit`, `PHPStan max`, `Radon`, `SonarJS`, `cyclop` | `0` type errors, `CC <= 5`, `MI >= A`, `max-params <= 4` |
-| **L03** | Hermetic Unit Tests | `pytest`, `vitest`, `pest`, `xUnit`, `JUnit`, `go test -race`, `bats + kcov` | `>= 95.0%` line, branch, and diff coverage (`QA-COV-01`) |
-| **L04** | Live DB & ORM Parity | Disposable `postgres:17-alpine`, Alembic/EF/Flyway/SQLx, Squawk PG17 | Live `FORCE RLS`, WORM `seq_num`, zero unsafe locks |
+| **L01** | Static Analysis, Secrets & SBOM | `ruff`, `eslint`, `shellcheck`, `clippy`, `golangci-lint`, `detekt`/`ktlint`, `tflint`/`conftest`, OpenGrep (`42` rules incl. HCL), `SEC-03` (HCL & Kotlin SQL templates), CycloneDX SBOM, Trivy | `0` lint errors, `0` secrets, `0` Trivy HIGH/CRITICAL |
+| **L02** | Strict Types & Complexity | `mypy --strict`, `tsc --noEmit`, `astro check`, `PHPStan max`, Kotlin `-Werror`/`allWarningsAsErrors`, HCL `validate`, `Radon`, `SonarJS`, `cyclop`, `detekt.yml.example` | `0` type errors, `CC <= 5`, `MI >= A`, `max-params <= 4` |
+| **L03** | Hermetic Unit Tests | `pytest`, `vitest`, `pest`, `xUnit`/bUnit (`.razor`), `JUnit 5`/`Kotest` (`*Spec.kt`), `.astro`, `go test -race`, `tofu`/`terraform test`, `bats + kcov` | `>= 95.0%` line, branch, and diff coverage (`QA-COV-01`) |
+| **L04** | Live DB & ORM Parity | Disposable `postgres:17-alpine`, Alembic/EF/Flyway/SQLx/Prisma/Drizzle/TypeORM/JetBrains Exposed, Squawk PG17 (Gate 7) | Live `FORCE RLS`, WORM `seq_num`, zero unsafe locks |
 | **L05** | Contracts & API Fuzzing | Pact V4, Schemathesis OpenAPI fuzzing, bidirectional route parity | `0` schema mismatches, `0` orphan endpoints |
 | **L06** | Black-Box API BDD | Karate Labs API (`sinfallas/karatelabs`) or proportional JVM-free runners | Dynamic UUID `Idempotency-Key` (`QA-KARATE-IDEMP`) |
 | **L07** | Black-Box UI / HTTP / SSG | Karate Labs UI, OWASP OSHP, Dual Refresh (`?refresh=true`), or **L07 SPA Equivalence** (Playwright Screenplay multi-role + 3 viewports `375/768/1440px` + `@axe-core/playwright` + LHCI for Vue/React SPAs) | `0` broken HTTP/cache/header or SPA behavioral contracts |
@@ -254,7 +256,7 @@ QA-11X replaces ad-hoc test suites with a **13-layer verification pyramid** plus
 
 ## Standardized Offline Laboratory (`QA-LAB-11X-STD`, `schema_version: "1.0.0"`)
 
-**`QA-LAB-11X-STD`** freezes a uniform, zero-network self-verification laboratory across all `9` QA-11X repositories (`44` scenarios total, preserving `qa-11x-lab/scenarios/01..23`):
+**`QA-LAB-11X-STD`** freezes a uniform, zero-network self-verification laboratory across all `9` QA-11X repositories (`45` scenarios total, preserving `qa-11x-lab/scenarios/01..25`):
 
 - **Standard Layout:** `tests/lab/scenarios/NN-*/expected-findings.json` covering **Virgin**, **Nominal**, **Degraded**, and adversarial **Trap** fixtures executed via `tests/lab/run-lab.{py,mjs}` (`make qa-lab`).
 - **Contract Guarantees:** Supports `--scenario` and token-budgeted `--json` (`<= 2 KB` PASS), enforces `forbid_silent_skip: true`, verifies `zero_footprint_sha256: true` (worktree byte-identical before and after execution), and materializes `graph.fixture.json` strictly under `/tmp` so lab fixtures never pollute production AST graphs or security scans.
@@ -301,71 +303,78 @@ For the 14 engineering philosophy pillars, 22 secure coding patterns, and Rule Z
 
 ---
 
-<!-- Section: QA-11X | Title: Polyglot Blueprints (15 Stacks) | URL: https://docs-11x.tecnoconsultores.net/qa-11x/blueprints/ -->
+<!-- Section: QA-11X | Title: Polyglot Blueprints (16 Stacks) | URL: https://docs-11x.tecnoconsultores.net/qa-11x/blueprints/ -->
 Source: https://docs-11x.tecnoconsultores.net/qa-11x/blueprints/
-Summary: QA-11X ships **15 hydratable technology stacks** (`321` SHA-256 verified artifacts in `manifest.json`) plus **Zero-New-I
+Summary: QA-11X ships **16 hydratable technology stacks** (`329` SHA-256 verified artifacts in `manifest.json`) plus **Zero-New-I
 
-# Polyglot Blueprints (15 Stacks & Pinned Docker Images)
+# Polyglot Blueprints (16 Stacks & Pinned Docker Images)
 
-QA-11X ships **15 hydratable technology stacks** (`321` SHA-256 verified artifacts in `manifest.json`) plus **Zero-New-Image** framework support, all hydrated safely via `fetch_blueprint_bundle` and `bootstrap_or_merge_11x` (`dry_run: true` by default).
+QA-11X ships **16 hydratable technology stacks** (`329` SHA-256 verified artifacts in `manifest.json`) plus **Zero-New-Image** Level-1 framework and **Kotlin JVM** support, all hydrated safely via `fetch_blueprint_bundle` and `bootstrap_or_merge_11x` (`dry_run: true` by default).
 
 ---
 
-## 1. The 15 Hydratable Stacks
+## 1. The 16 Hydratable Stacks
 
 | Stack | Artifacts | Core Toolchain (`L01`–`L08`) | Pinned Base Image (`@sha256:`) |
 | :--- | :---: | :--- | :--- |
-| `fastapi` | 15 | Ruff, Mypy `--strict`, Radon, Bandit, Pytest (`>=95%`), Mutmut (`>=80%`), PG17 RLS + KeyDB, Pact, Karate | `sinfallas/base-python-uv:3.15` |
+| `fastapi` | 15 | Ruff, Mypy `--strict`, Radon, Bandit, Pytest (`>=95%`), Mutmut (`>=80%`), PG17 RLS + KeyDB, Pact, Karate (+ **Litestar** async ASGI) | `sinfallas/base-python-uv:3.15` |
 | `python` | 11 | Ruff, Mypy `--strict`, Radon, Bandit, Pytest (`>=95%`), Mutmut (`>=80%`), Squawk/Cosign | `sinfallas/base-python-uv:3.15` / `base-python-poetry:3.15` |
-| `node-backend` | 20 | ESLint + SonarJS, `tsc --noEmit`, Vitest (`>=95%`), Stryker (`>=80%`), Pact V4, Karate | `sinfallas/base-node-ionic:26` |
+| `node-backend` | 20 | ESLint + SonarJS, `tsc --noEmit`, Vitest (`>=95%`), Stryker (`>=80%`), Pact V4, Karate (+ **Drizzle/TypeORM** Gate 7, **Astro/Remix/RRv7/TanStack Start** API routes) | `sinfallas/base-node-ionic:26` |
 | `vue3` | 22 | `vue-tsc`, ESLint, Vitest (`>=95%`), Stryker, Playwright + `@axe-core`, Lighthouse CI | `sinfallas/base-node-ionic:26` + pinned Playwright (Noble) |
-| `react-frontend` | 22 | `tsc`, ESLint, Vitest (`>=95%`), Stryker, Playwright + `@axe-core`, Lighthouse CI | `sinfallas/base-node-ionic:26` + pinned Playwright (Noble) |
+| `react-frontend` | 22 | `tsc` / `astro check`, ESLint, Vitest (`>=95%`), Stryker, Playwright + `@axe-core`, Lighthouse CI (+ **Astro**, **Remix / React Router v7**, **TanStack Start**) | `sinfallas/base-node-ionic:26` + pinned Playwright (Noble) |
 | `php` | 16 | PHPStan Level Max, Psalm `--taint-analysis`, Pest/PCOV (`>=95%`), Infection (`>=80%`) | `sinfallas/basephpcomposer:8.5` |
 | `bash-scripts` | 6 | ShellCheck `-x`, `shfmt -i 2 -ci`, BATS-core + rootless `kcov` (`>=95%`, zero `SYS_PTRACE`) | `sinfallas/base-bash-qa:latest` |
-| `dotnet` | 14 | Roslyn (`AnalysisLevel=latest-all`, `TreatWarningsAsErrors`), xUnit/Coverlet, Stryker.NET | `sinfallas/base-dotnet:11` (or `:10`) |
-| `java` | 10 | Checkstyle, PMD, SpotBugs/FindSecBugs, JaCoCo (`>=95%`), PITest (`>=80%`), Maven/Gradle | `sinfallas/base-java:25` (or `:21`) |
+| `dotnet` | 14 | Roslyn (`AnalysisLevel=latest-all`, `TreatWarningsAsErrors`), xUnit/Coverlet, Stryker.NET (+ **Blazor / Razor** `.razor`/`.cshtml` & **bUnit**) | `sinfallas/base-dotnet:11` (or `:10`) |
+| `java` | 11 | **Java 21/25 & Kotlin JVM:** Checkstyle, PMD, SpotBugs/FindSecBugs, **Detekt/ktlint** (`java/detekt.yml.example`), JUnit 5/Kotest, JaCoCo (`>=95%`), incremental PITest (`>=80%`), Maven/Gradle | `sinfallas/base-java:25` (or `:21`) |
 | `go` | 9 | `golangci-lint` (`cyclop`/`gocognit`/`gosec`), `go test -race`, `gremlins` (`>=80%`), `-mod=readonly` | `sinfallas/base-go:1.27` (or `:1.26`) |
 | `flutter` | 8 | `dart format`, `dart analyze --fatal-infos --fatal-warnings`, `flutter test --coverage`, `mutation_test` | `sinfallas/base-flutter:3.50` |
 | `rust` | 9 | `rustfmt`, `clippy -D warnings`, `cargo-llvm-cov` (`>=95%`), `cargo-mutants` (`>=80%`), `cargo-deny`, `--locked` | `sinfallas/base-rust:stable` |
 | `mobile-appium` | 14 | `tsc --strict --noEmit`, `node --test` (`>=95%`), Appium 3 + WebdriverIO Screenplay, MASVS v2.1 | `sinfallas/base-mobile-appium:26` |
 | `ai-evals` | 11 | Mode 1 `$0` offline Pytest contracts + Mode 2 DeepEval & Promptfoo OWASP LLM Top 10 | `sinfallas/base-python-uv:3.15` |
 | `vibe-rescue` | 10 | Pure-Python `audit_vibe_prototype.py` (`VIBE-SEC-001`..`QA-005`) + PG17 `FORCE RLS` SQL templates | `sinfallas/base-python-uv:3.15` |
+| `iac` | 6 | **Dual-Engine IaC (`IAC_ENGINE=opentofu\|terraform`):** `tofu`/`terraform` `fmt -check` + `validate` + offline `test` (`*.tftest.hcl`), `tflint`, `conftest` (OPA `policy/iac.rego.example`), Trivy IaC, OpenGrep HCL (`42` rules), static `SEC-03` HCL checks | `sinfallas/base-opentofu:1.13` *(default)* / `sinfallas/base-terraform:1.17` |
+
+!!! note "Dual-Engine IaC Detection & `QA-11X ↔ Ops-11X` Boundary (`iac/`)"
+    Stack #16 (`iac/`, reference `.agents/skills/qa-11x-architect/references/19-stack-iac.md`) ships `docker-compose.qa.yml`, `Makefile.example`, `.tflint.hcl.example`, `policy/iac.rego.example`, `gitignore.example`, `limpieza.sh`, and bilingual `README.{md,es.md}`. Auto-detection matches `.tf`, `.tofu`, `.terraform.lock.hcl`, and `.tflint.hcl` while explicitly **excluding generic `.hcl` files** (such as `docker-bake.hcl`) to avoid false positives. Static `SEC-03` HCL checks block `0.0.0.0/0` / `::/0` `cidr_blocks`, `encrypted = false` / `storage_encrypted = false`, and `acl = "public-read*"`. **`iac/` covers OpenTofu `1.13` and HashiCorp Terraform `1.17` and intentionally excludes Ansible** — aligned with `ops-11x` Wave 3 removing Ansible from `base-ops-11x`.
 
 ---
 
-## 2. Zero-New-Image Frameworks
+## 2. Zero-New-Image Frameworks & First-Class Kotlin JVM
 
-QA-11X natively detects and certifies major frameworks reusing the existing pinned base images without container sprawl:
+QA-11X natively detects and certifies Level-1 polyglot frameworks and **Kotlin JVM** reusing the existing pinned base images (`0` new Docker images added):
 
-- **Python (`base-python-uv:3.15` / `poetry`):** **Django / DRF** (ORM + route parity) and **Flask** (Blueprint + route parity).
-- **Node Backend (`base-node-ionic:26`):** **Express.js**, **Fastify**, **NestJS**, **Koa**, **Hono** (HTTP/OpenAPI), plus **Next.js `route.ts`**, **SvelteKit `+server.ts`**, and **Nuxt 3–4 Nitro `server/api/**`**.
-- **Frontend SSR (`base-node-ionic:26`):** **Nuxt 3–4 / Nitro**, **Next.js (App Router / RSC)**, **Angular** (`*.component.ts`, `HttpClient`, `@angular/ssr`), and **SvelteKit** (`+page.svelte`).
+- **Python (`base-python-uv:3.15` / `poetry`):** **Django / DRF** (ORM + route parity), **Flask** (Blueprint + route parity), and **Litestar** (async ASGI routed to `fastapi/`, supporting `@get`..`@delete`, `@route`, `Controller` subclasses, nested `Router`/`Litestar(route_handlers=[...])`, and typed params `{id:uuid}`→`{id}` / `{rest:path}`, sharing `ruff`, `mypy --strict`, `pytest`, `mutmut`, `alembic`, and `squawk`).
+- **Node Backend (`base-node-ionic:26`):** **Express.js**, **Fastify**, **NestJS**, **Koa**, **Hono** (HTTP/OpenAPI), **Next.js `route.ts`**, **SvelteKit `+server.ts`**, **Nuxt 3–4 Nitro `server/api/**`**, **Astro** (`src/pages/api/**/*.{ts,js,mts,mjs}`), **Remix / React Router v7** resource routes (`app/routes/**/api*` `loader`→`GET`, `action`→`POST|PUT|PATCH|DELETE`, flat `$param`, excluding HTML page routes with `export default`), **TanStack Start** (`createAPIFileRoute` / `createFileRoute` `server.handlers`), and **Drizzle ORM** (`pgTable`/`mysqlTable`/`sqliteTable`/`pgSchema.table` vs `drizzle/**/*.sql`) + **TypeORM** (`@Entity` vs `MigrationInterface.up()`) Gate 7 migration parity alongside Prisma & Squawk PG17.
+- **Frontend SSR (`base-node-ionic:26`):** **Nuxt 3–4 / Nitro**, **Next.js (App Router / RSC)**, **Angular** (`*.component.ts`, `HttpClient`, `@angular/ssr`), **SvelteKit** (`+page.svelte`), **Astro** (`.astro` UI orphan/HTTP parity exempting `src/layouts/*.astro`, `404.astro`, `500.astro`; `astro check` L2 typing; `*.astro` Graphify tracking), **Remix / React Router v7**, and **TanStack Start** (shell exemptions `root.tsx`, `__root.tsx`, `entry.{client,server}.tsx`; L1 cache pruning for `.astro`, `.react-router`, `.tanstack`).
 - **PHP (`basephpcomposer:8.5`):** **Laravel** (`routes/api.php`) and **Symfony** (`#[Route]` / `routes.yaml`).
+- **.NET (`base-dotnet:11`):** **ASP.NET Core / EF Core** plus **Blazor / Razor** (`.razor`, `.cshtml`, `Microsoft.NET.Sdk.BlazorWebAssembly`, `Microsoft.NET.Sdk.Razor`, `@page "/..."` extraction, `@code` `HttpClient` API parity, **bUnit** `RenderComponent<T>`/`Render<T>` orphan checks exempting `_Imports.razor`/`App.razor`/`Routes.razor`/`MainLayout.razor`/`NavMenu.razor`, and Graphify AST tracking for `*.razor`/`*.cshtml`).
+- **Java 21/25 & Kotlin JVM (`base-java:25`):** **Spring Boot**, **Quarkus / Jakarta JAX-RS** (`@Path` + `@GET..@DELETE`), **Micronaut** (`@Controller` + `@Get..@Delete`), **Ktor** Kotlin DSL (`routing { route(...) { get/post/... } }`), OpenAPI detectors (`quarkus-smallrye-openapi`, `micronaut-openapi`, `ktor-server-openapi`/`swagger`, `springdoc-openapi`), and **first-class Kotlin JVM** (`*Test.kt`/`*Tests.kt`/`*Spec.kt`/`*IT.kt` discovery, Detekt/ktlint L1 probes, `java/detekt.yml.example` with `CC <= 5`, `Cog <= 15`, `params <= 4`, `depth <= 3`, `-Werror`/`allWarningsAsErrors` L2 strictness, Kotlin `data class`/`open class` JPA + **JetBrains Exposed** ORM parity, Kotlin DTO extraction, `SEC-03` SQL string-template injection, SpotBugs on `build/classes/kotlin/main`, and incremental PITest for `.kt`).
 - **AI Agents (`base-python-uv:3.15`):** **LangChain**, **LangGraph**, **LlamaIndex**, **CrewAI**, and **AutoGen** via `$0` offline trace adapters (`golden_from_traces.py`).
 
 ---
 
-## 3. Testing Tools Matrix (17 Environments)
+## 3. Testing Tools Matrix (18 Environments)
 
-Below is the complete corporate validation stack across all **17 matrix environments** (**15 hydratable stacks** + `architecture/` + `mcp-server/`) and all **14 testing and quality categories**. `N/A` marks categories that do not apply due to the intrinsic nature of the environment (for example, a standalone CLI, Bash script, or declarative FINOS CALM topology does not expose an HTTP server, so DAST and network Chaos Engineering do not apply).
+Below is the complete corporate validation stack across all **18 matrix environments** (**16 hydratable stacks** + `architecture/` + `mcp-server/`) and all **14 testing and quality categories**. `N/A` marks categories that do not apply due to the intrinsic nature of the environment (for example, a standalone CLI, Bash script, declarative IaC module, or FINOS CALM topology does not expose an HTTP server, so DAST and network Chaos Engineering do not apply).
 
 | Environment | Linting / Formatting | Unit Tests / Mocking | Coverage | Dependency Audit | Static Security (SAST) | Mutation | BDD / Black-Box | Concurrency / Stress | Profiling / Complexity | DAST (Dynamic) | Chaos Engineering | Observability (Metrics) | IaC / Docker Audit | Local Git Hooks |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Python / Pytest / Django & DRF / Flask** (`python/`) | `Ruff` + `Mypy (Strict)` | `Pytest` + `pytest-django` + `pytest-mock` + Django ORM/DRF & Flask Blueprint parity | `Pytest-Cov (>= 95%)` | `pip-audit` + `CycloneDX SBOM` | `Bandit` | `Mutmut (>= 80%)` | `pytest-bdd` + `pact-python` | `k6` (`make qa-load`) | `py-spy` + `Radon (CC <= A)` | `N/A` | `N/A` | `Pushgateway` + `Prometheus` | `Trivy` + `verificar-secretos.sh` | `Lefthook` |
-| **FastAPI** (`fastapi/`) | `Ruff` + `Mypy (Strict)` | `Pytest` + `pytest-asyncio` + `respx` + `PostgreSQL 17` + `KeyDB` + `Alembic` | `Pytest-Cov (>= 95%)` | `pip-audit` + `CycloneDX SBOM` | `Bandit` | `Mutmut (>= 80%)` | `Karate Labs` + `Schemathesis` + `Pact V4` | `Locust (Headless)` + `k6` | `py-spy` / `memray` + `Radon (CC <= A)` | `OWASP ZAP Baseline` | `Pumba` | `prometheus-fastapi-instrumentator` + `Prometheus` | `Trivy` + `verificar-secretos.sh` | `Lefthook` |
-| **Node Backend (Express.js / Fastify / NestJS / Koa / Hono)** (`node-backend/`) | `ESLint (--max-warnings 0)` + `Prettier` + `tsc` | `Vitest` + `Supertest` + `Nock` + NestJS/Koa/Hono/Next.js/SvelteKit API routes | `@vitest/coverage-v8 (>= 95%)` | `pnpm audit` + `@cyclonedx/cyclonedx-npm` + `.npmrc` | `eslint-plugin-security` | `Stryker (>= 80%)` | `Karate Labs` + `Pact V4` | `Artillery` | `Clinic.js` + `SonarJS (<= 15)` | `OWASP ZAP Baseline` | `Pumba` | `express-prom-bundle` + `Prometheus` | `Trivy` + `verificar-secretos.sh` | `Lefthook` |
+| **FastAPI / Litestar** (`fastapi/`) | `Ruff` + `Mypy (Strict)` | `Pytest` + `pytest-asyncio` + `respx` + `PostgreSQL 17` + `KeyDB` + `Alembic` + Litestar `@get`/`Controller`/`Router` parity | `Pytest-Cov (>= 95%)` | `pip-audit` + `CycloneDX SBOM` | `Bandit` | `Mutmut (>= 80%)` | `Karate Labs` + `Schemathesis` + `Pact V4` | `Locust (Headless)` + `k6` | `py-spy` / `memray` + `Radon (CC <= A)` | `OWASP ZAP Baseline` | `Pumba` | `prometheus-fastapi-instrumentator` + `Prometheus` | `Trivy` + `verificar-secretos.sh` | `Lefthook` |
+| **Node Backend (Express / Fastify / NestJS / Koa / Hono / Astro / Remix / TanStack)** (`node-backend/`) | `ESLint (--max-warnings 0)` + `Prettier` + `tsc` | `Vitest` + `Supertest` + `Nock` + NestJS/Koa/Hono/Next/SvelteKit/Astro/Remix/RRv7/TanStack API + Prisma/Drizzle/TypeORM Gate 7 | `@vitest/coverage-v8 (>= 95%)` | `pnpm audit` + `@cyclonedx/cyclonedx-npm` + `.npmrc` | `eslint-plugin-security` | `Stryker (>= 80%)` | `Karate Labs` + `Pact V4` | `Artillery` | `Clinic.js` + `SonarJS (<= 15)` | `OWASP ZAP Baseline` | `Pumba` | `express-prom-bundle` + `Prometheus` | `Trivy` + `verificar-secretos.sh` | `Lefthook` |
 | **Vue 3 / Nuxt 3–4 / Nitro** (`vue3/`) | `ESLint (--max-warnings 0)` + `Prettier` + `vue-tsc` / `nuxi typecheck` | `Vitest` + `Vue Test Utils` + Nuxt Nitro/SSR parity + `Screenplay` + `Playwright` + `@axe-core` | `@vitest/coverage-v8 (>= 95%)` | `pnpm audit` + `.npmrc (ignore-scripts=true)` | `eslint-plugin-security` | `Stryker (>= 80%)` | `Karate Labs (HTTP/OSHP)` + `Playwright UI` | `N/A` | `Lighthouse CI` + `SonarJS (<= 15)` | `N/A` | `N/A` | `nginx-prometheus-exporter` + `Prometheus` | `Trivy` + `verificar-secretos.sh` | `Lefthook` |
-| **React / Next.js / Angular / SvelteKit** (`react-frontend/`) | `ESLint (--max-warnings 0)` + `Prettier` + `tsc` | `Vitest` + `RTL` + Angular/SvelteKit/Next.js App Router/RSC specs + `Screenplay` + `Playwright` + `@axe-core` | `@vitest/coverage-v8 (>= 95%)` | `pnpm audit` + `.npmrc (ignore-scripts=true)` | `eslint-plugin-security` + `react-hooks` | `Stryker (>= 80%)` | `Karate Labs (HTTP/OSHP)` + `Playwright UI` | `N/A` | `Lighthouse CI` + `SonarJS (<= 15)` | `N/A` | `N/A` | `nginx-prometheus-exporter` + `Prometheus` | `Trivy` + `verificar-secretos.sh` | `Lefthook` |
+| **React / Next.js / Angular / SvelteKit / Astro / Remix / TanStack** (`react-frontend/`) | `ESLint (--max-warnings 0)` + `Prettier` + `tsc` / `astro check` | `Vitest` + `RTL` + Angular/SvelteKit/Next.js RSC/Astro/Remix/RRv7/TanStack specs + `Screenplay` + `Playwright` + `@axe-core` | `@vitest/coverage-v8 (>= 95%)` | `pnpm audit` + `.npmrc (ignore-scripts=true)` | `eslint-plugin-security` + `react-hooks` | `Stryker (>= 80%)` | `Karate Labs (HTTP/OSHP)` + `Playwright UI` | `N/A` | `Lighthouse CI` + `SonarJS (<= 15)` | `N/A` | `N/A` | `nginx-prometheus-exporter` + `Prometheus` | `Trivy` + `verificar-secretos.sh` | `Lefthook` |
 | **PHP 8.2–8.5 (Laravel / Symfony)** (`php/`) | `PHP-CS-Fixer (@PER-CS2.0)` + `PHPStan (Level Max)` | `Pest` / `PHPUnit 11.5+` + `MockHandler` + `PostgreSQL 17` + `KeyDB` + Laravel/Symfony route parity | `PCOV (>= 95%)` | `composer audit` + `roave/security-advisories` + `CycloneDX SBOM` | `Psalm (--taint-analysis)` | `Infection (MSI >= 80%)` | `Karate Labs` + `OpenAPI` | `k6` (`make qa-load`) | `tomasvotruba/cognitive-complexity (<= 9)` | `OWASP ZAP Baseline` | `Pumba` | `promphp/prometheus_client_php` + `Prometheus` | `Trivy` + `verificar-secretos.sh` | `Lefthook` |
 | **Bash** (`bash-scripts/`) | `ShellCheck` + `shfmt` | `BATS-core` + `bats-support` + `bats-assert` + `bats-file` + `bats-mock` | `kcov (>= 95%)` | `N/A` | `ShellCheck` | `N/A` | `N/A` | `N/A` | `hyperfine` + `time -v` | `N/A` | `N/A` | `Pushgateway` + `Prometheus` | `Trivy` + `verificar-secretos.sh` | `Lefthook` |
 | **Mobile Appium** (`mobile-appium/`) | `tsc --strict` (offline) + `ESLint` / `Prettier` | `WebdriverIO v9` + `MobileActor` Screenplay (W3C Bridge, Android/iOS/Ionic/RN) | `node:test` (`--experimental-test-coverage` / `lcov >= 95%`) | `pnpm audit` + `.npmrc` + `CycloneDX SBOM` | `eslint-plugin-security` + Deep-Link / Biometry guards | `N/A` | `Appium 3 (uiautomator2/xcuitest)` + `Karate BFF` | `N/A` | `CC <= 5` + Fail-Verbose `/tmp` Traces | `N/A` (delegated to BFF `OWASP ZAP`) | `N/A` (Offline Sync & Biometry toggle) | `Allure JSON Fail-Verbose` (`/tmp`) | `Trivy` + `verificar-secretos.sh` (`sinfallas/base-mobile-appium:26`) | `Lefthook` |
 | **AI Evals (LangChain / LangGraph / LlamaIndex / CrewAI / AutoGen)** (`ai-evals/`) | `Ruff (CC <= 5)` + `Mypy (Strict)` | `Pytest asyncio` + `DeepEval` + 5-framework trace adapters + WebRTC Voice + PDF/OCR `Decimal` | `Pytest-Cov (>= 95%)` | `pip-audit` + `CycloneDX SBOM` | `Bandit` + `Promptfoo OWASP LLM Top 10` | `N/A` | `DeepEval` + `Promptfoo` (Offline + Live) | `WebRTC TTFB <= 500ms` | `Radon (CC <= A)` + `golden_from_traces.py` | `Promptfoo LLM Red-Team` | `N/A` | `JSON Eval Trajectory Trace` | `Trivy` + `verificar-secretos.sh` | `Lefthook` |
 | **Vibe Rescue** (`vibe-rescue/`) | `Ruff (CC <= 5)` + `Mypy (Strict)` | `Pytest` + `audit_vibe_prototype.py` (`VIBE-SEC-001..QA-005`) | `Pytest-Cov (>= 95%)` | `pip-audit` + `rls_hardening.sql` | `Bandit` + `RLS / AES-256-GCM / WORM` | `N/A` | `QA-11X 10/10 Rescue Gate` | `N/A` | `Radon (CC <= 5)` | `OWASP ZAP (post-rescue)` | `N/A` | `Finding State Tracker JSON` | `Trivy` + `verificar-secretos.sh` | `Lefthook` |
-| **C# / .NET** (`dotnet/`) | `dotnet format` + `Roslyn (AnalysisLevel=latest-all)` | `xUnit` + `EF Core` + `PostgreSQL 17` + `KeyDB` | `Coverlet Cobertura (>= 95%)` | `dotnet list --vulnerable` + `--locked-mode` + `CycloneDX SBOM` | `Roslyn CA2100/CA3001/SYSLIB0011` | `Stryker.NET (>= 80%)` | `Karate Labs` + `OpenAPI` | `k6` (`make qa-load`) | `Roslyn CA1502 (CC <= 5)` | `OWASP ZAP Baseline` | `N/A (optional sidecar)` | `OpenTelemetry (app-instrumented)` | `Trivy` + `verificar-secretos.sh` | `Lefthook (secrets/commit)` |
-| **Java 21/25** (`java/`) | `Checkstyle` + `PMD` + `SpotBugs` | `JUnit 5` (Maven & Gradle) + `Flyway / Liquibase` + `PostgreSQL 17` + `KeyDB` | `JaCoCo (>= 95%)` | `CycloneDX SBOM` + `OWASP Dependency` | `SpotBugs + FindSecBugs` | `PITest (>= 80%)` | `Karate Labs` + `OpenAPI` | `k6` (`make qa-load`) | `PMD (CC <= 5, Cog <= 15)` | `OWASP ZAP Baseline` | `N/A (optional sidecar)` | `Micrometer (app-instrumented)` | `Trivy` + `verificar-secretos.sh` | `Lefthook (secrets/commit)` |
+| **C# / .NET & Blazor / Razor** (`dotnet/`) | `dotnet format` + `Roslyn (AnalysisLevel=latest-all)` | `xUnit` + **bUnit** (`.razor`/`.cshtml` parity) + `EF Core` + `PostgreSQL 17` + `KeyDB` | `Coverlet Cobertura (>= 95%)` | `dotnet list --vulnerable` + `--locked-mode` + `CycloneDX SBOM` | `Roslyn CA2100/CA3001/SYSLIB0011` | `Stryker.NET (>= 80%)` | `Karate Labs` + `OpenAPI` | `k6` (`make qa-load`) | `Roslyn CA1502 (CC <= 5)` | `OWASP ZAP Baseline` | `N/A (optional sidecar)` | `OpenTelemetry (app-instrumented)` | `Trivy` + `verificar-secretos.sh` | `Lefthook (secrets/commit)` |
+| **Java 21/25 & Kotlin JVM (Spring / Quarkus / Micronaut / Ktor)** (`java/`) | `Checkstyle` + `PMD` + `SpotBugs` + `Detekt` / `ktlint` (`-Werror`) | `JUnit 5` / `Kotest` (`*Spec.kt`) + `Flyway / Liquibase` + JPA / `JetBrains Exposed` + `PostgreSQL 17` + `KeyDB` | `JaCoCo (>= 95%)` | `CycloneDX SBOM` + `OWASP Dependency` | `SpotBugs + FindSecBugs` + Kotlin `SEC-03` SQL template | `PITest (>= 80%, incl. .kt)` | `Karate Labs` + `OpenAPI` | `k6` (`make qa-load`) | `PMD` / `Detekt` (`CC <= 5, Cog <= 15`) | `OWASP ZAP Baseline` | `N/A (optional sidecar)` | `Micrometer (app-instrumented)` | `Trivy` + `verificar-secretos.sh` | `Lefthook (secrets/commit)` |
 | **Go 1.26/1.27** (`go/`) | `go vet` + `golangci-lint v2` + `gofmt` | `go test -race -mod=readonly` + `goose / migrate / sqlc` + `PostgreSQL 17` + `KeyDB` | `go tool cover` + `gocov-xml (>= 95%)` | `govulncheck` + `cyclonedx-gomod SBOM` | `gosec` (via `golangci-lint`) | `gremlins (>= 80%)` | `Karate Labs` + `OpenAPI` | `k6` (`make qa-load`) | `cyclop (<= 5)` + `gocognit (<= 15)` | `OWASP ZAP Baseline` | `N/A (optional sidecar)` | `prometheus/client_golang (app)` | `Trivy` + `verificar-secretos.sh` | `Lefthook (secrets/commit)` |
 | **Flutter 3.50** (`flutter/`) | `dart format` + `dart analyze --fatal-infos --fatal-warnings` | `flutter test --no-pub` + widget / golden / `Semantics` a11y | `lcov (>= 95%)` | `pubspec.lock` + `--enforce-lockfile` + `Trivy CycloneDX SBOM` | `flutter_secure_storage` / TLS guards | `mutation_test (>= 80%)` | `Appium 3 (Flutter Integration Driver)` | `N/A` | `Dart strict-casts/raw-types` | `N/A` (delegated to BFF) | `N/A` | `Flutter DevTools / traces` | `Trivy` + `verificar-secretos.sh` | `Lefthook (secrets/commit)` |
 | **Rust Stable** (`rust/`) | `rustfmt` + `clippy -D warnings` | `cargo test` / `cargo-nextest` + `SQLx / Diesel` + `PostgreSQL 17` + `KeyDB` | `cargo-llvm-cov (>= 95%)` | `cargo-deny` (advisories/bans/licenses/sources) + `cargo-cyclonedx SBOM` + `--locked` | `clippy` + `// SAFETY:` invariants | `cargo-mutants (>= 80%)` | `Karate Labs` + `OpenAPI` | `k6` (`make qa-load`) | `clippy::cognitive_complexity` | `OWASP ZAP Baseline` | `N/A (optional sidecar)` | `metrics-exporter-prometheus (app)` | `Trivy` + `verificar-secretos.sh` | `Lefthook (secrets/commit)` |
+| **IaC (OpenTofu 1.13 / Terraform 1.17)** (`iac/`) | `tofu`/`terraform` `fmt -check` + `validate` + `tflint` | `tofu test` / `terraform test` (`*.tftest.hcl`, offline mock providers) | `N/A` | Provider lockfile `.terraform.lock.hcl` | `conftest` (OPA) + OpenGrep HCL (`42` rules) + `SEC-03` HCL | `N/A` | `N/A` (declarative IaC) | `N/A` | HCL schema / `validate` | `N/A` | `N/A` | `N/A` | `Trivy` IaC + `verificar-secretos.sh` + `iac/limpieza.sh` | `Lefthook` |
 | **Architecture** (`architecture/`) | `AJV CLI / CALM` (`validate_calm_architecture.sh`) | `CALM Schema & 7-Control Verification (qa-11x.calm.json)` | `N/A` | `CALM Control Integrity` | `7 Blocking Architecture Controls (RLS/WORM/mTLS)` | `N/A` | `FINOS CALM Architecture Gate` | `N/A` | `Graphify AST Coupling / Layer Check` | `N/A` | `N/A` | `CALM Validation Report` | `Trivy` + `verificar-secretos.sh` | `Lefthook` |
 | **MCP Server** (`mcp-server/`) | `ESLint 10 (--max-warnings 0)` + `tsc` | `Vitest` + `run-example-e2e.mjs` (Clean-Room `stdio`) | `@vitest/coverage-v8 (>= 95%)` | `pnpm audit` + `.npmrc (ignore-scripts=true)` | `eslint-plugin-security` + `promptGuard` + `audit_security_stig_owasp` | `N/A` | `Karate Labs (mcp_cli_test.feature)` | `N/A` | `SonarJS v4 (<= 15)` | `N/A` | `N/A` | `Pass-Quiet Telemetry & PR_VERDICT SHA-256` | `Trivy` + `verificar-secretos.sh` | `Lefthook` |
 
@@ -394,7 +403,7 @@ Each column in the matrix above maps to a specific defect class inside the [13-L
 
 ## 5. Verified Pinned Docker Image Digests
 
-All images are audited and locked via [`qa-11x-fleet-sync`](repos/qa-11x-fleet-sync.md) (`45` fleet images total):
+All images are audited and locked via [`qa-11x-fleet-sync`](repos/qa-11x-fleet-sync.md) (`47` fleet images total):
 
 | Image | Pinning & Registry Channel | Embedded Tooling Highlights |
 | :--- | :--- | :--- |
@@ -403,15 +412,17 @@ All images are audited and locked via [`qa-11x-fleet-sync`](repos/qa-11x-fleet-s
 | [`sinfallas/base-node-ionic:26`](https://hub.docker.com/r/sinfallas/base-node-ionic) | Pin `@sha256:<DIGEST>` via `qa-11x-fleet-sync` | Node 26, `pnpm`, `tsc`, `eslint`, `vitest`, `stryker`, UID `10001` |
 | [`sinfallas/base-bash-qa:latest`](https://hub.docker.com/r/sinfallas/base-bash-qa) | Pin `@sha256:<DIGEST>` via `qa-11x-fleet-sync` | `shellcheck`, `shfmt`, `bats`, rootless `kcov`, `python3` |
 | [`sinfallas/remote-graphify:latest`](https://hub.docker.com/r/sinfallas/remote-graphify) | Pin `@sha256:<DIGEST>` via `qa-11x-fleet-sync` | Polyglot Graphify AST graph generator (`graphify-out/`) |
-| [`sinfallas/base-sast-opengrep`](https://hub.docker.com/r/sinfallas/base-sast-opengrep) | Pin `@sha256:<DIGEST>` via `qa-11x-fleet-sync` | Air-gapped OpenGrep (`LGPL-2.1`) + `39` clean-room OWASP/ASVS rules |
+| [`sinfallas/base-sast-opengrep`](https://hub.docker.com/r/sinfallas/base-sast-opengrep) | Pin `@sha256:<DIGEST>` via `qa-11x-fleet-sync` | Air-gapped OpenGrep (`LGPL-2.1`) + `42` clean-room OWASP/ASVS rules (`11` packs / `12` languages incl. Terraform/OpenTofu HCL) |
 | [`sinfallas/karatelabs`](https://hub.docker.com/r/sinfallas/karatelabs) | Pin `@sha256:<DIGEST>` via `qa-11x-fleet-sync` | Karate Labs black-box API & UI BDD runner |
 | [`sinfallas/basephpcomposer:8.5`](https://hub.docker.com/r/sinfallas/basephpcomposer) | Pin `@sha256:<DIGEST>` via `qa-11x-fleet-sync` | PHP 8.5, Composer, PHPStan, Psalm, Pest/PCOV, Infection |
 | [`sinfallas/base-dotnet:11`](https://hub.docker.com/r/sinfallas/base-dotnet) | Pin `@sha256:<DIGEST>` via `qa-11x-fleet-sync` | .NET 11 SDK, Roslyn, Coverlet, Stryker.NET |
-| [`sinfallas/base-java:25`](https://hub.docker.com/r/sinfallas/base-java) | Pin `@sha256:<DIGEST>` via `qa-11x-fleet-sync` | JDK 25, Maven/Gradle, Checkstyle, PMD, SpotBugs, JaCoCo, PITest |
+| [`sinfallas/base-java:25`](https://hub.docker.com/r/sinfallas/base-java) | Pin `@sha256:<DIGEST>` via `qa-11x-fleet-sync` | JDK 25, Maven/Gradle, Checkstyle, PMD, SpotBugs, JaCoCo, PITest (Java & Kotlin JVM) |
 | [`sinfallas/base-go:1.27`](https://hub.docker.com/r/sinfallas/base-go) | Pin `@sha256:<DIGEST>` via `qa-11x-fleet-sync` | Go 1.27, `golangci-lint`, `gremlins` |
 | [`sinfallas/base-flutter:3.50`](https://hub.docker.com/r/sinfallas/base-flutter) | Pin `@sha256:<DIGEST>` via `qa-11x-fleet-sync` | Flutter 3.50 / Dart SDK, `mutation_test` |
 | [`sinfallas/base-rust:stable`](https://hub.docker.com/r/sinfallas/base-rust) | Pin `@sha256:<DIGEST>` via `qa-11x-fleet-sync` | Rust stable, `clippy`, `cargo-llvm-cov`, `cargo-mutants`, `cargo-deny` |
 | [`sinfallas/base-mobile-appium:26`](https://hub.docker.com/r/sinfallas/base-mobile-appium) | Pin `@sha256:<DIGEST>` via `qa-11x-fleet-sync` | Node 26, Appium 3, WebdriverIO Screenplay |
+| [`sinfallas/base-opentofu:1.13`](https://hub.docker.com/r/sinfallas/base-opentofu) | Pin `@sha256:<DIGEST>` via `qa-11x-fleet-sync` | Multi-arch (`amd64`/`arm64`) OpenTofu `1.13`, `tflint`, `conftest` (OPA), non-root UID `10001` |
+| [`sinfallas/base-terraform:1.17`](https://hub.docker.com/r/sinfallas/base-terraform) | Pin `@sha256:<DIGEST>` via `qa-11x-fleet-sync` | Multi-arch (`amd64`/`arm64`) HashiCorp Terraform `1.17`, `tflint`, `conftest` (OPA), non-root UID `10001` |
 | [`eqalpha/keydb`](https://hub.docker.com/r/eqalpha/keydb) *(multi-arch, digest-only pin)* | Pin `@sha256:<DIGEST>` via `qa-11x-fleet-sync` | Multi-threaded KeyDB cache, idempotency, ACLs & WS PubSub |
 
 ---
@@ -786,7 +797,7 @@ Waves 4 and 5 extend the frozen `v1.0.0` ecosystem with zero-breaking additive c
 ## 2. Air-Gapped OpenGrep SAST (M48)
 
 - **Image:** `sinfallas/base-sast-opengrep@sha256:<DIGEST>` (`LGPL-2.1`, zero telemetry, `--network none`).
-- **Rule Pack:** `39` clean-room `GPL-2.0-only` OWASP/ASVS security rules baked in `/opt/opengrep-rules`.
+- **Rule Pack:** `42` clean-room `GPL-2.0-only` OWASP/ASVS security rules across `11` packs / `12` languages baked in `/opt/opengrep-rules` (including Terraform/OpenTofu HCL rules: `unrestricted-ingress-cidr`, `public-s3-acl`, `unencrypted-storage`).
 - **Invocation:** `./scripts/auditar-sast.sh`, `make qa-sast`, or MCP `run_ephemeral_qa(stage="sast")`.
 - **Output:** Sanitized `.agents/.cache/sarif/opengrep.sarif` automatically ingested by `certify_11x_gate`, `qa-11x-ci-adapters`, `qa-11x-hub`, `qa-11x-ui`, and `qa-11x-compliance-bundle`.
 
@@ -844,9 +855,9 @@ Summary: 1. `blueprint://manifest` (`application/json`)
 
 | # | Tool Name | Set | Purpose |
 | :-: | :--- | :---: | :--- |
-| 1 | `inspect_project_config` | `core` | Detect 15 stacks, linter flags, missing pillars, tier readiness, and update status |
-| 2 | `inspect_ast_blast_radius` | `core` | Query `graphify-out/graph.json` for code Q&A, hotspots, and pre-edit blast radius |
-| 3 | `audit_test_pyramid_gaps` | `core` | Audit L01–L13 coverage gaps, orphan files/APIs, and spec coverage |
+| 1 | `inspect_project_config` | `core` | Detect 16 stacks (incl. dual-engine `iac/`), Level-1 polyglot frameworks & Kotlin JVM, linter flags, missing pillars, tier readiness, and update status |
+| 2 | `inspect_ast_blast_radius` | `core` | Query `graphify-out/graph.json` (incl. `*.astro`, `*.razor`, `*.cshtml`) for code Q&A, hotspots, and pre-edit blast radius |
+| 3 | `audit_test_pyramid_gaps` | `core` | Audit L01–L13 coverage gaps, orphan files/APIs (incl. Astro, Remix/RRv7, TanStack Start, Litestar, Blazor/bUnit, Quarkus/Micronaut/Ktor, Kotlin JVM), and spec coverage |
 | 4 | `fetch_blueprint_bundle` | `core` | Fetch SHA-256 verified stack blueprints & scripts (`include_content: false` index mode) |
 | 5 | `bootstrap_or_merge_11x` | `core` | Surgically merge `.example` templates without altering app code (`dry_run` default) |
 | 6 | `init_or_append_agents_md` | `core` | Create/update `AGENTS.md` Thin-Repo connector, `.qa-11x.json`, and governance docs |
@@ -854,10 +865,10 @@ Summary: 1. `blueprint://manifest` (`application/json`)
 | 8 | `propose_skill_evolution_pr` | `core` | Generate Dual-Consumer skill evolution proposal & GitHub URL (never emails directly) |
 | 9 | `session_flight_recorder` | `core` | Atomic `save`/`recover`/`clear` of `0600` `session_checkpoint.json` & `ACTIVE_TASK.md` |
 | 10 | `run_ephemeral_qa` | `core` | Run serialized Rule Zero Docker QA stages (`lint`, `unit`, `sast`, `all`, etc.), `expect_red`, auto-clean L1 |
-| 11 | `clean_workspace_11x` | `core` | 3-level cleanup (L1 caches, stopped containers, orphan nets; preserves reports & Docker images) |
-| 12 | `audit_security_stig_owasp` | `core` | 22 STIG V6R5 / ASVS 5.0 controls + 46 static rules (`+SEC-10` `.env` perm guard, `QA11X_REFERENCE_DATE`, `ENTERPRISE_HOLLOW_GATE`), SARIF 2.1.0, baseline |
-| 13 | `certify_11x_gate` | `core` | `13+1`-check pre-commit certification gate (incl. opt-in cryptographic `RED -> GREEN`) |
-| 14 | `analyze_ecosystem_specs` | `ext` | Zero-footprint multi-repo `:ro` reverse-specs, OpenAPI 3.1, HTML explorer |
+| 11 | `clean_workspace_11x` | `core` | 3-level cleanup (L1 caches incl. `.astro`, `.react-router`, `.tanstack`, stopped containers, orphan nets; preserves reports & Docker images) |
+| 12 | `audit_security_stig_owasp` | `core` | 22 STIG V6R5 / ASVS 5.0 controls + 46 static rules (`+SEC-03` HCL & Kotlin SQL templates, `SEC-10` `.env` perm guard, `QA11X_REFERENCE_DATE`, `ENTERPRISE_HOLLOW_GATE`), SARIF 2.1.0, baseline |
+| 13 | `certify_11x_gate` | `core` | `13+1`-check pre-commit certification gate (incl. Gate 7 Drizzle/TypeORM/Exposed parity & opt-in cryptographic `RED -> GREEN`) |
+| 14 | `analyze_ecosystem_specs` | `ext` | Zero-footprint multi-repo `:ro` reverse-specs (incl. Level-1 polyglot routes & Kotlin DTOs), OpenAPI 3.1, HTML explorer |
 | 15 | `audit_vibe_prototype` | `ext` | Diagnose/harden AI prototypes (`VIBE-SEC-001`..`QA-005`) + PG17 RLS SQL |
 | 16 | `evaluate_agent_trajectory` | `ext` | Offline/Docker evaluation of agent trajectories & RAG (`rawTrace`, AST order) |
 | 17 | `run_llm_red_team` | `ext` | Audit Promptfoo configs vs OWASP LLM Top 10 & run offline/Docker probes |
@@ -878,7 +889,7 @@ Summary: 1. `blueprint://manifest` (`application/json`)
 2. `blueprint://core/philosophy`
 3. `blueprint://security/disa-owasp-22`
 4. `blueprint://database/postgres-rls-worm`
-5. `blueprint://{stack}/readme` *(template across all 15 stacks)*
+5. `blueprint://{stack}/readme` *(template across all 16 stacks, incl. `blueprint://iac/readme`)*
 6. `blueprint://ui/refactoring-ui/{topic}` *(template)*
 7. `blueprint://core/active-task-template`
 8. `blueprint://core/cleanup-script`
@@ -910,7 +921,7 @@ QA-11X installs **13 modular progressive-disclosure skills** globally into your 
 
 | # | Skill Slug | Primary Role | Trigger Domain |
 | :-: | :--- | :--- | :--- |
-| 1 | [`qa-11x-architect`](qa-11x-architect.md) | Master QA-11X Orchestrator (`18` refs) | Initializing/auditing repos, 3-path routing, pre-commit certification |
+| 1 | [`qa-11x-architect`](qa-11x-architect.md) | Master QA-11X Orchestrator (`19` refs) | Initializing/auditing repos, 3-path routing, pre-commit certification |
 | 2 | [`qa-11x-docker-certifier`](qa-11x-docker-certifier.md) | Rule Zero Ephemeral Docker Certifier | Running linters, tests, mutation, E2E, rootless `kcov`, cleanups |
 | 3 | [`docker-trivy-keydb-hardening`](docker-trivy-keydb-hardening.md) | Container & KeyDB Security Hardening | Dockerfiles, Compose, Trivy IaC/CVE, KeyDB ACLs, OpenVEX |
 | 4 | [`graphify-ast-navigator`](graphify-ast-navigator.md) | AST Knowledge Graph Navigator | Code Q&A, caller/callee tracing, blast radius, layer boundaries |
@@ -940,15 +951,15 @@ Summary: Load whenever initializing or auditing QA in a repository, merging `.ex
 
 # Skill: `qa-11x-architect`
 
-- **Slug:** `qa-11x-architect` · **Size Budget:** `<= 12 KB` · **On-Demand References:** `18` modules (`references/01..18.md`)
-- **Role:** Master QA-11X v3.24 & DevSecOps routing orchestrator for `@sinfallas/mcp-qa-11x`.
+- **Slug:** `qa-11x-architect` · **Size Budget:** `<= 12 KB` · **On-Demand References:** `19` modules (`references/01..19.md`, incl. `19-stack-iac.md`)
+- **Role:** Master QA-11X & DevSecOps routing orchestrator for `@sinfallas/mcp-qa-11x`.
 
 ## Activation Trigger
 Load whenever initializing or auditing QA in a repository, merging `.example` blueprints, writing or updating unit/BDD/mutation/E2E tests, enforcing DISA STIG / OWASP ASVS controls, running ephemeral Docker QA, or certifying tasks prior to local `git commit`.
 
 ## Core Directives
 - Reads `.qa-11x.json` v3 (`starter` | `standard` | `enterprise`) and opens mutating tasks with `[QA-11X | Tier: <tier> | Path: <DOCS_ONLY|MICRO_CHANGE|FULL_11X>]`.
-- Routes to the 12 lazy-loaded sub-skills and 18 stack/domain references (`01`..`18.md`) without bloating initial prompt context.
+- Routes to the 12 lazy-loaded sub-skills and 19 stack/domain references (`01`..`19.md`) without bloating initial prompt context.
 - Enforces the [10 Executive Laws](../../qa-11x/index.md), [13-Layer Quality Pyramid](../../qa-11x/architecture-pyramid.md), 11 UAT Anti-Blindness rules, `QA-TEST-SYNC-01`, and `QA-GIT-GATE-01` (local commit only; never auto-`git push`).
 - Integrates directly with all [20 QA-11X MCP Tools](../qa-11x-tools.md).
 
@@ -1198,10 +1209,10 @@ Summary: `qa-11x-ecosystem` is the zero-code global coordination plane for the *
 | # | Repository | Role | Distribution |
 | :-: | :--- | :--- | :--- |
 | 1 | `qa-11x-ecosystem` | Global control plane & contract ledger | Git (control plane + 4-scenario lab) |
-| 2 | [`qa-11x`](qa-11x.md) *(local: `qa-testing-blueprints`)* | Core engine (`@sinfallas/mcp-qa-11x`, `46` static rules) | npmjs + MCP Registry |
+| 2 | [`qa-11x`](qa-11x.md) *(local: `qa-testing-blueprints`)* | Core engine (`@sinfallas/mcp-qa-11x`, `16` stacks, `329` artifacts, `46` static rules) | npmjs + MCP Registry |
 | 3 | [`qa-11x-website`](qa-11x-website.md) | Product & observatory portal (`ADR-002`) | Cloudflare Pages |
-| 4 | [`qa-11x-lab`](qa-11x-lab.md) | Ground-truth 23-scenario testbed & 9-stage E2E | Git (offline lab) |
-| 5 | [`qa-11x-fleet-sync`](qa-11x-fleet-sync.md) | OCI digest verifier, certifier & rotator | Git + Launchpad `.deb` |
+| 4 | [`qa-11x-lab`](qa-11x-lab.md) | Ground-truth 25-scenario testbed & 9-stage E2E | Git (offline lab) |
+| 5 | [`qa-11x-fleet-sync`](qa-11x-fleet-sync.md) | OCI digest verifier, certifier & rotator (`47` images) | Git + Launchpad `.deb` |
 | 6 | [`qa-11x-ci-adapters`](qa-11x-ci-adapters.md) | Multi-forge verification-only CI templates | Git SHA-40 |
 | 7 | [`qa-11x-compliance-bundle`](qa-11x-compliance-bundle.md) | Deterministic OSCAL `1.1.3` & SLSA bundler | Git + Launchpad `.deb` |
 | 8 | [`qa-11x-hub`](qa-11x-hub.md) | Self-hosted PG17 RLS + WORM governance portal | Docker Hub (`amd64`/`arm64`) |
@@ -1225,7 +1236,7 @@ Think of **QA-11X** as a software quality factory where [`qa-11x`](qa-11x.md) (`
 - **[`qa-11x-compliance-bundle`](qa-11x-compliance-bundle.md) — The Audit "Notary":** Packages local reports, requirements traceability, and cryptographic signatures into a deterministic, source-code-free folder ready to hand to formal auditors (ISO 27001, SOC 2, EU CRA, DORA, NIST OSCAL).
 
 ### 3. Testing & Coordinating QA-11X Itself (Labs & Blueprints)
-- **[`qa-11x-lab`](qa-11x-lab.md) — The Crash-Test Track:** Contains `23` sample projects with intentional security and quality flaws to verify empirically that QA-11X actually catches them (plus a 9-stage offline end-to-end suite).
+- **[`qa-11x-lab`](qa-11x-lab.md) — The Crash-Test Track:** Contains `25` sample projects with intentional security and quality flaws (plus Gold-Standard benchmarks) to verify empirically that QA-11X actually catches them (plus a 9-stage offline end-to-end suite).
 - **[`qa-11x-bench`](qa-11x-bench.md) — The Stopwatch & Leaderboard:** Measures detection accuracy and consistency statistically (`$0` offline) and generates the verified leaderboard shown on `qa-11x-website`.
 - **`qa-11x-ecosystem` — The Master Blueprint Binder:** Documentation-only repository (zero code) that records shared JSON contracts and roadmap coordination so all 10 repositories stay compatible.
 
@@ -1260,9 +1271,9 @@ Think of **QA-11X** as a software quality factory where [`qa-11x`](qa-11x.md) (`
 - **Wave 1–2:** Froze core JSON schemas, closed producer contracts `R1`–`R6`, and upgraded all satellites to `tier: "enterprise"` with embedded offline labs.
 - **Wave 3:** Unified product portal (`ADR-001`), chained 8-stage offline ecosystem E2E (`scenarios/23-ecosystem-e2e-golden`), and initial contract freeze.
 - **Wave 4 (3/4 done):** Completed M45 Day-1 SARIF Baseline, M46 Graphify AST incremental mutation, and Multi-Framework OSCAL (`iso27001`, `soc2`, `eu-cra`, `dora`); Step 13 opt-in public live A/B study (`N=12`, `runs=5`) remains operator opt-in.
-- **Wave 5:** Embedded `squawk`, `cosign v3`, `zizmor`, new `sinfallas/base-sast-opengrep` (`39` OWASP rules), offline `.cosign.bundle` sidecars (`I1`), Hub SVG trends, and expanded `ci-adapters`/`ui` gates.
+- **Wave 5:** Embedded `squawk`, `cosign v3`, `zizmor`, `sinfallas/base-sast-opengrep` (`42` OWASP/ASVS rules incl. HCL), dual-engine `iac/` (`sinfallas/base-opentofu:1.13` + `sinfallas/base-terraform:1.17`, `47` fleet images: `23` `qa-11x` + `16` `third-party` + `8` `ops-11x`), offline `.cosign.bundle` sidecars (`I1`), Hub SVG trends, and expanded `ci-adapters`/`ui` gates.
 - **Wave 5.5:** Closed all `23` consensus hardening items (`C-01..C-03`, `H-01..H-09`, `M-01..M-09`, `L-01..L-02`), Pure Thin-Repo across 10/10 repos, direct Hub Cosign verification, Stage 9 `ops-11x` bridge, and `QA-AI-TOKEN-ECON-01`.
-- **Audit Hardening & `QA-LAB-11X-STD`:** Froze additive **`QA-LAB-11X-STD`** (`"1.0.0"`, `44` offline scenarios across 9 repos) in `CONTRACTS.{md,es.md}`, added Rule Zero `Makefile`, `docker-compose.qa.yml`, `lefthook.yml`, `tests/test_control_plane.unit.py`, and a 4-scenario control-plane offline lab, alongside suite-wide security hardening (`SEC-10`, intra-network TLSv1.3 in Hub, strict SHA-256 CSP in UI, isolated PR verdicts in CI Adapters, and host-bound auth in Fleet Sync).
+- **Audit Hardening & `QA-LAB-11X-STD`:** Froze additive **`QA-LAB-11X-STD`** (`"1.0.0"`, `45` offline scenarios across `9/9` repos, `329` core `manifest.json` artifacts) in `CONTRACTS.{md,es.md}`, added Rule Zero `Makefile`, `docker-compose.qa.yml`, `lefthook.yml`, `tests/test_control_plane.unit.py`, and a 4-scenario control-plane offline lab, alongside suite-wide security hardening (`SEC-10`, intra-network TLSv1.3 in Hub, strict SHA-256 CSP in UI, isolated PR verdicts in CI Adapters, and host-bound auth in Fleet Sync).
 
 ## Verification & Read-Only Ecosystem Status Monitor (`make qa-status`)
 
@@ -1286,16 +1297,16 @@ Summary: `qa-11x` is the authoritative core engine bundling:
 ## Architecture & Manifest
 
 `qa-11x` is the authoritative core engine bundling:
-- **`manifest.json` (`schema_version: "1.0.0"`):** Cryptographic SHA-256 index of all blueprint artifacts across **15 hydratable stacks** + `architecture/` + `mcp-server/`, plus `mcp_tools_catalog_sha256`.
-- **`mcp-server/`:** TypeScript MCP Server & headless CLI (`bin: mcp-qa-11x`) exposing **20 MCP tools**, **13 MCP resources** (`?lang=en|es`), **14 CLI subcommands**, and `--toolset=core|auto|full` token filtering.
-- **`.agents/skills/`:** **13 modular progressive-disclosure skills** installed globally into user IDE directories via `install-skill` (zero consumer repo duplication).
+- **`manifest.json` (`schema_version: "1.0.0"`):** Cryptographic SHA-256 index of **`329` blueprint artifacts** across **16 hydratable stacks** (including dual-engine `iac/` and `java/detekt.yml.example`) + `architecture/` + `mcp-server/`, plus `mcp_tools_catalog_sha256`.
+- **`mcp-server/`:** TypeScript MCP Server & headless CLI (`bin: mcp-qa-11x`) exposing **20 MCP tools**, **13 MCP resources** (`?lang=en|es`, incl. bilingual `blueprint://iac/readme`), **14 CLI subcommands**, and `--toolset=core|auto|full` token filtering.
+- **`.agents/skills/`:** **13 modular progressive-disclosure skills** (`19` references in `qa-11x-architect`, incl. `19-stack-iac.md`) installed globally into user IDE directories via `install-skill` (zero consumer repo duplication).
 - **`.agents/schemas/`:** **9 Draft 2020-12 JSON Schemas** governing `.qa-11x.json` v3, `pr_verdict_attestation.json`, `qa-evidence`, `sarif-profile`, `sarif-baseline`, `mutation-summary`, `session-diagnosis`, `session_checkpoint`, and `boundaries`.
 
 ## Core Capabilities
 
 - **Headless Certification (`certify`) & Signed Attestation (`generate_pr_verdict.py`):** `mcp-qa-11x certify` executes the `13+1`-check gate (incl. opt-in cryptographic `RED -> GREEN` TDD check) and optional Release Gate; `.agents/scripts/generate_pr_verdict.py` (`make pr-verdict`) emits signed `.agents/artifacts/pr_verdict_attestation.json` (`"APTO PARA MERGE"` or `"BLOQUEADO"`), `attestation_sha256`, optional `.hmac`, and detached Wave 5 `.cosign.bundle` sidecar (`I1`).
 - **Static Security Auditor (`audit`):** Runs **46** deterministic rules (`+QA-IGNORE-FORBIDDEN`) mapped to 22 DISA ASD STIG V6R5 & OWASP ASVS 5.0 controls with SARIF 2.1.0 output (`SEC-06` redacted), additive zero-source `codeFlows`/`threadFlows` sanitization in `_sarif_sanitizer.py` & `sarif-profile.v1.schema.json` (`MAX_CODE_FLOWS=5`, `MAX_THREAD_FLOWS=3`, `MAX_THREAD_FLOW_LOCATIONS=32`, relative POSIX URIs, zero forbidden keys `snippet`/`contextRegion`/`contents`/`rendered`, omitted when absent), Day-1 SARIF Baseline (`M45`), and FINOS CALM validation (`7` mandatory controls).
-- **Core Hardening, `QA-LAB-11X-STD` & Native Antigravity Packager:** Includes `SEC-10` live `.env` permission checks (`mode > 0600`), expanded `SENSITIVE_HOME_SUBDIRS`, fail-closed `TRIVY_OFFLINE_DB_MISSING`, `ENTERPRISE_HOLLOW_GATE`, CALM auto-discovery + `"architecture/calm.json": "declined"` (strictly scoped to docs-only / control-plane repos; runtime `enterprise` repos remain required to ship valid FINOS CALM) + duplicate-key/dangling-control checks, refined L04 ORM detection (`isPlainDtoOnlyModelFile`, keeping pure `@dataclass`/`TypedDict`/`BaseModel` DTOs `NOT_APPLICABLE` `CON-26` without suppressing SQLAlchemy/Laravel/Doctrine/Alembic models), `QA11X_REFERENCE_DATE`, `<30%` L08 mutation scope guard, Playwright SPA L07 equivalence, `0` AST package cycles (`jsonDuplicateKey.ts`), a `6`-scenario `QA-LAB-11X-STD` offline lab (`tests/lab/run-lab.mjs`), `scripts/package-antigravity-plugin.sh`, `grep`-free fail-closed `scripts/install-skill.sh`, 2-step DNS rebinding guards in TMS HTTP clients, and Wave 4–5 modules (`squawk`, `sinfallas/base-sast-opengrep`, `M46`, `cosign v3`, and `diagnose-session`).
+- **Core Hardening, `QA-LAB-11X-STD` & Native Antigravity Packager:** Includes `SEC-10` live `.env` permission checks (`mode > 0600`), expanded `SENSITIVE_HOME_SUBDIRS`, fail-closed `TRIVY_OFFLINE_DB_MISSING`, `ENTERPRISE_HOLLOW_GATE`, CALM auto-discovery + `"architecture/calm.json": "declined"` (strictly scoped to docs-only / control-plane repos; runtime `enterprise` repos remain required to ship valid FINOS CALM) + duplicate-key/dangling-control checks, refined L04 ORM detection (`isPlainDtoOnlyModelFile`, keeping pure `@dataclass`/`TypedDict`/`BaseModel` DTOs `NOT_APPLICABLE` `CON-26` without suppressing SQLAlchemy/Laravel/Doctrine/Alembic models), `QA11X_REFERENCE_DATE`, `<30%` L08 mutation scope guard, Playwright SPA L07 equivalence, `0` AST package cycles (`jsonDuplicateKey.ts`), a `7`-scenario `QA-LAB-11X-STD` offline lab (`tests/lab/run-lab.mjs`, adding `07-polyglot-frameworks-and-kotlin-jvm`), zero-new-image Level-1 polyglot framework parity (Astro, Remix/RRv7, TanStack Start, Drizzle/TypeORM, Litestar, Blazor/Razor, Quarkus/Micronaut/Ktor) & first-class Kotlin JVM (`java/detekt.yml.example`, JetBrains Exposed, `SEC-03` SQL template injection), `scripts/package-antigravity-plugin.sh`, `grep`-free fail-closed `scripts/install-skill.sh`, 2-step DNS rebinding guards in TMS HTTP clients, and Wave 4–5 modules (`squawk`, `sinfallas/base-sast-opengrep`, `M46`, `cosign v3`, and `diagnose-session`).
 
 ## Quick CLI Examples
 
@@ -1310,7 +1321,7 @@ npx -y @sinfallas/mcp-qa-11x@latest blast-radius --changed-since main --git-sign
 npx -y @sinfallas/mcp-qa-11x@latest certify --strict --release-gate
 ```
 
-See also: [QA-11X MCP Tools (20) & 14 CLI Subcommands](../../mcp/qa-11x-tools.md) · [15 Polyglot Blueprints & 17-Environment Testing Matrix](../blueprints.md#3-testing-tools-matrix-17-environments) · [14 Testing Categories Guide](../blueprints.md#4-detailed-guide-to-the-14-testing-categories) · [13 Skills Index](../../mcp/skills/index.md).
+See also: [QA-11X MCP Tools (20) & 14 CLI Subcommands](../../mcp/qa-11x-tools.md) · [16 Polyglot Blueprints & 18-Environment Testing Matrix](../blueprints.md#3-testing-tools-matrix-18-environments) · [14 Testing Categories Guide](../blueprints.md#4-detailed-guide-to-the-14-testing-categories) · [13 Skills Index](../../mcp/skills/index.md).
 
 ---
 
@@ -1321,7 +1332,7 @@ Summary: `qa-11x-lab` validates `@sinfallas/mcp-qa-11x` and the full 10-repo eco
 # `qa-11x-lab` — Ground-Truth Testbed & 9-Stage Ecosystem E2E
 
 - **Repository:** [`tecno-consultores/qa-11x-lab`](https://github.com/tecno-consultores/qa-11x-lab)
-- **Role:** Empirical local ground-truth testbed, 9-stage cross-repo E2E harness, `16`-image contract verifier, and opt-in agentic A/B benchmark runner · MIT License
+- **Role:** Empirical local ground-truth testbed, 9-stage cross-repo E2E harness, `18`-image contract verifier, and opt-in agentic A/B benchmark runner · MIT License
 
 ---
 
@@ -1329,7 +1340,7 @@ Summary: `qa-11x-lab` validates `@sinfallas/mcp-qa-11x` and the full 10-repo eco
 
 `qa-11x-lab` validates `@sinfallas/mcp-qa-11x` and the full 10-repo ecosystem (+ `ops-11x`) empirically without modifying any source repository:
 - Strictly enforces **Rule Zero**: zero `/var/run/docker.sock` mounts, `QA_MAX_CONCURRENT_CONTAINERS=1`, all sibling repos and `scenarios/` mounted `:ro`, disposable sandboxes under `/tmp/qa-11x-sandbox`, `@sha256:`-pinned runtime images, allowlisted child env (`0o700`, `8 MiB` capture cap) in `isolation.mjs`, and `.env` `/dev/null` mask + `--read-only` + `root:*` + symlink-ancestor `--log-dir` guard in `run-lab.sh`.
-- **23 Ground-Truth Scenarios (`scenarios/01`..`23`) + 4-Scenario `QA-LAB-11X-STD` Self-Lab:** Includes 4 runtime-executable suites (`01`, `04`, `07`, `23-ecosystem-e2e-golden`), 19 static fixtures (with deterministic `QA11X_REFERENCE_DATE=2026-12-15` pinning in Scenario 22 passing 3/3 stacks), **7 zero-false-positive gold benchmarks**, `16` offline OCI image contracts (`15` `sinfallas/*` incl. `sinfallas/base-sast-opengrep` with `39` OWASP rules, `base-ops-11x`, and `squawk`/`cosign`/`zizmor` in `base-python-uv`, plus Playwright), `44` total MCP checks, `17` CLI checks, self-test suites (BATS + Node + Python), root AST graph (`.graphifyignore`), `--skip-optional-siblings` in `run-ecosystem.sh`, and a `4`-scenario `QA-LAB-11X-STD` self-lab preserving `scenarios/01..23`.
+- **25 Ground-Truth Scenarios (`scenarios/01`..`25`) + 4-Scenario `QA-LAB-11X-STD` Self-Lab:** Includes 4 runtime-executable suites (`01`, `04`, `07`, `23-ecosystem-e2e-golden`), 21 static fixtures (with `scenarios/13-compliant-polyglot-stacks/iac-module/` passing `6/6` compliant polyglot stacks, `scenarios/12-polyglot-security-parity-and-debt/polyglot-sec-traps/iac/insecure.tf` HCL `SEC-03`, Scenarios `09`/`12` aligned with `QA-IGNORE-FORBIDDEN`, deterministic `QA11X_REFERENCE_DATE=2026-12-15` pinning in Scenario 22, negative `24-v326-polyglot-frameworks-and-kotlin-parity`, and Gold-Standard positive `25-compliant-v326-polyglot-frameworks-and-kotlin`), **8 zero-false-positive gold benchmarks**, `18` offline OCI image contracts (`17` `sinfallas/*` incl. `img:base-opentofu`, `img:base-terraform`, `img:base-sast-opengrep` with `42` OWASP/ASVS rules incl. HCL, `base-ops-11x`, and `squawk`/`cosign`/`zizmor` in `base-python-uv`, plus Playwright), `47`-image `fleet.lock.json` assertions in Stages 2 and 5, `44` total MCP checks, `17` CLI checks, self-test suites (BATS + Node + Python), root AST graph (`.graphifyignore`), `--skip-optional-siblings` in `run-ecosystem.sh`, and a `4`-scenario `QA-LAB-11X-STD` self-lab preserving `scenarios/01..25`.
 
 ## Chained Cross-Repo E2E (`harness/ecosystem/run-ecosystem.sh`)
 
@@ -1344,7 +1355,7 @@ Summary: `qa-11x-lab` validates `@sinfallas/mcp-qa-11x` and the full 10-repo eco
 `./harness/run-lab.sh` supports `-q/--quiet`, `--json` (`PASS <= 2 KB`, `FAIL <= 8 KB`), `--tail`, and `--log-dir`, exiting `0` (PASS), `1` (verification FAIL), or `2` (CLI / unpinned digest / Rule Zero error):
 
 ```bash
-make verify-local            # All 23 ground-truth scenarios via MCP
+make verify-local            # All 25 ground-truth scenarios via MCP
 make verify-dual-consumer    # Python <-> TypeScript dual-consumer parity
 make verify-ecosystem        # 9-stage E2E-01 + adversarial E2E-02
 make benchmark-selftest      # $0 offline A/B benchmark self-test (results.json 1.2.0)
@@ -1435,7 +1446,7 @@ Summary: `qa-11x-fleet-sync` verifies live multi-architecture OCI digests, execu
 
 `qa-11x-fleet-sync` verifies live multi-architecture OCI digests, executes serialized runtime contract probes & Trivy gates (`max_high: 0`, `max_critical: 0`), rotates `@sha256:` pins atomically across repositories, and exports cryptographically sealed `dist/fleet.lock.json` (`schema_version: "1.0"`).
 
-`fleet-manifest.json` tracks **45 OCI images** across 3 groups: `21` `qa-11x`, `16` `third-party`, and `8` `ops-11x`.
+`fleet-manifest.json` tracks **47 OCI images** across 3 groups: `23` `qa-11x` (including multi-arch `opentofu-1.13`, `terraform-1.17`, and `sast-opengrep`), `16` `third-party`, and `8` `ops-11x`.
 
 ## CLI Commands & Exit Codes
 
@@ -5666,7 +5677,7 @@ Every project works **100% standalone**, or connects cleanly through **zero-coup
 │ • Git/forges │                  │ • 20 MCP     │ │ • 9 frozen MCP tools      │   │ • Proxmox MCP │
 │ • Worktrees  │                  │   tools      │ │   (@sinfallas/mcp-ops-11x)│   │   (29 tools)  │
 │ • Releases   │                  │ • 13 skills  │ │ • ops-11x PyPI CLI        │   │ • MikroTik MCP│
-│ • --json     │                  │ • 15 stacks  │ │ • base-ops-11x Docker     │   │   (29 tools)  │
+│ • --json     │                  │ • 16 stacks  │ │ • base-ops-11x Docker     │   │   (29 tools)  │
 └──────┬───────┘                  │ • 46 rules   │ │ • Launchpad .deb hosts    │   └───────┬───────┘
        │                          └──────┬───────┘ └─────────────┬─────────────┘           │
        │ Local commit /                  │                       │                         │
@@ -5998,20 +6009,21 @@ All `v1.x` evolution strictly obeys **additive-only SemVer**: zero breaking chan
 | # | Contract Artifact | Owner | Version | Key Invariants |
 | :-: | :--- | :--- | :---: | :--- |
 | 1 | `.qa-11x.json` | `qa-11x` | `3` (int) | `tier`, `stacks`, `governanceDocs` (`enabled\|declined\|legacy_preserved`) |
-| 2 | `manifest.json` | `qa-11x` | `"1.0.0"` | `321` SHA-256 artifacts + `mcp_tools_catalog_sha256` + `9` Draft 2020-12 schemas |
+| 2 | `manifest.json` | `qa-11x` | `"1.0.0"` | `329` SHA-256 artifacts + `mcp_tools_catalog_sha256` + `9` Draft 2020-12 schemas |
 | 3 | `pr_verdict_attestation.json` | `qa-11x` | `1` (int) | `R1` (`manifest_sha256: string\|null`), `I1` immutable root, `"APTO PARA MERGE"\|"BLOQUEADO"`, `worktree_clean`, `attestation_sha256`, `.hmac`/`.cosign.bundle` |
 | 4 | `*.sarif` | `qa-11x` | `"2.1.0"` | `R6` 4 severity levels, ignore `status: "rejected"`, `SEC-06`/`I4` zero source snippets, additive bounded `codeFlows`/`threadFlows` (`5`/`3`/`32`, relative POSIX URIs, zero `snippet`/`contextRegion`/`contents`/`rendered`), `partialFingerprints` |
 | 5 | `session_checkpoint.json` / `certify_state.json` / `graph.json` | `qa-11x` | `"1.0"` / `2` | Atomic `0600` flight recorder, `BREAKER-42` state, Graphify AST |
 | 6 | `diagnose-session` (`case.json`) | `qa-11x` | `"1.0.0"` | `R3` `.agents/.cache/forensics/` + `{report}` wrapper |
 | 7 | EARS `*.spec.md`, CALM, CycloneDX SBOM | `qa-11x` | EARS / 1.2 / CDX | `R5` discovers `{calm.json, *.calm.json}` & `{sbom.cyclonedx.json, *.cdx.json}` |
-| 8 | `dist/fleet.lock.json` | `qa-11x-fleet-sync` | `"1.0"` | `R2` `45` certified images (`21` `qa-11x` + `16` `third-party` = `37` QA suite + `8` `ops-11x`), `.sha256`/`.hmac`/`.cosign.bundle` |
+| 8 | `dist/fleet.lock.json` | `qa-11x-fleet-sync` | `"1.0"` | `R2` `47` certified images (`23` `qa-11x` + `16` `third-party` = `39` QA suite + `8` `ops-11x`), `.sha256`/`.hmac`/`.cosign.bundle` |
 | 9 | `ci_gate_result.json` | `qa-11x-ci-adapters` | `"1.0.0"` | Additive `mutation_msi_pct` & `mutation_mode` + 3 forge report schemas |
 | 10 | `bundle-manifest.json` / OSCAL / `provenance.intoto.jsonl` | `qa-11x-compliance-bundle` | `1` / `1.1.3` / v1 | Deterministic `mtime=0`, zero source, multi-framework `--frameworks`, `.cosign.bundle` |
 | 11 | `results.json` -> `index.json` -> `dist/leaderboard.json` | `qa-11x-lab` -> `bench` | `"1.2.0"` -> `"1.0.0"` | `R4` 64-hex `arm_fingerprints`, `selftest_passed`, `claude\|codex\|gemini\|custom` |
 
 ### Additive Wave 4–5 & Audit Hardening Extensions
 - `sarif-baseline.schema.json` (`"1.0"`) · `mutation-summary.v1.schema.json` (`"1.0"`, `I8`) · Multi-framework OSCAL (`iso27001,soc2,eu-cra,dora` + OpenVEX `v0.2.0`) · `squawk-migrations.sarif` & `opengrep.sarif` (`I4`) · Offline detached `.cosign.bundle` sidecars (`I1`).
-- **`QA-LAB-11X-STD` (`schema_version: "1.0.0"`, frozen `2026-12-22`):** Standardized trimodal + adversarial trap offline laboratory across all `9` QA-11X repositories (`44` scenarios total, preserving `qa-11x-lab/scenarios/01..23`) via `tests/lab/scenarios/NN-*/expected-findings.json` + `run-lab.{py,mjs}` with `--scenario`, `--json` (`<= 2 KB` PASS), `forbid_silent_skip: true`, `zero_footprint_sha256: true`, and `/tmp`-only `graph.fixture.json` materialization.
+- **`QA-LAB-11X-STD` (`schema_version: "1.0.0"`, frozen `2026-12-22`):** Standardized trimodal + adversarial trap offline laboratory across all `9` QA-11X repositories (`45` scenarios total, preserving `qa-11x-lab/scenarios/01..25`) via `tests/lab/scenarios/NN-*/expected-findings.json` + `run-lab.{py,mjs}` with `--scenario`, `--json` (`<= 2 KB` PASS), `forbid_silent_skip: true`, `zero_footprint_sha256: true`, and `/tmp`-only `graph.fixture.json` materialization.
+- **`QA-11X ↔ Ops-11X` IaC Boundary:** `qa-11x` stack #16 (`iac/`) verifies dual-engine **OpenTofu `1.13` + HashiCorp Terraform `1.17`** (`sinfallas/base-opentofu:1.13` / `sinfallas/base-terraform:1.17`, `42` OpenGrep rules incl. HCL), while **Ansible remains strictly outside `qa-11x`** — aligned with `ops-11x` Wave 3 removing Ansible from `base-ops-11x`.
 
 ---
 
@@ -6161,11 +6173,11 @@ Not every repository in the 11X Family shares the same open-source license. Veri
 
 ## 3. Contributing & Blueprint `.example` Convention (`CONTRIBUTING.md`)
 
-All 15 polyglot stack directories inside `qa-testing-blueprints` follow a strict **3-Category Convention** separating directly executable QA infrastructure from hydratable consumer project templates (`sync_governance.py` / `manifest.json`):
+All 16 polyglot stack directories inside `qa-testing-blueprints` follow a strict **3-Category Convention** separating directly executable QA infrastructure from hydratable consumer project templates (`sync_governance.py` / `manifest.json`):
 
-1. **Category 1 — Root QA Infrastructure (No `.example`):** `docker-compose.qa.yml` (`copy_if_missing_or_update_qa`) and `limpieza.sh` (`overwrite_executable`) across all 15 stacks. Executed directly under Rule Zero and synced cleanly into target repositories.
+1. **Category 1 — Root QA Infrastructure (No `.example`):** `docker-compose.qa.yml` (`copy_if_missing_or_update_qa`) and `limpieza.sh` (`overwrite_executable`) across all 16 stacks. Executed directly under Rule Zero and synced cleanly into target repositories.
 2. **Category 2 — Direct Executable Rule Zero Suites & Runtime Assets (No `.example`):** `tests/**`, `test/*.feature`, `test/*.bats`, `e2e/*.ts`, `mobile-appium/wdio.conf.ts`, `vibe-rescue/audit_vibe_prototype.py`, `vibe-rescue/templates/rls_hardening.sql`, `ai-evals/**/*.py`, and `ai-evals/promptfooconfig.yaml`. Runnable immediately without renaming.
-3. **Category 3 — Hydratable Root Configs & Sample Templates (With `.example`):** `Makefile.example`, `package.json.example`, `pyproject.toml.example`, `tsconfig.json.example`, `vite.config.ts.example`, `vitest.config.ts.example`, `playwright.config.ts.example`, `gitignore.example` (hydrates to `.gitignore`), `php.ini.example`, `nginx/default.conf.example`, and `fastapi/initdb/01-init-rls-role.sql.example`. Stripped of `.example` during hydration via `surgical_merge`, `append_missing_lines`, or `copy_if_missing`.
+3. **Category 3 — Hydratable Root Configs & Sample Templates (With `.example`):** `Makefile.example`, `package.json.example`, `pyproject.toml.example`, `tsconfig.json.example`, `vite.config.ts.example`, `vitest.config.ts.example`, `playwright.config.ts.example`, `gitignore.example` (hydrates to `.gitignore`), `php.ini.example`, `nginx/default.conf.example`, `fastapi/initdb/01-init-rls-role.sql.example`, `java/detekt.yml.example`, `iac/.tflint.hcl.example`, and `iac/policy/iac.rego.example`. Stripped of `.example` during hydration via `surgical_merge`, `append_missing_lines`, or `copy_if_missing`.
 
 ### Continuous Agent Evolution (`propose_skill_evolution_pr` & `reconcile-agents`)
 
@@ -6208,7 +6220,7 @@ All 15 polyglot stack directories inside `qa-testing-blueprints` follow a strict
 | Repository / Track | Current Status | Next Planned Milestones |
 | :--- | :--- | :--- |
 | **`qa-11x-ecosystem`** | **`23 / 24` steps complete** (`Waves 1–3`, `Wave 5`, `Wave 5.5` graduated; `Wave 4` `3/4` offline steps complete) | **Wave 4 Step 13 (`4.1`):** Opt-in live public A/B agentic benchmark study (`--suite extended`, `N=12`, `runs=5`) across `qa-11x-lab` → `qa-11x-bench` → `qa-11x-website`. |
-| **`qa-11x-lab`** | **`23` ground-truth scenarios** + `9`-stage E2E + `4`-scenario self-lab + native `gemini` runner (`B=10000`, `PCG32`, McNemar/Holm-Bonferroni, Inspect AI JSONL) | **Active:** Ready for opt-in multi-model A/B studies (`claude`, `codex`, `gemini`, `custom`). |
+| **`qa-11x-lab`** | **`25` ground-truth scenarios** + `18` OCI contracts + `9`-stage E2E + `4`-scenario self-lab + native `gemini` runner (`B=10000`, `PCG32`, McNemar/Holm-Bonferroni, Inspect AI JSONL) | **Active:** Ready for opt-in multi-model A/B studies (`claude`, `codex`, `gemini`, `custom`). |
 | **`ops-11x-ecosystem`** | **Wave 1 & Wave 3 graduated; Wave 2 active** (FINOS CALM `8/8/5`, `4`-scenario lab) | **Wave 2:** Multi-arch `linux/arm64` for `sinfallas/base-ops-11x`, standalone `mcp-nginx-proxy-manager-lab`, HostGrid/MCP minor milestones, and unified cross-family release gate. |
 | **`ops-11x`** | **GA (Wave 3)** (`linux/amd64`, slimmed `13` binaries, `9` MCP tools, `contracts/v2.0.0-freeze.json`, `ops-11x-lab` `7/7`) | Publish multi-arch **`linux/arm64`** digest for `sinfallas/base-ops-11x` once QEMU or native ARM64 builder is available. |
 | **`mcp-mikrotik-rest`** | **GA** (`29` tools, `38` CHR scenarios, `mcp-mikrotik-lab` `7/7`) | **Backlog:** Native RouterOS REST mutual TLS (`mTLS`) client certificates and scheduled multi-router maintenance waves. |
@@ -6591,7 +6603,7 @@ Beyond unit and integration tests, the 11X Family verifies real-world security b
 | Layer | Purpose | Scope Across Ecosystem | Isolation & Execution Model |
 | :--- | :--- | :--- | :--- |
 | **Layer 1 — Standalone Ground-Truth Labs (`*-lab`)** | Independent adversarial & end-to-end verification of a sibling repository without polluting it | **`8` standalone repos** (`qa-11x-lab` + `7` Ops/CLI labs incl. `mcp-dockerhub-lab` & `myapt-lab`) | Target repo mounted `:ro`; disposable `/tmp/<lab>-sandbox`; `--network none --read-only --cap-drop=ALL`; Dual-UX `--json <= 2 KB`. |
-| **Layer 2 — Embedded Trimodal Labs (`QA-LAB-11X-STD`)** | Standardized in-repo self-verification (`Virgin` / `Nominal` / `Degraded` / `Trap`) | **`10` repos** (`9` QA-11X repos `44` scenarios + `ops-11x-ecosystem` `4` scenarios) | `tests/lab/scenarios/NN-*/expected-findings.json` + `tests/lab/run-lab.{py,mjs}`; `forbid_silent_skip`, `zero_footprint_sha256`, `/tmp/graph.fixture.json`. |
+| **Layer 2 — Embedded Trimodal Labs (`QA-LAB-11X-STD`)** | Standardized in-repo self-verification (`Virgin` / `Nominal` / `Degraded` / `Trap`) | **`10` repos** (`9` QA-11X repos `45` scenarios + `ops-11x-ecosystem` `4` scenarios) | `tests/lab/scenarios/NN-*/expected-findings.json` + `tests/lab/run-lab.{py,mjs}`; `forbid_silent_skip`, `zero_footprint_sha256`, `/tmp/graph.fixture.json`. |
 | **Layer 3 — Specialized & Live Labs** | Image contract probes, internal-network Compose drills, portal trimodal checks, and real hardware/VM lab fleets | `ops-11x`, `docs-11x`, `qa-11x-hub`, `mcp-mikrotik-rest` (Live CHR `38` scenarios) | Offline `--internal` Docker networks or opt-in isolated lab fleets (`.local-lab/routers.csv` `0600`) — never targeting production hosts. |
 
 ---
@@ -6602,7 +6614,7 @@ Beyond unit and integration tests, the 11X Family verifies real-world security b
 
 | Laboratory Repository | Verified Upstream Target | Default `TARGET_REL` | License (SPDX) | Scenarios / Scope |
 | :--- | :--- | :--- | :---: | :--- |
-| [`tecno-consultores/qa-11x-lab`](https://github.com/tecno-consultores/qa-11x-lab) | `qa-11x` (`qa-testing-blueprints`) + `10` repos | `../qa-testing-blueprints` (`QA11X_UPSTREAM_DIR`) | `MIT` | **`23`** scenarios (`01`..`23`) + `9`-stage E2E (`E2E-01`/`E2E-02`) + `16` OCI contracts + A/B benchmark + `4`-scenario self-lab |
+| [`tecno-consultores/qa-11x-lab`](https://github.com/tecno-consultores/qa-11x-lab) | `qa-11x` (`qa-testing-blueprints`) + `10` repos | `../qa-testing-blueprints` (`QA11X_UPSTREAM_DIR`) | `MIT` | **`25`** scenarios (`01`..`25`) + `9`-stage E2E (`E2E-01`/`E2E-02`) + `18` OCI contracts + A/B benchmark + `4`-scenario self-lab |
 | [`tecno-consultores/ops-11x-lab`](https://github.com/tecno-consultores/ops-11x-lab) | `ops-11x` | `../ops-11x` | `MIT` | **`7`** scenarios (`01`..`07`, incl. Scenario `07` Wave 3 simplified hybrid stack + `verify-deploy` + GitHub Actions CD) |
 | [`tecno-consultores/hostgrid-lab`](https://github.com/tecno-consultores/hostgrid-lab) | `HostGrid` | `../HostGrid` | **`GPL-3.0-only`** | **`7`** scenarios (`01`..`07`) |
 | [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) | `mcp-proxmox-rest` | `../mcp-proxmox-rest` | `MIT` | **`7`** scenarios (`01`..`07`, incl. Scenario `05` Safe Mode v2 `PlanStore` + Scenario `07` `proxmox_provision_guest`) |
@@ -6670,15 +6682,15 @@ Before running `qa-11x-lab`, ensure `mcp-server/dist/index.js` is built inside `
 
 ```bash
 ./harness/run-lab.sh all                        # Full ground-truth suite (MCP + CLI + reverse-specs grader)
-./harness/run-lab.sh sandbox                    # Copy scenarios/01..23 into /tmp/qa-11x-sandbox
-./harness/run-lab.sh local                      # All 23 read-only scenarios (Zero-Footprint)
+./harness/run-lab.sh sandbox                    # Copy scenarios/01..25 into /tmp/qa-11x-sandbox
+./harness/run-lab.sh local                      # All 25 read-only scenarios (Zero-Footprint)
 ./harness/run-lab.sh scenario 23-ecosystem-e2e-golden
 ./harness/run-lab.sh ecosystem                  # 9-stage E2E-01 + adversarial E2E-02 (< 90s, $0, :ro)
 ./harness/run-lab.sh ecosystem --with-live-hub  # Opt-in live qa-11x-hub Compose (PG17+KeyDB+API, internal: true)
-./harness/run-lab.sh resources                  # 13 MCP resources (?lang=en|es), 15 stacks, --toolset, promptGuard
+./harness/run-lab.sh resources                  # 13 MCP resources (?lang=en|es), 16 stacks, --toolset, promptGuard
 ./harness/run-lab.sh mutations                  # Read-only + mutating MCP tools (bootstrap, reconcile, clean, RED->GREEN)
 ./harness/run-lab.sh cli                        # End-to-end CLI suite across all 14 subcommands
-./harness/run-lab.sh images                     # Socketless sequential offline probes across 16 OCI images
+./harness/run-lab.sh images                     # Socketless sequential offline probes across 18 OCI images
 ./harness/run-lab.sh graphs                     # Sequential host-orchestrated Graphify AST builds (:ro)
 ./harness/run-lab.sh reverse-specs-selftest     # Grader self-test
 ./harness/run-lab.sh grade-reverse-specs --scenario 01-ecosystem-python-vue-ionic \
@@ -6688,10 +6700,10 @@ Before running `qa-11x-lab`, ensure `mcp-server/dist/index.js` is built inside `
 ./harness/run-lab.sh clean                      # Purge /tmp/qa-11x-sandbox
 ```
 
-- **Scenario Split (`01`..`23`):**
+- **Scenario Split (`01`..`25`):**
   - **Runtime-executable (`4`):** `01/api-fastapi`, `04-python-cli-and-bash`, `07-compliant-enterprise-11x`, `23-ecosystem-e2e-golden` (real `pytest`/`BATS` suites executed under `--read-only --network none`).
-  - **Positive Gold-Standard Benchmarks (`7`, zero false positives):** `07`, `13`, `16`, `18`, `20`, `22`, `23`.
-  - **Adversarial & Polyglot Trap Fixtures (`16`):** Deliberately seeded synthetic `FAKE_TEST_ONLY_...` defects covering all `15` stacks, zero-new-image frameworks, SDD/Living Roadmap anti-spoofing (`19`), `SEC-17` Unicode smuggling & zizmor (`21`), and vibe-rescue (`06`).
+  - **Positive Gold-Standard Benchmarks (`8`, zero false positives):** `07`, `13` (incl. `iac-module/` `6/6` compliant stacks), `16`, `18`, `20`, `22`, `23`, `25` (`25-compliant-v326-polyglot-frameworks-and-kotlin`).
+  - **Adversarial & Polyglot Trap Fixtures (`17`):** Deliberately seeded synthetic `FAKE_TEST_ONLY_...` defects covering all `16` stacks (incl. `iac/insecure.tf` HCL `SEC-03`), Level-1 zero-new-image frameworks & Kotlin JVM (`24-v326-polyglot-frameworks-and-kotlin-parity`), SDD/Living Roadmap anti-spoofing (`19`), `SEC-17` Unicode smuggling & zizmor (`21`), and vibe-rescue (`06`).
 
 ### Socketless Chaos Proxy & Dual-Mode MCP Red-Teaming
 
@@ -6715,9 +6727,9 @@ Before running `qa-11x-lab`, ensure `mcp-server/dist/index.js` is built inside `
 
 ## 3. Layer 2: Standardized In-Repo Trimodal Labs (`QA-LAB-11X-STD`)
 
-Ten repositories (`9` QA-11X repositories totaling `44` scenarios + `ops-11x-ecosystem/tests/lab` with `4` scenarios) embed an offline self-verification laboratory conforming to frozen **`QA-LAB-11X-STD` (`schema_version: "1.0.0"`)**:
+Ten repositories (`9` QA-11X repositories totaling `45` scenarios + `ops-11x-ecosystem/tests/lab` with `4` scenarios) embed an offline self-verification laboratory conforming to frozen **`QA-LAB-11X-STD` (`schema_version: "1.0.0"`)**:
 
-- **Repositories:** `qa-testing-blueprints` (`6`), `qa-11x-bench` (`5`), `qa-11x-ci-adapters` (`5`), `qa-11x-compliance-bundle` (`5`), `qa-11x-fleet-sync` (`5`), `qa-11x-hub` (`5`), `qa-11x-ui` (`5`), `qa-11x-ecosystem` (`4`), `qa-11x-lab` (`4` self-lab scenarios preserving `scenarios/01..23`), and `ops-11x-ecosystem` (`4`).
+- **Repositories:** `qa-testing-blueprints` (`7`, incl. `07-polyglot-frameworks-and-kotlin-jvm`), `qa-11x-bench` (`5`), `qa-11x-ci-adapters` (`5`), `qa-11x-compliance-bundle` (`5`), `qa-11x-fleet-sync` (`5`), `qa-11x-hub` (`5`), `qa-11x-ui` (`5`), `qa-11x-ecosystem` (`4`), `qa-11x-lab` (`4` self-lab scenarios preserving `scenarios/01..25`), and `ops-11x-ecosystem` (`4`).
 - **Standard Structure:**
   ```text
   tests/lab/
@@ -6974,7 +6986,7 @@ Download the complete **docs-11x** technical documentation or individual pillar 
 | Volume | Scope | PDF (Print / Desktop) | ePUB 3 (eReaders) |
 | :--- | :--- | :---: | :---: |
 | **Complete Reference Manual** | Full portal (`QA-11X` incl. MCP & skills, `Ops-11X` incl. `HostGrid`, Fleet MCPs, `mygit` & `myapt`, `QA↔Ops Integration`, `Development`) | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-complete-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-complete-en.epub) |
-| **QA-11X Standard, MCP & 16 Skills** | Rule Zero Docker, 13-layer pyramid, 15 stacks, 46 STIG/OWASP rules, QA-11X MCP (`20` tools), `16` skills & all 10 repos | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-qa-11x-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-qa-11x-en.epub) |
+| **QA-11X Standard, MCP & 16 Skills** | Rule Zero Docker, 13-layer pyramid, 16 stacks, 46 STIG/OWASP rules, QA-11X MCP (`20` tools), `16` skills & all 10 repos | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-qa-11x-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-qa-11x-en.epub) |
 | **Ops-11X, HostGrid, Fleet MCPs & CLIs** | 5 Constitutional Laws, Ops-11X MCP (`9`), Launchpad `.deb` (`myapt` + `midocker`), [HostGrid](hostgrid/index.md) (`10`), [Proxmox](proxmox-mcp/index.md) (`29`), [MikroTik](mikrotik-mcp/index.md) (`29`), [Nginx Proxy Manager MCP](nginx-proxy-manager-mcp/index.md) (`39`), [Docker Hub MCP](dockerhub-mcp/index.md) (`36`), [`mygit`](mygit/index.md) & [`myapt`](myapt/index.md) | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-ops-11x-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-ops-11x-en.epub) |
 | **Ecosystem Map, Integration & AI Agents** | Interconnection map, easy-install recipes, frozen contracts, E2E flow, cross-ecosystem MCP catalog (`173` tools) & AI Agent Playbook | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-integration-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-integration-en.epub) |
 | **All 8 MCP Servers & AI Agents Handbook** | Thematic cross-ecosystem handbook (`173` tools across all `8` MCP servers: QA-11X, Ops-11X, Proxmox, MikroTik, Nginx Proxy Manager, Docker Hub, HostGrid) & `16` skills | [Download PDF](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-mcp-en.pdf) | [Download ePUB](https://docs-11x.tecnoconsultores.net/downloads/en/docs-11x-mcp-en.epub) |
@@ -6988,7 +7000,7 @@ Download the complete **docs-11x** technical documentation or individual pillar 
 | Volume | Scope | PDF (Print / Desktop) | ePUB 3 (eReaders) |
 | :--- | :--- | :---: | :---: |
 | **Manual de Referencia Completo** | Portal completo (`QA-11X` incl. MCP y skills, `Ops-11X` incl. `HostGrid`, MCPs de Flota, `mygit` y `myapt`, `Integración QA↔Ops`, `Desarrollo`) | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-complete-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-complete-es.epub) |
-| **Estándar QA-11X, MCP y 16 Skills** | Regla Cero, pirámide de 13 capas, 15 stacks, 46 reglas STIG/OWASP, MCP QA-11X (`20` tools), `16` skills y 10 repos | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-qa-11x-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-qa-11x-es.epub) |
+| **Estándar QA-11X, MCP y 16 Skills** | Regla Cero, pirámide de 13 capas, 16 stacks, 46 reglas STIG/OWASP, MCP QA-11X (`20` tools), `16` skills y 10 repos | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-qa-11x-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-qa-11x-es.epub) |
 | **Ops-11X, HostGrid, MCPs de Flota y CLIs** | 5 Leyes Constitucionales, MCP Ops-11X (`9`), Launchpad `.deb` (`myapt` + `midocker`), [HostGrid](hostgrid/index.md) (`10`), [Proxmox](proxmox-mcp/index.md) (`29`), [MikroTik](mikrotik-mcp/index.md) (`29`), [Nginx Proxy Manager MCP](nginx-proxy-manager-mcp/index.md) (`39`), [Docker Hub MCP](dockerhub-mcp/index.md) (`36`), [`mygit`](mygit/index.md) y [`myapt`](myapt/index.md) | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-ops-11x-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-ops-11x-es.epub) |
 | **Mapa del Ecosistema, Integración y Agentes IA** | Mapa de interconexión, recetas por perfil, contratos congelados, flujo E2E, catálogo MCP (`173` tools) y Playbook IA | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-integration-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-integration-es.epub) |
 | **Manual de los 8 Servidores MCP y Agentes IA** | Manual temático transversal (`173` tools en los `8` servidores MCP: QA-11X, Ops-11X, Proxmox, MikroTik, Nginx Proxy Manager, Docker Hub, HostGrid) y `16` skills | [Descargar PDF](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-mcp-es.pdf) | [Descargar ePUB](https://docs-11x.tecnoconsultores.net/downloads/es/docs-11x-mcp-es.epub) |
@@ -7012,7 +7024,7 @@ Always pull the latest version and verified OCI digest directly from each projec
 | **Docker Hub MCP** | [`@sinfallas/mcp-dockerhub-rest`](https://www.npmjs.com/package/@sinfallas/mcp-dockerhub-rest) (`npx -y @sinfallas/mcp-dockerhub-rest@latest serve --stdio`, npmjs + Official MCP Registry `io.github.tecno-consultores/mcp-dockerhub-rest`) · [GitHub Releases](https://github.com/tecno-consultores/mcp-dockerhub-rest/releases/latest) |
 | **`mygit` CLI** | [`mygit-cli`](https://pypi.org/project/mygit-cli/) (`uv tool install mygit-cli`, PyPI) · [GitHub Releases](https://github.com/sinfallas/mygit/releases/latest) · [Launchpad PPA](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff) |
 | **`myapt` CLI** (`MIT`) | Exclusive `.deb` (`Architecture: all`, Guard `G5`) on [Launchpad PPA `ppa:sinfallas/stuff`](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff) (native DEB822 bootstrap, OpenPGP v4 fingerprint `6CBDF4AC1D98F36A67068B77AF4A89A7FBBEBFF2`) · [GitHub Releases](https://github.com/tecno-consultores/myapt/releases/latest) |
-| **[Ground-Truth Labs](development/laboratories.md) (`8` standalone repos)** | [`qa-11x-lab`](https://github.com/tecno-consultores/qa-11x-lab) (`23`) · [`mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) (`7/7`) · [`mcp-mikrotik-lab`](https://github.com/tecno-consultores/mcp-mikrotik-lab) (`7/7`) · [`mcp-dockerhub-lab`](https://github.com/tecno-consultores/mcp-dockerhub-lab) (`6/6`) · [`ops-11x-lab`](https://github.com/tecno-consultores/ops-11x-lab) (`7/7`) · [`hostgrid-lab`](https://github.com/tecno-consultores/hostgrid-lab) (`7/7`) · [`mygit-lab`](https://github.com/sinfallas/mygit-lab) (`6/6`) · [`myapt-lab`](https://github.com/tecno-consultores/myapt-lab) (`QA-LAB-11X-STD` Groups `A–F`) |
+| **[Ground-Truth Labs](development/laboratories.md) (`8` standalone repos)** | [`qa-11x-lab`](https://github.com/tecno-consultores/qa-11x-lab) (`25`) · [`mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) (`7/7`) · [`mcp-mikrotik-lab`](https://github.com/tecno-consultores/mcp-mikrotik-lab) (`7/7`) · [`mcp-dockerhub-lab`](https://github.com/tecno-consultores/mcp-dockerhub-lab) (`6/6`) · [`ops-11x-lab`](https://github.com/tecno-consultores/ops-11x-lab) (`7/7`) · [`hostgrid-lab`](https://github.com/tecno-consultores/hostgrid-lab) (`7/7`) · [`mygit-lab`](https://github.com/sinfallas/mygit-lab) (`6/6`) · [`myapt-lab`](https://github.com/tecno-consultores/myapt-lab) (`QA-LAB-11X-STD` Groups `A–F`) |
 
 ---
 

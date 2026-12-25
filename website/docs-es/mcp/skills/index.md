@@ -8,7 +8,7 @@ QA-11X instala **13 skills modulares de carga progresiva** globalmente en tu IDE
 
 | # | Slug de Skill | Rol Principal | Dominio de Activación |
 | :-: | :--- | :--- | :--- |
-| 1 | [`qa-11x-architect`](qa-11x-architect.md) | Orquestador Maestro QA-11X (`18` refs) | Inicializar/auditar repos, enrutamiento 3 rutas, certificación pre-commit |
+| 1 | [`qa-11x-architect`](qa-11x-architect.md) | Orquestador Maestro QA-11X (`19` refs) | Inicializar/auditar repos, enrutamiento 3 rutas, certificación pre-commit |
 | 2 | [`qa-11x-docker-certifier`](qa-11x-docker-certifier.md) | Certificador Docker Efímero Rule Zero | Linters, pruebas, mutación, E2E, `kcov` sin privilegios y limpieza |
 | 3 | [`docker-trivy-keydb-hardening`](docker-trivy-keydb-hardening.md) | Endurecimiento Docker, Trivy y KeyDB | Dockerfiles, Compose, Trivy IaC/CVE, ACLs KeyDB, OpenVEX |
 | 4 | [`graphify-ast-navigator`](graphify-ast-navigator.md) | Navegador de Grafo AST Graphify | Code Q&A, llamadores/llamados, blast radius, fronteras de capas |

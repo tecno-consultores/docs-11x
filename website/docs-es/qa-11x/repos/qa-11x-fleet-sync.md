@@ -9,7 +9,7 @@
 
 `qa-11x-fleet-sync` verifica digests OCI multi-arquitectura en vivo, ejecuta pruebas serializadas de contrato en runtime y compuertas Trivy (`max_high: 0`, `max_critical: 0`), rota pines `@sha256:` atómicamente en múltiples repositorios y exporta `dist/fleet.lock.json` (`schema_version: "1.0"`) sellado criptográficamente.
 
-`fleet-manifest.json` rastrea **45 imágenes OCI** en 3 grupos: `21` `qa-11x`, `16` `third-party` y `8` `ops-11x`.
+`fleet-manifest.json` rastrea **47 imágenes OCI** en 3 grupos: `23` `qa-11x` (incluyendo `opentofu-1.13`, `terraform-1.17` y `sast-opengrep` multi-arch), `16` `third-party` y `8` `ops-11x`.
 
 ## Comandos CLI y Códigos de Salida
 
