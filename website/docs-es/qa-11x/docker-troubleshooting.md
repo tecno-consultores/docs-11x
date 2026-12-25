@@ -134,4 +134,4 @@ unmanaged-devices=interface-name:veth*;interface-name:docker0;interface-name:br-
 
 ---
 
-Guías relacionadas: [Inicio Rápido QA-11X](quickstart.md) · [Desarrollo Seguro y Buenas Prácticas](secure-coding-and-best-practices.md) · [Skill Docker Certifier](../mcp/skills/qa-11x-docker-certifier.md) · [Skill Docker, Trivy y KeyDB Hardening](../mcp/skills/docker-trivy-keydb-hardening.md).
+Guías relacionadas: [Catálogo de Imágenes Docker](docker-images.md) · [Inicio Rápido QA-11X](quickstart.md) · [Desarrollo Seguro y Buenas Prácticas](secure-coding-and-best-practices.md) · [Skill Docker Certifier](../mcp/skills/qa-11x-docker-certifier.md) · [Skill Docker, Trivy y KeyDB Hardening](../mcp/skills/docker-trivy-keydb-hardening.md).

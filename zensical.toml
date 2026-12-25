@@ -25,6 +25,7 @@ nav = [
     { "Polyglot Blueprints (16 Stacks)" = "qa-11x/blueprints.md" },
     { "Security, STIG & AI Governance" = "qa-11x/security.md" },
     { "Secure Coding & Best Practices" = "qa-11x/secure-coding-and-best-practices.md" },
+    { "Docker Images (Standalone & QA-11X)" = "qa-11x/docker-images.md" },
     { "Docker Troubleshooting" = "qa-11x/docker-troubleshooting.md" },
     { "Wave 4–5 Features" = "qa-11x/wave4-5-features.md" },
     { "QA-11X MCP Tools (20)" = "mcp/qa-11x-tools.md" },

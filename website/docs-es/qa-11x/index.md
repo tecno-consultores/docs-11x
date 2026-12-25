@@ -6,7 +6,7 @@ El **Estándar QA-11X** (MIT Open Source) es un estándar determinista y polígl
 
 ## Regla Cero: Aislamiento Total en Docker Efímero
 
-Cada linter, verificador de tipos, prueba unitaria, validación de migraciones, suite de mutación, escáner SAST y prueba E2E corre dentro de **contenedores Docker efímeros no-root serializados** (`sinfallas/*` pineados por digest `@sha256:`):
+Cada linter, verificador de tipos, prueba unitaria, validación de migraciones, suite de mutación, escáner SAST y prueba E2E corre dentro de **contenedores Docker efímeros no-root serializados** ([`sinfallas/*`](docker-images.md) pineados por digest `@sha256:`):
 
 - Cero ejecución directa en el host (`pip`, `uv`, `pytest`, `pnpm`, `vitest`, `cargo`, `go test` en el host están prohibidos).
 - Endurecimiento obligatorio: `-u "$(id -u):$(id -g)"`, `HOME=/tmp`, `--rm --restart=no`, `--cap-drop=ALL`, `--security-opt=no-new-privileges:true`, `--network none` offline (`QA_OFFLINE=1`) y `QA_MAX_CONCURRENT_CONTAINERS=1` para evitar OOM, estrangulamiento térmico y tormentas `veth*` en Linux.
@@ -43,4 +43,4 @@ Cada linter, verificador de tipos, prueba unitaria, validación de migraciones, 
 - **`MICRO_CHANGE`:** `<= 3` archivos, `< 5` llamadores AST, `0` cambios de rutas/ORM — plan de 3 líneas -> `inspect_ast_blast_radius` -> `QA-TEST-SYNC-01` + `run_ephemeral_qa` -> refresco AST -> `certify_11x_gate` -> `clean_workspace_11x` -> commit local.
 - **`FULL_11X`:** `> 3` archivos, nuevas API/UI/ORM/seguridad o blast radius `MED`/`HIGH` — `/plan` -> spec EARS aprobada (`qa-11x-spec-driven`) -> `session_flight_recorder` -> pirámide completa -> `verify_spec_conformance.py` -> refresco AST -> `certify_11x_gate` -> limpieza -> commit local.
 
-Siguiente: [Inicio Rápido](quickstart.md) · [Arquitectura y Pirámide (13 Capas)](architecture-pyramid.md) · [Desarrollo Seguro y Buenas Prácticas](secure-coding-and-best-practices.md) · [Solución de Problemas Docker](docker-troubleshooting.md) · [10 Repositorios QA-11X](repos/qa-11x-ecosystem.md).
+Siguiente: [Inicio Rápido](quickstart.md) · [Arquitectura y Pirámide (13 Capas)](architecture-pyramid.md) · [Desarrollo Seguro y Buenas Prácticas](secure-coding-and-best-practices.md) · [Catálogo de Imágenes Docker](docker-images.md) · [Solución de Problemas Docker](docker-troubleshooting.md) · [10 Repositorios QA-11X](repos/qa-11x-ecosystem.md).

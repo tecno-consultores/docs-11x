@@ -25,6 +25,7 @@ nav = [
     { "Blueprints Políglotas (16 Stacks)" = "qa-11x/blueprints.md" },
     { "Seguridad, STIG y Gobernanza IA" = "qa-11x/security.md" },
     { "Desarrollo Seguro y Buenas Prácticas" = "qa-11x/secure-coding-and-best-practices.md" },
+    { "Imágenes Docker (Independientes y QA-11X)" = "qa-11x/docker-images.md" },
     { "Solución de Problemas Docker" = "qa-11x/docker-troubleshooting.md" },
     { "Capacidades Wave 4–5" = "qa-11x/wave4-5-features.md" },
     { "Herramientas MCP QA-11X (20)" = "mcp/qa-11x-tools.md" },

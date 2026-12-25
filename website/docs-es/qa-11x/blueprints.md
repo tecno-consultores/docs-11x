@@ -94,7 +94,7 @@ Cada columna de la matriz anterior ataca una clase específica de defectos dentr
 
 ## 5. Digests Verificados de Imágenes Docker Pineadas
 
-Todas las imágenes se auditan y bloquean mediante [`qa-11x-fleet-sync`](repos/qa-11x-fleet-sync.md) (`47` imágenes en flota):
+Todas las imágenes se auditan y bloquean mediante [`qa-11x-fleet-sync`](repos/qa-11x-fleet-sync.md) (`47` imágenes en flota). Para comandos `docker run` independientes, herramientas preinstaladas, arquitecturas y patrones de caché offline de cada imagen utilitaria `sinfallas/*`, consulta el [Catálogo de Imágenes Docker](docker-images.md).
 
 | Imagen | Canal y Fijación por Digest | Herramientas Embebidas Destacadas |
 | :--- | :--- | :--- |

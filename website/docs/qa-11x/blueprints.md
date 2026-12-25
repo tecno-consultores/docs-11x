@@ -94,7 +94,7 @@ Each column in the matrix above maps to a specific defect class inside the [13-L
 
 ## 5. Verified Pinned Docker Image Digests
 
-All images are audited and locked via [`qa-11x-fleet-sync`](repos/qa-11x-fleet-sync.md) (`47` fleet images total):
+All images are audited and locked via [`qa-11x-fleet-sync`](repos/qa-11x-fleet-sync.md) (`47` fleet images total). For standalone `docker run` commands, preloaded tools, architectures, and offline cache patterns across every `sinfallas/*` utility image, see the [Docker Images Catalog](docker-images.md).
 
 | Image | Pinning & Registry Channel | Embedded Tooling Highlights |
 | :--- | :--- | :--- |

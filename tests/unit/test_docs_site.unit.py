@@ -110,8 +110,8 @@ def test_req_002_all_10_repos_13_skills_ops_and_phase2_slugs() -> None:
     val_mod = _load_script_module("validate_docs_req002", VALIDATE_SCRIPT)
     findings, stats = val_mod.validate_portal(ZENSICAL_TOML, ZENSICAL_ES_TOML)
     assert findings == [], f"Unexpected findings: {findings}"
-    assert stats["en_pages"] == 90
-    assert stats["es_pages"] == 90
+    assert stats["en_pages"] == 91
+    assert stats["es_pages"] == 91
     assert stats["phase2_slugs"] == 27
 
     for slug in val_mod.REQUIRED_PHASE2_SLUGS:
@@ -2148,3 +2148,60 @@ def test_qa11x_iac_stack_and_polyglot_frameworks_kotlin_en_es_parity() -> None:
         "Use `sinfallas/base-sast-opengrep:2.2.0`", "en/bad.md"
     )
     assert check_evergreen_markdown("Aligned with `ops-11x v2.0.0`", "en/bad.md")
+
+
+def test_qa11x_docker_images_catalog_en_es_parity() -> None:
+    """Bilingual Standalone & QA-11X Docker Images Catalog (20 images + Poetry note) EN/ES parity."""
+    assert (
+        '"Docker Images (Standalone & QA-11X)" = "qa-11x/docker-images.md"'
+        in ZENSICAL_TOML.read_text(encoding="utf-8")
+    )
+    assert (
+        '"Imágenes Docker (Independientes y QA-11X)" = "qa-11x/docker-images.md"'
+        in ZENSICAL_ES_TOML.read_text(encoding="utf-8")
+    )
+
+    expected_tokens = (
+        "sinfallas/base-python-uv",
+        "sinfallas/base-python-poetry",
+        "sinfallas/base-node-ionic",
+        "sinfallas/base-go",
+        "sinfallas/base-rust",
+        "sinfallas/base-java",
+        "sinfallas/base-dotnet",
+        "sinfallas/basephpcomposer",
+        "sinfallas/base-bash-qa",
+        "sinfallas/base-sast-opengrep",
+        "sinfallas/karatelabs",
+        "sinfallas/remote-graphify",
+        "sinfallas/base-mobile-appium",
+        "sinfallas/base-flutter",
+        "sinfallas/flutter-debug",
+        "sinfallas/flutter-builder",
+        "sinfallas/base-opentofu",
+        "sinfallas/base-terraform",
+        "sinfallas/opentofu-all-in-one",
+        "sinfallas/terraform-all-in-one",
+        "sinfallas/base-ops-11x",
+        "@sha256:<DIGEST>",
+    )
+
+    for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
+        catalog = (docs_root / "qa-11x" / "docker-images.md").read_text(
+            encoding="utf-8"
+        )
+        assert all(tok in catalog for tok in expected_tokens)
+        assert "`amd64` *" in catalog
+        assert "docker-images.md" in (docs_root / "qa-11x" / "index.md").read_text(
+            encoding="utf-8"
+        )
+        assert "docker-images.md" in (docs_root / "qa-11x" / "blueprints.md").read_text(
+            encoding="utf-8"
+        )
+        assert "docker-images.md" in (
+            docs_root / "qa-11x" / "docker-troubleshooting.md"
+        ).read_text(encoding="utf-8")
+
+    llms_txt = (DOCS_ROOT / "llms.txt").read_text(encoding="utf-8")
+    assert len(llms_txt.encode("utf-8")) <= 4096
+    assert "`docker-images`" in llms_txt
