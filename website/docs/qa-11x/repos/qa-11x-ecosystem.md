@@ -14,7 +14,7 @@
 | # | Repository | Role | Distribution |
 | :-: | :--- | :--- | :--- |
 | 1 | `qa-11x-ecosystem` | Global control plane & contract ledger | Git (control plane + 4-scenario lab) |
-| 2 | [`qa-11x`](qa-11x.md) *(local: `qa-testing-blueprints`)* | Core engine (`@sinfallas/mcp-qa-11x`, `16` stacks, `329` artifacts, `46` static rules) | npmjs + MCP Registry |
+| 2 | [`qa-11x`](qa-11x.md) *(local: `qa-testing-blueprints`)* | Core engine (`@sinfallas/mcp-qa-11x`, `16` stacks, `329` artifacts, `47` static rules) | npmjs + MCP Registry |
 | 3 | [`qa-11x-website`](qa-11x-website.md) | Product & observatory portal (`ADR-002`) | Cloudflare Pages |
 | 4 | [`qa-11x-lab`](qa-11x-lab.md) | Ground-truth 25-scenario testbed & 9-stage E2E | Git (offline lab) |
 | 5 | [`qa-11x-fleet-sync`](qa-11x-fleet-sync.md) | OCI digest verifier, certifier & rotator (`47` images) | Git + Launchpad `.deb` |

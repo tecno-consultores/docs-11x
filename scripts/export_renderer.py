@@ -81,8 +81,8 @@ VOLUMES: tuple[VolumeSpec, ...] = (
         slug="qa-11x",
         title_en="QA-11X Enterprise Quality, Security, MCP & Skills Standard",
         title_es="Estándar QA-11X de Calidad, Seguridad, MCP y Skills",
-        subtitle_en="Rule Zero ephemeral Docker, 13-layer pyramid, 46 STIG/OWASP rules, QA-11X MCP (20 tools), 16 modular skills, and all 10 QA-11X repositories.",
-        subtitle_es="Docker efímero Regla Cero, pirámide de 13 capas, 46 reglas STIG/OWASP, MCP QA-11X (20 tools), 16 skills modulares y los 10 repositorios de QA-11X.",
+        subtitle_en="Rule Zero ephemeral Docker, 13-layer pyramid, 47 STIG/OWASP rules, QA-11X MCP (20 tools), 16 modular skills, and all 10 QA-11X repositories.",
+        subtitle_es="Docker efímero Regla Cero, pirámide de 13 capas, 47 reglas STIG/OWASP, MCP QA-11X (20 tools), 16 skills modulares y los 10 repositorios de QA-11X.",
         prefixes=("qa-11x/", "mcp/qa-11x-tools.md", "mcp/skills/"),
     ),
     VolumeSpec(

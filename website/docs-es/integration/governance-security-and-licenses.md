@@ -30,7 +30,7 @@ No todos los repositorios de la Familia 11X comparten la misma licencia libre. V
 
 | Línea de Producto | Versión Activa Soportada | Mantenimiento / Notas |
 | :--- | :--- | :--- |
-| **Núcleo QA-11X y `@sinfallas/mcp-qa-11x`** | **`3.24.x`** (`main`, Docker 26+, PG17, KeyDB) | `3.14.x–3.23.x` solo correcciones de seguridad (se recomienda actualizar). |
+| **Núcleo QA-11X y `@sinfallas/mcp-qa-11x`** | Línea **`3.x`** activa (`main`, Docker 26+, PG17, KeyDB) | Última GA en [npmjs](https://www.npmjs.com/package/@sinfallas/mcp-qa-11x) y [GitHub Releases](https://github.com/tecno-consultores/qa-11x/releases/latest); las líneas menores previas de `3.x` solo reciben correcciones de seguridad (se recomienda actualizar). |
 | **Suite Satélite QA-11X** (`lab`, `hub`, `ui`, `ci-adapters`, `fleet-sync`, `compliance-bundle`, `bench`) | Últimas versiones minor/patch activas | Certificada continuamente offline vía E2E de 9 etapas en `qa-11x-lab`. |
 | **Ops-11X** (`ops-11x` + `@sinfallas/mcp-ops-11x` + `base-ops-11x`) | Última versión activa (`PyPI`, `npmjs`, `Docker Hub`, Ola 3) | Contratos congelados (`contracts/v2.0.0-freeze.json` + preservados `v1.0.0`/`v1.1.0`) intactos; cero Ansible/Semaphore/`bpg/proxmox`. |
 | **Plano de Control del Ecosistema Ops-11X** (`ops-11x-ecosystem`) | Línea base activa de gobernanza (`MIT`, Ola 3 graduada) | Gobierna la familia Ops-11X; FINOS CALM (`8/8/5`) + laboratorio offline `QA-LAB-11X-STD` de `4` escenarios. |

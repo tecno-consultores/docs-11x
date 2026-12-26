@@ -9,7 +9,7 @@ Run a **15-second Zero-LLM security and pyramid audit** on any repository, onboa
 Run the static auditor directly without installing global files or calling any LLM:
 
 ```bash
-# Static security (46 rules), 13-layer pyramid, vibe-rescue & FINOS CALM audit
+# Static security (47 rules), 13-layer pyramid, vibe-rescue & FINOS CALM audit
 npx -y @sinfallas/mcp-qa-11x@latest audit --mode all --format text
 
 # Machine-readable SARIF 2.1.0 output with severity gate

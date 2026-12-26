@@ -26,6 +26,7 @@ This guide distills the engineering philosophy (`docs/qa-philosophy.md`), mandat
 | Guardrail ID | Failure Mode Prevented | Mandatory Enforcement |
 | :--- | :--- | :--- |
 | **`QA-TEST-SYNC-01`** | Updating production code/contracts while leaving pre-existing tests stale or skipped. | Co-evolve unit, integration, BDD, and lab tests in the same commit; zero unverified skips. |
+| **`QA-MOCK-PARITY-01` & `SEC-FAIL-CLOSED-HTTP`** | Over-simplified external mocks hiding real OS/API telemetry differences or reactive fallbacks silently degrading on wrapped HTTP `401`/`403` and `UPID_TIMEOUT` errors. | Anchor mocks to sanitized real captures preserving distinct telemetry (`MemAvailable`/`memory.available` vs. `MemFree`/`memory.free` vs. `used`) and degraded backend capability paths (`dir`/`raw` storage lacking snapshots); enforce fail-closed guards on wrapped numeric HTTP `401`/`403` and timeout errors (Rule #47, `SECURITY.md` §4.40). |
 | **`verify_diff_coverage.py`** | Hiding untested PR lines under high historical repo coverage. | Multi-stack differential coverage gate (`make diff-cov`) enforcing `>= 95%` on changed lines. |
 | **`QA-CI-ESCAPE-01`** | `Makefile` `$$VAR` vs. GitHub Actions `$VAR` expansion bugs or sub-Makefile `$(CURDIR)` misresolution (`QA-MAKE-CURDIR-01`). | Validate CI/Compose variable escaping statically and pass absolute host paths cleanly. |
 | **`QA-GIT-MODE-01`** | Executable scripts (`scripts/*.sh`) committed as `100644` instead of `100755`, breaking Linux CI and non-root containers. | Enforce `git update-index --chmod=+x` (`100755`) on all shell entrypoints. |
@@ -60,7 +61,7 @@ Every application hardened under QA-11X enforces these **22 concrete mitigation 
 | 17 | **Anti-XXE & Safe Deserialization** | Disable XML external entities (`defusedxml`), ban `pickle`/`yaml.load` (use `yaml.safe_load` + schema validation), and check magic bytes. |
 | 18 | **Immutable WORM Audit & 75% Alert** | Serialize audit records with monotonic `seq_num BIGINT` + `pg_advisory_xact_lock`, chain via HMAC-SHA256 (`SEC-14`), strip CR/LF log injection, and alert at 75% storage capacity. |
 | 19 | **Validated Crypto & Zeroization** | Use FIPS-aligned primitives (`AES-256-GCM`, `Ed25519`, `SHA-256`, `Argon2id`), wipe ephemeral secret buffers when feasible, and sanitize CSV/Excel formula injection (`=`, `+`, `-`, `@`). |
-| 20 | **OWASP OSHP & Fail-Secure Boot** | Emit full OSHP headers (`HSTS`, `CSP`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `X-Frame-Options: DENY`) and fail closed at startup when production secrets are missing or weak (`SEC-15`). |
+| 20 | **OWASP OSHP & Fail-Secure Boot** | Emit full OSHP headers (`HSTS`, `CSP`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `X-Frame-Options: DENY`), fail closed at startup when production secrets are missing or weak (`SEC-15`), and reject reactive fallbacks that swallow wrapped numeric HTTP `401`/`403` or `UPID_TIMEOUT`/timeout errors (`SEC-FAIL-CLOSED-HTTP`). |
 | 21 | **OWASP API Top 10 & Anti-Mining** | Enforce strict pagination caps (`limit <= 100`), object-level ownership (`BOLA`/`BFLA`), and schema + timeout validation on outbound third-party APIs (`API10:2023`). |
 | 22 | **SBOM/CBOM & Threat Model as Code** | Generate CycloneDX SBOMs (`ECMA-424`), verify Cosign signatures, and codify architecture controls in FINOS CALM (`qa-11x.calm.json`). |
 

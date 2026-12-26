@@ -30,7 +30,7 @@ Not every repository in the 11X Family shares the same open-source license. Veri
 
 | Product Line | Active Supported Release | Maintenance / Notes |
 | :--- | :--- | :--- |
-| **QA-11X Core & `@sinfallas/mcp-qa-11x`** | **`3.24.x`** (`main`, Docker 26+, PG17, KeyDB) | `3.14.x–3.23.x` receive security fixes only (upgrade recommended). |
+| **QA-11X Core & `@sinfallas/mcp-qa-11x`** | Active **`3.x`** release line (`main`, Docker 26+, PG17, KeyDB) | Latest GA on [npmjs](https://www.npmjs.com/package/@sinfallas/mcp-qa-11x) & [GitHub Releases](https://github.com/tecno-consultores/qa-11x/releases/latest); earlier `3.x` minor lines receive security fixes only (upgrade recommended). |
 | **QA-11X Satellite Suite** (`lab`, `hub`, `ui`, `ci-adapters`, `fleet-sync`, `compliance-bundle`, `bench`) | Active latest minor/patch releases | Certified continuously offline via `qa-11x-lab` 9-stage E2E. |
 | **Ops-11X** (`ops-11x` + `@sinfallas/mcp-ops-11x` + `base-ops-11x`) | Active latest release (`PyPI`, `npmjs`, `Docker Hub`, Wave 3) | Frozen contracts (`contracts/v2.0.0-freeze.json` + preserved `v1.0.0`/`v1.1.0`) intact; zero Ansible/Semaphore/`bpg/proxmox`. |
 | **Ops-11X Ecosystem Control Plane** (`ops-11x-ecosystem`) | Active governance baseline (`MIT`, Wave 3 graduated) | Governs Ops-11X family; FINOS CALM (`8/8/5`) + `4`-scenario `QA-LAB-11X-STD` offline lab. |

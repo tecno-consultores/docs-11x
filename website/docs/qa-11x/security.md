@@ -1,6 +1,6 @@
 # Security, STIG V6R5, OWASP ASVS 5.0 & AI Governance
 
-Security in QA-11X is mechanically enforced across **22 DISA ASD STIG V6R5 / OWASP ASVS 5.0 reference controls**, **46 deterministic static scanner rules**, **7 FINOS CALM architecture controls**, **Dual-Mode AI Evals**, and the **5-Stage Vibe-Rescue** protocol.
+Security in QA-11X is mechanically enforced across **22 DISA ASD STIG V6R5 / OWASP ASVS 5.0 reference controls** (`40` defense-in-depth requirements in `SECURITY.md` §4.1–§4.40), **47 deterministic static scanner rules**, **7 FINOS CALM architecture controls**, **Dual-Mode AI Evals**, and the **5-Stage Vibe-Rescue** protocol.
 
 ---
 
@@ -33,11 +33,11 @@ Security in QA-11X is mechanically enforced across **22 DISA ASD STIG V6R5 / OWA
 
 ---
 
-## 2. The 46 Static Scanner Rules (`audit_security_stig_owasp`)
+## 2. The 47 Static Scanner Rules (`audit_security_stig_owasp`)
 
 Executed offline via `mcp-qa-11x audit --mode security` or MCP `audit_security_stig_owasp`:
 
-- **Core Security (`17`):** `SEC-01` through `SEC-17` (including `SEC-06` SARIF/secret redaction, `SEC-10` live `.env` file permission enforcement flagging `mode > 0600` as `HIGH` even when gitignored, `SEC-14` WORM HMAC chain, `SEC-15` prod secrets, `SEC-16` Pre-Auth challenge continuity, and `SEC-17` Unicode/BiDi/Variation-Selector smuggling & `.mcp.json` poisoning).
+- **Core Security (`18`):** `SEC-01` through `SEC-17` (including `SEC-06` SARIF/secret redaction, `SEC-10` live `.env` file permission enforcement flagging `mode > 0600` as `HIGH` even when gitignored, `SEC-14` WORM HMAC chain, `SEC-15` prod secrets, `SEC-16` Pre-Auth challenge continuity, and `SEC-17` Unicode/BiDi/Variation-Selector smuggling & `.mcp.json` poisoning) plus **`SEC-FAIL-CLOSED-HTTP`** (`HIGH` severity, `MEDIUM` confidence, `DISA STIG V6R5 APSC-DV-002310` / `OWASP ASVS 5.0` / `CWE-636`, `SECURITY.md` `§4.40`), which scans non-test polyglot sources (`.ts`/`.js`/`.py`/`.go`/`.java`/`.kt`/`.cs`/`.php`/`.rs`) and flags reactive fallbacks (`catch`/`except`) or auth-error helpers checking only symbolic codes (`PERMISSION_DENIED`, `UNAUTHORIZED`, `FORBIDDEN`, etc.) or degrading on transport wrappers (`TRANSPORT_ERROR`, `HTTP_CLIENT_ERROR`, `REQUEST_ERROR`) without guarding wrapped numeric HTTP `401`/`403` status/message patterns and `UPID_TIMEOUT`/timeout errors.
 - **Hardening Guardrails:**
   - Expanded `SENSITIVE_HOME_SUBDIRS` path-boundary denylist (`.docker`, `.config/gh`, `.npmrc`, `.netrc`, `.gemini`) alongside fail-closed `TRIVY_OFFLINE_DB_MISSING` when air-gapped Trivy vulnerability DBs are absent.
   - Deterministic clock pinning via `QA11X_REFERENCE_DATE` for reproducible SARIF baseline and `.qa-11x-ignore` TTL audits, plus `ENTERPRISE_HOLLOW_GATE` detection when `enterprise` repositories declare empty test/security gates.

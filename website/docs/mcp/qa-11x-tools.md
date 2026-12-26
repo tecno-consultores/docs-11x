@@ -19,7 +19,7 @@
 | 9 | `session_flight_recorder` | `core` | Atomic `save`/`recover`/`clear` of `0600` `session_checkpoint.json` & `ACTIVE_TASK.md` |
 | 10 | `run_ephemeral_qa` | `core` | Run serialized Rule Zero Docker QA stages (`lint`, `unit`, `sast`, `all`, etc.), `expect_red`, auto-clean L1 |
 | 11 | `clean_workspace_11x` | `core` | 3-level cleanup (L1 caches incl. `.astro`, `.react-router`, `.tanstack`, stopped containers, orphan nets; preserves reports & Docker images) |
-| 12 | `audit_security_stig_owasp` | `core` | 22 STIG V6R5 / ASVS 5.0 controls + 46 static rules (`+SEC-03` HCL & Kotlin SQL templates, `SEC-10` `.env` perm guard, `QA11X_REFERENCE_DATE`, `ENTERPRISE_HOLLOW_GATE`), SARIF 2.1.0, baseline |
+| 12 | `audit_security_stig_owasp` | `core` | 22 STIG V6R5 / ASVS 5.0 controls + 47 static rules (`+SEC-FAIL-CLOSED-HTTP`, `+SEC-03` HCL & Kotlin SQL templates, `SEC-10` `.env` perm guard, `QA11X_REFERENCE_DATE`, `ENTERPRISE_HOLLOW_GATE`), SARIF 2.1.0, baseline |
 | 13 | `certify_11x_gate` | `core` | `13+1`-check pre-commit certification gate (incl. Gate 7 Drizzle/TypeORM/Exposed parity & opt-in cryptographic `RED -> GREEN`) |
 | 14 | `analyze_ecosystem_specs` | `ext` | Zero-footprint multi-repo `:ro` reverse-specs (incl. Level-1 polyglot routes & Kotlin DTOs), OpenAPI 3.1, HTML explorer |
 | 15 | `audit_vibe_prototype` | `ext` | Diagnose/harden AI prototypes (`VIBE-SEC-001`..`QA-005`) + PG17 RLS SQL |

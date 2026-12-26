@@ -1,6 +1,6 @@
 # Seguridad, STIG V6R5, OWASP ASVS 5.0 y Gobernanza IA
 
-La seguridad en QA-11X se impone mecánicamente a través de **22 controles de referencia DISA ASD STIG V6R5 / OWASP ASVS 5.0**, **46 reglas estáticas deterministas**, **7 controles de arquitectura FINOS CALM**, **Evaluaciones IA Dual-Mode** y el protocolo **Vibe-Rescue de 5 Etapas**.
+La seguridad en QA-11X se impone mecánicamente a través de **22 controles de referencia DISA ASD STIG V6R5 / OWASP ASVS 5.0** (`40` requisitos de defensa en profundidad en `SECURITY.es.md` §4.1–§4.40), **47 reglas estáticas deterministas**, **7 controles de arquitectura FINOS CALM**, **Evaluaciones IA Dual-Mode** y el protocolo **Vibe-Rescue de 5 Etapas**.
 
 ---
 
@@ -33,11 +33,11 @@ La seguridad en QA-11X se impone mecánicamente a través de **22 controles de r
 
 ---
 
-## 2. Las 46 Reglas del Escáner Estático (`audit_security_stig_owasp`)
+## 2. Las 47 Reglas del Escáner Estático (`audit_security_stig_owasp`)
 
 Se ejecutan offline mediante `mcp-qa-11x audit --mode security` o la herramienta MCP `audit_security_stig_owasp`:
 
-- **Seguridad Central (`17`):** `SEC-01` hasta `SEC-17` (incluyendo `SEC-06` redacción SARIF/secretos, `SEC-10` verificación de permisos en `.env` activos marcando `mode > 0600` como `HIGH` aunque estén en `.gitignore`, `SEC-14` cadena WORM HMAC, `SEC-15` secretos prod, `SEC-16` continuidad de reto Pre-Auth y `SEC-17` smuggling Unicode/BiDi/Variation-Selector y envenenamiento `.mcp.json`).
+- **Seguridad Central (`18`):** `SEC-01` hasta `SEC-17` (incluyendo `SEC-06` redacción SARIF/secretos, `SEC-10` verificación de permisos en `.env` activos marcando `mode > 0600` como `HIGH` aunque estén en `.gitignore`, `SEC-14` cadena WORM HMAC, `SEC-15` secretos prod, `SEC-16` continuidad de reto Pre-Auth y `SEC-17` smuggling Unicode/BiDi/Variation-Selector y envenenamiento `.mcp.json`), más **`SEC-FAIL-CLOSED-HTTP`** (severidad `HIGH`, confianza `MEDIUM`, `DISA STIG V6R5 APSC-DV-002310` / `OWASP ASVS 5.0` / `CWE-636`, `SECURITY.es.md` `§4.40`), que inspecciona código fuente políglota no-test (`.ts`/`.js`/`.py`/`.go`/`.java`/`.kt`/`.cs`/`.php`/`.rs`) y detecta fallbacks reactivos (`catch`/`except`) o helpers de autorización que validan solo códigos simbólicos (`PERMISSION_DENIED`, `UNAUTHORIZED`, `FORBIDDEN`, etc.) o degradan sobre envoltorios de transporte (`TRANSPORT_ERROR`, `HTTP_CLIENT_ERROR`, `REQUEST_ERROR`) sin proteger respuestas numéricas HTTP `401`/`403` envueltas ni errores `UPID_TIMEOUT`/timeout.
 - **Guardias de Endurecimiento:**
   - Lista ampliada `SENSITIVE_HOME_SUBDIRS` en fronteras de rutas (`.docker`, `.config/gh`, `.npmrc`, `.netrc`, `.gemini`) junto a `TRIVY_OFFLINE_DB_MISSING` fail-closed cuando faltan bases locales air-gapped de Trivy.
   - Reloj determinista mediante `QA11X_REFERENCE_DATE` para auditorías reproducibles de TTL en líneas base SARIF y `.qa-11x-ignore`, además de detección `ENTERPRISE_HOLLOW_GATE` cuando un repositorio `enterprise` declara compuertas vacías.

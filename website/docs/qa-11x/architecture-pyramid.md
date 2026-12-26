@@ -20,7 +20,7 @@ QA-11X replaces ad-hoc test suites with a **13-layer verification pyramid** plus
 | **L10** | Load & Concurrency | `grafana/k6`, Locust, Artillery | p95/p99 latency & concurrency lock thresholds |
 | **L11** | Dynamic DAST | `zaproxy/zap-stable`, OSHP headers, Fail-Secure init | `0` high/critical dynamic findings |
 | **L12** | Chaos & Pre-Chaos RED | `gaiaadm/pumba` or socketless Chaos Proxy (isolated compose) + Prometheus `/metrics` (`trace_id`) | Recovery under fault injection with RED telemetry |
-| **L13** | Trimodal & 3-Phase Clock | Virgin / Nominal / Degraded fixtures + Pending / Active / Expired clock phases | `0` state-blindness defects + 11 UAT Anti-Silo rules |
+| **L13** | Trimodal, Mock Parity & 3-Phase Clock | Virgin / Nominal / Degraded fixtures, real OS/API telemetry (`MemAvailable`/`memory.available` vs. `MemFree`/`memory.free` vs. `used`) & degraded capability-matrix mock parity (`QA-MOCK-PARITY-01`, e.g., `dir`/`raw` storage lacking snapshots), fail-closed HTTP `401`/`403` & `UPID_TIMEOUT`/timeout reactive fallbacks (`SEC-FAIL-CLOSED-HTTP`), and Pending / Active / Expired clock phases | `0` state-blindness defects + 11 UAT Anti-Silo rules |
 
 ### 4 Transversal Meta-Gates
 1. **Graphify AST + FINOS CALM + 13+1-Check Certification Gate:** Pre-edit impact analysis, topological boundaries (`.agents/boundaries.json`), FINOS CALM `7` mandatory controls, and signed `pr_verdict_attestation.json` (`generate_pr_verdict.py`).

@@ -841,7 +841,7 @@ def test_req_019_proposals_inbox_isolation_and_v250_proxmox_sync(
 
 
 def test_req_020_qa11x_v324_and_ecosystem_cross_reference_parity() -> None:
-    """REQ-020: QA-11X (46 rules), evergreen satellite catalog, QA-LAB-11X-STD, and 16 skills stay synced EN/ES."""
+    """REQ-020: QA-11X (47 rules), evergreen satellite catalog, QA-LAB-11X-STD, and 16 skills stay synced EN/ES."""
     for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
         home = (docs_root / "index.md").read_text(encoding="utf-8")
         qa_sec = (docs_root / "qa-11x" / "security.md").read_text(encoding="utf-8")
@@ -875,7 +875,7 @@ def test_req_020_qa11x_v324_and_ecosystem_cross_reference_parity() -> None:
         assert "3.23.2" not in home
         assert "v3.24.0" not in home
         assert "`16`" in home
-        assert "46" in qa_sec
+        assert "47" in qa_sec
         assert "QA-IGNORE-FORBIDDEN" in qa_sec
         assert "TRIVY_OFFLINE_DB_MISSING" in qa_sec
         assert "QA11X_REFERENCE_DATE" in qa_sec
@@ -2268,4 +2268,103 @@ def test_proxmox_mcp_hardening_lxc_clone_and_ro_discovery_en_es_parity() -> None
         for page in (p_idx, p_tools, p_dep, gov, e2e):
             assert "v2.3.0" not in page
             assert "REQ-089" not in page
+            assert "docs/specs/" not in page
+
+
+def test_qa11x_rule47_mock_parity_and_proxmox_firewall_fallback_en_es_parity() -> None:
+    """QA-11X Rule #47 SEC-FAIL-CLOSED-HTTP + QA-MOCK-PARITY-01 & Proxmox MCP proactive /feature + firewall/rules rollback (EN/ES, evergreen)."""
+    from scripts.export_renderer import VOLUMES
+
+    qa_vol = next(vol for vol in VOLUMES if vol.slug == "qa-11x")
+    assert "47 STIG/OWASP rules" in qa_vol.subtitle_en
+    assert "47 reglas STIG/OWASP" in qa_vol.subtitle_es
+
+    qa_47_rel_paths = (
+        "index.md",
+        "downloads.md",
+        "mcp/index.md",
+        "mcp/qa-11x-tools.md",
+        "integration/ecosystem-map-and-setup.md",
+        "qa-11x/index.md",
+        "qa-11x/security.md",
+        "qa-11x/quickstart.md",
+        "qa-11x/blueprints.md",
+        "qa-11x/repos/qa-11x.md",
+        "qa-11x/repos/qa-11x-ecosystem.md",
+        "qa-11x/repos/qa-11x-ci-adapters.md",
+        "qa-11x/repos/qa-11x-website.md",
+    )
+
+    for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
+        for rel in qa_47_rel_paths:
+            text = (docs_root / rel).read_text(encoding="utf-8")
+            assert "47" in text, f"Missing 47 static rules count in {docs_root / rel}"
+            assert "3.27.0" not in text
+            assert "98ce49b3" not in text
+
+        qa_sec = (docs_root / "qa-11x" / "security.md").read_text(encoding="utf-8")
+        qa_idx = (docs_root / "qa-11x" / "index.md").read_text(encoding="utf-8")
+        qa_pyr = (docs_root / "qa-11x" / "architecture-pyramid.md").read_text(
+            encoding="utf-8"
+        )
+        qa_best = (
+            docs_root / "qa-11x" / "secure-coding-and-best-practices.md"
+        ).read_text(encoding="utf-8")
+        qa_tools = (docs_root / "mcp" / "qa-11x-tools.md").read_text(encoding="utf-8")
+        gov = (
+            docs_root / "integration" / "governance-security-and-licenses.md"
+        ).read_text(encoding="utf-8")
+
+        assert all(
+            tok in qa_sec
+            for tok in (
+                "SEC-FAIL-CLOSED-HTTP",
+                "APSC-DV-002310",
+                "CWE-636",
+                "UPID_TIMEOUT",
+                "§4.40",
+            )
+        )
+        assert "SEC-FAIL-CLOSED-HTTP" in qa_tools
+        for page in (qa_idx, qa_pyr, qa_best):
+            assert "QA-MOCK-PARITY-01" in page
+            assert "SEC-FAIL-CLOSED-HTTP" in page
+            assert "MemAvailable" in page
+            assert "MemFree" in page
+            assert "`dir`/`raw`" in page
+        assert "3.24.x" not in gov
+        assert "`3.x`" in gov
+
+        p_idx = (docs_root / "proxmox-mcp" / "index.md").read_text(encoding="utf-8")
+        p_tools = (docs_root / "proxmox-mcp" / "tools-and-profiles.md").read_text(
+            encoding="utf-8"
+        )
+        assert all(
+            tok in p_idx
+            for tok in (
+                "feature?feature=snapshot",
+                "firewall/rules",
+                "moveto",
+                "pinned",
+            )
+        )
+        assert all(
+            tok in p_tools
+            for tok in (
+                "firewallRuleRollback.ts",
+                "feature?feature=snapshot",
+                "hasFeature",
+                "vzsnapshot",
+                "POST .../firewall/rules",
+                "PUT .../firewall/rules/{pos}",
+                "moveto",
+                "verifyActionPostFix",
+                "rolledBack: false",
+                "?digest=<sha1>",
+                "pinned",
+            )
+        )
+        for page in (p_idx, p_tools):
+            assert "v2.3.1" not in page
+            assert "REQ-095" not in page
             assert "docs/specs/" not in page

@@ -9,7 +9,7 @@ Ejecuta una **auditoría de seguridad y pirámide sin LLM en 15 segundos** sobre
 Ejecuta el auditor estático directamente sin instalar archivos globales ni consumir tokens LLM:
 
 ```bash
-# Auditoría estática de seguridad (46 reglas), pirámide 13 capas, vibe-rescue y FINOS CALM
+# Auditoría estática de seguridad (47 reglas), pirámide 13 capas, vibe-rescue y FINOS CALM
 npx -y @sinfallas/mcp-qa-11x@latest audit --mode all --format text
 
 # Salida SARIF 2.1.0 legible por máquina con umbral de severidad

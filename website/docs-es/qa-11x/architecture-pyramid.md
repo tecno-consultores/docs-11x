@@ -20,7 +20,7 @@ QA-11X reemplaza las suites ad-hoc por una **pirámide de verificación de 13 ca
 | **L10** | Carga y Concurrencia | `grafana/k6`, Locust, Artillery | Umbrales p95/p99 y bloqueos de concurrencia |
 | **L11** | DAST Dinámico | `zaproxy/zap-stable`, cabeceras OSHP, inicio Fail-Secure | `0` hallazgos dinámicos altos/críticos |
 | **L12** | Caos y Telemetría RED Pre-Caos | `gaiaadm/pumba` o Chaos Proxy sin socket (compose aislado) + Prometheus `/metrics` (`trace_id`) | Recuperación verificada ante inyección de fallos |
-| **L13** | Fixtures Trimodales y Reloj 3 Fases | Estados Virgin / Nominal / Degraded + fases Pending / Active / Expired | `0` defectos de ceguera de estado + 11 reglas Anti-Silo |
+| **L13** | Fixtures Trimodales, Paridad de Mocks y Reloj 3 Fases | Estados Virgin / Nominal / Degraded, paridad de telemetría real SO/API (`MemAvailable`/`memory.available` vs. `MemFree`/`memory.free` vs. `used`) y matriz de capacidades degradadas (`QA-MOCK-PARITY-01`, p. ej. almacenamiento `dir`/`raw` sin snapshots), fallbacks reactivos fail-closed ante HTTP `401`/`403` y `UPID_TIMEOUT`/timeout (`SEC-FAIL-CLOSED-HTTP`), y fases Pending / Active / Expired | `0` defectos de ceguera de estado + 11 reglas Anti-Silo |
 
 ### 4 Meta-Compuertas Transversales
 1. **Graphify AST + FINOS CALM + Compuerta de Certificación 13+1 Checks:** Análisis de impacto previo a editar, fronteras topológicas (`.agents/boundaries.json`), `7` controles obligatorios FINOS CALM y `pr_verdict_attestation.json` firmado (`generate_pr_verdict.py`).
