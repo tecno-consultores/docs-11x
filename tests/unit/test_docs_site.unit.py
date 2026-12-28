@@ -2952,3 +2952,97 @@ def test_2026_12_28_proxmox_mcp_fail_closed_hardening_en_es_evergreen_parity() -
             assert "cef093e" not in page
             assert "docs/specs/" not in page
             assert "PROXMOX_HTTP_ORIGINS" not in page
+
+
+def test_2026_12_28_myapt_holds_curia_d01_and_hardening_en_es_evergreen_parity() -> (
+    None
+):
+    """myapt hold/unhold/list --held, trixie/resolute, Curia D-01 OPT-B proxy boundary, HostGrid 6-command block, exit codes & hardening EN/ES evergreen parity."""
+    forbidden = (
+        "myapt v0.2.0",
+        "myapt v0.1.1",
+        "0.2.0-1",
+        "261/261",
+        "97.32%",
+        "85.52%",
+        "1040b45",
+        "da9c6c3",
+        "6cfe8f0",
+        "docs/specs/",
+        "propuestas/",
+        "subprocess.run",
+    )
+    myapt_only_forbidden = ("v0.2.0", "v0.1.1")
+    for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
+        myapt_idx = (docs_root / "myapt" / "index.md").read_text(encoding="utf-8")
+        myapt_cmd = (docs_root / "myapt" / "commands.md").read_text(encoding="utf-8")
+        hg_patch = (docs_root / "hostgrid" / "patching-and-governance.md").read_text(
+            encoding="utf-8"
+        )
+        contracts = (docs_root / "integration" / "contracts.md").read_text(
+            encoding="utf-8"
+        )
+        eco_map = (docs_root / "integration" / "ecosystem-map-and-setup.md").read_text(
+            encoding="utf-8"
+        )
+        checks = (
+            (
+                myapt_idx,
+                (
+                    "trixie",
+                    "resolute",
+                    "python3-wheel",
+                    "execute_after_dh_fixperms",
+                    "dpkg-statoverride",
+                    "GLOBAL_HTTPS_POLICY",
+                    "D-01",
+                    "OPT-B",
+                    "non_ubuntu_probe",
+                    "ubuntu_autodetect",
+                    "subprocess.Popen",
+                    "os.stat()",
+                    "held_count",
+                    "myapt list --held",
+                    "kept_back",
+                    "FINOS CALM",
+                ),
+            ),
+            (
+                myapt_cmd,
+                (
+                    "held_count",
+                    "--held",
+                    "myapt hold <pkgs...>",
+                    "myapt unhold <pkgs...>",
+                    "already_in_state",
+                    'data["missing"]',
+                    "myapt agent-init --write PATH",
+                    "--allow-removals",
+                    "--no-recommends",
+                    "SHA-512",
+                    "Tag 0",
+                    "subprocess.Popen",
+                    "SIGTERM -> SIGKILL",
+                    "GLOBAL_HTTPS_POLICY",
+                    "_StrictProxyHandler",
+                    "64:ff9b::/96",
+                    "2002::/16",
+                    "::ffff:0:0:0/96",
+                    "O_NOFOLLOW | O_NONBLOCK",
+                    "O_NOFOLLOW | O_EXCL",
+                    "libc6:amd64",
+                    "os.stat()",
+                    "`hold`",
+                    "`unhold`",
+                    "`fix`",
+                ),
+            ),
+            (hg_patch, ("os.stat()", "`fix`", "`hold`", "`unhold`", "list --held")),
+            (contracts, ("os.stat()", "`fix`", "`hold`", "`unhold`", "list --held")),
+            (eco_map, ("upgrade`/`remove`/`autoremove`/`fix`/`hold`/`unhold",)),
+        )
+        for text, required in checks:
+            assert all(tok in text for tok in required)
+            assert all(bad not in text for bad in forbidden)
+        for text in (myapt_idx, myapt_cmd):
+            assert all(bad not in text for bad in myapt_only_forbidden)

@@ -42,7 +42,7 @@ HostGrid impone defensa en profundidad sobre cada mutación de paquetes: los age
 - `online_only`: El rollback depende de disponibilidad de repositorios (se muestra de forma visible antes de la aprobación `Maker-Checker`).
 
 !!! info "Frontera Día 0/Día 1 (`myapt`) frente a Día 2 (`HostGrid`) (`OPS-DEPLOY-GATE-01`)"
-    [`myapt`](../myapt/index.md) (`MIT`) gestiona el aprovisionamiento Día 0/Día 1 de repositorios DEB822 (`Signed-By: /etc/apt/keyrings/myapt-*.asc`) e instalación inicial sin compartir código con `HostGrid` (`GPL-3.0-only`). Al existir `/etc/hostgrid/agent.json` en un nodo enrolado, `myapt` bloquea automáticamente `upgrade`, `remove` y `autoremove` (`exit 6`) dirigiendo hacia `propose_patch_plan` (salvo `--allow-managed-host` explícito), manteniendo permitidos `install` y las consultas de solo lectura.
+    [`myapt`](../myapt/index.md) (`MIT`) gestiona el aprovisionamiento Día 0/Día 1 de repositorios DEB822 (`Signed-By: /etc/apt/keyrings/myapt-*.asc`) e instalación inicial sin compartir código con `HostGrid` (`GPL-3.0-only`). Al existir `/etc/hostgrid/agent.json` en un nodo enrolado (detectado vía `os.stat()` *fail-closed*), `myapt` bloquea automáticamente `upgrade`, `remove`, `autoremove`, `fix`, `hold` y `unhold` (`exit 6`) dirigiendo hacia `propose_patch_plan` (salvo `--allow-managed-host` explícito), manteniendo permitidos `install` y las consultas de solo lectura (incl. `list --held`).
 
 ---
 
