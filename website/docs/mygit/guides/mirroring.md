@@ -35,7 +35,7 @@
 - **Protected-branch guard:** Even when `--force` or `force_push = true` is active, overwriting or `--prune` deleting branches listed in `[safety].protected_branches` is blocked with exit code `6` unless `--allow-protected` is explicitly passed.
 - **Lock-free parallel runs:** Each run uses isolated per-run temporary bare directories by default. Pass `--cache-dir` (or `[defaults].cache_dir`) when you want a persistent bare mirror cache.
 - **Transient API resilience:** Automatically retries HTTP `429`, `502`, `503`, and `504` up to 3 attempts with bounded exponential backoff honoring `Retry-After` (`<= 10s`).
-- **Explicit renames & slug normalization:** Supports `rename = { "Legacy.Repo" = "legacy-repo" }` and deterministic GitLab slug normalization.
+- **Explicit renames & multi-forge parity:** Supports `rename = { "Legacy.Repo" = "legacy-repo" }`, deterministic GitLab and Bitbucket (`.strip("-.")`, optional `project_key`) slug normalization, self-hosted RFC1918/LAN mirroring via explicit `allow_private_network = true` (cloud metadata endpoints remain unconditionally blocked), GitHub and Forgejo organization discovery (`/orgs/{org}/repos`), and Forgejo RFC 5988 `Link` (`rel="next"`) / `X-Total-Count` pagination.
 
 ## Cold Local / NAS Backups & Generic SSH
 
@@ -55,8 +55,8 @@ mygit push --all-remotes --quiet-ok
 # Retry only remotes that failed in the previous push
 mygit push --retry-failed
 
-# Bulk-clone missing repositories from any API provider concurrently
-mygit workspace clone github --dir ~/src/github --workers 4 --exclude "archive-*"
+# Bulk-clone missing repositories from any API provider concurrently (pass --no-private to exclude private repos)
+mygit workspace clone github --dir ~/src/github --workers 4 --no-private --exclude "archive-*"
 ```
 
 ## Periodic Mirroring Without a Daemon (`systemd --user`)
@@ -64,14 +64,14 @@ mygit workspace clone github --dir ~/src/github --workers 4 --exclude "archive-*
 Schedule unattended mirror runs on Linux using non-root `systemd --user` timers (zero resident daemon RAM):
 
 ```bash
-# Install hourly timer for all pipelines (or pass --pipeline NAME)
+# Install hourly timer for all pipelines (or pass --pipeline NAME; requires an absolute mygit binary path in ExecStart=)
 mygit timer install --on-calendar hourly
 
 # Check timer and service state
 mygit timer status
 
-# Remove timer units
+# Remove timer units (idempotent: returns exit 0 with status="absent" when units are not installed; exit 5 if systemctl fails on installed units)
 mygit timer remove
 ```
 
-Combine with `[notifications]` in [Configuration (`config.toml`)](configuration.md) (`heartbeat_url`, `failure_url`, `webhook_url`, `ntfy_url`, `on_failure_only`, `timeout_sec`, `allow_insecure_http`) for bounded post-sync alerts (default `10s` timeout).
+Combine with `[notifications]` in [Configuration (`config.toml`)](configuration.md) (`heartbeat_url`, `failure_url`, `webhook_url`, `ntfy_url` human-readable `text/plain`, `on_failure_only`, `timeout_sec`, `allow_insecure_http`, `allow_private_network`, `verify_tls`, `token_env`) for bounded post-sync alerts (default `10s` timeout).

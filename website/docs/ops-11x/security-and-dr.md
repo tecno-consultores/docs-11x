@@ -5,7 +5,7 @@
 ## 1. Secrets Custody (`SOPS + age`, Protected CI Secrets & `0600` Runtime Env)
 
 - Declarative secrets committed in `<client>-ops` are encrypted with `SOPS + age` (`ENC[AES256_GCM,...]`).
-- Runtime SSH deployment keys reside strictly in **protected CI/Environment secrets** (GitLab Protected Variables or GitHub Actions Environments) restricted on the target host by SSH **`ForceCommand` (`ops-11x-deploy-gate`)**, while application runtime credentials live in host-local `0600` environment files outside Git (Semaphore Vault is no longer a mandatory layer).
+- Runtime SSH deployment keys reside strictly in **protected CI/Environment secrets** (GitLab Protected Variables or GitHub Actions Environments) restricted on the target host by SSH **`ForceCommand` (`ops-11x-deploy-gate`)**, while application runtime credentials live in host-local `0600` environment files outside Git.
 - Zero `.env` files, private keys, or API tokens ever live in application repos or CI logs (`OPS-ZERO-CLEARTEXT-SECRETS-01`).
 
 ---
@@ -13,9 +13,10 @@
 ## 2. SSH Forced-Command Gate (`ops-11x-deploy-gate`)
 
 Deployed via `ops-11x-target-host` (`/etc/ssh/sshd_config.d/90-ops-11x-deploy-gate.conf`):
-- Confines `Match User ops-deploy` to `ForceCommand /usr/local/lib/ops-11x/deploy-gate`, disabling TTY, user environment, TCP/stream/agent/X11 forwarding, and password auth (`AuthenticationMethods publickey`).
-- **Strict Grammar & Confinement:** Accepts **only** `^(deploy|rollback) ([a-z0-9][a-z0-9-]{0,62}) (sha256:[a-f0-9]{64})$`, serializes switchovers via `flock`, enforces a `compose-root` allowlist (`/srv:/opt:/etc/ops-11x`), and keeps `--remove-orphans` strictly opt-in (`OPS11X_REMOVE_ORPHANS=1`).
-- Rejects shell metacharacters, `..`, symlink ancestors, unregistered apps (`/etc/ops-11x/apps.d/<app>.conf`, provisioned idempotently via `ops-11x-host-init init-app`), or uncertified `fleet.lock.json` entries with **`exit 126`**, logging every decision to `/var/log/ops-11x/deploy-gate.jsonl` (`0660 root:ops-deploy` inside `root:ops-deploy` `/var/log/ops-11x`).
+- Confines `Match User ops-deploy` to `ForceCommand /usr/local/lib/ops-11x/deploy-gate` with `PermitUserRC no`, disabling TTY, user environment, TCP/stream/agent/X11 forwarding, and password auth (`AuthenticationMethods publickey`).
+- **Least-Privilege `sudoers` Model (Zero `docker` Group):** `ops-deploy` is never added to the `docker` group; container operations execute exclusively through `/etc/sudoers.d/90-ops-11x-deploy-gate` (`0440`) invoking `/usr/local/lib/ops-11x/deploy-gate-exec`.
+- **3 Allowlisted Commands & Strict Confinement:** Accepts **only** `deploy <app> <sha256>`, `rollback <app> <sha256>`, and Profile C **`deploy-zstd <app> <sha256>`** (streaming over `stdin` capped at `OPS11X_MAX_ARCHIVE_BYTES`), verifies signatures fail-closed via `cosign verify-blob`, serializes switchovers via `flock` in `LOCK_DIR=/run/ops-11x`, enforces a `compose-root` allowlist (`/srv:/opt:/etc/ops-11x`), and keeps `--remove-orphans` strictly opt-in (`OPS11X_REMOVE_ORPHANS=1`).
+- Rejects shell metacharacters, `..`, symlink ancestors, unregistered apps (`/etc/ops-11x/apps.d/<slug>.env`, with `.conf` fallback, provisioned idempotently via `ops-11x-host-init init-app`), or uncertified `fleet.lock.json` entries with **`exit 126`**, logging every decision to `logger`/syslog and `/var/log/ops-11x/deploy-gate.jsonl` (`0660 root:ops-deploy`).
 
 ---
 
@@ -33,5 +34,5 @@ Deployed via `ops-11x-target-host` (`/etc/ssh/sshd_config.d/90-ops-11x-deploy-ga
 
 ## 4. Anti-SSRF Drift & Post-Deploy Verification (`audit_drift.py` & `verify_deploy.py`)
 
-- **Drift Detection (`ops-11x drift`):** Evaluates offline `observed-state` snapshots by default (`allow_live_ro: false`). Opt-in live read-only HTTPS `HEAD` checks (`timeout <= 5s`) pin the TCP socket to a pre-validated IP (`_PinnedHTTPSConnection`), enforcing HTTPS-only + strict port allowlist (`80,443`, extensible via `OPS11X_DRIFT_ALLOW_PORTS`) and blocking embedded credentials, loopback, link-local/cloud metadata, ULA, multicast, IPv6-mapped IPv4, NAT64, and unallowlisted RFC1918/CGNAT ranges (`OPS11X_DRIFT_ALLOW_CIDRS`). Emits `SEC-06` redacted SARIF 2.1.0 across **10 drift rules** (`OPS-DRIFT-TLS`, `HSTS`, `XCTO`, `XFO`, `REFERRER`, `PERMS`, `CSP`, `SERVER`, `TOFU`, `ANSIBLE`).
+- **Drift Detection (`ops-11x drift`):** Evaluates offline `observed-state` snapshots by default (`allow_live_ro: false`). Opt-in live read-only HTTPS `HEAD` checks (`timeout <= 5s`, locale-invariant `ssl.cert_time_to_seconds()`, HTTP status validation, and DNS timeout) pin the TCP socket to a pre-validated IP (`_PinnedHTTPSConnection`), enforcing HTTPS-only + strict port allowlist (`80,443`, extensible via `OPS11X_DRIFT_ALLOW_PORTS`) and blocking embedded credentials, loopback, link-local/cloud metadata, ULA, multicast, IPv6-mapped IPv4, NAT64, and unallowlisted RFC1918/CGNAT ranges (`OPS11X_DRIFT_ALLOW_CIDRS`). Emits `SEC-06` redacted SARIF 2.1.0 across **10 drift rules** (`OPS-DRIFT-TLS`, `HSTS`, `XCTO`, `XFO`, `REFERRER`, `PERMS`, `CSP`, `SERVER`, `TOFU`, `ANSIBLE`).
 - **Post-Deploy Verification (`ops-11x verify-deploy` / `verify_live_deployment`):** Strictly read-only verifier sharing the same SSRF IP-pinned HTTPS transport (`allow_live_ro: false` default) that checks container health, active `@sha256:` + retained `N-1` rollback digest, HTTP/HTTPS `200` + TLS + OWASP OSHP headers, zero exposed datastore ports (`0.0.0.0`/`::`), and PBS/Restic backup receipts — outputting compact `--json` and an optional ready-to-paste Markdown closure summary (`--markdown-out`).

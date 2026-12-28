@@ -35,7 +35,7 @@ Los pipelines `[[mirrors]]` en `mygit` son completamente **agnósticos a la dire
 - **Bloqueo de ramas protegidas:** Incluso cuando `--force` o `force_push = true` están activos, sobrescribir o eliminar con `--prune` ramas listadas en `[safety].protected_branches` se bloquea con código de salida `6` salvo que pases explícitamente `--allow-protected`.
 - **Ejecuciones paralelas sin bloqueos:** Cada corrida usa directorios *bare* temporales aislados por defecto. Pasa `--cache-dir` (o `[defaults].cache_dir`) si deseas conservar una caché *bare* persistente.
 - **Resiliencia ante fallos transitorios de API:** Reintenta automáticamente códigos HTTP `429`, `502`, `503` y `504` hasta 3 intentos con *backoff* exponencial acotado respetando `Retry-After` (`<= 10s`).
-- **Renombrados explícitos y normalización de slugs:** Soporta `rename = { "Legacy.Repo" = "legacy-repo" }` y normalización determinista de slugs de GitLab.
+- **Renombrados explícitos y paridad multi-forja:** Soporta `rename = { "Legacy.Repo" = "legacy-repo" }`, normalización determinista de slugs en GitLab y Bitbucket (`.strip("-.")`, `project_key` opcional), espejado hacia instancias autoalojadas RFC1918/LAN mediante `allow_private_network = true` explícito (los endpoints de metadatos cloud permanecen bloqueados siempre), descubrimiento de organizaciones en GitHub y Forgejo (`/orgs/{org}/repos`) y paginación RFC 5988 `Link` (`rel="next"`) / `X-Total-Count` en Forgejo.
 
 ## Respaldos fríos locales / NAS y SSH genérico
 
@@ -55,8 +55,8 @@ mygit push --all-remotes --quiet-ok
 # Reintentar únicamente los remotos que fallaron en el push anterior
 mygit push --retry-failed
 
-# Clonar en masa repositorios faltantes desde cualquier proveedor API en paralelo
-mygit workspace clone github --dir ~/src/github --workers 4 --exclude "archive-*"
+# Clonar en masa repositorios faltantes desde cualquier proveedor API en paralelo (usa --no-private para omitir repos privados)
+mygit workspace clone github --dir ~/src/github --workers 4 --no-private --exclude "archive-*"
 ```
 
 ## Espejado periódico sin demonio (`systemd --user`)
@@ -64,14 +64,14 @@ mygit workspace clone github --dir ~/src/github --workers 4 --exclude "archive-*
 Programa ejecuciones desatendidas en Linux usando temporizadores `systemd --user` sin privilegios root (cero RAM en reposo):
 
 ```bash
-# Instalar temporizador horario para todos los pipelines (o pasar --pipeline NAME)
+# Instalar temporizador horario para todos los pipelines (o pasar --pipeline NAME; exige ruta absoluta del binario mygit en ExecStart=)
 mygit timer install --on-calendar hourly
 
 # Comprobar estado del temporizador y del servicio
 mygit timer status
 
-# Eliminar las unidades del temporizador
+# Eliminar las unidades del temporizador (idempotente: devuelve exit 0 con status="absent" si no existen; exit 5 si systemctl falla en unidades instaladas)
 mygit timer remove
 ```
 
-Combínalo con `[notifications]` en [Configuración (`config.toml`)](configuration.md) (`heartbeat_url`, `failure_url`, `webhook_url`, `ntfy_url`, `on_failure_only`, `timeout_sec`, `allow_insecure_http`) para alertas acotadas tras cada sincronización (`timeout_sec = 10` por defecto).
+Combínalo con `[notifications]` en [Configuración (`config.toml`)](configuration.md) (`heartbeat_url`, `failure_url`, `webhook_url`, `ntfy_url` en `text/plain` legible, `on_failure_only`, `timeout_sec`, `allow_insecure_http`, `allow_private_network`, `verify_tls`, `token_env`) para alertas acotadas tras cada sincronización (`timeout_sec = 10` por defecto).

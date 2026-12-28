@@ -28,7 +28,7 @@ La autodetección cubre los **16 stacks hidratables** (incluido `iac/` doble mot
 # 1. Inicializar .qa-11x.json v3, conector Thin-Repo en AGENTS.md y check de PR
 npx -y @sinfallas/mcp-qa-11x@latest quickstart
 
-# 2. Instalar las 13 skills modulares globales sin duplicar copias en repos consumidores
+# 2. Instalar las 15 skills modulares globales sin duplicar copias en repos consumidores
 npx -y @sinfallas/mcp-qa-11x@latest install-skill
 
 # 3. Configurar servidor MCP automáticamente en los IDEs detectados (Antigravity, Claude Code, Cursor, Codex, VS Code, etc.)
@@ -76,7 +76,7 @@ En repositorios de GitHub, invoca directamente la Composite Action endurecida en
 ### Actualización y Reconciliación Multi-Repositorio
 
 ```bash
-# Actualización quirúrgica del MCP (limpia cachés obsoletos de @sinfallas/mcp-qa-11x y resincroniza 13 skills)
+# Actualización quirúrgica del MCP (limpia cachés obsoletos de @sinfallas/mcp-qa-11x y resincroniza 15 skills)
 npx -y @sinfallas/mcp-qa-11x@latest upgrade
 
 # Escaneo dry-run seguro sobre un workspace multi-repo, luego aplicar y podar puentes redundantes

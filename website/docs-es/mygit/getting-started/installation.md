@@ -28,9 +28,9 @@ Verifica la instalación:
 mygit --version
 ```
 
-## PyPI (`mygit-cli`) — Linux, macOS y Windows
+## PyPI (`mygit-cli`) — Linux y macOS (Windows vía WSL2)
 
-Publicado en PyPI como [mygit-cli](https://pypi.org/project/mygit-cli/) (instala el comando de consola `mygit`):
+Publicado en PyPI como [mygit-cli](https://pypi.org/project/mygit-cli/) (instala el comando de consola `mygit`). `mygit` requiere un entorno POSIX (`fcntl`, `O_NOFOLLOW`, permisos estrictos `0600`) en Linux y macOS; en Windows, ejecútalo dentro de **WSL2**:
 
 === "uv (Recomendado)"
 
@@ -95,12 +95,12 @@ mygit upgrade --yes --json
 
 ### Aviso pasivo de actualización en terminal interactiva
 
-Las ejecuciones humanas en TTY interactiva muestran como máximo una línea en `stderr` almacenada en caché (24 horas, `~/.cache/mygit/update-check.json`, modo `0600`) cuando existe una versión más reciente en PyPI.
+Las ejecuciones humanas en TTY interactiva muestran como máximo una línea en `stderr` almacenada en caché (24 horas positiva / 1 hora de caché negativa ante errores de red en `$XDG_CACHE_HOME/mygit/update-check.json`, por defecto `~/.cache/mygit/update-check.json`, modo `0600`) cuando existe una versión más reciente en PyPI.
 
 Las comprobaciones se **desactivan automáticamente** (cero llamadas HTTP y cero salida adicional) siempre que se cumpla alguna de las siguientes condiciones:
 
 - Se pasa `--json`
 - `stderr` / `stdin` no es una TTY
 - La variable de entorno `CI` está definida
-- `MYGIT_READ_ONLY=1` está definido
+- `MYGIT_READ_ONLY=1` o `[safety].read_only = true` están activos (`mygit upgrade` además impone `MYGIT_READ_ONLY=1` con código de salida `6` antes de realizar ninguna petición a PyPI)
 - `MYGIT_NO_UPDATE_CHECK=1` está definido

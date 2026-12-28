@@ -8,7 +8,7 @@
 
 | # | Tool Name | Set | Purpose |
 | :-: | :--- | :---: | :--- |
-| 1 | `inspect_project_config` | `core` | Detect 16 stacks (incl. dual-engine `iac/`), Level-1 polyglot frameworks & Kotlin JVM, linter flags, missing pillars, tier readiness, and update status |
+| 1 | `inspect_project_config` | `core` | Detect 16 stacks (incl. dual-engine `iac/`), Level-1 polyglot frameworks & Kotlin JVM, linter flags, missing pillars, `6` Companion MCP categories (incl. `persistent_memory` / `engram`), tier readiness, and update status |
 | 2 | `inspect_ast_blast_radius` | `core` | Query `graphify-out/graph.json` (incl. `*.astro`, `*.razor`, `*.cshtml`) for code Q&A, hotspots, and pre-edit blast radius |
 | 3 | `audit_test_pyramid_gaps` | `core` | Audit L01–L13 coverage gaps, orphan files/APIs (incl. Astro, Remix/RRv7, TanStack Start, Litestar, Blazor/bUnit, Quarkus/Micronaut/Ktor, Kotlin JVM), and spec coverage |
 | 4 | `fetch_blueprint_bundle` | `core` | Fetch SHA-256 verified stack blueprints & scripts (`include_content: false` index mode) |
@@ -16,9 +16,9 @@
 | 6 | `init_or_append_agents_md` | `core` | Create/update `AGENTS.md` Thin-Repo connector, `.qa-11x.json`, and governance docs |
 | 7 | `reconcile_agents_governance` | `core` | Back up, prune duplicated local `.agents/` rules, and patch `.gitignore` |
 | 8 | `propose_skill_evolution_pr` | `core` | Generate Dual-Consumer skill evolution proposal & GitHub URL (never emails directly) |
-| 9 | `session_flight_recorder` | `core` | Atomic `save`/`recover`/`clear` of `0600` `session_checkpoint.json` & `ACTIVE_TASK.md` |
+| 9 | `session_flight_recorder` | `core` | Atomic `save`/`recover`/`clear` of `0600` `session_checkpoint.json` & `ACTIVE_TASK.md`; `clear` emits additive `SEC-06`-redacted `memory_handoff_hint` (`<= 500` chars) preserving pre-clear `spec_path` context |
 | 10 | `run_ephemeral_qa` | `core` | Run serialized Rule Zero Docker QA stages (`lint`, `unit`, `sast`, `all`, etc.), `expect_red`, auto-clean L1 |
-| 11 | `clean_workspace_11x` | `core` | 3-level cleanup (L1 caches incl. `.astro`, `.react-router`, `.tanstack`, stopped containers, orphan nets; preserves reports & Docker images) |
+| 11 | `clean_workspace_11x` | `core` | 3-level cleanup (L1 caches incl. `.astro`, `.react-router`, `.tanstack`, stopped containers, orphan nets; preserves reports, Docker images & `PROTECTED_BREAKER_REL_PATHS` incl. `.agents/.cache/convergence_state.json`) |
 | 12 | `audit_security_stig_owasp` | `core` | 22 STIG V6R5 / ASVS 5.0 controls + 47 static rules (`+SEC-FAIL-CLOSED-HTTP`, `+SEC-03` HCL & Kotlin SQL templates, `SEC-10` `.env` perm guard, `QA11X_REFERENCE_DATE`, `ENTERPRISE_HOLLOW_GATE`), SARIF 2.1.0, baseline |
 | 13 | `certify_11x_gate` | `core` | `13+1`-check pre-commit certification gate (incl. Gate 7 Drizzle/TypeORM/Exposed parity & opt-in cryptographic `RED -> GREEN`) |
 | 14 | `analyze_ecosystem_specs` | `ext` | Zero-footprint multi-repo `:ro` reverse-specs (incl. Level-1 polyglot routes & Kotlin DTOs), OpenAPI 3.1, HTML explorer |
@@ -56,4 +56,13 @@
 
 ## 3. All 14 CLI Subcommands (`mcp-qa-11x`)
 
-`quickstart` · `install-skill` (`install`) · `init-agents` (`init-agents-md`) · `reconcile-agents` · `tms-sync` · `doctor` (`status`, supports `--fleet-lock`) · `upgrade` (`cache-clean`) · `certify` (`--strict`, `--release-gate`, `--share`, `--badge`) · `audit` (`security|pyramid|vibe|calm|all`, `text|json|sarif`, `--fail-on`) · `blast-radius` (`--changed-since`, `--git-signals`) · `mcp-config` (`--client auto|all|<id>`, 21 IDEs, `--install`, `--toolset`) · `completion` (`fish|bash|zsh`) · `uninstall` (`--scope project|global|all`) · `diagnose-session` (`--discover`, `--transcript`, `--redact skeleton|evidence|full`).
+`quickstart` · `install-skill` (`install`) · `init-agents` (`init-agents-md`) · `reconcile-agents` · `tms-sync` · `doctor` (`status`, supports `--fleet-lock` & non-blocking Engram profile advisories) · `upgrade` (`cache-clean`) · `certify` (`--strict`, `--release-gate`, `--share`, `--badge`) · `audit` (`security|pyramid|vibe|calm|all`, `text|json|sarif`, `--fail-on`) · `blast-radius` (`--changed-since`, `--git-signals`) · `mcp-config` (`--client auto|all|<id>`, 21 IDEs, `--install`, `--toolset`) · `completion` (`fish|bash|zsh`) · `uninstall` (`--scope project|global|all`) · `diagnose-session` (`--discover`, `--transcript`, `--redact skeleton|evidence|full`).
+
+---
+
+## 4. Companion MCPs (`6` Categories) & Persistent Memory (`engram`) Handoff
+
+`detectCompanionMcps` (`mcp-server/src/utils/companionMcpDetector.ts`) inspects JSON, JSONC, TOML, and YAML client configurations (linear non-backtracking parser honoring `#` comments and `disabled: true` / `enabled: false`, with strict `SEC-06` zero raw `env` value disclosure) across **6 Companion MCP categories**: `browser_live`, `sast_taint`, `sca_container`, `lsp_symbolic`, `mobile_live`, and **`persistent_memory` (`engram`)**:
+
+- **Lean 8-Tool Engram Profile:** Classifies detected `engram` entries as `virgin` (absent), `broad` (e.g., `--tools=agent`), or `lean` (`engram mcp --tools=core,mem_session_summary,mem_session_start`), surfacing optional non-blocking EN/ES advisories (`COMPANION_MEMORY_INSTALL`, `COMPANION_MEMORY_TRIM_PROFILE`) in `inspect_project_config` and `mcp-qa-11x doctor` without setting `exitCode = 1`, adding blockers, or displacing `<= 3` mandatory next steps.
+- **`SEC-06`-Redacted Flight-Recorder Handoff:** `session_flight_recorder(action="clear")` emits an additive `memory_handoff_hint` (`<= 500` chars, `SEC-06` redacted, preserving pre-clear `spec_path` context) across both `native-ts` and `python-ctl` backends without changing the frozen `session_checkpoint.schema.json` (`"1.0"`) disk contract or adding extra MCP tools.

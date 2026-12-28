@@ -1,10 +1,10 @@
-# Índice de Skills Modulares (`16` Total: `13` QA-11X + `3` Skills Acompañantes)
+# Índice de Skills Modulares (`18` Total: `15` QA-11X + `3` Skills Acompañantes)
 
-QA-11X instala **13 skills modulares de carga progresiva** globalmente en tu IDE (`npx -y @sinfallas/mcp-qa-11x@latest install-skill`), manteniendo cero copias duplicadas en repositorios consumidores (**Pure Thin-Repo**). Tres skills acompañantes se distribuyen dentro de sus repositorios standalone: **`ops-11x-architect`** (`ops-11x`), **Proxmox MCP** (`assets/SKILL.md`) y **MikroTik MCP** (`mikrotik://skill/noc-operator`).
+QA-11X instala **15 skills modulares de carga progresiva** globalmente en tu IDE (`npx -y @sinfallas/mcp-qa-11x@latest install-skill`), manteniendo cero copias duplicadas en repositorios consumidores (**Pure Thin-Repo**). Tres skills acompañantes se distribuyen dentro de sus repositorios standalone: **`ops-11x-architect`** (`ops-11x`), **Proxmox MCP** (`assets/SKILL.md`) y **MikroTik MCP** (`mikrotik://skill/noc-operator`).
 
 ---
 
-## Las 13 Skills Modulares de QA-11X
+## Las 15 Skills Modulares de QA-11X
 
 | # | Slug de Skill | Rol Principal | Dominio de Activación |
 | :-: | :--- | :--- | :--- |
@@ -21,11 +21,13 @@ QA-11X instala **13 skills modulares de carga progresiva** globalmente en tu IDE
 | 11 | [`tactical-patterns-11x`](tactical-patterns-11x.md) | Patrones Tácticos de Refactorización | `CC <= 5`, `max-params`, puertos offline, outbox, idempotencia atómica |
 | 12 | [`qa-11x-reverse-specs`](qa-11x-reverse-specs.md) | Especificaciones Inversas Multi-Repo | Documentar repos hermanos API/web/móvil solo lectura sin auditoría vuln |
 | 13 | [`qa-11x-spec-driven`](qa-11x-spec-driven.md) | Ciclo SDD / EARS (`author`/`verify`/`backfill`) | Specs `REQ-NNN` aprobadas, auditoría de conformidad, borradores JIT |
+| 14 | [`qa-11x-convergence-loop`](qa-11x-convergence-loop.md) | Bucle Secuencial de Convergencia y Anti-Ping-Pong | Auditorías forenses 8 ejes al 100 % repo, tríada Fase 0, detector 4 capas (`rc=42`) |
+| 15 | [`qa-11x-curia`](qa-11x-curia.md) | Panel Asesor Multiperspectiva y Desempate IRV | Subagentes reales aislados 3/5 asientos, expedientes ciegos, `curia-arbiter`, specs `DRAFT`-only |
 
 ---
 
 ## Skills Acompañantes (`3` Skills Standalone del Ecosistema)
 
-- **`ops-11x-architect` ([`tecno-consultores/ops-11x`](../../ops-11x/index.md), `skills/ops-11x-architect/SKILL.md`):** Enruta las **5 Leyes Constitucionales**, las **8/8 herramientas MCP congeladas** (`@sinfallas/mcp-ops-11x`), payloads Launchpad `.deb`, frontera GitLab 3 capas, Greenmask, `observability-lite`, K8s Helm (`restricted`), Ollama+Bifrost AI Gateway y el puente de contratos con `qa-11x`.
+- **`ops-11x-architect` ([`tecno-consultores/ops-11x`](../../ops-11x/index.md), `skills/ops-11x-architect/SKILL.md`):** Enruta las **5 Leyes Constitucionales**, las **9/9 herramientas MCP congeladas** (`@sinfallas/mcp-ops-11x`), payloads Launchpad `.deb`, frontera GitLab/GitHub Actions CD en 3 capas, Greenmask, `observability-lite`, K8s Helm (`restricted`), Ollama+Bifrost AI Gateway y el puente de contratos con `qa-11x`.
 - **Skill SRE de Proxmox MCP ([`@sinfallas/mcp-proxmox-rest`](../../proxmox-mcp/index.md), `assets/SKILL.md`, `< 20 KB`):** Instalada con `mcp-proxmox-rest install-skill`; guía diagnósticos cero-SSH PVE 8/9 + PBS 3/4 + PDM solo lectura (`:8443`), auditorías CIS de `30` directivas, mutaciones Safe Mode con triple bloqueo, migración VMware→Proxmox y orquestación Semaphore REST *dry-run* previo.
 - **Skill NOC de MikroTik MCP ([`@sinfallas/mcp-mikrotik-rest`](../../mikrotik-mcp/index.md), `mikrotik://skill/noc-operator`, `< 20 KB`):** Instalada con `mcp-mikrotik-rest install-skill`; guía triaje cero-SSH en flotas RouterOS v7.13+ (`29` herramientas, `5` perfiles), auditorías CIS de `36` directivas, Safe Mode 60s multipaso (`9` blueprints tipados) y exportaciones locales SARIF 2.1.0 / RoSGrid Bundle.

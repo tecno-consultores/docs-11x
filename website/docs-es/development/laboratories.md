@@ -163,7 +163,7 @@ Diez repositorios (`9` repositorios QA-11X sumando `45` escenarios + `ops-11x-ec
 ### A. Laboratorio Trimodal e Imagen Base de `ops-11x`
 
 - **`./scripts/run-ops-lab.sh [--json]`:** Laboratorio trimodal offline orquestado desde el host ejecutando `8` escenarios (`virgin`, `nominal`, `nominal-proxmox-zot`, `nominal-observability-greenmask`, `nominal-k8s-ai-gateway`, `degraded` y `dogfood-qa-11x-hub`) sobre una red Docker `--internal` aislada (`QA_MAX_CONCURRENT_CONTAINERS=1`, no-root, `0 docker.sock`, `0` mutaciones vivas).
-- **`./scripts/run-image-lab.sh [--image <ref>] [--dry-run] [--skip-trivy] [--json]`:** Verifica la imagen `sinfallas/base-ops-11x` offline (`--network none`), validando `Dockerfile` + `fleet-manifest-entry.json`, `UID != 0`, cero `/var/run/docker.sock`, Trivy `0 HIGH/CRITICAL`, `/opt/ops11x/bin.sha256sums` y los `15` binarios embebidos (`tofu`, `tflint`, `sops`, `age`, `conftest`, `trivy`, `restic`, `zstd`, `cosign`, `squawk`, `gitleaks`, `greenmask`, `ansible-playbook`, `ansible-lint`, `ops-11x`).
+- **`./scripts/run-image-lab.sh [--image <ref>] [--dry-run] [--skip-trivy] [--json]`:** Verifica la imagen `sinfallas/base-ops-11x` offline (`--network none`), validando `Dockerfile` + `fleet-manifest-entry.json`, `UID != 0`, cero `/var/run/docker.sock`, Trivy `0 HIGH/CRITICAL`, `/opt/ops11x/bin.sha256sums` y los `13` binarios adelgazados embebidos (`tofu`, `tflint`, `sops`, `age`, `conftest`, `trivy`, `restic`, `zstd`, `cosign`, `squawk`, `gitleaks`, `greenmask`, `ops-11x`; cero Ansible).
 
 ### B. Laboratorio Trimodal de `docs-11x`
 

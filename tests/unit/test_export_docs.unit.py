@@ -37,19 +37,21 @@ def test_req_022_renderer_nav_volumes_and_markdown_preprocessing(
     site_url, docs_root, pages = renderer.load_nav_pages(ZENSICAL_TOML)
     assert site_url == "https://docs-11x.tecnoconsultores.net/"
     assert docs_root == (REPO_ROOT / "website" / "docs").resolve()
-    assert len(pages) == 91
+    assert len(pages) == 93
 
     complete = renderer.select_volume_pages(pages, renderer.VOLUME_MAP["complete"])
-    assert len(complete) == 90
+    assert len(complete) == 92
     assert all(p.rel_path != "downloads.md" for p in complete)
     dev_pages = renderer.select_volume_pages(pages, renderer.VOLUME_MAP["development"])
     assert len(dev_pages) == 5
     assert any(p.rel_path == "development/laboratories.md" for p in dev_pages)
     qa_pages = renderer.select_volume_pages(pages, renderer.VOLUME_MAP["qa-11x"])
-    assert len(qa_pages) == 34
+    assert len(qa_pages) == 36
     assert any(p.rel_path == "qa-11x/docker-images.md" for p in qa_pages)
     assert any(p.rel_path == "mcp/qa-11x-tools.md" for p in qa_pages)
     assert any(p.rel_path == "mcp/skills/index.md" for p in qa_pages)
+    assert any(p.rel_path == "mcp/skills/qa-11x-convergence-loop.md" for p in qa_pages)
+    assert any(p.rel_path == "mcp/skills/qa-11x-curia.md" for p in qa_pages)
     ops_pages = renderer.select_volume_pages(pages, renderer.VOLUME_MAP["ops-11x"])
     assert any(p.rel_path == "ops-11x/index.md" for p in ops_pages)
     assert any(p.rel_path == "mcp/ops-11x-tools.md" for p in ops_pages)
@@ -61,7 +63,7 @@ def test_req_022_renderer_nav_volumes_and_markdown_preprocessing(
     assert any(p.rel_path == "mygit/index.md" for p in ops_pages)
     assert any(p.rel_path == "myapt/index.md" for p in ops_pages)
     assert len(ops_pages) == 42
-    assert len(renderer.select_volume_pages(pages, renderer.VOLUME_MAP["mcp"])) == 35
+    assert len(renderer.select_volume_pages(pages, renderer.VOLUME_MAP["mcp"])) == 37
     assert len(renderer.select_volume_pages(pages, renderer.VOLUME_MAP["mygit"])) == 13
     assert (
         len(renderer.select_volume_pages(pages, renderer.VOLUME_MAP["integration"]))

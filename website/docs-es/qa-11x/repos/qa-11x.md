@@ -8,10 +8,10 @@
 ## Arquitectura y Manifiesto
 
 `qa-11x` es el motor central autoritativo que empaqueta:
-- **`manifest.json` (`schema_version: "1.0.0"`):** Índice criptográfico SHA-256 de **`329` artefactos de blueprints** en **16 stacks hidratables** (incluyendo `iac/` doble motor y `java/detekt.yml.example`) + `architecture/` + `mcp-server/`, junto a `mcp_tools_catalog_sha256`.
-- **`mcp-server/`:** Servidor MCP en TypeScript y CLI headless (`bin: mcp-qa-11x`) con **20 herramientas MCP**, **13 recursos MCP** (`?lang=en|es`, incl. `blueprint://iac/readme` bilingüe), **14 subcomandos CLI** y filtrado de tokens `--toolset=core|auto|full`.
-- **`.agents/skills/`:** **13 skills modulares de carga progresiva** (`19` referencias en `qa-11x-architect`, incl. `19-stack-iac.md`) instaladas globalmente en los IDEs mediante `install-skill` (cero duplicación en repositorios consumidores).
-- **`.agents/schemas/`:** **9 esquemas JSON Draft 2020-12** que rigen `.qa-11x.json` v3, `pr_verdict_attestation.json`, `qa-evidence`, `sarif-profile`, `sarif-baseline`, `mutation-summary`, `session-diagnosis`, `session_checkpoint` y `boundaries`.
+- **`manifest.json` (`schema_version: "1.0.0"`):** Índice criptográfico SHA-256 de **`341` artefactos de blueprints** en **16 stacks hidratables** (incluyendo `iac/` doble motor y `java/detekt.yml.example`) + `architecture/` + `mcp-server/`, junto a `mcp_tools_catalog_sha256`.
+- **`mcp-server/`:** Servidor MCP en TypeScript y CLI headless (`bin: mcp-qa-11x`) con **20 herramientas MCP**, **13 recursos MCP** (`?lang=en|es`, incl. `blueprint://iac/readme` bilingüe), **14 subcomandos CLI**, **6 categorías Companion MCP** (`detectCompanionMcps`, incorporando `persistent_memory` / `engram`) y filtrado de tokens `--toolset=core|auto|full`.
+- **`.agents/skills/`:** **15 skills modulares de carga progresiva** (`19` referencias en `qa-11x-architect`, incl. `19-stack-iac.md`, junto a [`qa-11x-convergence-loop`](../../mcp/skills/qa-11x-convergence-loop.md) y [`qa-11x-curia`](../../mcp/skills/qa-11x-curia.md)) instaladas globalmente en los IDEs mediante `install-skill` (cero duplicación en repositorios consumidores).
+- **`.agents/scripts/` y `.agents/schemas/`:** **`41` scripts de automatización** (sumando `convergence_loop_ctl.py` y `curia_tally.py` en Python 3.15 stdlib, modo `100755`) y **`12` esquemas JSON Draft 2020-12** que rigen `.qa-11x.json` v3, `pr_verdict_attestation.json`, `qa-evidence`, `sarif-profile`, `sarif-baseline`, `mutation-summary`, `session-diagnosis`, `session_checkpoint`, `boundaries`, `convergence-state.v1`, `curia-decision.v1` y `curia-verdict.v1`.
 
 ## Capacidades Principales
 
@@ -32,4 +32,4 @@ npx -y @sinfallas/mcp-qa-11x@latest blast-radius --changed-since main --git-sign
 npx -y @sinfallas/mcp-qa-11x@latest certify --strict --release-gate
 ```
 
-Ver también: [Herramientas MCP QA-11X (20) y 14 Subcomandos CLI](../../mcp/qa-11x-tools.md) · [16 Blueprints Políglotas y Matriz de 18 Entornos](../blueprints.md#3-matriz-de-herramientas-de-pruebas-18-entornos) · [Guía de los 14 Tipos de Pruebas](../blueprints.md#4-guia-detallada-de-los-14-tipos-de-pruebas) · [Índice de 13 Skills](../../mcp/skills/index.md).
+Ver también: [Herramientas MCP QA-11X (20) y 14 Subcomandos CLI](../../mcp/qa-11x-tools.md) · [16 Blueprints Políglotas y Matriz de 18 Entornos](../blueprints.md#3-matriz-de-herramientas-de-pruebas-18-entornos) · [Guía de los 14 Tipos de Pruebas](../blueprints.md#4-guia-detallada-de-los-14-tipos-de-pruebas) · [Índice de 18 Skills](../../mcp/skills/index.md).

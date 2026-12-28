@@ -1,6 +1,6 @@
 # Command Reference
 
-Run `mygit <command> --help` for full option details, or `mygit capabilities --command <prefix> --json` for machine-readable discovery. Global flags accepted across subcommands: `--config PATH`, `--json`, `--pretty` (plus root `--version`). See [Configuration (`config.toml`)](../guides/configuration.md) for all config keys, defaults, and environment variables.
+Run `mygit <command> --help` for full option details, or `mygit capabilities --command <prefix> --json` for machine-readable discovery. Global flags accepted across subcommands: `--config PATH`, `--json`, `--pretty` (plus root `--version`). Single-repo commands (`up`, `refresh`, `unlock`, `context`, `diff-summary`, `log-compact`, `push`, `remotes sync`, `release *`) automatically resolve the enclosing repository from any subdirectory, and `unlock`/`context` resolve the real `--git-dir` inside linked worktrees. See [Configuration (`config.toml`)](../guides/configuration.md) for all config keys, defaults, and environment variables.
 
 ## Daily Workflows & Maintenance
 
@@ -9,13 +9,13 @@ Run `mygit <command> --help` for full option details, or `mygit capabilities --c
 | `mygit up [msg]` / `up-all [msg]` | Runs `[safety]` checks, commits only when dirty, and pushes `HEAD` by default (`--staged`, `--sign`, `--tags`, `--all-remotes`, `--all-branches`, `--dry-run`, `--allow-risky`, `--quiet-ok`). |
 | `mygit sup [msg]` / `sup-all [msg]` | GPG-signed (`-S`) alias of `up` / `up-all`. |
 | `mygit refresh` / `refresh-all [--workers N]` | Runs `git fetch --all --tags --prune` and `git pull --rebase --autostash` with a detached-`HEAD` and missing-upstream pre-check that aborts cleanly without touching the working tree or triggering `autostash` (parallel `--workers` on `refresh-all`, `--dry-run`, `--quiet-ok`). |
-| `mygit unlock` / `unlock-all [--dry-run]` | Deletes stale `*.lock` files strictly inside `.git/` (never touches working-tree lockfiles). |
+| `mygit unlock` / `unlock-all [--dry-run]` | Deletes stale `*.lock` files strictly inside the real `--git-dir` (including linked worktrees; never touches working-tree lockfiles). |
 | `mygit reset-soft` / `reset-hard --yes` | Resets `HEAD~1` (`reset-hard` requires confirmation or `--yes`). |
 | `mygit config First Last email` | Configures Git `user.name` and `user.email` (`--local` optional). |
 | `mygit sconfig <KEY_ID>` | Enables GPG commit signing (`--local` optional). |
-| `mygit init [--force]` | Generates an English `~/.config/mygit/config.toml` template with `0600` permissions. |
-| `mygit doctor` | Inspects `git`, `ssh-agent` loaded keys, `config.toml` permissions, SSH connectivity, and provider API auth (`PASS` / `FAIL` / `SKIPPED`). |
-| `mygit upgrade [--check] [--yes]` | Checks PyPI (`mygit-cli`) over HTTPS and upgrades `uv tool` / `pipx` / `pip` installs safely; refuses to mutate `.deb`/`apt` or source checkouts and prints exact manual commands. |
+| `mygit init [--force]` | Generates an English `~/.config/mygit/config.toml` template with `0600` permissions (`--force` cleanly overwrites corrupt or insecure `0644` configs). |
+| `mygit doctor` | Inspects `git`, `ssh-agent` loaded keys, `config.toml` permissions (reporting `0644`/corrupt/broken-symlink files as a structured `FAIL` check), SSH connectivity (including Bitbucket `authenticated via ssh key` banners), and provider API auth (`PASS` / `FAIL` / `SKIPPED`). |
+| `mygit upgrade [--check] [--yes]` | Enforces `MYGIT_READ_ONLY=1` (exit `6`) before any outbound PyPI request, checks PyPI (`mygit-cli`) over HTTPS, and upgrades `uv tool` / `pipx` / `pip` installs safely; refuses to mutate `.deb`/`apt` or source checkouts and prints exact manual commands. |
 
 ## SemVer Release Workflow (`mygit release` / `mygit rel`)
 
@@ -42,8 +42,8 @@ Run `mygit <command> --help` for full option details, or `mygit capabilities --c
 | `mygit remotes sync [--providers a,b] [--repo-name NAME] [--dry-run] [--force]` | Aligns local SSH remotes with `config.toml` without overwriting conflicts unless `--force` is passed. |
 | `mygit mirror status [pipeline] [--repo X]` | Read-only drift audit (`IN_SYNC`, `OUT_OF_DATE`, `MISSING_IN_TARGET`, `EMPTY_SOURCE`) honoring `rename` and slug normalization. |
 | `mygit mirror sync [pipeline] [--repo X] [--dry-run] [--force] [--prune] [--allow-protected] [--workers N] [--cache-dir PATH] [--quiet-ok]` | Lock-free isolated bare sync, fast-forward safe `refs/heads/*` + `refs/tags/*`, `DIVERGED` + protected-branch guards, `429`/`5xx` retries, and `[notifications]`. |
-| `mygit workspace clone <provider> [--dir PATH] [--include GLOB] [--exclude GLOB] [--include-forks] [--include-archived] [--workers N] [--dry-run] [--quiet-ok]` | Bulk-clones missing repositories concurrently from any API provider, skipping existing directories (`SKIPPED_EXISTS`). |
-| `mygit timer install\|status\|remove [--on-calendar hourly] [--pipeline NAME] [--unit-dir PATH] [--dry-run]` | Manages non-root Linux `systemd --user` timers for scheduled `mirror sync`. |
+| `mygit workspace clone <provider> [--dir PATH] [--include GLOB] [--exclude GLOB] [--no-private] [--include-forks] [--include-archived] [--workers N] [--dry-run] [--quiet-ok]` | Bulk-clones missing repositories concurrently from any API provider (`--no-private` excludes private repos), skipping existing directories (`SKIPPED_EXISTS`). |
+| `mygit timer install\|status\|remove [--on-calendar hourly] [--pipeline NAME] [--unit-dir PATH] [--dry-run]` | Manages non-root Linux `systemd --user` timers (`install` requires an absolute `mygit` path in `ExecStart=`; `remove` is idempotent with `exit 0`/`status="absent"` when absent, `exit 5` on `systemctl` errors). |
 
 ## Token-Efficient AI Agent Views & Flags
 
@@ -52,8 +52,8 @@ Run `mygit <command> --help` for full option details, or `mygit capabilities --c
 | `--json` / `--pretty` | Universal minified JSON envelope omitting empty `errors`/`hints` and deduplicating `data.exit_code`; pass `--pretty` for indented inspection. |
 | `--quiet-ok` | Pass-Quiet / Fail-Verbose output on mutating commands (`up`, `refresh`, `push`, `mirror sync`, `workspace clone`, `release start`, `release tag`). |
 | `mygit context [--recent N] [--with-diff-stat] --json` | Single-call compact repository snapshot (`<= 4 KB`) replacing 5–6 separate `git` commands. |
-| `mygit diff-summary [--base REF] [--staged] [--include-lockfiles] [--stat-only] [--max-hunks 5] [--max-bytes 4096] --json` | Per-file `+ins/-del` counts + capped hunk headers excluding lockfiles, snapshots, and binaries (unless `--include-lockfiles`) under a strict byte cap. |
-| `mygit log-compact [-n 10] [--since REF] [--max-bytes 2048] --json` | Single-line `sha7\|YYYY-MM-DD\|author\|subject` history (lines capped at 140 chars) under a strict byte cap. |
+| `mygit diff-summary [--base REF] [--staged] [--include-lockfiles] [--stat-only] [--max-hunks 5] [--max-bytes 4096] --json` | Per-file `+ins/-del` counts + capped hunk headers excluding lockfiles, snapshots, and binaries (unless `--include-lockfiles`) under a strict byte cap; nonexistent or leading-`-` `--base` refs fail closed (`exit 2`). |
+| `mygit log-compact [-n 10 \| --limit 10] [--since REF] [--max-bytes 2048] --json` | Single-line `sha7\|YYYY-MM-DD\|author\|subject` history (lines capped at 140 chars) under a strict byte cap; nonexistent or leading-`-` `--since` refs fail closed (`exit 2`). |
 | `mygit status-all [--only-dirty] [--workers N] [--max-bytes 4096] --json` | Parallel read-only workspace summary across immediate Git subdirectories under a strict byte cap. |
 | `mygit agent-init [--format agents-md\|claude\|cursor] [--write PATH] [--check] --json` | Emits, checks, or idempotently writes a compact (`<= 2 KB`) AI instruction block. |
 | `mygit capabilities [--command PREFIX] --json` | Machine-readable discovery of version, `global_flags`, commands, exit codes, and active `[safety]` policy. |

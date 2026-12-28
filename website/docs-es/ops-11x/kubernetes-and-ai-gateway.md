@@ -6,15 +6,15 @@ Ops-11X ofrece dos extensiones empresariales opt-in auditadas de forma determini
 
 ## 1. Kubernetes / Helm Capa 2 y GitOps Manual (`blueprints/k8s-helm/`)
 
-### Chart Helm v2 Endurecido (`charts/ops11x-app/`, `version: 1.0.0`)
+### Chart Helm v2 Endurecido Multi-Release (`charts/ops11x-app/`, `_helpers.tpl`)
 
-- **Pod Security Admission (`namespace.yaml`):** Impone `pod-security.kubernetes.io/{enforce,audit,warn}: restricted` (`enforce-version: v1.31`).
+- **Pod Security Admission (`namespace.yaml`):** Configura `namespace.create: false` por defecto para seguridad multi-release, imponiendo `pod-security.kubernetes.io/{enforce,audit,warn}: restricted` (`enforce-version: v1.31`).
 - **Endurecimiento de Workloads (`deployment.yaml`):**
-  - Exige `image.digestSha256` de 64 caracteres hex (cero tags mutables).
+  - Exige `image.digestSha256` de 64 caracteres hex en `@sha256:` minúscula (cero tags mutables).
   - `automountServiceAccountToken: false`, `hostNetwork/hostPID/hostIPC: false`.
   - UID/GID/fsGroup `10001`, `runAsNonRoot: true`, `allowPrivilegeEscalation: false`, `readOnlyRootFilesystem: true`, `capabilities.drop: [ALL]`, `seccompProfile.type: RuntimeDefault`.
   - Requests/limits explícitos de CPU y memoria, `emptyDir` en RAM `/tmp` (`32Mi`), probes liveness/readiness.
-- **Red y Disponibilidad:** `NetworkPolicy` deny-by-default en `Ingress` + `Egress` (solo namespace ingress, puerto datastore y DNS `53` de `kube-system`), `Ingress` TLS + OSHP (`traefik`/`nginx`), `PodDisruptionBudget` (`minAvailable: 1`) y pruebas `helm unittest`.
+- **Red y Disponibilidad:** `NetworkPolicy` deny-by-default en `Ingress` + `Egress` (solo namespace ingress, puerto datastore y DNS `53` de `kube-system`), CRD `Middleware` real de Traefik + `Ingress` TLS/OSHP (`traefik`/`nginx`), `PodDisruptionBudget` (`minAvailable: 1`) y suite `helm lint --strict` + `helm unittest`.
 
 ### Promoción GitOps Manual (`gitops/`)
 - **ArgoCD (`argocd-application.yaml`):** `targetRevision: v1.0.0` pineado, omite `syncPolicy.automated` para exigir sincronización humana explícita en producción (`OPS-K8S-003`).
@@ -30,8 +30,8 @@ Diseñado para inferencia LLM privada o air-gapped y enrutamiento MCP solo lectu
     `LiteLLM Proxy` está permanentemente prohibido en todos los blueprints y auditorías de Ops-11X debido a incidentes de cadena de suministro PyPI / CISA KEV 2026 y licenciamiento comercial. Ops-11X estandariza estrictamente en **Ollama (MIT)** + **Bifrost en Go (Apache-2.0)**.
 
 - **Stack Compose Endurecido (`docker-compose.ai.yml`):**
-  - `ollama/ollama@sha256:<DIGEST>` (`UID 10001`, `read_only: true`, `cap_drop: [ALL]`, `4096m`, `127.0.0.1:11434`, `OLLAMA_ORIGINS=http://bifrost:8085`).
-  - `maximhq/bifrost@sha256:<DIGEST>` (`UID 10001`, `read_only: true`, `cap_drop: [ALL]`, `512m`, `127.0.0.1:8085`).
+  - `ollama/ollama@sha256:<DIGEST>` (`UID 10001`, `read_only: true`, `cap_drop: [ALL]`, `4096m`, `127.0.0.1:11434`, sonda `ollama list`, `OLLAMA_ORIGINS=http://bifrost:8085`).
+  - `maximhq/bifrost@sha256:<DIGEST>` (`UID 10001`, `read_only: true`, `cap_drop: [ALL]`, `512m`, `127.0.0.1:8085`, esquema oficial `v2.x` de `bifrost-config.json` con compatibilidad `v1.x`).
   - Ambos aislados en `ai_internal` (`internal: true`); cero exposición `0.0.0.0` (`OPS-AI-002`).
 - **Topes de Presupuesto y MCP Solo Lectura (`bifrost-config.json`):**
   - Impone `budget_usd_monthly` finito y positivo en raíz (`250`) y por clave virtual de equipo (`100`, `rate_limit_rpm: 60`, secretos únicamente vía SOPS+age — `OPS-AI-003`).

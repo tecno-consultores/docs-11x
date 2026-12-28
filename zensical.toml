@@ -30,7 +30,7 @@ nav = [
     { "Wave 4–5 Features" = "qa-11x/wave4-5-features.md" },
     { "QA-11X MCP Tools (20)" = "mcp/qa-11x-tools.md" },
     { "QA-11X Skills" = [
-      { "Skills Index (16)" = "mcp/skills/index.md" },
+      { "Skills Index (18)" = "mcp/skills/index.md" },
       { "qa-11x-architect" = "mcp/skills/qa-11x-architect.md" },
       { "qa-11x-docker-certifier" = "mcp/skills/qa-11x-docker-certifier.md" },
       { "docker-trivy-keydb-hardening" = "mcp/skills/docker-trivy-keydb-hardening.md" },
@@ -44,6 +44,8 @@ nav = [
       { "tactical-patterns-11x" = "mcp/skills/tactical-patterns-11x.md" },
       { "qa-11x-reverse-specs" = "mcp/skills/qa-11x-reverse-specs.md" },
       { "qa-11x-spec-driven" = "mcp/skills/qa-11x-spec-driven.md" },
+      { "qa-11x-convergence-loop" = "mcp/skills/qa-11x-convergence-loop.md" },
+      { "qa-11x-curia" = "mcp/skills/qa-11x-curia.md" },
     ] },
     { "Repositories" = [
       { "qa-11x-ecosystem" = "qa-11x/repos/qa-11x-ecosystem.md" },

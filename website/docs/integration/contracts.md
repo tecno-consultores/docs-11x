@@ -1,4 +1,4 @@
-# Frozen Cross-Repository Contracts (`v2.0.0` + `v1.1.0` + Wave 4–5)
+# Frozen Cross-Repository Contracts (`v2.1.0` + `v2.0.0` + `v1.1.0` + Wave 4–5)
 
 All `v1.x` evolution strictly obeys **additive-only SemVer**: zero breaking changes to required fields, scalar types, rule IDs, or MCP tool ceilings.
 
@@ -9,10 +9,10 @@ All `v1.x` evolution strictly obeys **additive-only SemVer**: zero breaking chan
 | # | Contract Artifact | Owner | Version | Key Invariants |
 | :-: | :--- | :--- | :---: | :--- |
 | 1 | `.qa-11x.json` | `qa-11x` | `3` (int) | `tier`, `stacks`, `governanceDocs` (`enabled\|declined\|legacy_preserved`) |
-| 2 | `manifest.json` | `qa-11x` | `"1.0.0"` | `329` SHA-256 artifacts + `mcp_tools_catalog_sha256` + `9` Draft 2020-12 schemas |
+| 2 | `manifest.json` | `qa-11x` | `"1.0.0"` | `341` SHA-256 artifacts + `mcp_tools_catalog_sha256` + `12` Draft 2020-12 schemas |
 | 3 | `pr_verdict_attestation.json` | `qa-11x` | `1` (int) | `R1` (`manifest_sha256: string\|null`), `I1` immutable root, `"APTO PARA MERGE"\|"BLOQUEADO"`, `worktree_clean`, `attestation_sha256`, `.hmac`/`.cosign.bundle` |
 | 4 | `*.sarif` | `qa-11x` | `"2.1.0"` | `R6` 4 severity levels, ignore `status: "rejected"`, `SEC-06`/`I4` zero source snippets, additive bounded `codeFlows`/`threadFlows` (`5`/`3`/`32`, relative POSIX URIs, zero `snippet`/`contextRegion`/`contents`/`rendered`), `partialFingerprints` |
-| 5 | `session_checkpoint.json` / `certify_state.json` / `graph.json` | `qa-11x` | `"1.0"` / `2` | Atomic `0600` flight recorder, `BREAKER-42` state, Graphify AST |
+| 5 | `session_checkpoint.json` / `certify_state.json` / `convergence_state.json` / `graph.json` | `qa-11x` | `"1.0"` / `2` | Atomic `0600` flight recorder (`memory_handoff_hint` on `clear`), `BREAKER-42` + convergence loop state (`convergence-state.v1`, `curia-decision.v1`, `curia-verdict.v1`), Graphify AST |
 | 6 | `diagnose-session` (`case.json`) | `qa-11x` | `"1.0.0"` | `R3` `.agents/.cache/forensics/` + `{report}` wrapper |
 | 7 | EARS `*.spec.md`, CALM, CycloneDX SBOM | `qa-11x` | EARS / 1.2 / CDX | `R5` discovers `{calm.json, *.calm.json}` & `{sbom.cyclonedx.json, *.cdx.json}` |
 | 8 | `dist/fleet.lock.json` | `qa-11x-fleet-sync` | `"1.0"` | `R2` `47` certified images (`23` `qa-11x` + `16` `third-party` = `39` QA suite + `8` `ops-11x`), `.sha256`/`.hmac`/`.cosign.bundle` |
@@ -27,13 +27,14 @@ All `v1.x` evolution strictly obeys **additive-only SemVer**: zero breaking chan
 
 ---
 
-## 2. Ops-11X Frozen Ledgers (`contracts/v2.0.0-freeze.json` + Preserved `v1.1.0` & `v1.0.0`)
+## 2. Ops-11X Frozen Ledgers (`contracts/v2.1.0-freeze.json` + Preserved `v2.0.0`, `v1.1.0` & `v1.0.0`)
 
-`contracts/v1.0.0-freeze.json` and `contracts/v1.1.0-freeze.json` are preserved intact as historical baselines; **`contracts/v2.0.0-freeze.json`** is the active Wave 3 frozen ledger asserted cryptographically in Python & TypeScript unit tests (`mcp_tools_ceiling: 9`, adding read-only `verify_live_deployment`, verified via `mcp_tools_catalog_sha256`):
-- `schemas/client-topology.schema.json` (`"2.0"` + backward-compatible `"1.0"`, supporting `ghcr`, `ssh_forced_command`, `provisioner: "mcp-proxmox-rest"` vs `"opentofu"`, and dual-forge CI)
+`contracts/v1.0.0-freeze.json`, `contracts/v1.1.0-freeze.json`, and `contracts/v2.0.0-freeze.json` are preserved byte-for-byte intact as historical baselines; **`contracts/v2.1.0-freeze.json`** is the active additive frozen ledger chained to `v2.0.0` and asserted cryptographically in Python & TypeScript unit tests (`mcp_tools_ceiling: 9`, verified via `mcp_tools_catalog_sha256`, with explicit `openWorldHint` and `OPS11X_REQUIRE_HMAC="1"` default in `server.json`):
+- `schemas/client-topology.schema.json` (strict hybrid `"2.0"` `ADR-0002`, rejecting `semaphore_api` and role `semaphore` in `"2.0"` while keeping read-only compatibility for `"1.0"`, supporting `ghcr`, `ssh_forced_command`, `provisioner: "mcp-proxmox-rest"` vs `"opentofu"`, and dual-forge CI)
+- `schemas/ops-verify-deploy.schema.json` (`"1.0.0"`, with `verified_at_utc` and stateless-service awareness)
 - `schemas/ops-deploy-verdict.schema.json` (`"1.0.0"`)
 - `schemas/ops-blast-radius.schema.json` (`"1.0.0"`)
-- `schemas/ops-dr-report.schema.json` (`"1.0.0"`)
+- `schemas/ops-dr-report.schema.json` (`"1.0.0"`, unified `status` `PASSED`/`FAILED`, `backup_sha256`, and `snapshot_sha256` shared by `scripts/run-dr-restore-drill.sh` and `ops-11x-restic-backup`)
 - `docker/base-ops-11x/fleet-manifest-entry.json` (`"1.0"`, slimmed `13` verified binaries incl. `ops-11x`, zero Ansible, verified by SHA-256 in the frozen ledger)
 - `architecture/ops-11x.calm.json` (`16` nodes, `16` relationships, `5` controls)
 - `mcp-server/src/server.ts` (`9/9` tools, version-synced and SHA-256 sealed in the frozen ledger)

@@ -2,7 +2,7 @@
 
 **A zero-dependency Python 3.11+ standard-library CLI** for daily Git workflows, direction-agnostic multi-forge mirroring, parallel worktrees, SemVer releases, and token-efficient AI coding agent automation.
 
-- **Zero external runtime dependencies** — runs anywhere Python 3.11+ and `git` are installed (Linux, macOS, Windows).
+- **Zero external runtime dependencies** — runs on POSIX systems with Python 3.11+ and `git` (Linux & macOS; Windows via WSL2).
 - **Safe by default** — pre-commit secret/file-size guardrails, non-forced fast-forward mirroring (`DIVERGED` detection + protected-branch locks), `0600` config enforcement, and `MYGIT_READ_ONLY=1` sandboxing.
 - **Built for both humans and LLMs** — concise terminal summaries for humans and deterministic minified, byte-capped `--json` envelopes for AI coding agents.
 

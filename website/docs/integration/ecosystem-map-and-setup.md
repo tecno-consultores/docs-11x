@@ -22,7 +22,7 @@ Every project works **100% standalone**, or connects cleanly through **zero-coup
 │              │                  │              │ │                           │   │               │
 │ • Git/forges │                  │ • 20 MCP     │ │ • 9 frozen MCP tools      │   │ • Proxmox MCP │
 │ • Worktrees  │                  │   tools      │ │   (@sinfallas/mcp-ops-11x)│   │   (29 tools)  │
-│ • Releases   │                  │ • 13 skills  │ │ • ops-11x PyPI CLI        │   │ • MikroTik MCP│
+│ • Releases   │                  │ • 15 skills  │ │ • ops-11x PyPI CLI        │   │ • MikroTik MCP│
 │ • --json     │                  │ • 16 stacks  │ │ • base-ops-11x Docker     │   │   (29 tools)  │
 └──────┬───────┘                  │ • 47 rules   │ │ • Launchpad .deb hosts    │   └───────┬───────┘
        │                          └──────┬───────┘ └─────────────┬─────────────┘           │
@@ -67,13 +67,13 @@ Use this routing table (for both human engineers and AI agent dispatch):
 | :--- | :--- | :--- |
 | Inspect Git status/diffs/history, manage parallel worktrees, mirror forges, or cut SemVer releases | **[`mygit CLI`](../mygit/index.md)** | `mygit context --json` · `mygit diff-summary --json` · `mygit wt` · `mygit release` |
 | Provision Debian/Ubuntu/Proxmox LXC packages, manage native DEB822 PPAs & signed HTTPS repos with zero `dpkg` noise | **[`myapt CLI`](../myapt/index.md)** | `myapt context --json` · `myapt install --update --clean --quiet-ok --json` · `myapt ppa add` |
-| Lint, typecheck, test (`>= 95%`), SAST/STIG (`47` rules), AST blast-radius, CALM, or certify a repo pre-commit | **[`QA-11X`](../qa-11x/index.md)** | `@sinfallas/mcp-qa-11x` (`20` tools, `13` skills) · `make qa-ci` |
+| Lint, typecheck, test (`>= 95%`), SAST/STIG (`47` rules), AST blast-radius, CALM, or certify a repo pre-commit | **[`QA-11X`](../qa-11x/index.md)** | `@sinfallas/mcp-qa-11x` (`20` tools, `15` skills) · `make qa-ci` |
 | Audit IaC (Compose/GitLab/GitHub Actions/cloud-only OpenTofu/K8s/AI Gateway), evaluate deploy gate, check Squawk DDL blast radius, DR drill, Anti-SSRF drift, or post-deploy `verify-deploy` | **[`Ops-11X`](../ops-11x/index.md)** | `ops-11x` CLI (PyPI) · `@sinfallas/mcp-ops-11x` (`9` tools) · `sinfallas/base-ops-11x` |
 | Provision LXC/QEMU guests (`proxmox_provision_guest`), diagnose Proxmox VE 8/9, PBS 3/4 & read-only PDM (`:8443`) fleets, Ceph/ZFS, `30` CIS rules, CVEs, VMware→Proxmox migration, or query official PVE/PBS API docs | **[`Proxmox MCP`](../proxmox-mcp/index.md)** | `@sinfallas/mcp-proxmox-rest` (`29` tools, `5` profiles) |
 | Diagnose MikroTik RouterOS v7.13+ fleets, BGP/OSPF, L2/PoE upgrades, `36` CIS rules, NVD CVEs, or apply Safe Mode 60s changes | **[`MikroTik MCP`](../mikrotik-mcp/index.md)** | `@sinfallas/mcp-mikrotik-rest` (`29` tools, `5` profiles) |
 | Harden remote Ubuntu 24.04/26.04 LTS production target hosts or isolated GitLab CI runner hosts | **[`Ops-11X Launchpad PPA`](../ops-11x/packaging-launchpad.md)** | `ppa:sinfallas/stuff` (`ops-11x-target-host` / `ops-11x-runner-host`) |
 | Audit Day-2 Linux fleet posture (offline/air-gapped/legacy), track distro-aware CVEs/EOL, or run Maker-Checker canary patching | **[`HostGrid`](../hostgrid/index.md)** | `sinfallas/hostgrid-{server,web,relay}` (`GPL-3.0-only`) · `hostgrid-mcp` (`10` tools) |
-| Audit or govern Nginx Proxy Manager (`v2.11–v2.17+`) edge reverse-proxy hosts, Let's Encrypt TLS certificates, `20` `NPM-SEC` rules, or signed config drift | **[`Nginx Proxy Manager MCP`](../nginx-proxy-manager-mcp/index.md)** | `@sinfallas/mcp-nginx-proxy-manager` (`39` tools, `4` profiles, `sre-ro` default) |
+| Audit or govern Nginx Proxy Manager (`v2.11–v2.17+`) edge reverse-proxy hosts, Let's Encrypt TLS certificates, `21` `NPM-SEC` rules, or signed config drift | **[`Nginx Proxy Manager MCP`](../nginx-proxy-manager-mcp/index.md)** | `@sinfallas/mcp-nginx-proxy-manager` (`39` tools, `4` profiles, `sre-ro` default) |
 | Govern Docker Hub repositories, OCI multi-arch manifests, `OPS-IMG-SYNTHETIC-DIGEST` + `N-1` rollback digests, safe tag pruning (`D1`–`D8`), or `HUB-SEC-001..016` posture | **[`Docker Hub MCP`](../dockerhub-mcp/index.md)** | `@sinfallas/mcp-dockerhub-rest` (`36` tools, `4` profiles, `sre-ro` default, `0` `docker.sock`) |
 | Inspect QA gates, Graphify AST, session forensics, and SARIF visually inside your IDE (`SEP-1865`, RO) | **[`QA-11X UI`](../qa-11x/repos/qa-11x-ui.md)** | `@sinfallas/qa-11x-ui` (`1` model tool + `5` app-only tools) |
 | Consolidate multi-repo QA/security/compliance posture in a self-hosted dashboard | **[`QA-11X Hub`](../qa-11x/repos/qa-11x-hub.md)** | `docker compose -f docker-compose.prod.yml up -d` (`sinfallas/qa-11x-hub-{api,web}`) |
@@ -108,7 +108,7 @@ You **do not** need to install every package on the same machine. Pick the profi
     # 1. Install mygit CLI (PyPI via uv, or native DEB822 PPA ppa:sinfallas/stuff + sudo myapt install mygit)
     uv tool install mygit-cli
 
-    # 2. Install QA-11X MCP server + 13 global skills across detected IDEs (one-time per machine)
+    # 2. Install QA-11X MCP server + 15 global skills across detected IDEs (one-time per machine)
     npx -y @sinfallas/mcp-qa-11x@latest mcp-config --client auto --install --toolset auto
     npx -y @sinfallas/mcp-qa-11x@latest install-skill
 

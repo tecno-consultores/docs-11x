@@ -13,42 +13,42 @@ Anidado dentro de **Ops-11X** junto a [`HostGrid`](../hostgrid/index.md), `@sinf
 
 | Dominio Operativo | MCP Standalone de Confianza Cero | Plano de Control / Ejecutor Pesado |
 | :--- | :--- | :--- |
-| **IaC y Compuertas de Despliegue** | [`@sinfallas/mcp-ops-11x`](../mcp/ops-11x-tools.md) (`8` tools) | [`ops-11x`](../ops-11x/index.md) (`opentofu` + `ansible-semaphore-compose`) |
+| **IaC y Compuertas de Despliegue** | [`@sinfallas/mcp-ops-11x`](../mcp/ops-11x-tools.md) (`9` tools) | [`ops-11x`](../ops-11x/index.md) (OpenTofu nube + hosts `.deb` Launchpad) |
 | **Flota Linux Día 2** | [`hostgrid-mcp`](../hostgrid/security-and-mcp.md) (`10` tools, `GPL-3.0-only`) | [`HostGrid`](../hostgrid/index.md) |
 | **Proxy Inverso y TLS Perimetral** | **`@sinfallas/mcp-nginx-proxy-manager` (`39` tools, `0` SSH)** | **Flota Nginx Proxy Manager (`/api`, `v2.11–v2.17+`)** |
-| **Flota de Virtualización (Proxmox)** | [`@sinfallas/mcp-proxmox-rest`](../proxmox-mcp/index.md) (`28` tools, `0` SSH) | `ansible-semaphore-compose` + [`HostGrid`](../hostgrid/index.md) |
+| **Flota de Virtualización (Proxmox)** | [`@sinfallas/mcp-proxmox-rest`](../proxmox-mcp/index.md) (`29` tools, `0` SSH) | [`Proxmox VE / PBS`](../proxmox-mcp/index.md) + [`HostGrid`](../hostgrid/index.md) |
 | **Flota de Red (MikroTik)** | [`@sinfallas/mcp-mikrotik-rest`](../mikrotik-mcp/index.md) (`29` tools, `0` SSH) | `RoSGrid` |
 
 ---
 
 ## 2. Arquitectura y Fronteras de Confianza FINOS CALM
 
-`@sinfallas/mcp-nginx-proxy-manager` se comunica exclusivamente mediante la API REST nativa de Nginx Proxy Manager (`/api`) — **cero SSH, cero acceso directo a SQLite/MySQL y cero ejecución de binarios Nginx en el host**. Su modelo declarativo FINOS CALM 1.2 (`architecture/mcp-nginx-proxy-manager.calm.json`) impone **`6` nodos, `5` relaciones y `3` controles**:
+`@sinfallas/mcp-nginx-proxy-manager` se comunica exclusivamente mediante la API REST nativa de Nginx Proxy Manager (`/api`) — **cero SSH, cero acceso directo a SQLite/MySQL y cero ejecución de binarios Nginx en el host**. Su modelo declarativo FINOS CALM 1.2 (`architecture/mcp-nginx-proxy-manager.calm.json`) impone **`7` nodos, `6` relaciones y `3` controles**:
 
 - **Cliente REST Multi-Instancia Adaptativo (`v2.11–v2.17+`):**
-  - Soporta tanto **`http://`** como **`https://`** sin restricciones; al usar HTTPS exige validación TLS estricta con CA personalizada opcional (`NPM_TLS_CA_FILE`) o pinning TOFU SHA-256 de 64 hex (`NPM_TLS_FINGERPRINT_SHA256`).
+  - Soporta tanto **`http://`** como **`https://`** sin restricciones; al usar HTTPS, un manejador `connect` TLS personalizado en `undici` (`maxCachedSessions: 0`) verifica la huella TOFU SHA-256 de 64 hex del certificado hoja (`NPM_TLS_FINGERPRINT_SHA256`) **antes de enviar bytes HTTP**, admitiendo CA personalizada (`NPM_TLS_CA_FILE`) + TOFU simultáneamente junto a bloqueo SSRF IPv6 completo (hex-mapped `::ffff:7f00:1`, expandidas, NAT64, ULA, RFC 5737) y `Agent` DNS fijado (`createPinnedDnsAgent`).
   - Admite variables de entorno para instancia única (`NPM_URL`, `NPM_EMAIL`, `NPM_PASSWORD`) o inventario multi-instancia YAML/JSON con permisos `chmod 0600` y credenciales separadas `*_env` (`NPM_INVENTORY_FILE`).
-  - **Autenticación y Resiliencia:** Login y renovación JWT *single-flight*, soporte opcional **TOTP 2FA RFC 6238** (`node:crypto`, cero dependencias extra), **Cloudflare Access Service Tokens**, **circuit breakers** por instancia y **mutex serializado de fusión `PUT`** por recurso para evitar pérdida de cambios concurrentes.
-  - **Detección Automática de Versión:** Adapta automáticamente los payloads de Let's Encrypt entre `< 2.13` y `>= 2.13`, y conmuta desde lectura acotada en `log_dir` (`500` líneas / `50 MiB`, anti-symlink) a logs REST nativos en `>= 2.17` (`/api/logs/sources` y `/api/logs/tail`).
+  - **Autenticación y Resiliencia:** Login y renovación JWT *single-flight*, soporte opcional **TOTP 2FA RFC 6238** (`node:crypto`, cero dependencias extra), **Cloudflare Access Service Tokens**, **circuit breakers** por instancia, **mutex serializado de fusión `PUT`** preservando campos no modificados en actualizaciones parciales `npm_upsert_*` y descarga binaria `.zip` de certificados (`getBinary()`) confinada a `NPM_OUTPUT_DIR`.
+  - **Detección Automática de Versión:** Adapta automáticamente los payloads de Let's Encrypt entre `< 2.13` y `>= 2.13`, expande `?expand=items,clients` en listas de acceso y conmuta desde lectura asíncrona `O_NOFOLLOW` acotada en `log_dir` (`500` líneas / `50 MiB`) a logs REST nativos en `>= 2.17` (`/api/logs/sources` y `/api/logs/tail`).
 - **Redacción Fail-Closed (`SEC-06` / `SEC-10`):** Elimina recursivamente llaves privadas, credenciales DNS-01, contraseñas, semillas TOTP, códigos de respaldo y JWT antes de emitir cualquier sobre MCP o exportación SARIF.
-- **Modo Air-Gap (`NPM_OFFLINE=true`):** Desactiva limpiamente las peticiones externas a `nginxproxymanager.com` y NIST NVD v2.0, recurriendo al índice offline curado, el manifiesto OpenAPI fijado `v2.17.1` (`70` operaciones) y avisos CVE offline.
+- **Modo Air-Gap (`NPM_OFFLINE=true`):** Desactiva limpiamente las peticiones externas a `nginxproxymanager.com` y NIST NVD v2.0, recurriendo al índice offline curado, el manifiesto OpenAPI fijado `v2.17.1` (`70` operaciones, restringido a verbos HTTP válidos) y avisos CVE offline.
 
 ---
 
-## 3. Evidencia de Certificación QA-11X Enterprise
+## 3. Estándares de Certificación QA-11X Enterprise y Contenedores
 
-| Compuerta de Verificación | Evidencia Verificada |
+| Compuerta de Verificación | Estándar Obligatorio |
 | :--- | :--- |
-| **Suites Unitarias, Seguridad y Protocolo** | `15/15` archivos de test (`55/55` tests) en Vitest + transporte real `InMemoryTransport` del SDK MCP |
-| **Cobertura (`perFile: true`)** | **`99.59%`** líneas · **`97.39%`** ramas · **`99.63%`** funciones (`>= 95%` en cada archivo) |
-| **Pruebas de Mutación Stryker** | **`91.10%` MSI** (`706/775` mutantes eliminados) en `10` módulos críticos (`fileGuard` `100%`, `outputEnvelope` `100%`, `totp` `97.14%`, `safeMode` `95.15%`) |
-| **Seguridad Estática y Cadena de Suministro** | `0` hallazgos STIG/OWASP (`78` archivos), `0` HIGH/CRITICAL en Trivy (secretos/IaC/CVE) y `pnpm audit` |
-| **Arquitectura y E2E en Vivo** | FINOS CALM válido (`6` nodos, `5` relaciones, `3` controles), E2E vivo en Docker efímero `jc21/nginx-proxy-manager` PASS (`scripts/test-live-npm-docker.sh`) y prueba smoke aislada de `.tgz` `--prod` PASS |
+| **Tipado, Lint y Complejidad** | `tsc --noEmit` (`0` errores), `eslint --max-warnings 0` (`CC <= 5`, Cognitive `<= 5`), `prettier --check` |
+| **Suites Unitarias, Seguridad, Protocolo e Integración Real** | Vitest + transporte real `InMemoryTransport` del SDK MCP + `tests/integration/realWorld.test.ts` (`make qa-integration` contra `jc21/nginx-proxy-manager` fijado), cobertura por archivo `>= 95%` en líneas/ramas/funciones (`perFile: true`) |
+| **Pruebas de Mutación Stryker** | **`>= 80%` MSI** en `20` módulos críticos de seguridad |
+| **Shell, Empaquetado y Smoke de Contenedor** | `ShellCheck` + BATS (`tests/bats/scripts.bats`, `make qa-bats`), prueba smoke de `.bin` `--prod` vía `pnpm pack`, `Dockerfile` no-root UID `10001` con `/app/output` + `HEALTHCHECK` vivo `/healthz` + `401`/`403` + `SIGTERM` (`make qa-docker-smoke`) y `docker-compose.yml` con `config/npm-fleet.sample.yaml` + montaje `/app/output` |
+| **Seguridad Estática y Arquitectura** | `0` hallazgos STIG/OWASP, `0` HIGH/CRITICAL en Trivy (secretos/IaC/CVE) y `pnpm audit --prod`, FINOS CALM válido (`7` nodos, `6` relaciones, `3` controles), `lefthook.yml`, `.agents/boundaries.json` y `scripts/actualizar-grafos-graphify.sh` |
 
 ---
 
 ## 4. Mapa de Documentación
 
 - [Tools, Perfiles y Safe Mode](tools-and-profiles.md) — Catálogo completo de las `39` herramientas en `4` perfiles (`sre-ro`, `proxy-ops`, `tls-ops`, `full`), `4` recursos `npm://`, `4` prompts `sop_*` y planes HMAC de Safe Mode Híbrido.
-- [Guardrails S1–S8, SecOps y Docs Grounding](guardrails-secops-and-docs.md) — Guardrails anti-autobloqueo (`S1`–`S8` + `D13`), `20` verificaciones `NPM-SEC-001..020`, drift firmado Ed25519, CVEs, SARIF 2.1.0 local `0600` y grounding oficial en `nginxproxymanager.com`.
-- [Flota, Streamable HTTP y CLI](setup-http-and-cli.md) — Configuración `stdio` e inventario multi-instancia `0600`, Streamable HTTP endurecido (`Bearer` / RBAC YAML / JWT `ES256`–`RS256`, OWASP OSHP, Prometheus `/metrics`) y los `9` subcomandos del CLI.
+- [Guardrails S1–S8, SecOps y Docs Grounding](guardrails-secops-and-docs.md) — Guardrails anti-autobloqueo (`S1`–`S8` + `D13`), `21` verificaciones `NPM-SEC-001..021`, drift firmado Ed25519, cruce CVEs NVD v2.0, SARIF 2.1.0 local `0600` confinado a `NPM_OUTPUT_DIR` y grounding oficial en `nginxproxymanager.com`.
+- [Flota, Streamable HTTP y CLI](setup-http-and-cli.md) — Configuración `stdio` e inventario multi-instancia `0600`, Streamable HTTP endurecido (`MCP_HTTP_TOKEN` de mínimo privilegio, alcance `npm:audit`, RBAC YAML / JWT `ES256`–`RS256`, OWASP OSHP, Prometheus `/metrics`), variables de entorno y los `9` subcomandos CLI solo asíncronos.

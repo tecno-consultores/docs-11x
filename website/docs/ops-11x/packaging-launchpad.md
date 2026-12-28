@@ -42,19 +42,19 @@ All Launchpad packages target **Ubuntu 24.04 LTS (`noble`)** and **Ubuntu 26.04 
 - **`debian/control` Dependencies:** `bash (>= 5.0)`, `ca-certificates`, `openssh-server`, `passwd`, `python3`, `ufw | nftables` (`Recommends: midocker | docker.io | docker-ce-cli, restic`).
 - **Structural Separation:** Retains **`Conflicts: gitlab-runner`** and **`Breaks: gitlab-runner`**, preventing co-location of host `gitlab-runner` packages on production target hosts at the `dpkg` layer.
 - **Hardening & Capabilities:**
-  - Restricted SSH `ForceCommand` deploy gate (`/usr/local/lib/ops-11x/deploy-gate`, `/etc/ssh/sshd_config.d/90-ops-11x-deploy-gate.conf`) with `flock` serialization, symlink-ancestor rejection, `OPS11X_COMPOSE_ROOTS` allowlist (`/srv:/opt:/etc/ops-11x`), and `0660 root:ops-deploy` JSONL audit log (`/var/log/ops-11x/deploy-gate.jsonl`).
+  - Restricted SSH `ForceCommand` deploy gate (`/usr/local/lib/ops-11x/deploy-gate`, `/etc/ssh/sshd_config.d/90-ops-11x-deploy-gate.conf` with `PermitUserRC no`) using **`/etc/sudoers.d/90-ops-11x-deploy-gate` (`0440`) + `/usr/local/lib/ops-11x/deploy-gate-exec`** — removing `ops-deploy` from the privileged `docker` group entirely. Supports all **3 allowlisted commands** (`deploy`, `rollback`, and Profile C **`deploy-zstd`** streaming over `stdin` bounded by `OPS11X_MAX_ARCHIVE_BYTES`), fail-closed `cosign verify-blob`, `LOCK_DIR=/run/ops-11x` `flock` serialization, symlink-ancestor rejection, `OPS11X_COMPOSE_ROOTS` allowlist (`/srv:/opt:/etc/ops-11x`), `logger`/syslog emission, and `0660 root:ops-deploy` JSONL audit log (`/var/log/ops-11x/deploy-gate.jsonl`).
   - CIS SSH & `sysctl` hardening drop-ins, hardened `/etc/docker/daemon.json.ops11x`, and isolated Docker network `ops11x_data_internal`.
-  - Idempotent **`ops-11x-host-init`** (`init-app`) CLI to register application directories and `/etc/ops-11x/apps.d/<app>.conf` cleanly.
-  - Optional disabled-by-default encrypted **Restic** backup timer installed under `/usr/lib/systemd/system/` (`dh_installsystemd --no-enable --no-start`, syncing `/usr/lib/ops-11x/ops-11x-restic-backup` → `/usr/local/lib/ops-11x/ops-11x-restic-backup`).
+  - Idempotent **`ops-11x-host-init`** (`init-app`) CLI writing the unified app contract at `/etc/ops-11x/apps.d/<slug>.env` (preserving `.conf` fallback).
+  - Optional disabled-by-default encrypted **Restic** backup timer installed under DEP17 paths `/usr/lib/systemd/system/` (`dh_installsystemd --no-enable --no-start`, syncing `/usr/lib/ops-11x/ops-11x-restic-backup` → `/usr/local/lib/ops-11x/ops-11x-restic-backup`), supporting cloud storage env vars (`AWS_*`, `B2_*`, `AZURE_*`, `RESTIC_REST_*`), `PGPASSFILE`, `mysqldump`, unified `ops-dr-report.schema.json` receipts, and zero overwrite under `--dry-run`.
   - **Single-Host Containerized Runner Fallback:** Ships a hardened containerized runner template invoking `ops-11x-deploy-gate` over `host-gateway` for small single-host NAT deployments without installing the `gitlab-runner` `.deb`.
 
 ### `ops-11x-runner-host` (MIT · Launchpad PPA)
 - **Target Machine:** Dedicated **1-LXC Dual-Forge LAN Runner Hub** behind client NAT (outbound HTTPS `443` only, zero inbound ports).
-- **`debian/control` Dependencies:** `bash (>= 5.0)`, `ca-certificates`, `zstd` (`Recommends: midocker | docker.io | docker-ce-cli, gitlab-runner`, `Conflicts: []`).
+- **`debian/control` Dependencies:** `bash (>= 5.0)`, `ca-certificates`, `zstd` (`Recommends: midocker | docker.io | docker-ce-cli, gitlab-runner`, **`Conflicts: ops-11x-target-host`**).
 - **Dual-Forge Capabilities:**
-  - Hardened GitLab Runner Docker-executor template (`/etc/ops-11x/runner/config.toml.template`) using modern `--token glrt-...` authentication (`concurrent = 1`, `sinfallas/base-ops-11x@sha256:<DIGEST>`, `privileged = false`, `cap_drop = ["ALL"]`, `no-new-privileges:true`, `DOCKER_BUILDKIT=1`, `OPS11X_ARTIFACT_COMPRESS=zstd`, `QA_OFFLINE=1`, zero `shell` executor, zero `docker.sock`).
-  - Hardened containerized **GitHub Actions** self-hosted runner compose template and optional disabled-by-default `systemd` unit (`/usr/lib/systemd/system/`).
-  - Dual-UX **`ops-11x-runner-register`** CLI guiding operator registration for both GitLab and GitHub Actions.
+  - Hardened GitLab Runner Docker-executor template (`/etc/ops-11x/runner/config.toml.template`) using modern `--token glrt-...` authentication (`concurrent = 1`, `sinfallas/base-ops-11x@sha256:<DIGEST>`, `privileged = false`, `disable_entrypoint_overwrite = true`, `cap_drop = ["ALL"]`, `no-new-privileges:true`, `DOCKER_BUILDKIT=1`, `OPS11X_ARTIFACT_COMPRESS=zstd`, `QA_OFFLINE=1`, zero `shell` executor, zero `docker.sock`).
+  - Hardened containerized **GitHub Actions** self-hosted runner compose template using pinned `myoung34/github-runner` (`EPHEMERAL=true` + PAT/App JIT support) and optional disabled-by-default `systemd` unit under DEP17 `/usr/lib/systemd/system/`.
+  - Dual-UX **`ops-11x-runner-register`** CLI passing `CI_SERVER_TOKEN` via environment (never CLI args) for both GitLab and GitHub Actions.
 
 ### `midocker` (`GPL-2.0-only` · Launchpad PPA)
 - **Role:** Modernized Docker Engine metapackage decoupled from `precicd` (`Pre-Depends: ca-certificates, dbus-user-session, uidmap, wget`), modernized to `debhelper-compat (= 13)` / `Standards-Version: 4.7.0` with DEP-5 `GPL-2` `debian/copyright`.

@@ -2,7 +2,7 @@
 
 **Una CLI en Python 3.11+ basada exclusivamente en la biblioteca estándar (sin dependencias externas)** para flujos diarios de Git, espejado multi-forja agnóstico a la dirección, worktrees paralelos, releases SemVer y automatización de agentes de programación IA con bajo consumo de tokens.
 
-- **Cero dependencias externas en tiempo de ejecución** — funciona en cualquier entorno con Python 3.11+ y `git` (Linux, macOS, Windows).
+- **Cero dependencias externas en tiempo de ejecución** — funciona en sistemas POSIX con Python 3.11+ y `git` (Linux y macOS; Windows vía WSL2).
 - **Segura por defecto** — barreras pre-commit contra secretos y archivos sobredimensionados, espejado *fast-forward* sin forzar (`DIVERGED` + bloqueo de ramas protegidas), permisos `0600` obligatorios y aislamiento de solo lectura con `MYGIT_READ_ONLY=1`.
 - **Diseñada tanto para humanos como para LLMs** — resúmenes concisos en terminal para humanos y sobres `--json` deterministas, minificados y acotados en bytes para agentes IA.
 

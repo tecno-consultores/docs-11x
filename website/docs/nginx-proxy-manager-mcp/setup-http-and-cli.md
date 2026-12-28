@@ -68,10 +68,11 @@
 
 | Security Control | Configuration & Behavior |
 | :--- | :--- |
-| **Authentication (Fail-Closed Exit `6`)** | Choose: (1) Static Bearer `MCP_HTTP_TOKEN` (`>= 32` chars, constant-time `timingSafeEqual`), (2) `chmod 0600` RBAC YAML `MCP_RBAC_TOKENS_FILE` referencing `token_env` with scopes (`npm:read` / `npm:mutate`), or (3) local asymmetric **`ES256`/`RS256`** PEM JWT (`MCP_JWT_PUBLIC_KEY_FILE`, `MCP_JWT_ALG`, `MCP_JWT_ISSUER`, `MCP_JWT_AUDIENCE`). |
+| **Authentication (Fail-Closed Exit `6`)** | Choose: (1) Least-privilege Static Bearer `MCP_HTTP_TOKEN` (`>= 32` chars, constant-time `timingSafeEqual`, defaulting to `viewer` / `sre-ro` without `npm:audit` or `npm:mutate`; opt in explicitly via `MCP_HTTP_STATIC_ROLE=viewer\|secops\|operator\|admin` and `MCP_HTTP_STATIC_PROFILE=sre-ro\|proxy-ops\|tls-ops\|full`), (2) `chmod 0600` RBAC YAML `MCP_RBAC_TOKENS_FILE` referencing `token_env` with scopes (`npm:read` / `npm:audit` / `npm:mutate`), or (3) local asymmetric **`ES256`/`RS256`** PEM JWT (`MCP_JWT_PUBLIC_KEY_FILE`, `MCP_JWT_ALG`, `MCP_JWT_ISSUER`, `MCP_JWT_AUDIENCE`). Startup validates RBAC/JWT fail-closed. |
+| **`npm:audit` Scope & Shared State** | Enforces `npm:audit` on `/metrics`, `npm_audit_security`, `npm_check_cves`, `npm_diff_config`, `npm_export_compliance_sarif`, and `npm_list_audit_log`. Shares `HybridSafeModePlanner` (optional `NPM_PLAN_SIGNING_SECRET >= 32`), `DocsIndexCache`, `NpmClient` map, and lazy `60s` TTL (`MCP_HTTP_CERT_METRICS_TTL_MS`) certificate expiry collector across HTTP requests with TTL eviction and JSON-RPC batch rate limiting. |
 | **OAuth Metadata & Headers** | Serves RFC 9728 `/.well-known/oauth-protected-resource` and emits OWASP OSHP security headers on every response. |
-| **Origin, Host & Rate Guards** | Enforces `MCP_HTTP_ALLOWED_HOSTS` and `MCP_HTTP_ALLOWED_CIDRS` allowlists, rejects invalid media types (`415`) and oversized bodies (`413`), and rate-limits at **`60` reads/min** and **`15` mutations/min** (`429`). |
-| **Health & Telemetry** | Private-only `/healthz` and authenticated Prometheus `/metrics` (RED metrics + `npm_certificate_expiry_timestamp_seconds`). |
+| **Origin, Host & Rate Guards** | Enforces `MCP_HTTP_ALLOWED_HOSTS` and `MCP_HTTP_ALLOWED_CIDRS` allowlists, rejects invalid media types (`415`) and oversized bodies (`413`), and rate-limits at **`60` reads/min** and **`15` mutations/min** (`429`, including JSON-RPC batches). |
+| **Health & Telemetry** | Private-only `/healthz` and `npm:audit`-authenticated Prometheus `/metrics` (RED metrics + lazy `60s` TTL `npm_certificate_expiry_timestamp_seconds`). |
 | **Tamper-Safe Audit Log** | Writes symlink-safe `0600` (`O_NOFOLLOW`) NDJSON audit records to `MCP_HTTP_AUDIT_LOG_PATH`. |
 
 ```bash
@@ -86,17 +87,34 @@ NPM_HOMELAB_PASSWORD="<from-secret-manager>" \
 
 ---
 
-## 3. Complete `9`-Subcommand CLI Reference
+## 3. Key Environment Variables & Containers
+
+| Variable | Purpose & Guardrail |
+| :--- | :--- |
+| `NPM_OUTPUT_DIR` | **Required confinement root** for `npm_diff_config` (`save_golden`/`diff`), `npm_export_compliance_sarif`, and `npm_download_certificate` (`O_NOFOLLOW` atomic `0600` I/O; mounted at `/app/output` in `Dockerfile`/`docker-compose.yml`). |
+| `NPM_BASELINE_PUBKEY_PATH` | Optional `0600` Ed25519 public key path used to verify signed drift baselines in `npm_diff_config`. |
+| `NPM_PLAN_SIGNING_SECRET` | Optional `>= 32`-char secret pinning `HybridSafeModePlanner` HMAC-SHA256 signatures across HTTP restarts. |
+| `NPM_ALLOW_PROTECTED_DOMAIN_OVERRIDE` | Opt-in override for `S1` protected domains when MCP traffic does not traverse the target host (replaces deprecated alias `NPM_ALLOW_SELF_MUTATION`, which emits a `stderr` deprecation warning). |
+| `MCP_HTTP_STATIC_ROLE` / `MCP_HTTP_STATIC_PROFILE` | Explicit elevation for `MCP_HTTP_TOKEN` (`viewer\|secops\|operator\|admin` and `sre-ro\|proxy-ops\|tls-ops\|full`; defaults to read-only `viewer` / `sre-ro`). |
+| `MCP_HTTP_CERT_METRICS_TTL_MS` | Cache TTL in milliseconds (default `60000`) for lazy `/metrics` `npm_certificate_expiry_timestamp_seconds` refreshes. |
+
+- **Containers & Local QA:** The `Dockerfile` runs as non-root UID `10001` with `/app/output` and live `/healthz` `HEALTHCHECK`; `docker-compose.yml` mounts `config/npm-fleet.sample.yaml` and `/app/output` out of the box. Repository verification includes `make qa-bats` (`tests/bats/scripts.bats`), `make qa-docker-smoke`, and `make qa-integration` (`tests/integration/realWorld.test.ts`).
+
+---
+
+## 4. Complete `9`-Subcommand Async-Only CLI Reference
+
+`runCliAsync` is the sole CLI runner (`src/index.ts` re-exports `cli/updateCheck` and `cli/upgrade`; legacy synchronous `runCli` and `runUpgradeCommand` have been removed):
 
 | Subcommand | Purpose |
 | :--- | :--- |
 | `serve [--stdio \| --http] [--host <ip>] [--port <n>] [--check]` | Launch `stdio` or hardened Stateless Streamable HTTP MCP server, or validate config fail-closed (`--check`). |
 | `doctor [--live] [--offline]` | Audit config, `0600` files, guardrails, optional live `/api` probes, `docs_reachable` (`true \| false \| 'skipped_offline'`), and parallel SSRF-guarded npm `update_check` (`up_to_date \| update_available \| error \| skipped_offline`, fail-soft without altering exit codes; `--offline` / `NPM_OFFLINE=true` → `skipped_offline`). |
-| `init-inventory [--output <path>]` | Print or write a `chmod 0600` split-credential fleet YAML template. |
+| `init-inventory [--output <path>] [--force]` | Print or write (overwriting cleanly with `--force`) a `chmod 0600` split-credential fleet YAML template. |
 | `install-skill [--dir <path>]` | Print or install the bundled `< 20 KB` zero-trust operator `SKILL.md` runbook. |
 | `mcp-config` (`print-config`) | Print a ready-to-paste zero-trust MCP client JSON configuration snippet. |
-| `export-compliance --output-dir <dir> [--instance <id>] [--offline-baseline]` | Run the `20`-check audit and write local `0600` SARIF 2.1.0 + `.sha256` sidecar. |
-| `upgrade [--cache-only] [--dir <path>] [--offline] [--dry-run] [--json] [--help]` | Safely purge stale `~/.npm/_npx` caches with anti-symlink confinement, optionally resync bundled `SKILL.md` (`--dir`), emit `update_check`, print explicit `npx`/`npm`/`pnpm` upgrade commands, and output `reload_notice` for IDE restart (zero silent background installs). |
+| `export-compliance --output-dir <dir> [--instance <id>] [--from-snapshot <path>]` | Run the `21`-check audit live or offline against a real saved `chmod 0600` JSON snapshot (`--from-snapshot <path>`, replacing legacy `--offline-baseline`) and write local `0600` SARIF 2.1.0 + `.sha256` sidecar. |
+| `upgrade [--cache-only] [--dir <path>] [--offline] [--dry-run] [--json] [--help]` | Safely purge stale `~/.npm/_npx` caches with anti-symlink confinement, optionally resync bundled `SKILL.md` (`--dir`; `--dir <path> --json` emits pure JSON), emit `update_check`, print explicit `npx`/`npm`/`pnpm` upgrade commands, and output `reload_notice` for IDE restart (zero silent background installs). |
 | `uninstall` | Print clean removal steps for package, inventory, and client configuration. |
 | `completion [bash\|zsh\|fish]` | Emit shell completion scripts for Bash, Zsh, or Fish. |
 

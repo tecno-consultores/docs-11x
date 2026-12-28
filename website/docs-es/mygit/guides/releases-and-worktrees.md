@@ -37,7 +37,7 @@ mygit rel notes
 mygit rel notes --from <prev-tag> --to HEAD --max-bytes 4096 --json
 ```
 
-Agrupa los Conventional Commits (excluyendo commits de *merge*) en `Breaking Changes`, `Features`, `Fixes`, `Performance`, `Refactor` y `Chores` bajo un presupuesto estricto `--max-bytes`. En modo `--json`, el Markdown duplicado se omite por defecto (pasa `--include-markdown` para incluirlo).
+Agrupa los Conventional Commits (excluyendo commits de *merge*) en `Breaking Changes`, `Features`, `Fixes`, `Security` (`security:`), `Documentation` (`docs:`), `Performance`, `Refactor` y `Chores` (incluyendo el mapeo de `build`, `ci`, `test`, `style` y `revert`) bajo un presupuesto estricto `--max-bytes`. Las referencias inexistentes o con prefijo `-` en `--from`/`--to` fallan cerradas con código de salida `2`. En modo `--json`, el Markdown duplicado se omite por defecto (pasa `--include-markdown` para incluirlo).
 
 ### 4. Crear la etiqueta de release (*local-first*)
 
@@ -52,8 +52,8 @@ mygit rel tag --sign --notes-file RELEASE_NOTES.md
 mygit rel tag --no-edit --push
 ```
 
-!!! warning "Protección contra bloqueos de editor sin TTY"
-    En ejecuciones no interactivas / sin TTY, `mygit rel tag` exige `--no-edit` o `--notes-file PATH`; de lo contrario aborta de inmediato con código de salida `6` en lugar de colgarse en `GIT_EDITOR`. Las etiquetas siempre se crean con `--cleanup=verbatim` y las etiquetas duplicadas se rechazan con código de salida `2`.
+!!! warning "Protección contra bloqueos de editor sin TTY y `O_NOFOLLOW`"
+    En ejecuciones no interactivas / sin TTY, `mygit rel tag` exige `--no-edit` o `--notes-file PATH`; de lo contrario aborta de inmediato con código de salida `6` en lugar de colgarse en `GIT_EDITOR`. `--notes-file` impone lecturas `O_NOFOLLOW` de archivo regular (rechazando enlaces simbólicos), las etiquetas siempre se crean con `--cleanup=verbatim` y las etiquetas duplicadas se rechazan con código de salida `2`.
 
 Personaliza `base_branches`, `remote` y `tag_prefix` bajo `[release]` en [Configuración (`config.toml`)](configuration.md). *(Nota: `mygit rel tag --push` y los `fetch` remotos de release utilizan actualmente el timeout por defecto de `300s` del ejecutor.)*
 
@@ -76,6 +76,6 @@ mygit wt clean --merged
 ```
 
 ### Barreras de seguridad al copiar archivos en worktrees
-- Los archivos relativos configurados en `[worktree].copy_files` o pasados con `--copy-file` se abren con **`O_NOFOLLOW`** + verificación de archivo regular y se validan contra *path traversal* (`..`, rutas absolutas o enlaces simbólicos que escapen del repositorio -> código de salida `2`).
+- Los archivos relativos configurados en `[worktree].copy_files` o pasados con `--copy-file` se abren estrictamente con **`O_NOFOLLOW`** + verificación de archivo regular, rechazando cualquier enlace simbólico así como *path traversal* (`..`, rutas absolutas -> código de salida `2`).
 - Los archivos que coincidan con `[safety].secret_path_globs` (como `.env`, `*.pem`, `*.key`) o contengan firmas de credenciales incrustadas (incluidos **tokens `npm_`**, GitHub/GitLab/AWS y claves PEM) se bloquean con código de salida `6` salvo que se pase explícitamente `--allow-risky`.
 - Los alias heredados `wt-list`, `wt-add` y `wt-rm` siguen soportados por compatibilidad.

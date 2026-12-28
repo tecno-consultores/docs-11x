@@ -1,6 +1,6 @@
 # Guardrails `S1`–`S8`, SecOps Suite & Official Docs Grounding
 
-`@sinfallas/mcp-nginx-proxy-manager` combines layered anti-self-lockout guardrails (`S1`–`S8`), a deterministic `20`-check security auditor with local `0600` SARIF 2.1.0 export, signed configuration drift, CVE matching, and SSRF-guarded official documentation grounding.
+`@sinfallas/mcp-nginx-proxy-manager` combines layered anti-self-lockout guardrails (`S1`–`S8`), a deterministic `21`-check security auditor with local `0600` SARIF 2.1.0 export confined to `NPM_OUTPUT_DIR`, signed configuration drift, NVD v2.0 CVE matching, and SSRF-guarded official documentation grounding.
 
 ---
 
@@ -11,11 +11,11 @@ Every write operation passes through fail-closed controls in `src/security/guard
 | Control | Scope & Protection Mechanism | Override / Latch |
 | :--- | :--- | :--- |
 | **Write Gate** | Blocks all mutations by default across global env, per-instance inventory, and HTTP RBAC. | Requires `NPM_ALLOW_WRITES=true` + instance `allow_writes: true` (+ HTTP scope `npm:mutate`). |
-| **`S1` Protected Domains & Reverse Dependency Scan** | Auto-seeds the admin hostname from `NPM_URL` plus `NPM_PROTECTED_DOMAINS`; matches bidirectional wildcards (excluding apex), performs a live `GET` on the target host/stream (refusing fail-closed if `domain_names` is absent), and scans reverse certificate and access-list dependencies across **all 4 host/stream families** (`proxy-hosts`, `redirection-hosts`, `dead-hosts`, `streams`). | Explicit `NPM_ALLOW_SELF_MUTATION=true` only when MCP traffic does not traverse the target host. |
+| **`S1` Protected Domains & Reverse Dependency Scan** | Auto-seeds the admin hostname from `NPM_URL` plus `NPM_PROTECTED_DOMAINS`; guards creates, live+incoming updates, `npm_enable_host`, and streams targeting the NPM host; matches bidirectional wildcards (excluding apex), performs a live `GET` on the target host/stream (refusing fail-closed if `domain_names` is absent), and scans reverse certificate and access-list dependencies across **all 4 host/stream families** (`proxy-hosts`, `redirection-hosts`, `dead-hosts`, `streams`). | Explicit `NPM_ALLOW_PROTECTED_DOMAIN_OVERRIDE=true` (legacy `NPM_ALLOW_SELF_MUTATION` accepted with stderr deprecation warning) only when MCP traffic does not traverse the target host. |
 | **`advanced_config` Latch** | Prevents injection of unaudited raw Nginx directives into proxy hosts. | Opt-in `NPM_ALLOW_ADVANCED_CONFIG=true`. |
 | **`S6` Account & Settings Latch** | Blocks mutations under `/users` and `/settings` by default. | Opt-in `NPM_ALLOW_ACCOUNT_MUTATION=true`. |
-| **`S7` Self-Account Lock** | Blocks deleting, disabling, or demoting the MCP agent's own account (`me` ID + live email match). | **Non-overridable** (permanently enforced). |
-| **`S8` Certificate Export Latch** | Blocks `npm_download_certificate` by default because certificate bundles expose private keys. | Opt-in `NPM_ALLOW_CERT_EXPORT=true`. |
+| **`S7` Self-Account Lock** | Blocks deleting, disabling, or demoting the MCP agent's own account (`me` ID + live email match), fails closed if `GET /users/{id}` lacks `email`, and enforces strict `user_id` (`positive int | "me"`). | **Non-overridable** (permanently enforced). |
+| **`S8` Certificate Export Latch** | Blocks `npm_download_certificate` by default because certificate `.zip` bundles expose private keys; requires `NPM_OUTPUT_DIR` confinement (`O_NOFOLLOW` `0600`). | Opt-in `NPM_ALLOW_CERT_EXPORT=true` + `NPM_OUTPUT_DIR`. |
 | **`D13` `/tokens` Oracle Exclusion** | Permanently blocks access to `/tokens` credential-verification oracle endpoints. | **Non-overridable** (permanently excluded). |
 
 ---
@@ -25,12 +25,12 @@ Every write operation passes through fail-closed controls in `src/security/guard
 - **Cross-Resource Lookup & TLS Verification:**
   - `npm_find_host_by_domain`: Reverse-locates an exact or wildcard domain across proxy hosts, redirection hosts, dead hosts, and certificates in one call.
   - `npm_audit_expiring_certificates`: Surfaces expired and soon-to-expire certificates with reverse `used_by` host/stream references.
-  - `npm_verify_tls_deployment`: Opens a live TLS handshake on port `443` and compares the served leaf certificate against the certificate configured in NPM.
-- **Canonical Signed Drift (`npm_diff_config`):** Captures or compares volatile-stripped declarative snapshots (`proxyHosts`, `redirectionHosts`, `deadHosts`, `streams`, `accessLists`, `settings`) with SHA-256 digests and optional `0600` **Ed25519** signature verification.
-- **CVE Matching (`npm_check_cves`):** Evaluates the detected NPM/OpenResty version against bundled offline advisories and opt-in **NIST NVD v2.0** queries (automatically skipped when `NPM_OFFLINE=true`).
-- **Local Compliance Export (`npm_export_compliance_sarif`):** Runs all `20` hardening checks and writes a `SEC-06` redacted **SARIF 2.1.0** file plus `.sha256` sidecar with mode `0600` (zero outbound push; ingestible by [`qa-11x-hub`](../qa-11x/repos/qa-11x-hub.md) and [`qa-11x-ui`](../qa-11x/repos/qa-11x-ui.md)).
+  - `npm_verify_tls_deployment`: Opens a live TLS handshake on port `443` (blocking link-local/cloud metadata `169.254.0.0/16`, `fe80::/10` with hard socket + wall-clock timeouts) and compares the served leaf certificate against the certificate configured in NPM.
+- **Canonical Signed Drift (`npm_diff_config`):** Captures (`save_golden`) or compares volatile-stripped declarative snapshots (`proxyHosts`, `redirectionHosts`, `deadHosts`, `streams`, `accessLists`, `settings`) strictly confined inside `NPM_OUTPUT_DIR` (`O_NOFOLLOW` `0600`), with SHA-256 digests and optional `0600` **Ed25519** signature verification (`NPM_BASELINE_PUBKEY_PATH`).
+- **CVE Matching (`npm_check_cves`):** Evaluates the detected NPM/OpenResty version against bundled offline advisories and opt-in **NIST NVD v2.0** queries parsing real CVSS v4.0/v3.1/v3.0/v2 severity, `en` descriptions, and CPE version ranges (automatically skipped when `NPM_OFFLINE=true`).
+- **Local Compliance Export (`npm_export_compliance_sarif`):** Runs all `21` hardening checks and writes a `SEC-06` redacted **SARIF 2.1.0** file plus `.sha256` sidecar strictly inside `NPM_OUTPUT_DIR` with atomic `O_NOFOLLOW` mode `0600` (zero outbound push; ingestible by [`qa-11x-hub`](../qa-11x/repos/qa-11x-hub.md) and [`qa-11x-ui`](../qa-11x/repos/qa-11x-ui.md)).
 
-### The `20` Deterministic Hardening Checks (`NPM-SEC-001..020`)
+### The `21` Deterministic Hardening Checks (`NPM-SEC-001..021`)
 
 | Check ID | Domain | Severity | Verified Security Posture |
 | :--- | :--- | :---: | :--- |
@@ -54,6 +54,7 @@ Every write operation passes through fail-closed controls in `src/security/guard
 | `NPM-SEC-018` | `PLATFORM` | `MEDIUM` | `default-site` does not expose the stock `congratulations` page (prefer `404`/`444`). |
 | `NPM-SEC-019` | `PLATFORM` | `MEDIUM` | Nginx Proxy Manager runs current `>= 2.17` release. |
 | `NPM-SEC-020` | `DEAD_HOST` | `LOW` | Active 404 dead hosts attach TLS when serving HTTPS domains. |
+| `NPM-SEC-021` | `ACCESS` | `HIGH` | Access lists (`?expand=items,clients`) must not contain open `allow all` / `0.0.0.0/0` / `::/0` directives. |
 
 ---
 

@@ -10,7 +10,7 @@ Control the exposed tool surface with `NPM_TOOLSET_PROFILE` plus optional wildca
 
 | Profile | Tools Exposed | Posture & Scope |
 | :--- | :---: | :--- |
-| **`sre-ro`** *(default)* | **`24`** | Strictly read-only inventory, health, logs, cross-resource domain lookup, expiring TLS audit, live port-443 TLS probe, `20`-check security posture audit, CVE matcher, signed config drift, local `0600` SARIF 2.1.0 export, and official docs/OpenAPI grounding. |
+| **`sre-ro`** *(default)* | **`24`** | Strictly read-only inventory, health, logs, cross-resource domain lookup, expiring TLS audit, live port-443 TLS probe, `21`-check security posture audit, CVE matcher, signed config drift, local `0600` SARIF 2.1.0 export (`NPM_OUTPUT_DIR`), and official docs/OpenAPI grounding. |
 | **`proxy-ops`** | **`32`** | `sre-ro` + `8` operational host/stream/access-list creation, merged updates, one-shot proxy + Let's Encrypt onboarding, and host re-enable tools. |
 | **`tls-ops`** | **`28`** | `sre-ro` + `4` certificate lifecycle tools (adaptive `< 2.13` / `>= 2.13` Let's Encrypt request, renewal, HTTP-01 challenge test, and latched `S8` bundle download). |
 | **`full`** | **`39`** | All tools across `sre-ro`, `proxy-ops`, and `tls-ops`, plus Hybrid Safe Mode (`npm_plan_destructive_change`, `npm_apply_planned_change`) and latched `S6`/`S7` account/setting management. |
@@ -34,7 +34,7 @@ Control the exposed tool surface with `NPM_TOOLSET_PROFILE` plus optional wildca
 | `npm_list_dead_hosts` | List 404 dead hosts (`/nginx/dead-hosts`) with client-side filtering. |
 | `npm_list_streams` | List L4 TCP/UDP streams (`/nginx/streams`) with client-side filtering. |
 | `npm_list_certificates` | List SSL/TLS certificates (`/nginx/certificates`) with client-side filtering. |
-| `npm_list_access_lists` | List Basic Auth / IP CIDR access lists (`/nginx/access-lists`) with client-side filtering. |
+| `npm_list_access_lists` | List Basic Auth / IP CIDR access lists (`/nginx/access-lists?expand=items,clients`) with client-side filtering. |
 | `npm_list_dns_providers` | List supported Certbot DNS-01 providers and credential templates. |
 | `npm_list_settings` | Read global Nginx Proxy Manager settings (`/settings`). |
 | `npm_list_audit_log` | Read recent NPM administrative audit log entries (`/audit-log`). |
@@ -43,11 +43,11 @@ Control the exposed tool surface with `NPM_TOOLSET_PROFILE` plus optional wildca
 | `npm_get_logs_tail` | Tail bounded logs via native `v2.17+` `/api/logs/tail` or local `log_dir` (`500` lines / `50 MiB`). |
 | `npm_find_host_by_domain` | Cross-resource reverse lookup (proxy/redirection/dead hosts + certificates) for exact or wildcard domains. |
 | `npm_audit_expiring_certificates` | Identify expired and expiring TLS certificates with reverse `used_by` host/stream references. |
-| `npm_verify_tls_deployment` | Compare configured NPM certificate expiry against the live TLS leaf certificate served on port `443`. |
-| `npm_audit_security` | Execute all `20` deterministic hardening checks (`NPM-SEC-001..020`). |
-| `npm_check_cves` | Match detected NPM version against offline advisories + opt-in NIST NVD v2.0 (disabled in `NPM_OFFLINE=true`). |
-| `npm_diff_config` | Capture or diff canonical volatile-stripped fleet snapshots with SHA-256 and optional Ed25519 verification. |
-| `npm_export_compliance_sarif` | Run the `20`-check audit and write local `0600` SARIF 2.1.0 + `.sha256` sidecar (`SEC-06` redacted). |
+| `npm_verify_tls_deployment` | Compare configured NPM certificate expiry against the live TLS leaf certificate served on port `443` (blocks link-local/cloud metadata `169.254.0.0/16`, `fe80::/10` with hard socket + wall-clock timeouts). |
+| `npm_audit_security` | Execute all `21` deterministic hardening checks (`NPM-SEC-001..021`, requires HTTP scope `npm:audit`). |
+| `npm_check_cves` | Match detected NPM version against offline advisories + opt-in NIST NVD v2.0 (CVSS v4.0/v3.1/v3.0/v2 + `en` descriptions + CPE version ranges; disabled in `NPM_OFFLINE=true`; requires HTTP scope `npm:audit`). |
+| `npm_diff_config` | Capture (`save_golden`) or diff canonical volatile-stripped fleet snapshots confined strictly inside `NPM_OUTPUT_DIR` (`O_NOFOLLOW` `0600`), with SHA-256 and optional Ed25519 verification (`NPM_BASELINE_PUBKEY_PATH`; requires HTTP scope `npm:audit`). |
+| `npm_export_compliance_sarif` | Run the `21`-check audit and write local `0600` SARIF 2.1.0 + `.sha256` sidecar strictly inside `NPM_OUTPUT_DIR` (`O_NOFOLLOW`, `SEC-06` redacted; requires HTTP scope `npm:audit`). |
 | `npm_search_docs` | Search official `https://nginxproxymanager.com/` docs (`24h` cache + offline index) and OpenAPI schema. |
 | `npm_get_doc_topic` | Fetch sanitized plain-text topic from `nginxproxymanager.com` or resolve local `api:<path>` OpenAPI specs. |
 
@@ -58,11 +58,11 @@ Control the exposed tool surface with `NPM_TOOLSET_PROFILE` plus optional wildca
 | `npm_create_proxy_host` | Secure defaults, `dry_run=true` preview, `NPM_ALLOW_ADVANCED_CONFIG` latch. |
 | `npm_update_proxy_host` | `S1` live-state check, serialized per-resource `PUT` merge mutex, `dry_run=true`, rollback on failure. |
 | `npm_create_proxy_host_with_letsencrypt` | One-shot proxy host onboarding + Let's Encrypt certificate provisioning with `dry_run=true`. |
-| `npm_enable_host` | Re-enable a disabled proxy, redirection, dead host, or stream. |
-| `npm_upsert_redirection_host` | Create or update redirection host with `S1` protection and `dry_run=true`. |
-| `npm_upsert_dead_host` | Create or update 404 dead host with `S1` protection and `dry_run=true`. |
-| `npm_upsert_stream` | Create or update L4 TCP/UDP stream with protocol validation and `dry_run=true`. |
-| `npm_upsert_access_list` | Create or update access list with IP/CIDR validation, `S1` reverse dependent scan, and `dry_run=true`. |
+| `npm_enable_host` | Re-enable a disabled proxy, redirection, dead host, or stream with `S1` protected-domain checks. |
+| `npm_upsert_redirection_host` | Create or update redirection host with `S1` protection, partial-update field preservation, and `dry_run=true`. |
+| `npm_upsert_dead_host` | Create or update 404 dead host with `S1` protection, partial-update field preservation, and `dry_run=true`. |
+| `npm_upsert_stream` | Create or update L4 TCP/UDP stream with protocol validation, `S1` host protection, partial-update preservation, and `dry_run=true`. |
+| `npm_upsert_access_list` | Create or update access list with IP/CIDR validation, `S1` reverse dependent scan, partial-update preservation, and `dry_run=true`. |
 
 ### TLS Lifecycle Operations (`tls-ops` — `+4` Tools -> `28`)
 
@@ -71,15 +71,15 @@ Control the exposed tool surface with `NPM_TOOLSET_PROFILE` plus optional wildca
 | `npm_request_certificate` | Auto-adapts `< 2.13` vs `>= 2.13` Let's Encrypt schema (HTTP-01 / DNS-01) with `dry_run=true`. |
 | `npm_renew_certificate` | Trigger certificate renewal with pre-check and `dry_run=true`. |
 | `npm_test_http_challenge` | Validate HTTP-01 domain reachability prior to issuance or renewal. |
-| `npm_download_certificate` | **Latched off by default (`S8`, `NPM_ALLOW_CERT_EXPORT=false`)** because export includes private keys. |
+| `npm_download_certificate` | **Latched off by default (`S8`, `NPM_ALLOW_CERT_EXPORT=false`)**; exports binary `.zip` bundle via `getBinary()` strictly inside `NPM_OUTPUT_DIR` (`O_NOFOLLOW` `0600`). |
 
 ### Destructive Safe Mode & Latched Admin (`full` — `+3` Tools -> `39`)
 
 | Tool | Safety Posture |
 | :--- | :--- |
-| `npm_plan_destructive_change` | Executes `S1` protected-domain + reverse dependency scan, captures live pre-mutation snapshot, and issues a single-use **HMAC-SHA256 signed plan (`TTL <= 300s`)**. |
-| `npm_apply_planned_change` | Verifies HMAC signature, `TTL <= 300s`, single-use nonce, and adaptive approval before applying `delete`/`disable` with **logical rollback** on failure. |
-| `npm_manage_account_or_setting` | Updates `/users` or `/settings`; gated by `S6` (`NPM_ALLOW_ACCOUNT_MUTATION=true`) and non-overridable `S7` self-account lock. |
+| `npm_plan_destructive_change` | Executes `S1` protected-domain + reverse dependency scan, rejects `disable` on `/nginx/certificates` and `/nginx/access-lists`, captures live pre-mutation snapshot (`snapshotSha256`), and issues a single-use **HMAC-SHA256 signed plan (`TTL <= 300s`, optional `NPM_PLAN_SIGNING_SECRET >= 32`)**. |
+| `npm_apply_planned_change` | Verifies HMAC signature, live `snapshotSha256` drift, `TTL <= 300s`, single-use nonce, and adaptive approval (incl. real MCP `server.server.elicitInput(...)`) before applying `delete`/`disable` with sanitized rollback `POST` payloads on failure. |
+| `npm_manage_account_or_setting` | Updates `/users` or `/settings`; gated by `S6` (`NPM_ALLOW_ACCOUNT_MUTATION=true`) and non-overridable `S7` self-account lock (fails closed if `GET /users/{id}` lacks `email`; strict `user_id` positive int or `"me"`). |
 
 ---
 
@@ -96,6 +96,6 @@ Control the exposed tool surface with `NPM_TOOLSET_PROFILE` plus optional wildca
 
 1. **Read-Only Default:** All mutations fail closed unless **all** applicable gates pass: `NPM_ALLOW_WRITES=true`, per-instance `allow_writes: true`, and (over HTTP) RBAC scope `npm:mutate`.
 2. **Standard Writes (`dry_run=true`):** Create/update tools preview merged payloads and validate `S1` protected domains before applying through the per-resource `PUT` merge mutex.
-3. **Destructive Operations (Two-Phase Signed Plan):** Deleting or disabling hosts, streams, certificates, or access lists requires `npm_plan_destructive_change` -> inspection of the single-use HMAC-SHA256 signed plan (`TTL <= 300s`) -> `npm_apply_planned_change` with adaptive approval (`NPM_APPROVAL_MODE`) and automatic logical rollback if a live call fails.
+3. **Destructive Operations (Two-Phase Signed Plan):** Deleting or disabling hosts, streams, certificates, or access lists (`disable` rejected on `/nginx/certificates` and `/nginx/access-lists`) requires `npm_plan_destructive_change` -> inspection of the single-use HMAC-SHA256 signed plan (`TTL <= 300s`, wired to optional `NPM_PLAN_SIGNING_SECRET >= 32`) -> `npm_apply_planned_change` verifying live `snapshotSha256` drift + adaptive approval (including real MCP `server.server.elicitInput(...)`) and sanitized logical rollback `POST` payloads if a live call fails.
 
 Next: [Guardrails S1–S8, SecOps & Docs Grounding](guardrails-secops-and-docs.md) · [Fleet Setup, Streamable HTTP & CLI](setup-http-and-cli.md).

@@ -13,8 +13,8 @@ Configuration becomes required for multi-forge commands (`remotes sync`, `mirror
 3. `$XDG_CONFIG_HOME/mygit/config.toml` (when `XDG_CONFIG_HOME` is set)
 4. `~/.config/mygit/config.toml` (default fallback)
 
-!!! warning "Strict `0600` File Permissions Required"
-    `config.toml` and any referenced `token_file` **must** have owner-only permissions (`chmod 600`; parent directory `chmod 700`). If any group or world permission bit is set (`mode & 0o077 != 0`), `mygit` aborts immediately with exit code `2` before running any Git or network operations.
+!!! warning "Strict `0600` File Permissions & Fail-Closed Schema Validation"
+    `config.toml` and any referenced `token_file` **must** have owner-only permissions (`chmod 600`; parent directory `chmod 700`). If any group or world permission bit is set (`mode & 0o077 != 0`), `mygit` aborts immediately with exit code `2` before running any Git or network operations. Unknown top-level or section keys, non-string scalar mismatches, out-of-range `defaults.workers`, path traversal in `namespace`/`rename`, and duplicate `mirrors.targets` also fail closed with `ConfigError` (exit code `2`). Use `mygit init --force` to overwrite a broken or insecure `0644` file cleanly with `0600`.
 
 ## Creating `config.toml`: Minimal vs Full Template
 
@@ -53,7 +53,7 @@ Every section in `config.toml` (`[defaults]`, `[safety]`, `[worktree]`, `[releas
 
 | Key | Type | Default | Valid Values | Behavior |
 | :--- | :--- | :--- | :--- | :--- |
-| `workers` | `integer` | `4` | `>= 1` | Default concurrent worker count for `mirror sync`, `workspace clone`, `refresh-all`, and `status-all` when `--workers` is not passed on the CLI. Values `< 1` fail with exit code `2`. |
+| `workers` | `integer` | `4` | `1..32` | Default concurrent worker count for `mirror sync`, `workspace clone`, `refresh-all`, and `status-all` when `--workers` is not passed on the CLI. Values outside `1..32` fail with exit code `2`. |
 | `git_timeout_sec` | `integer` | `300` | `>= 1` (seconds) | Per-command wall-clock timeout for Git subprocesses (`push`, `up`/`up-all`, `sup`/`sup-all`, `refresh`/`refresh-all`, `mirror status`/`sync`, `workspace clone`). **Includes total Git hook runtime** (such as `pre-commit` / `pre-push` test suites, linters, or Trivy scans). Exceeding the limit aborts with exit code `4`. Values `< 1` (`0` or negative) are rejected with exit code `2`. |
 | `http_timeout_sec` | `integer` | `30` | `>= 1` (seconds) | Per-request timeout for forge REST API calls (`github`, `gitlab`, `forgejo`, `bitbucket`) used by `mirror status`, `mirror sync`, `workspace clone`, and `doctor`. `mygit upgrade` caps its PyPI check at `min(http_timeout_sec, 10)`. Values `< 1` fail with exit code `2`. |
 | `cache_dir` | `string` (path) | `""` (unset) | Writable directory path (supports `~`) or omit | Optional persistent bare-repository mirror cache root (`<cache_dir>/<source>/<repo>.git`). When omitted or empty, each `mirror sync` uses an isolated temporary directory deleted automatically on exit. Overridable per run with `mirror sync --cache-dir PATH`. |
@@ -109,10 +109,13 @@ Non-fatal HTTP alerts dispatched after `mygit mirror sync` completes (skipped du
 | `heartbeat_url` | `string` (URL) | `""` (unset) | `https://` URL (or `http://` if `allow_insecure_http = true`) | Pinged with HTTP `GET` **only on success** (`exit_code == 0`), e.g. Healthchecks.io UUID URL. |
 | `failure_url` | `string` (URL) | `""` (unset) | `https://` URL (or `http://` if `allow_insecure_http = true`) | Called with HTTP `POST` and JSON summary (`event`, `ok`, `exit_code`, `summary`) **only on failure or partial failure** (`exit_code != 0`). |
 | `webhook_url` | `string` (URL) | `""` (unset) | `https://` URL (or `http://` if `allow_insecure_http = true`) | Receives HTTP `POST` with the JSON sync summary after `mirror sync` (filtered by `on_failure_only`). |
-| `ntfy_url` | `string` (URL) | `""` (unset) | `https://` URL (or `http://` if `allow_insecure_http = true`) | Sends HTTP `POST` to an `ntfy` topic with `Title: mygit mirror sync` and `Priority: high` on failure or `default` on success (filtered by `on_failure_only`). |
+| `ntfy_url` | `string` (URL) | `""` (unset) | `https://` URL (or `http://` if `allow_insecure_http = true`) | Sends human-readable `text/plain; charset=utf-8` summaries (`mygit mirror sync OK\|FAILED ...`) via HTTP `POST` to an `ntfy` topic with `Title` and `Priority` headers (`high` on failure, `default` on success; filtered by `on_failure_only`). |
 | `on_failure_only` | `boolean` | `false` | `true` \| `false` | When `true`, sends `webhook_url` and `ntfy_url` notifications only when `exit_code != 0`. (`heartbeat_url` and `failure_url` already branch on success vs failure.) |
 | `timeout_sec` | `integer` | `10` | `>= 1` (seconds) | Per-target HTTP timeout (single attempt, no retries). Values `< 1` fail with exit code `2`. |
 | `allow_insecure_http` | `boolean` | `false` | `true` \| `false` | Permits plain `http://` notification URLs (useful for local/LAN self-hosted receivers). When `false`, non-HTTPS URLs fail config validation with exit code `2`. |
+| `allow_private_network` | `boolean` | `false` | `true` \| `false` | Explicit opt-in permitting LAN/self-hosted RFC1918/CGNAT/ULA notification endpoints (cloud metadata `169.254.0.0/16`, `100.100.100.200/32`, `fd00:ec2::254/128` remain unconditionally blocked). |
+| `verify_tls` | `boolean` | `true` | `true` \| `false` | Verifies TLS certificates for HTTPS notification endpoints. Set `false` only for self-signed internal receivers on trusted networks. |
+| `token_env` | `string` | `""` | Environment variable name | Optional environment variable name whose value is sent as `Authorization: Bearer <token>` on notification requests (automatically redacted from errors and logs). |
 
 ---
 
@@ -134,16 +137,18 @@ Each table under `[providers.<name>]` defines a reusable provider profile refere
 | `ssh_port` | `integer` | `22` | `1..65535` | SSH port. Port `22` emits `<ssh_user>@<git_host>:<namespace>/<repo>.git`; any other port emits `ssh://<ssh_user>@<git_host>:<ssh_port>/<namespace>/<repo>.git`. Out-of-range values fail with exit code `2`. |
 | `verify_tls` | `boolean` | `true` | `true` \| `false` | Verifies HTTPS TLS certificates on API requests. Set `false` only for private/self-signed certificates on trusted networks. |
 | `allow_insecure_http` | `boolean` | `false` | `true` \| `false` | Allows `http://` in `base_url` (e.g., local test labs). When `false`, plain `http://` fails config validation with exit code `2`. |
+| `allow_private_network` | `boolean` | `false` | `true` \| `false` | Explicit opt-in for self-hosted RFC1918/CGNAT/ULA forge instances. Cloud metadata endpoints (`169.254.0.0/16`, `100.100.100.200/32`, `fd00:ec2::254/128`) remain unconditionally blocked. |
+| `project_key` | `string` | `""` | Bitbucket Cloud project key | Optional Bitbucket Cloud project key passed when auto-creating missing Bitbucket repositories (`create_missing = true`). |
 | `path` | `string` (path) | *(required for `local`)* | Local or mounted directory path (supports `~`) | Root directory for `type = "local"` bare repositories (`<path>/<repo>.git`). Ignored for non-local provider types. |
 
 #### Supported Provider Types
 
 | `type` | Forge / Target | Transport & API |
 | :--- | :--- | :--- |
-| `github` | GitHub / GitHub Enterprise | REST v3 (`Link` pagination) + SSH Git |
+| `github` | GitHub / GitHub Enterprise | REST v3 (`Link` pagination, `/orgs/{org}/repos` org discovery when `namespace` differs from authenticated user) + SSH Git |
 | `gitlab` | GitLab Cloud & self-hosted (including groups/subgroups) | REST v4 (`X-Next-Page`, direct namespace lookup) + SSH Git |
-| `forgejo` | Forgejo, Codeberg, Gitea | REST v1 (`page`/`limit` pagination) + SSH Git |
-| `bitbucket` | Bitbucket Cloud | REST 2.0 (`next` links, Bearer or Basic auth) + SSH Git |
+| `forgejo` | Forgejo, Codeberg, Gitea | REST v1 (RFC 5988 `Link` `rel="next"` & `X-Total-Count` pagination, `/orgs/{org}/repos` org discovery) + SSH Git |
+| `bitbucket` | Bitbucket Cloud | REST 2.0 (`next` links, Bearer or Basic auth, optional `project_key`, `.strip("-.")` slug normalization) + SSH Git |
 | `generic-ssh` | Any SSH Git host (supports `--repo <name>` without API listing) | Pure SSH Git (`0` REST calls) |
 | `local` | Local disk / NAS cold-backup bare directory (`path = "..."`) | Local bare Git (`0` HTTP calls) |
 
@@ -167,7 +172,7 @@ Define one or more `[[mirrors]]` tables for direction-agnostic mirroring (`sourc
 | :--- | :--- | :--- | :--- | :--- |
 | `name` | `string` | *(required)* | Unique non-empty pipeline name | Identifier used in `mirror status <name>`, `mirror sync <name>`, and `timer install --pipeline <name>`. Duplicate names fail with exit code `2`. |
 | `source` | `string` | *(required)* | Key from `[providers.<name>]` | Source provider to discover and fetch repositories from. |
-| `targets` | `list[string]` | *(required)* | Non-empty list of `[providers.<name>]` keys (none equal to `source`) | One or more destination providers synced from `source`. |
+| `targets` | `list[string]` | *(required)* | Non-empty unique list of `[providers.<name>]` keys (none equal to `source`) | One or more destination providers synced from `source`. Duplicate target entries fail with exit code `2`. |
 | `include_private` | `boolean` | `true` | `true` \| `false` | Includes private repositories discovered on `source`. |
 | `include_forks` | `boolean` | `false` | `true` \| `false` | Includes forked repositories discovered on `source`. |
 | `include_archived` | `boolean` | `false` | `true` \| `false` | Includes archived repositories discovered on `source`. |
@@ -188,7 +193,7 @@ Define one or more `[[mirrors]]` tables for direction-agnostic mirroring (`sourc
 | :--- | :--- | :--- |
 | `MYGIT_CONFIG` | File path (supports `~`) | Overrides the default `config.toml` path (overridden by `--config PATH`). |
 | `XDG_CONFIG_HOME` | Directory path | Base directory for default `$XDG_CONFIG_HOME/mygit/config.toml` and `systemd --user` timer units (`$XDG_CONFIG_HOME/systemd/user`). Defaults to `~/.config`. |
-| `XDG_CACHE_HOME` | Directory path | Base directory for passive update-check cache (`$XDG_CACHE_HOME/mygit/update-check.json`). Defaults to `~/.cache`. |
+| `XDG_CACHE_HOME` | Directory path | Base directory for `push-state` (`--retry-failed`) and passive update-check cache (`$XDG_CACHE_HOME/mygit/update-check.json`, 24h positive / 1h negative cache on network errors). Defaults to `~/.cache`. |
 | `MYGIT_READ_ONLY` | Truthy: `1`, `true`, `yes`, `on` (case-insensitive) | Forces `[safety].read_only = true` (blocks all mutating commands with exit code `6`) and disables passive update checks. |
 | `MYGIT_NO_UPDATE_CHECK` | Truthy: `1`, `true`, `yes`, `on` | Disables the passive 24-hour PyPI update notice on interactive TTYs (`0` HTTP calls). |
 | `CI` | Truthy: `1`, `true`, `yes`, `on` | Automatically disables passive interactive update notices in CI environments. |

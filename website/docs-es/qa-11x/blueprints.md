@@ -1,6 +1,6 @@
 # Blueprints Políglotas (16 Stacks e Imágenes Docker Pineadas)
 
-QA-11X provee **16 stacks tecnológicos hidratables** (`329` artefactos verificados por SHA-256 en `manifest.json`) más soporte de frameworks Nivel-1 **Zero-New-Image** y **Kotlin JVM**, hidratados de forma segura mediante `fetch_blueprint_bundle` y `bootstrap_or_merge_11x` (`dry_run: true` por defecto).
+QA-11X provee **16 stacks tecnológicos hidratables** (`341` artefactos verificados por SHA-256 en `manifest.json`) más soporte de frameworks Nivel-1 **Zero-New-Image** y **Kotlin JVM**, hidratados de forma segura mediante `fetch_blueprint_bundle` y `bootstrap_or_merge_11x` (`dry_run: true` por defecto).
 
 ---
 

@@ -22,7 +22,7 @@ Cada proyecto funciona **100% de forma independiente**, o se integra limpiamente
 │              │                  │              │ │                           │   │               │
 │ • Git/forjas │                  │ • 20 tools   │ │ • 9 tools MCP congeladas  │   │ • Proxmox MCP │
 │ • Worktrees  │                  │   MCP        │ │   (@sinfallas/mcp-ops-11x)│   │   (29 tools)  │
-│ • Releases   │                  │ • 13 skills  │ │ • CLI ops-11x (PyPI)      │   │ • MikroTik MCP│
+│ • Releases   │                  │ • 15 skills  │ │ • CLI ops-11x (PyPI)      │   │ • MikroTik MCP│
 │ • --json     │                  │ • 16 stacks  │ │ • Docker base-ops-11x     │   │   (29 tools)  │
 └──────┬───────┘                  │ • 47 reglas  │ │ • Hosts Launchpad .deb    │   └───────┬───────┘
        │                          └──────┬───────┘ └─────────────┬─────────────┘           │
@@ -67,13 +67,13 @@ Usa esta tabla de enrutamiento (tanto para ingenieros como para agentes IA):
 | :--- | :--- | :--- |
 | Consultar estado/diffs/historial Git, gestionar worktrees paralelos, espejar forjas o crear releases SemVer | **[`mygit CLI`](../mygit/index.md)** | `mygit context --json` · `mygit diff-summary --json` · `mygit wt` · `mygit release` |
 | Aprovisionar paquetes Debian/Ubuntu/Proxmox LXC y gestionar PPAs DEB822 y repos HTTPS firmados sin ruido de `dpkg` | **[`myapt CLI`](../myapt/index.md)** | `myapt context --json` · `myapt install --update --clean --quiet-ok --json` · `myapt ppa add` |
-| Ejecutar lint, tipado, tests (`>= 95%`), SAST/STIG (`47` reglas), blast radius AST, CALM o certificar antes de commit | **[`QA-11X`](../qa-11x/index.md)** | `@sinfallas/mcp-qa-11x` (`20` tools, `13` skills) · `make qa-ci` |
+| Ejecutar lint, tipado, tests (`>= 95%`), SAST/STIG (`47` reglas), blast radius AST, CALM o certificar antes de commit | **[`QA-11X`](../qa-11x/index.md)** | `@sinfallas/mcp-qa-11x` (`20` tools, `15` skills) · `make qa-ci` |
 | Auditar IaC (Compose/GitLab/GitHub Actions/OpenTofu solo nube/K8s/AI Gateway), evaluar deploy gate, blast radius Squawk DDL, simulacro DR, drift Anti-SSRF o post-deploy `verify-deploy` | **[`Ops-11X`](../ops-11x/index.md)** | CLI `ops-11x` (PyPI) · `@sinfallas/mcp-ops-11x` (`9` tools) · `sinfallas/base-ops-11x` |
 | Aprovisionar huéspedes LXC/QEMU (`proxmox_provision_guest`), diagnosticar flotas Proxmox VE 8/9, PBS 3/4 y PDM solo lectura (`:8443`), Ceph/ZFS, `30` reglas CIS, CVEs, migración VMware→Proxmox o consultar docs oficiales de la API PVE/PBS | **[`Proxmox MCP`](../proxmox-mcp/index.md)** | `@sinfallas/mcp-proxmox-rest` (`29` tools, `5` perfiles) |
 | Diagnosticar flotas MikroTik RouterOS v7.13+, BGP/OSPF, upgrades L2/PoE, `36` reglas CIS, CVEs NVD o aplicar cambios Safe Mode 60s | **[`MikroTik MCP`](../mikrotik-mcp/index.md)** | `@sinfallas/mcp-mikrotik-rest` (`29` tools, `5` perfiles) |
 | Endurecer hosts destino Ubuntu 24.04/26.04 LTS o servidores dedicados de runners GitLab CI | **[`PPA Launchpad Ops-11X`](../ops-11x/packaging-launchpad.md)** | `ppa:sinfallas/stuff` (`ops-11x-target-host` / `ops-11x-runner-host`) |
 | Auditar postura Día 2 en flotas Linux (offline/air-gapped/legacy), rastrear CVEs/EOL distro-aware o aplicar parcheo canario Maker-Checker | **[`HostGrid`](../hostgrid/index.md)** | `sinfallas/hostgrid-{server,web,relay}` (`GPL-3.0-only`) · `hostgrid-mcp` (`10` tools) |
-| Auditar o gobernar flotas de proxy inverso Nginx Proxy Manager (`v2.11–v2.17+`), certificados TLS Let's Encrypt, `20` reglas `NPM-SEC` o drift firmado | **[`Nginx Proxy Manager MCP`](../nginx-proxy-manager-mcp/index.md)** | `@sinfallas/mcp-nginx-proxy-manager` (`39` tools, `4` perfiles, `sre-ro` por defecto) |
+| Auditar o gobernar flotas de proxy inverso Nginx Proxy Manager (`v2.11–v2.17+`), certificados TLS Let's Encrypt, `21` reglas `NPM-SEC` o drift firmado | **[`Nginx Proxy Manager MCP`](../nginx-proxy-manager-mcp/index.md)** | `@sinfallas/mcp-nginx-proxy-manager` (`39` tools, `4` perfiles, `sre-ro` por defecto) |
 | Gobernar repositorios Docker Hub, manifiestos OCI multi-arch, digests `OPS-IMG-SYNTHETIC-DIGEST` + rollback `N-1`, poda segura de tags (`D1`–`D8`) o postura `HUB-SEC-001..016` | **[`Docker Hub MCP`](../dockerhub-mcp/index.md)** | `@sinfallas/mcp-dockerhub-rest` (`36` tools, `4` perfiles, `sre-ro` por defecto, `0` `docker.sock`) |
 | Inspeccionar compuertas QA, grafo AST, forense de sesiones y SARIF visualmente en tu IDE (`SEP-1865`, RO) | **[`QA-11X UI`](../qa-11x/repos/qa-11x-ui.md)** | `@sinfallas/qa-11x-ui` (`1` tool modelo + `5` solo-app) |
 | Consolidar postura QA/seguridad/cumplimiento multi-repo en un panel autoalojado | **[`QA-11X Hub`](../qa-11x/repos/qa-11x-hub.md)** | `docker compose -f docker-compose.prod.yml up -d` (`sinfallas/qa-11x-hub-{api,web}`) |
@@ -108,7 +108,7 @@ Usa esta tabla de enrutamiento (tanto para ingenieros como para agentes IA):
     # 1. Instalar CLI mygit (PyPI vía uv, o PPA DEB822 nativo ppa:sinfallas/stuff + sudo myapt install mygit)
     uv tool install mygit-cli
 
-    # 2. Instalar servidor MCP QA-11X + 13 skills globales en los IDEs detectados (una sola vez por máquina)
+    # 2. Instalar servidor MCP QA-11X + 15 skills globales en los IDEs detectados (una sola vez por máquina)
     npx -y @sinfallas/mcp-qa-11x@latest mcp-config --client auto --install --toolset auto
     npx -y @sinfallas/mcp-qa-11x@latest install-skill
 

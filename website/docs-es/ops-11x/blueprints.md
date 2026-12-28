@@ -17,13 +17,13 @@ La configuración base de hosts Linux pasa de playbooks Ansible a paquetes `.deb
 
 ## 2. Compose Prod Endurecido y `observability-lite` (`<= 1 GB RAM`)
 
-- **`blueprints/compose-prod/`:** App no-root (`1001:1001`, `@${OPS11X_IMAGE_DIGEST}`), `postgres:17-alpine` (`999:999`, `internal: true`) y `eqalpha/keydb` (`user default off`, ACLs SHA-256 pre-hasheados, `FLUSHALL`/`FLUSHDB`/`CONFIG`/`DEBUG` deshabilitados).
+- **`blueprints/compose-prod/`:** App no-root (`1001:1001`, `@${OPS11X_IMAGE_DIGEST}`, red perimetral externa `ops11x_edge: external: true`), `postgres:17-alpine` (`999:999`, montajes secretos `POSTGRES_*`, `internal: true`) y `eqalpha/keydb` (secreto montado por archivo sin `REDISCLI_AUTH` en `environment:`, `user default off`, ACLs SHA-256 pre-hasheados, `FLUSHALL`/`FLUSHDB`/`CONFIG`/`DEBUG` deshabilitados).
 - **`blueprints/observability-lite/` (`928 MiB <= 1024 MiB` suma total `mem_limit`):**
-  - `victoriametrics` (`128m`, `127.0.0.1:8428`, retención 30d)
+  - `victoriametrics` (`128m`, `127.0.0.1:8428`, expansión de entorno `%{VAR}`, retención 30d)
   - `victorialogs` (`128m`, `127.0.0.1:9428`, retención 14d)
-  - `glitchtip` (`384m`, `127.0.0.1:8000`, `CACHE_URL=locmem://`, sin Redis, compatible Sentry-SDK)
-  - `crowdsec` (`192m`, `127.0.0.1:8080`, `DISABLE_ONLINE_API=true`, solo logs `:ro`)
-  - `beszel-hub` (`96m`, `127.0.0.1:8090`)
+  - `glitchtip` (`384m`, `127.0.0.1:8000`, `WEB_CONCURRENCY=1`, `CACHE_URL=locmem://`, sin Redis, compatible Sentry-SDK)
+  - `crowdsec` (`192m`, `127.0.0.1:8080`, `DISABLE_ONLINE_API=true`, directorios padre de logs montados estrictamente `:ro`)
+  - `beszel-hub` (`96m`, `127.0.0.1:8090`, sonda `/beszel health`)
 
 ---
 
@@ -32,10 +32,10 @@ La configuración base de hosts Linux pasa de playbooks Ansible a paquetes `.deb
 Ops-11X soporta tanto **GitLab CI** (`blueprints/gitlab-cd-components/`) como **GitHub Actions** (`blueprints/github-cd-workflows/`) con cero ejecutor `shell` y cero `/var/run/docker.sock`:
 
 - **GitLab CD (`--forge gitlab_ci`, `--ci-mode standalone|include`):**
-  - **3 Perfiles de Build (`moby/buildkit` pineado):** Perfil A (`gitlab-registry`), Perfil B (`zot-registry`) y Perfil C (`zero-registry-zstd` `.tar.zst`).
-  - **Compuertas y Disparadores:** `ops-11x-qa-gate.yml` (compuerta criptográfica opt-in de veredicto `QA-11X` + `fleet.lock` delegando al CLI `ops-11x`) y `deploy-ssh-forced-command.yml` (exige `$CI_COMMIT_REF_PROTECTED == "true"` y `when: manual`; se eliminó el legado `deploy-semaphore-manual.yml`). `--ci-mode standalone` emite un `.gitlab-ci.yml` autocontenido para clientes de un solo repo sin necesidad de espejo de plantillas.
+  - **3 Perfiles de Build (`moby/buildkit` pineado con `entrypoint: [""]` y autenticación de registro):** Perfil A (`gitlab-registry`), Perfil B (`zot-registry`) y Perfil C (`zero-registry-zstd` `.tar.zst`).
+  - **Compuertas y Disparadores:** `ops-11x-qa-gate.yml` (compuerta criptográfica opt-in de veredicto `QA-11X` + `fleet.lock` + `--dr-receipt` verificable delegando al CLI `ops-11x`, eliminando banderas `--backup-verified` fijas) y `deploy-ssh-forced-command.yml` (clave SSH `0600` vía `OPS11X_DEPLOY_SSH_KEY_FILE`, `$CI_COMMIT_REF_PROTECTED == "true"` y `when: manual`; se eliminó el legado `deploy-semaphore-manual.yml`). `--ci-mode standalone` emite un `.gitlab-ci.yml` autocontenido para clientes de un solo repo sin necesidad de espejo de plantillas.
 - **GitHub Actions CD (`blueprints/github-cd-workflows/`, `--forge github_actions`):**
-  - `profile-a-ghcr.yml` (build inmutable `@sha256:` en GitHub Container Registry `ghcr.io`), `profile-b-zot.yml`, `profile-c-zero-registry-zstd.yml` y `deploy-ssh-forced-command.yml` (aprobación manual en GitHub Environment protegido → SSH `ForceCommand` `ops-11x-deploy-gate`, compatible con 1-LXC LAN Runner Hub saliente por HTTPS `443`).
+  - Paridad completa Dual-Forge: `ops-11x-qa-gate.yml`, `app-repo-consumer.github-actions.yml`, `profile-a-ghcr.yml` (build inmutable `@sha256:` en GitHub Container Registry `ghcr.io`), `profile-b-zot.yml`, `profile-c-zero-registry-zstd.yml` y `deploy-ssh-forced-command.yml` (aprobación manual en GitHub `environment: production` protegido → SSH `ForceCommand` `ops-11x-deploy-gate`, compatible con 1-LXC LAN Runner Hub saliente por HTTPS `443`, `0` hallazgos bajo `ops-11x audit` y `actionlint`).
 
 ---
 
@@ -43,9 +43,9 @@ Ops-11X soporta tanto **GitLab CI** (`blueprints/gitlab-cd-components/`) como **
 
 OpenTofu permanece como motor IaC canónico **estrictamente para nubes públicas con providers oficiales**, mientras el aprovisionamiento on-premise en Proxmox opera sobre la API REST oficial `/api2/json` mediante [`@sinfallas/mcp-proxmox-rest`](../proxmox-mcp/index.md):
 
-- **Estado Remoto Gestionado (`>= 1.8.0`):** Estado HTTP GitLab (`TF_HTTP_*`) o backend cifrado S3/Azure Blob con bloqueo.
-- **Módulos Oficiales de Nube + `cloud-init` DEB822 Nativo:** `aws` (IMDSv2 obligatorio, `gp3` cifrado, sin IP pública, SG deny-by-default) y `azure` (solo clave SSH, NSG `DenyAllInbound`, discos privados) integrados con `cloud-init-deb822-myapt.yaml.tftpl` (huella OpenPGP v4 fijada `6CBDF4AC1D98F36A67068B77AF4A89A7FBBEBFF2` de `ppa:sinfallas/stuff`, instalando `myapt` sin `software-properties-common` ni Ansible), más `ssh_existing` para hosts Linux preexistentes. *(El módulo comunitario `modules/proxmox/` / `bpg/proxmox` fue eliminado en Ola 3.)*
-- **3 Políticas OPA/Conftest Rego v1 (`policies/`):** `no_public_datastores.rego` (`5432/6379/3306`), `require_encryption_and_imds.rego` y `block_destructive_stateful.rego` (`prevent_destroy = true`), verificadas offline con suites `mock_provider` `.tftest.hcl`.
+- **Estado Remoto Gestionado (`>= 1.8.0`):** Estado HTTP GitLab (`TF_HTTP_*`) o plantillas de backend cifrado S3/Azure Blob (`backend-s3.tf.template`, `backend-azurerm.tf.template`) con bloqueo.
+- **Módulos Oficiales de Nube + `cloud-init` DEB822 Nativo:** `aws` (IMDSv2 obligatorio, `gp3` cifrado + `aws_volume_attachment`, reglas explícitas de egress, sin IP pública, SG deny-by-default) y `azure` (solo clave SSH, prioridades NSG ordenadas + `DenyAllInbound`, discos privados + `azurerm_virtual_machine_data_disk_attachment`), dimensionado `cpu >= 8`, salidas neutras `hosts_inventory_ini` / `hosts_json` (cero Ansible/Semaphore), integrados con `cloud-init-deb822-myapt.yaml.tftpl` (descargando el keyring antes de escribir `.sources`, huella OpenPGP v4 fijada `6CBDF4AC1D98F36A67068B77AF4A89A7FBBEBFF2` de `ppa:sinfallas/stuff`, instalando `myapt` sin `software-properties-common` ni Ansible), más `ssh_existing` para hosts Linux preexistentes. *(El módulo comunitario `modules/proxmox/` / `bpg/proxmox` fue eliminado en Ola 3.)*
+- **3 Políticas OPA/Conftest Rego v1 (`policies/`):** `no_public_datastores.rego` (`5432/6379/3306`, validando `ip_protocol` y BD gestionadas), `require_encryption_and_imds.rego` y `block_destructive_stateful.rego` (`prevent_destroy = true`, excluyendo falsos positivos de `delete`), verificadas offline con suites `mock_provider` `.tftest.hcl` y `tflint`.
 
 ---
 

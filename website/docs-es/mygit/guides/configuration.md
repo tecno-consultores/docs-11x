@@ -13,8 +13,8 @@ El archivo es obligatorio para comandos multi-forja (`remotes sync`, `mirror sta
 3. `$XDG_CONFIG_HOME/mygit/config.toml` (cuando `XDG_CONFIG_HOME` está definida)
 4. `~/.config/mygit/config.toml` (ruta por defecto)
 
-!!! warning "Se requieren permisos estrictos `0600`"
-    `config.toml` y cualquier `token_file` referenciado **deben** tener permisos exclusivos del propietario (`chmod 600`; directorio padre `chmod 700`). Si algún bit de grupo u otros está activo (`mode & 0o077 != 0`), `mygit` aborta de inmediato con código de salida `2` antes de ejecutar operaciones Git o de red.
+!!! warning "Permisos estrictos `0600` y validación fail-closed del esquema"
+    `config.toml` y cualquier `token_file` referenciado **deben** tener permisos exclusivos del propietario (`chmod 600`; directorio padre `chmod 700`). Si algún bit de grupo u otros está activo (`mode & 0o077 != 0`), `mygit` aborta de inmediato con código de salida `2` antes de ejecutar operaciones Git o de red. Las claves o secciones desconocidas, valores de tipo distinto a cadena cuando se exige `string`, `defaults.workers` fuera de rango, *path traversal* en `namespace`/`rename` y `mirrors.targets` duplicados también fallan cerrados con `ConfigError` (código `2`). Usa `mygit init --force` para sobrescribir limpiamente (`0600`) un archivo corrupto o con permisos `0644`.
 
 ## Crear `config.toml`: mínimo vs plantilla completa
 
@@ -53,7 +53,7 @@ Todas las secciones de `config.toml` (`[defaults]`, `[safety]`, `[worktree]`, `[
 
 | Clave | Tipo | Por defecto | Valores válidos | Comportamiento |
 | :--- | :--- | :--- | :--- | :--- |
-| `workers` | `integer` | `4` | `>= 1` | Número de trabajadores concurrentes por defecto para `mirror sync`, `workspace clone`, `refresh-all` y `status-all` cuando no se pasa `--workers` por CLI. Valores `< 1` fallan con código de salida `2`. |
+| `workers` | `integer` | `4` | `1..32` | Número de trabajadores concurrentes por defecto para `mirror sync`, `workspace clone`, `refresh-all` y `status-all` cuando no se pasa `--workers` por CLI. Valores fuera de `1..32` fallan con código de salida `2`. |
 | `git_timeout_sec` | `integer` | `300` | `>= 1` (segundos) | Timeout total de reloj por subproceso Git (`push`, `up`/`up-all`, `sup`/`sup-all`, `refresh`/`refresh-all`, `mirror status`/`sync`, `workspace clone`). **Incluye el tiempo completo de los hooks de Git** (como suites de pruebas, linters o escaneos Trivy en `pre-commit` / `pre-push`). Superar el límite aborta con código de salida `4`. Valores `< 1` (`0` o negativos) se rechazan con código de salida `2`. |
 | `http_timeout_sec` | `integer` | `30` | `>= 1` (segundos) | Timeout por petición HTTP contra las APIs REST de las forjas (`github`, `gitlab`, `forgejo`, `bitbucket`) usadas por `mirror status`, `mirror sync`, `workspace clone` y `doctor`. `mygit upgrade` acota su consulta a PyPI a `min(http_timeout_sec, 10)`. Valores `< 1` fallan con código de salida `2`. |
 | `cache_dir` | `string` (ruta) | `""` (sin definir) | Directorio escribible (admite `~`) u omitir | Raíz opcional para la caché *bare* persistente de `mirror sync` (`<cache_dir>/<source>/<repo>.git`). Si se omite o queda vacía, cada corrida usa un directorio temporal aislado que se elimina al finalizar. Se puede sobrescribir por ejecución con `mirror sync --cache-dir PATH`. |
@@ -109,10 +109,13 @@ Notificaciones HTTP no fatales enviadas al finalizar `mygit mirror sync` (omitid
 | `heartbeat_url` | `string` (URL) | `""` (sin definir) | URL `https://` (o `http://` si `allow_insecure_http = true`) | Se consulta mediante HTTP `GET` **solo en éxito** (`exit_code == 0`), p. ej. una URL UUID de Healthchecks.io. |
 | `failure_url` | `string` (URL) | `""` (sin definir) | URL `https://` (o `http://` si `allow_insecure_http = true`) | Se invoca mediante HTTP `POST` con resumen JSON (`event`, `ok`, `exit_code`, `summary`) **solo ante fallo o fallo parcial** (`exit_code != 0`). |
 | `webhook_url` | `string` (URL) | `""` (sin definir) | URL `https://` (o `http://` si `allow_insecure_http = true`) | Recibe un HTTP `POST` con el resumen JSON tras `mirror sync` (filtrado según `on_failure_only`). |
-| `ntfy_url` | `string` (URL) | `""` (sin definir) | URL `https://` (o `http://` si `allow_insecure_http = true`) | Envía un HTTP `POST` a un tópico de `ntfy` con `Title: mygit mirror sync` y `Priority: high` en fallo o `default` en éxito (filtrado según `on_failure_only`). |
+| `ntfy_url` | `string` (URL) | `""` (sin definir) | URL `https://` (o `http://` si `allow_insecure_http = true`) | Envía resúmenes legibles en `text/plain; charset=utf-8` (`mygit mirror sync OK\|FAILED ...`) vía HTTP `POST` a un tópico `ntfy` con cabeceras `Title` y `Priority` (`high` en fallo, `default` en éxito; filtrado según `on_failure_only`). |
 | `on_failure_only` | `boolean` | `false` | `true` \| `false` | Cuando es `true`, solo envía notificaciones a `webhook_url` y `ntfy_url` si `exit_code != 0`. (`heartbeat_url` y `failure_url` ya distinguen éxito vs fallo.) |
 | `timeout_sec` | `integer` | `10` | `>= 1` (segundos) | Timeout HTTP por destino (un único intento, sin reintentos). Valores `< 1` fallan con código de salida `2`. |
 | `allow_insecure_http` | `boolean` | `false` | `true` \| `false` | Permite URLs de notificación en `http://` (útil para receptores autohospedados en LAN/local). Si es `false`, las URLs sin HTTPS fallan al cargar la configuración con código de salida `2`. |
+| `allow_private_network` | `boolean` | `false` | `true` \| `false` | Opt-in explícito que permite endpoints de notificación en LAN/autoalojados RFC1918/CGNAT/ULA (los endpoints de metadatos cloud `169.254.0.0/16`, `100.100.100.200/32`, `fd00:ec2::254/128` permanecen bloqueados siempre). |
+| `verify_tls` | `boolean` | `true` | `true` \| `false` | Verifica certificados TLS en endpoints HTTPS de notificación. Ponlo en `false` solo para receptores internos autofirmados en redes de confianza. |
+| `token_env` | `string` | `""` | Nombre de variable de entorno | Nombre opcional de variable de entorno cuyo valor se envía como `Authorization: Bearer <token>` en las notificaciones (redactado automáticamente de errores y logs). |
 
 ---
 
@@ -134,16 +137,18 @@ Cada tabla bajo `[providers.<name>]` define un perfil de proveedor reutilizable 
 | `ssh_port` | `integer` | `22` | `1..65535` | Puerto SSH. El puerto `22` genera `<ssh_user>@<git_host>:<namespace>/<repo>.git`; cualquier otro puerto genera `ssh://<ssh_user>@<git_host>:<ssh_port>/<namespace>/<repo>.git`. Valores fuera de rango fallan con código de salida `2`. |
 | `verify_tls` | `boolean` | `true` | `true` \| `false` | Verifica certificados TLS HTTPS en llamadas API. Ponlo en `false` solo para certificados autofirmados en redes privadas de confianza. |
 | `allow_insecure_http` | `boolean` | `false` | `true` \| `false` | Permite `http://` en `base_url` (p. ej. laboratorios locales). Si es `false`, `http://` se rechaza al validar la configuración con código de salida `2`. |
+| `allow_private_network` | `boolean` | `false` | `true` \| `false` | Opt-in explícito para instancias autoalojadas en RFC1918/CGNAT/ULA. Los endpoints de metadatos cloud (`169.254.0.0/16`, `100.100.100.200/32`, `fd00:ec2::254/128`) permanecen bloqueados siempre. |
+| `project_key` | `string` | `""` | Clave de proyecto en Bitbucket Cloud | Clave de proyecto opcional enviada al crear automáticamente repositorios en Bitbucket Cloud (`create_missing = true`). |
 | `path` | `string` (ruta) | *(obligatorio para `local`)* | Ruta local o montada (admite `~`) | Directorio raíz para respaldos *bare* locales (`<path>/<repo>.git`) cuando `type = "local"`. Se ignora en otros tipos. |
 
 #### Tipos de proveedor soportados
 
 | `type` | Forja / Destino | Transporte y API |
 | :--- | :--- | :--- |
-| `github` | GitHub / GitHub Enterprise | REST v3 (paginación `Link`) + Git SSH |
+| `github` | GitHub / GitHub Enterprise | REST v3 (paginación `Link`, descubrimiento de organizaciones `/orgs/{org}/repos` cuando `namespace` difiere del usuario autenticado) + Git SSH |
 | `gitlab` | GitLab Cloud y autohospedado (incluye grupos/subgrupos) | REST v4 (`X-Next-Page`, consulta directa de namespace) + Git SSH |
-| `forgejo` | Forgejo, Codeberg, Gitea | REST v1 (paginación `page`/`limit`) + Git SSH |
-| `bitbucket` | Bitbucket Cloud | REST 2.0 (enlaces `next`, autenticación Bearer o Basic) + Git SSH |
+| `forgejo` | Forgejo, Codeberg, Gitea | REST v1 (paginación RFC 5988 `Link` `rel="next"` y `X-Total-Count`, descubrimiento de organizaciones `/orgs/{org}/repos`) + Git SSH |
+| `bitbucket` | Bitbucket Cloud | REST 2.0 (enlaces `next`, autenticación Bearer o Basic, `project_key` opcional, normalización `.strip("-.")`) + Git SSH |
 | `generic-ssh` | Cualquier servidor Git SSH (admite `--repo <name>` sin listado API) | Git SSH puro (`0` llamadas REST) |
 | `local` | Directorio local / NAS de respaldo frío *bare* (`path = "..."`) | Git *bare* local (`0` llamadas HTTP) |
 
@@ -167,7 +172,7 @@ Define una o más tablas `[[mirrors]]` para espejado agnóstico a la dirección 
 | :--- | :--- | :--- | :--- | :--- |
 | `name` | `string` | *(obligatorio)* | Identificador único no vacío | Nombre usado en `mirror status <name>`, `mirror sync <name>` y `timer install --pipeline <name>`. Los duplicados fallan con código de salida `2`. |
 | `source` | `string` | *(obligatorio)* | Clave definida en `[providers.<name>]` | Proveedor de origen desde el cual descubrir y traer repositorios. |
-| `targets` | `list[string]` | *(obligatorio)* | Lista no vacía de claves `[providers.<name>]` (ninguna igual a `source`) | Uno o más proveedores de destino sincronizados desde `source`. |
+| `targets` | `list[string]` | *(obligatorio)* | Lista única no vacía de claves `[providers.<name>]` (ninguna igual a `source`) | Uno o más proveedores de destino sincronizados desde `source`. Las entradas duplicadas fallan con código de salida `2`. |
 | `include_private` | `boolean` | `true` | `true` \| `false` | Incluye repositorios privados descubiertos en `source`. |
 | `include_forks` | `boolean` | `false` | `true` \| `false` | Incluye forks descubiertos en `source`. |
 | `include_archived` | `boolean` | `false` | `true` \| `false` | Incluye repositorios archivados descubiertos en `source`. |
@@ -188,7 +193,7 @@ Define una o más tablas `[[mirrors]]` para espejado agnóstico a la dirección 
 | :--- | :--- | :--- |
 | `MYGIT_CONFIG` | Ruta de archivo (admite `~`) | Sobrescribe la ruta por defecto de `config.toml` (prevalece `--config PATH`). |
 | `XDG_CONFIG_HOME` | Ruta de directorio | Directorio base para `$XDG_CONFIG_HOME/mygit/config.toml` y unidades `systemd --user` (`$XDG_CONFIG_HOME/systemd/user`). Por defecto `~/.config`. |
-| `XDG_CACHE_HOME` | Ruta de directorio | Directorio base para la caché del aviso pasivo de actualización (`$XDG_CACHE_HOME/mygit/update-check.json`). Por defecto `~/.cache`. |
+| `XDG_CACHE_HOME` | Ruta de directorio | Directorio base para `push-state` (`--retry-failed`) y caché del aviso pasivo de actualización (`$XDG_CACHE_HOME/mygit/update-check.json`, 24h positiva / 1h negativa ante errores de red). Por defecto `~/.cache`. |
 | `MYGIT_READ_ONLY` | Verdaderos: `1`, `true`, `yes`, `on` (sin distinción de mayúsculas) | Fuerza `[safety].read_only = true` (bloquea todo comando mutante con código de salida `6`) y desactiva avisos pasivos de actualización. |
 | `MYGIT_NO_UPDATE_CHECK` | Verdaderos: `1`, `true`, `yes`, `on` | Desactiva el aviso pasivo de actualización de PyPI cada 24 horas en TTY interactivas (`0` llamadas HTTP). |
 | `CI` | Verdaderos: `1`, `true`, `yes`, `on` | Desactiva automáticamente los avisos pasivos de actualización en entornos CI. |

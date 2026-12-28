@@ -17,13 +17,13 @@ Baseline Linux host configuration moves from Ansible playbooks into signed, vers
 
 ## 2. Hardened Production Compose & `observability-lite` (`<= 1 GB RAM`)
 
-- **`blueprints/compose-prod/`:** Non-root app (`1001:1001`, `@${OPS11X_IMAGE_DIGEST}`), `postgres:17-alpine` (`999:999`, `internal: true`), and `eqalpha/keydb` (`user default off`, pre-hashed SHA-256 ACLs, disabled `FLUSHALL`/`FLUSHDB`/`CONFIG`/`DEBUG`).
+- **`blueprints/compose-prod/`:** Non-root app (`1001:1001`, `@${OPS11X_IMAGE_DIGEST}`, external edge network `ops11x_edge: external: true`), `postgres:17-alpine` (`999:999`, `POSTGRES_*` secret mounts, `internal: true`), and `eqalpha/keydb` (file-mounted secret with zero `REDISCLI_AUTH` in `environment:`, `user default off`, pre-hashed SHA-256 ACLs, disabled `FLUSHALL`/`FLUSHDB`/`CONFIG`/`DEBUG`).
 - **`blueprints/observability-lite/` (`928 MiB <= 1024 MiB` total declared `mem_limit`):**
-  - `victoriametrics` (`128m`, `127.0.0.1:8428`, 30d retention)
+  - `victoriametrics` (`128m`, `127.0.0.1:8428`, `%{VAR}` env expansion, 30d retention)
   - `victorialogs` (`128m`, `127.0.0.1:9428`, 14d retention)
-  - `glitchtip` (`384m`, `127.0.0.1:8000`, `CACHE_URL=locmem://`, zero Redis, Sentry-SDK compatible)
-  - `crowdsec` (`192m`, `127.0.0.1:8080`, `DISABLE_ONLINE_API=true`, strictly `:ro` logs)
-  - `beszel-hub` (`96m`, `127.0.0.1:8090`)
+  - `glitchtip` (`384m`, `127.0.0.1:8000`, `WEB_CONCURRENCY=1`, `CACHE_URL=locmem://`, zero Redis, Sentry-SDK compatible)
+  - `crowdsec` (`192m`, `127.0.0.1:8080`, `DISABLE_ONLINE_API=true`, parent log directories mounted strictly `:ro`)
+  - `beszel-hub` (`96m`, `127.0.0.1:8090`, `/beszel health` probe)
 
 ---
 
@@ -32,10 +32,10 @@ Baseline Linux host configuration moves from Ansible playbooks into signed, vers
 Ops-11X supports both **GitLab CI** (`blueprints/gitlab-cd-components/`) and **GitHub Actions** (`blueprints/github-cd-workflows/`) with zero `shell` executor and zero `/var/run/docker.sock`:
 
 - **GitLab CD (`--forge gitlab_ci`, `--ci-mode standalone|include`):**
-  - **3 Build Profiles (`moby/buildkit` pinned):** Profile A (`gitlab-registry`), Profile B (`zot-registry`), Profile C (`zero-registry-zstd` `.tar.zst`).
-  - **Gates & Triggers:** `ops-11x-qa-gate.yml` (opt-in cryptographic `QA-11X` verdict + `fleet.lock` gate delegating to `ops-11x` CLI) and `deploy-ssh-forced-command.yml` (requires `$CI_COMMIT_REF_PROTECTED == "true"` and `when: manual`; legacy `deploy-semaphore-manual.yml` removed). `--ci-mode standalone` emits a self-contained `.gitlab-ci.yml` for single-repo clients without needing a separate templates mirror.
+  - **3 Build Profiles (`moby/buildkit` pinned with `entrypoint: [""]` & registry auth):** Profile A (`gitlab-registry`), Profile B (`zot-registry`), Profile C (`zero-registry-zstd` `.tar.zst`).
+  - **Gates & Triggers:** `ops-11x-qa-gate.yml` (opt-in cryptographic `QA-11X` verdict + `fleet.lock` + verifiable `--dr-receipt` gate delegating to `ops-11x` CLI, removing bare `--backup-verified` flags) and `deploy-ssh-forced-command.yml` (`0600` SSH deploy key via `OPS11X_DEPLOY_SSH_KEY_FILE`, `$CI_COMMIT_REF_PROTECTED == "true"`, `when: manual`; legacy `deploy-semaphore-manual.yml` removed). `--ci-mode standalone` emits a self-contained `.gitlab-ci.yml` for single-repo clients without needing a separate templates mirror.
 - **GitHub Actions CD (`blueprints/github-cd-workflows/`, `--forge github_actions`):**
-  - `profile-a-ghcr.yml` (GitHub Container Registry `ghcr.io` immutable `@sha256:` build), `profile-b-zot.yml`, `profile-c-zero-registry-zstd.yml`, and `deploy-ssh-forced-command.yml` (protected GitHub Environment manual approval → SSH `ForceCommand` `ops-11x-deploy-gate`, compatible with 1-LXC LAN Runner Hub outbound HTTPS `443`).
+  - Full dual-forge parity: `ops-11x-qa-gate.yml`, `app-repo-consumer.github-actions.yml`, `profile-a-ghcr.yml` (GitHub Container Registry `ghcr.io` immutable `@sha256:` build), `profile-b-zot.yml`, `profile-c-zero-registry-zstd.yml`, and `deploy-ssh-forced-command.yml` (protected GitHub `environment: production` manual approval → SSH `ForceCommand` `ops-11x-deploy-gate`, compatible with 1-LXC LAN Runner Hub outbound HTTPS `443`, `0` findings under `ops-11x audit` & `actionlint`).
 
 ---
 
@@ -43,9 +43,9 @@ Ops-11X supports both **GitLab CI** (`blueprints/gitlab-cd-components/`) and **G
 
 OpenTofu remains the canonical IaC engine **strictly for public clouds with official providers**, while on-premise Proxmox provisioning runs over the official `/api2/json` REST API in [`@sinfallas/mcp-proxmox-rest`](../proxmox-mcp/index.md):
 
-- **Managed Remote State (`>= 1.8.0`):** GitLab HTTP state (`TF_HTTP_*`) or encrypted S3/Azure Blob backend with locking.
-- **Official Cloud Provider Modules + Native DEB822 `cloud-init`:** `aws` (IMDSv2 required, encrypted `gp3`, no public IP, deny-by-default SG) and `azure` (SSH key-only, `DenyAllInbound` NSG, private disks) paired with `cloud-init-deb822-myapt.yaml.tftpl` (pinned `ppa:sinfallas/stuff` OpenPGP v4 fingerprint `6CBDF4AC1D98F36A67068B77AF4A89A7FBBEBFF2`, installing `myapt` with zero `software-properties-common` and zero Ansible), plus `ssh_existing` for pre-existing Linux hosts. *(Community `modules/proxmox/` / `bpg/proxmox` removed in Wave 3.)*
-- **3 Rego v1 OPA/Conftest Policies (`policies/`):** `no_public_datastores.rego` (`5432/6379/3306`), `require_encryption_and_imds.rego`, and `block_destructive_stateful.rego` (`prevent_destroy = true`), verified offline via `mock_provider` `.tftest.hcl` suites.
+- **Managed Remote State (`>= 1.8.0`):** GitLab HTTP state (`TF_HTTP_*`) or encrypted S3/Azure Blob backend templates (`backend-s3.tf.template`, `backend-azurerm.tf.template`) with locking.
+- **Official Cloud Provider Modules + Native DEB822 `cloud-init`:** `aws` (IMDSv2 required, encrypted `gp3` + `aws_volume_attachment`, explicit egress rules, no public IP, deny-by-default SG) and `azure` (SSH key-only, ordered NSG priorities + `DenyAllInbound`, private disks + `azurerm_virtual_machine_data_disk_attachment`), sizing `cpu >= 8`, neutral outputs `hosts_inventory_ini` / `hosts_json` (zero Ansible/Semaphore), paired with `cloud-init-deb822-myapt.yaml.tftpl` (downloading the keyring before writing `.sources`, pinned `ppa:sinfallas/stuff` OpenPGP v4 fingerprint `6CBDF4AC1D98F36A67068B77AF4A89A7FBBEBFF2`, installing `myapt` with zero `software-properties-common` and zero Ansible), plus `ssh_existing` for pre-existing Linux hosts. *(Community `modules/proxmox/` / `bpg/proxmox` removed in Wave 3.)*
+- **3 Rego v1 OPA/Conftest Policies (`policies/`):** `no_public_datastores.rego` (`5432/6379/3306`, `ip_protocol` & managed-DB checks), `require_encryption_and_imds.rego`, and `block_destructive_stateful.rego` (`prevent_destroy = true`, excluding `delete` false positives), verified offline via `mock_provider` `.tftest.hcl` suites and `tflint`.
 
 ---
 

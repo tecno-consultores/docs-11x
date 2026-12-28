@@ -110,8 +110,8 @@ def test_req_002_all_10_repos_13_skills_ops_and_phase2_slugs() -> None:
     val_mod = _load_script_module("validate_docs_req002", VALIDATE_SCRIPT)
     findings, stats = val_mod.validate_portal(ZENSICAL_TOML, ZENSICAL_ES_TOML)
     assert findings == [], f"Unexpected findings: {findings}"
-    assert stats["en_pages"] == 91
-    assert stats["es_pages"] == 91
+    assert stats["en_pages"] == 93
+    assert stats["es_pages"] == 93
     assert stats["phase2_slugs"] == 27
 
     for slug in val_mod.REQUIRED_PHASE2_SLUGS:
@@ -874,7 +874,7 @@ def test_req_020_qa11x_v324_and_ecosystem_cross_reference_parity() -> None:
         assert "@sinfallas/mcp-qa-11x" in home
         assert "3.23.2" not in home
         assert "v3.24.0" not in home
-        assert "`16`" in home
+        assert "`18`" in home
         assert "47" in qa_sec
         assert "QA-IGNORE-FORBIDDEN" in qa_sec
         assert "TRIVY_OFFLINE_DB_MISSING" in qa_sec
@@ -1489,7 +1489,7 @@ def test_req_043_ops11x_hardening_releases_and_5_ground_truth_labs_parity() -> N
         assert "O_NOFOLLOW" in px_dep
         assert "isHostPermittedForBind" in mk_http
         assert "undici" in mk_http
-        assert "90.49" in mg_sec
+        assert "MSI >= 80" in mg_sec
         assert "_PinnedHTTP(S)Connection" in mg_sec
         assert "npm_" in mg_sec
 
@@ -2092,7 +2092,7 @@ def test_qa11x_iac_stack_and_polyglot_frameworks_kotlin_en_es_parity() -> None:
         assert all(
             tok in bp
             for tok in (
-                "329",
+                "341",
                 "sinfallas/base-opentofu:1.13",
                 "sinfallas/base-terraform:1.17",
                 "IAC_ENGINE=opentofu\\|terraform",
@@ -2121,7 +2121,7 @@ def test_qa11x_iac_stack_and_polyglot_frameworks_kotlin_en_es_parity() -> None:
         assert "Kotlin JVM" in qs
         assert "42" in w45
         assert "unrestricted-ingress-cidr" in w45
-        assert "329" in qa_core
+        assert "341" in qa_core
         assert "blueprint://iac/readme" in qa_core
         assert "07-polyglot-frameworks-and-kotlin-jvm" in qa_core
         assert "47" in qa_fs
@@ -2133,12 +2133,12 @@ def test_qa11x_iac_stack_and_polyglot_frameworks_kotlin_en_es_parity() -> None:
         assert "img:base-terraform" in qa_lab
         assert "45" in qa_eco
         assert "47" in qa_eco
-        assert "329" in qa_eco
+        assert "341" in qa_eco
         assert "blueprint://iac/readme" in tools
         assert ".react-router" in tools
         assert "19-stack-iac.md" in arch_skill
         assert "01..19.md" in arch_skill
-        assert "329" in contracts
+        assert "341" in contracts
         assert "47" in contracts
         assert "01..25" in contracts
         assert "07-polyglot-frameworks-and-kotlin-jvm" in labs
@@ -2368,3 +2368,255 @@ def test_qa11x_rule47_mock_parity_and_proxmox_firewall_fallback_en_es_parity() -
             assert "v2.3.1" not in page
             assert "REQ-095" not in page
             assert "docs/specs/" not in page
+
+
+def test_2026_12_27_proposals_wave_en_es_evergreen_parity() -> None:
+    """QA-11X Skills #14-#15 + Engram, Ops-11X v2.1.0 contracts/rules/debs, NPM MCP 21 checks & mygit POSIX/hardening EN/ES evergreen parity."""
+    assert '"Skills Index (18)" = "mcp/skills/index.md"' in ZENSICAL_TOML.read_text(
+        encoding="utf-8"
+    )
+    assert (
+        '"Índice de Skills (18)" = "mcp/skills/index.md"'
+        in ZENSICAL_ES_TOML.read_text(encoding="utf-8")
+    )
+    for cfg in (ZENSICAL_TOML, ZENSICAL_ES_TOML):
+        raw = cfg.read_text(encoding="utf-8")
+        assert (
+            '"qa-11x-convergence-loop" = "mcp/skills/qa-11x-convergence-loop.md"' in raw
+        )
+        assert '"qa-11x-curia" = "mcp/skills/qa-11x-curia.md"' in raw
+
+    for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
+        # 1. QA-11X Skills #14-#15 + Engram Companion MCP
+        sk_idx = (docs_root / "mcp" / "skills" / "index.md").read_text(encoding="utf-8")
+        sk_loop = (
+            docs_root / "mcp" / "skills" / "qa-11x-convergence-loop.md"
+        ).read_text(encoding="utf-8")
+        sk_curia = (docs_root / "mcp" / "skills" / "qa-11x-curia.md").read_text(
+            encoding="utf-8"
+        )
+        qa_tools = (docs_root / "mcp" / "qa-11x-tools.md").read_text(encoding="utf-8")
+        qa_core = (docs_root / "qa-11x" / "repos" / "qa-11x.md").read_text(
+            encoding="utf-8"
+        )
+
+        assert all(
+            tok in sk_idx
+            for tok in (
+                "`18`",
+                "`15`",
+                "qa-11x-convergence-loop",
+                "qa-11x-curia",
+                "9/9",
+            )
+        )
+        assert all(
+            tok in sk_loop
+            for tok in (
+                "convergence_loop_ctl.py",
+                "REAL_BEHAVIOR_GAP",
+                "CYCLE_DETECTED (rc=42)",
+                "DEFERRED_HUMAN",
+                "Status: DRAFT",
+                "convergence-state.v1.schema.json",
+            )
+        )
+        assert all(
+            tok in sk_curia
+            for tok in (
+                "curia_tally.py",
+                "curia-arbiter",
+                "curia-verdict.v1.schema.json",
+                "FALLBACK_ASK_USER",
+                "ESCALATE_TO_HUMAN",
+                "Status: DRAFT",
+            )
+        )
+        assert all(
+            tok in qa_tools
+            for tok in (
+                "persistent_memory",
+                "engram mcp --tools=core,mem_session_summary,mem_session_start",
+                "COMPANION_MEMORY_INSTALL",
+                "COMPANION_MEMORY_TRIM_PROFILE",
+                "memory_handoff_hint",
+                "PROTECTED_BREAKER_REL_PATHS",
+            )
+        )
+        assert all(
+            tok in qa_core
+            for tok in ("341", "41", "12", "convergence_loop_ctl.py", "curia_tally.py")
+        )
+        for page in (sk_loop, sk_curia, qa_tools, qa_core):
+            assert "docs/specs/" not in page
+            assert "v3.28.0" not in page
+
+        # 2. Ops-11X contracts/v2.1.0-freeze.json, OPS-GH-001..004, sudoers deploy-gate
+        ops_eng = (docs_root / "ops-11x" / "engine-and-rules.md").read_text(
+            encoding="utf-8"
+        )
+        ops_pkg = (docs_root / "ops-11x" / "packaging-launchpad.md").read_text(
+            encoding="utf-8"
+        )
+        ops_sec = (docs_root / "ops-11x" / "security-and-dr.md").read_text(
+            encoding="utf-8"
+        )
+        ops_bp = (docs_root / "ops-11x" / "blueprints.md").read_text(encoding="utf-8")
+        ops_k8s = (docs_root / "ops-11x" / "kubernetes-and-ai-gateway.md").read_text(
+            encoding="utf-8"
+        )
+        ops_mcp = (docs_root / "mcp" / "ops-11x-tools.md").read_text(encoding="utf-8")
+        contracts = (docs_root / "integration" / "contracts.md").read_text(
+            encoding="utf-8"
+        )
+        int_idx = (docs_root / "integration" / "index.md").read_text(encoding="utf-8")
+
+        assert all(
+            tok in ops_eng
+            for tok in (
+                "contracts/v2.1.0-freeze.json",
+                "schemas/ops-verify-deploy.schema.json",
+                "OPS-GH-001",
+                "OPS-GH-004",
+                "OPS-IMG-DOCKERFILE",
+                "ssl.cert_time_to_seconds()",
+                "`38`",
+            )
+        )
+        assert all(
+            tok in ops_pkg
+            for tok in (
+                "90-ops-11x-deploy-gate",
+                "deploy-gate-exec",
+                "deploy-zstd",
+                "cosign verify-blob",
+                "Conflicts: ops-11x-target-host",
+                "myoung34/github-runner",
+            )
+        )
+        assert "Semaphore Vault" not in ops_sec
+        assert "Semaphore Vault" not in int_idx
+        assert "deploy-zstd" in ops_sec
+        assert all(
+            tok in ops_bp
+            for tok in (
+                "backend-s3.tf.template",
+                "backend-azurerm.tf.template",
+                "app-repo-consumer.github-actions.yml",
+                "hosts_inventory_ini",
+            )
+        )
+        assert all(
+            tok in ops_k8s for tok in ("_helpers.tpl", "namespace.create: false")
+        )
+        assert all(
+            tok in ops_mcp
+            for tok in (
+                "contracts/v2.1.0-freeze.json",
+                "PYTHONSAFEPATH=1",
+                "upgrade --cache-only",
+                "::ffff:7f00:1",
+            )
+        )
+        assert "contracts/v2.1.0-freeze.json" in contracts
+        assert "schemas/ops-verify-deploy.schema.json" in contracts
+
+        # 3. Nginx Proxy Manager MCP breaking changes, 21 checks & env vars
+        npm_idx = (docs_root / "nginx-proxy-manager-mcp" / "index.md").read_text(
+            encoding="utf-8"
+        )
+        npm_sec = (
+            docs_root / "nginx-proxy-manager-mcp" / "guardrails-secops-and-docs.md"
+        ).read_text(encoding="utf-8")
+        npm_cli = (
+            docs_root / "nginx-proxy-manager-mcp" / "setup-http-and-cli.md"
+        ).read_text(encoding="utf-8")
+
+        assert "ansible-semaphore-compose" not in npm_idx
+        assert "91.10%" not in npm_idx
+        assert "`7`" in npm_idx
+        assert all(
+            tok in npm_sec
+            for tok in (
+                "NPM-SEC-021",
+                "NPM_ALLOW_PROTECTED_DOMAIN_OVERRIDE",
+                "NPM_OUTPUT_DIR",
+                "NPM_BASELINE_PUBKEY_PATH",
+            )
+        )
+        assert all(
+            tok in npm_cli
+            for tok in (
+                "runCliAsync",
+                "--from-snapshot",
+                "init-inventory",
+                "--force",
+                "NPM_OUTPUT_DIR",
+                "NPM_PLAN_SIGNING_SECRET",
+                "MCP_HTTP_STATIC_ROLE",
+                "MCP_HTTP_STATIC_PROFILE",
+                "MCP_HTTP_CERT_METRICS_TTL_MS",
+                "npm:audit",
+                "make qa-bats",
+                "make qa-docker-smoke",
+                "make qa-integration",
+            )
+        )
+
+        # 4. mygit POSIX/WSL2, config.toml fail-closed & security hardening
+        mg_idx = (docs_root / "mygit" / "index.md").read_text(encoding="utf-8")
+        mg_inst = (
+            docs_root / "mygit" / "getting-started" / "installation.md"
+        ).read_text(encoding="utf-8")
+        mg_cfg = (docs_root / "mygit" / "guides" / "configuration.md").read_text(
+            encoding="utf-8"
+        )
+        mg_mir = (docs_root / "mygit" / "guides" / "mirroring.md").read_text(
+            encoding="utf-8"
+        )
+        mg_rel = (
+            docs_root / "mygit" / "guides" / "releases-and-worktrees.md"
+        ).read_text(encoding="utf-8")
+        mg_cmd = (docs_root / "mygit" / "reference" / "commands.md").read_text(
+            encoding="utf-8"
+        )
+        mg_sec = (docs_root / "mygit" / "reference" / "testing-security.md").read_text(
+            encoding="utf-8"
+        )
+
+        assert "WSL2" in mg_idx
+        assert "WSL2" in mg_inst
+        assert all(
+            tok in mg_cfg
+            for tok in (
+                "allow_private_network",
+                "project_key",
+                "verify_tls",
+                "token_env",
+                "1..32",
+                "text/plain",
+            )
+        )
+        assert all(
+            tok in mg_mir
+            for tok in ("allow_private_network", "--no-private", 'status="absent"')
+        )
+        assert all(
+            tok in mg_rel for tok in ("`Security`", "`Documentation`", "O_NOFOLLOW")
+        )
+        assert all(tok in mg_cmd for tok in ("--no-private", "--git-dir", "--limit 10"))
+        assert all(
+            tok in mg_sec
+            for tok in (
+                "-uall",
+                "git cat-file",
+                "core.hooksPath=/dev/null",
+                "kcov >= 75",
+            )
+        )
+        assert "90.49" not in mg_sec
+
+    llms_txt = (DOCS_ROOT / "llms.txt").read_text(encoding="utf-8")
+    assert len(llms_txt.encode("utf-8")) <= 4096
+    assert "`qa-11x-convergence-loop`" in llms_txt
+    assert "`qa-11x-curia`" in llms_txt

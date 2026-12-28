@@ -28,7 +28,7 @@ Auto-detection covers all **16 hydratable stacks** (including dual-engine `iac/`
 # 1. Bootstrap .qa-11x.json v3, AGENTS.md Thin-Repo connector, and PR check
 npx -y @sinfallas/mcp-qa-11x@latest quickstart
 
-# 2. Install global modular skills (13 skills) without polluting consumer repos
+# 2. Install global modular skills (15 skills) without polluting consumer repos
 npx -y @sinfallas/mcp-qa-11x@latest install-skill
 
 # 3. Configure MCP server automatically across detected IDEs (Antigravity, Claude Code, Cursor, Codex, VS Code, etc.)
@@ -76,7 +76,7 @@ For GitHub repositories, invoke the hardened read-only Composite Action directly
 ### Upgrading & Multi-Repo Governance Reconciliation
 
 ```bash
-# Surgical MCP upgrade (clears stale @sinfallas/mcp-qa-11x caches + resyncs 13 global skills)
+# Surgical MCP upgrade (clears stale @sinfallas/mcp-qa-11x caches + resyncs 15 global skills)
 npx -y @sinfallas/mcp-qa-11x@latest upgrade
 
 # Safe dry-run scan across a multi-repo workspace, then apply & prune pure QA-11X bridges
