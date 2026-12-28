@@ -2258,11 +2258,11 @@ def test_proxmox_mcp_hardening_lxc_clone_and_ro_discovery_en_es_parity() -> None
                 "template_vmid",
                 "approve_privileged_lxc",
                 "vitest.stryker.config.ts",
-                "`14`",
+                "`30`",
             )
         )
         assert all(
-            tok in gov for tok in ("vitest.stryker.config.ts", "template_vmid", "`14`")
+            tok in gov for tok in ("vitest.stryker.config.ts", "template_vmid", "`30`")
         )
         assert "template_vmid" in e2e
         for page in (p_idx, p_tools, p_dep, gov, e2e):
@@ -2841,3 +2841,114 @@ def test_2026_12_28_fleet_mcps_hardening_wave_en_es_evergreen_parity() -> None:
                 "`13`",
             )
         )
+
+
+def test_2026_12_28_proxmox_mcp_fail_closed_hardening_en_es_evergreen_parity() -> None:
+    """Proxmox MCP PlanStore v3, HTTP Origin 403/code-only, PROXMOX_BASELINE_DIR, private CA, clean RO PDM, dpkg/NVD, 3-level firewall rollback & 4-layer real-world pyramid EN/ES evergreen parity."""
+    for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
+        px_idx = (docs_root / "proxmox-mcp" / "index.md").read_text(encoding="utf-8")
+        px_tools = (docs_root / "proxmox-mcp" / "tools-and-profiles.md").read_text(
+            encoding="utf-8"
+        )
+        px_cis = (docs_root / "proxmox-mcp" / "cis-cve-and-migration.md").read_text(
+            encoding="utf-8"
+        )
+        px_dep = (docs_root / "proxmox-mcp" / "deployment-and-semaphore.md").read_text(
+            encoding="utf-8"
+        )
+        mcp_idx = (docs_root / "mcp" / "index.md").read_text(encoding="utf-8")
+        gov = (
+            docs_root / "integration" / "governance-security-and-licenses.md"
+        ).read_text(encoding="utf-8")
+
+        assert all(
+            tok in px_idx
+            for tok in (
+                "FORBIDDEN_ORIGIN",
+                "PROXMOX_BASELINE_DIR",
+                "tls_ca_file",
+                "SEMAPHORE_TLS_CA_FILE",
+                "fec0::/10",
+                "onApprovedConsume",
+                "4-4-4-4-4-4-2",
+                "MAX_SCHEMA_DEPTH = 32",
+                "RuntimeSecurityState",
+                "PROXMOX_CONFIG_HOST_DIR",
+                "node:24-slim@sha256:<DIGEST>",
+            )
+        )
+        assert all(
+            tok in px_tools
+            for tok in (
+                "MUTATE_NON_DESTRUCTIVE",
+                "(domain, principalId)",
+                "onApprovedConsume",
+                "PROXMOX_BASELINE_DIR",
+                "signature_file",
+                "public_key_file",
+                "target_node",
+                "storage.content",
+                'ip: "auto"',
+                "applied: false, created: true",
+                "restart: 1",
+                "target_id",
+            )
+        )
+        assert all(
+            tok in px_cis
+            for tok in (
+                "circuitOpenEndpoints",
+                "FleetSnapshotScope",
+                "assertAnyProbeSucceeded",
+                "99_999h",
+                "dpkg",
+                "proxmox-datacenter-manager",
+                "PROXMOX_NVD_API_KEY",
+                "cpeMatch",
+                "PROXMOX_BASELINE_DIR",
+                "target_node",
+            )
+        )
+        assert all(
+            tok in px_dep
+            for tok in (
+                "node:24-slim@sha256:<DIGEST>",
+                "PROXMOX_CONFIG_HOST_DIR",
+                "PROXMOX_ENV_FILE",
+                "FORBIDDEN_ORIGIN",
+                "ALLOWED_JWT_TYPES",
+                "inFlightFetch",
+                "XDG_STATE_HOME",
+                "PROXMOX_BASELINE_DIR",
+                "PROXMOX_NVD_API_KEY",
+                "SEMAPHORE_TLS_CA_FILE",
+                "createNdjsonAuditSink",
+                "scripts/verificar-stryker-por-archivo.mjs",
+                "scripts/verificar-arquitectura.mjs",
+                "/* v8 ignore */",
+                "`13`",
+            )
+        )
+        assert all(
+            tok in mcp_idx
+            for tok in (
+                "tls_ca_file",
+                "PROXMOX_BASELINE_DIR",
+                "dpkg",
+                "`PlanStore` v3",
+            )
+        )
+        assert all(
+            tok in gov
+            for tok in (
+                "scripts/verificar-stryker-por-archivo.mjs",
+                "`30`",
+                "13/12/3",
+            )
+        )
+        for page in (px_idx, px_tools, px_cis, px_dep, mcp_idx, gov):
+            assert "v3.0.0" not in page
+            assert "57701ab7c5e9" not in page
+            assert "cef093e" not in page
+            assert "docs/specs/" not in page
+            assert "PROXMOX_HTTP_ORIGINS" not in page
