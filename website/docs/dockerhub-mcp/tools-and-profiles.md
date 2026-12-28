@@ -49,7 +49,7 @@ All mutating tools remain blocked by default (`DOCKERHUB_ALLOW_WRITES=false`) re
 | :--- | :---: | :--- |
 | `hub_create_repository` | Mutating | Create a new repository (defaulting to private visibility). |
 | `hub_update_repository` | Mutating | Update repository description and metadata. |
-| `hub_delete_tag_plan` | Plan (RO) | Generate an HMAC-SHA256 Safe Mode plan to delete a single tag (enforcing `D1`–`D3`, `D8`). |
+| `hub_delete_tag_plan` | Plan (RO) | Generate an HMAC-SHA256 Safe Mode plan to delete a single tag (enforcing `D1`–`D3`, `D8`; fails closed with `GUARDRAIL_BLOCKED`, exit `6`, when targeting a `D2`/`D3`-protected tag). |
 | `hub_prune_tags_plan` | Plan (RO) | Generate a policy-driven Safe Mode tag pruning plan (`keep_last >= 2`, `max_delete <= 100`, `older_than_days`, `stale_pull_days`, ReDoS-safe regexes). |
 | `hub_inspect_safe_plan` | Read-Only | Inspect a pending Safe Mode plan's target list, guardrail findings, and expiration before execution. |
 | `hub_execute_safe_plan` | Mutating | Execute a single-use HMAC-SHA256 signed Safe Mode plan verified with `crypto.timingSafeEqual` within `TTL <= 300s`. |
@@ -63,8 +63,8 @@ All mutating tools remain blocked by default (`DOCKERHUB_ALLOW_WRITES=false`) re
 | :--- | :---: | :--- |
 | `hub_set_repository_privacy` | `admin-ops` · Mutating | Change repository visibility (`private -> public` requires Safe Mode plan under `D4`). |
 | `hub_list_access_tokens` | `admin-ops` · Read-Only | List account Personal/Organization Access Tokens (never returning secret values). |
-| `hub_create_access_token` | `admin-ops` · Mutating | Create a scoped access token (gated by `D6` `DOCKERHUB_ALLOW_TOKEN_MUTATIONS=true`). |
-| `hub_revoke_access_token_plan` | `admin-ops` · Plan (RO) | Plan access-token revocation (`D6` gated + `D7` non-overridable self-token protection). |
+| `hub_create_access_token` | `admin-ops` · Mutating | Create a scoped Personal or Organization Access Token (`PAT` or `OAT` via `/v2/orgs/{org}/access-tokens`, gated by `D6` `DOCKERHUB_ALLOW_TOKEN_MUTATIONS=true`). |
+| `hub_revoke_access_token_plan` | `admin-ops` · Plan (RO) | Plan `PAT` or `OAT` revocation (`/v2/orgs/{org}/access-tokens/{uuid}`, `D6` gated + `D7` non-overridable self-token protection). |
 | `hub_list_org_groups` | `admin-ops` · Read-Only | List organization groups/teams. |
 | `hub_list_org_members` | `admin-ops` · Read-Only | List organization members and roles. |
 | `hub_manage_repo_group_access` | `admin-ops` · Mutating | Grant/update repository group permissions (gated by `D6` `DOCKERHUB_ALLOW_ORG_MUTATIONS=true`). |
@@ -74,6 +74,6 @@ All mutating tools remain blocked by default (`DOCKERHUB_ALLOW_WRITES=false`) re
 
 ## 3. MCP Resources (`4`), Prompts (`4`) & HMAC-SHA256 Hybrid Safe Mode
 
-- **4 `dockerhub://` Resources:** `dockerhub://accounts`, `dockerhub://profiles`, `dockerhub://rate-limits`, `dockerhub://guardrails`.
-- **4 `SEC-17` Sanitized Prompts:** `sop_safe_tag_prune`, `sop_release_digest_verification`, `sop_security_posture_audit`, `sop_token_rotation_checklist`.
-- **HMAC-SHA256 Hybrid Safe Mode:** Destructive and high-risk actions never execute directly in a single call. Planning tools emit a canonical JSON plan signed with HMAC-SHA256 (`TTL <= 300s`, single-use in-memory anti-replay store); `hub_execute_safe_plan` validates the signature in constant time (`crypto.timingSafeEqual`), re-evaluates `D1`–`D8` guardrails, and consumes the plan atomically so it cannot be replayed.
+- **4 `dockerhub://` Resources:** `dockerhub://accounts`, `dockerhub://guardrails`, `dockerhub://endpoints-catalog`, `dockerhub://rate-limits`.
+- **4 `SEC-17` Sanitized Prompts:** `sop_safe_tag_pruning`, `sop_ops11x_release_gate`, `sop_repository_hardening`, `sop_token_rotation_audit`.
+- **HMAC-SHA256 Hybrid Safe Mode:** Destructive and high-risk actions never execute directly in a single call. Planning tools emit a canonical JSON plan signed with HMAC-SHA256 (`TTL <= 300s`); `hub_execute_safe_plan` and CLI `plan execute` validate the signature in constant time (`crypto.timingSafeEqual`), re-evaluate `D1`–`D8` guardrails, and consume the plan atomically against single-use anti-replay tracking — supporting cross-process portable verification via `DOCKERHUB_PLAN_SIGNING_SECRET` and a persistent `chmod 0600` anti-replay journal (`DOCKERHUB_PLAN_JOURNAL_FILE`, TTL eviction via `safePlanJournal.ts`).

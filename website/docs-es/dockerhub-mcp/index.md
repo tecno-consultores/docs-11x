@@ -3,7 +3,7 @@
 - **Repositorio:** [`tecno-consultores/mcp-dockerhub-rest`](https://github.com/tecno-consultores/mcp-dockerhub-rest) ([GitHub Releases](https://github.com/tecno-consultores/mcp-dockerhub-rest/releases/latest)) · **npmjs:** [`@sinfallas/mcp-dockerhub-rest`](https://www.npmjs.com/package/@sinfallas/mcp-dockerhub-rest) (`Node >= 20.19.0`, MIT)
 - **Official MCP Registry:** [`io.github.tecno-consultores/mcp-dockerhub-rest`](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.tecno-consultores/mcp-dockerhub-rest) · **Laboratorio Ground-Truth:** [`tecno-consultores/mcp-dockerhub-lab`](https://github.com/tecno-consultores/mcp-dockerhub-lab) (`6/6` escenarios) · **Nivel:** `enterprise` · **Licencia:** **MIT**
 
-Servidor Model Context Protocol (MCP) standalone *zero-trust* y gestor CLI de ciclo de vida con 12 subcomandos para **Docker Hub REST API v2** y **OCI Registry v2** — cubriendo el pilar de **Gobierno de Registros de Contenedores y Ciclo de Vida de Imágenes** dentro de Ops-11X con **cero `/var/run/docker.sock`, cero SSH, egreso exclusivo HTTPS `:443`**, solo lectura por defecto (`sre-ro`), guardrails `D1`–`D8` y planes HMAC-SHA256 Safe Mode Híbrido.
+Servidor Model Context Protocol (MCP) standalone *zero-trust* y gestor CLI de ciclo de vida con 13 subcomandos para **Docker Hub REST API v2** y **OCI Registry v2** — cubriendo el pilar de **Gobierno de Registros de Contenedores y Ciclo de Vida de Imágenes** dentro de Ops-11X con **cero `/var/run/docker.sock`, cero SSH, egreso exclusivo HTTPS `:443`**, solo lectura por defecto (`sre-ro`), guardrails `D1`–`D8` y planes HMAC-SHA256 Safe Mode Híbrido.
 
 ---
 
@@ -24,10 +24,11 @@ Integrado dentro de **Ops-11X** junto a [`HostGrid`](../hostgrid/index.md), `@si
 
 ## 2. Cliente Dual Nativo y Fronteras de Confianza
 
-`@sinfallas/mcp-dockerhub-rest` impone egreso exclusivo HTTPS `:443` sin acceso al demonio Docker del host (`/var/run/docker.sock` jamás montado ni invocado), cero SSH y un modelo declarativo FINOS CALM 1.2 (`6` nodos, `5` relaciones, `3` controles):
+`@sinfallas/mcp-dockerhub-rest` impone egreso exclusivo HTTPS `:443` sin acceso al demonio Docker del host (`/var/run/docker.sock` jamás montado ni invocado), cero SSH y un modelo declarativo FINOS CALM 1.2 (`7` nodos, `6` relaciones, `7` controles):
 
-- **Cliente Docker Hub REST API v2 (`hubClient.ts`):** Cliente nativo `/v2/namespaces/{ns}/...` con `POST /v2/auth/token` *single-flight*, *backoff* `X-RateLimit-*` + `429 Retry-After`, *circuit breakers* por cuenta (`CLOSED -> OPEN -> HALF_OPEN`) y paginación acotada.
-- **Cliente OCI Registry v2 (`ociClient.ts`):** Cliente nativo `auth.docker.io` / `registry-1.docker.io` para inspeccionar índices OCI multi-arquitectura, digests de manifiestos, configuración/etiquetas, *referrers* y telemetría de límites `RateLimit-*`.
+- **Cliente Docker Hub REST API v2 (`hubClient.ts`):** Cliente nativo `/v2/namespaces/{ns}/...` con `POST /v2/auth/token` *single-flight*, ciclo de vida completo `POST`/`DELETE` de Organization Access Tokens (`OAT`, `/v2/orgs/{org}/access-tokens`, `schemas/dockerhub-endpoints-v2.json`, `36` operaciones catalogadas), *backoff* `X-RateLimit-*` + `429 Retry-After`, *circuit breakers* por cuenta (`CLOSED -> OPEN -> HALF_OPEN`) y paginación acotada.
+- **Cliente OCI Registry v2 (`ociClient.ts`):** Cliente nativo `auth.docker.io` / `registry-1.docker.io` para inspeccionar índices OCI multi-arquitectura, resolución de configuración en manifiestos hijos (`HUB-SEC-009`), digests de manifiestos, configuración/etiquetas, *referrers*, telemetría de límites `RateLimit-*` y resiliencia `401`/`429`/*circuit breaker*.
+- **Pinning DNS Anti-TOCTOU y Corte de Flujo (`ssrfGuard.ts` + `ipRange.ts`):** Emplea `undici.Agent` con `connect.lookup` validador para bloquear rangos IPv4/IPv6 privados, loopback, link-local, TEST-NET, NAT64 y mapeados al conectar el socket (eliminando *DNS rebinding*); elimina cabeceras `Authorization` y `Cookie` en redirecciones cross-origin (como redirecciones OCI `307` de blobs a CDNs firmados); y aplica corte de flujo vía `ReadableStream.getReader()` en respuestas `Transfer-Encoding: chunked` que excedan `maxBodyBytes`.
 - **Bloqueo Local Fail-Closed de Endpoints Retirados (`RETIRED_ENDPOINT_FORBIDDEN`):** Bloquea localmente con **`0` egreso de red** los endpoints de Image Management retirados por Docker Hub en dic-2023 (`/delete-images`, `/images-summary`, `/repositories/{repo}/images`, `/images/{digest}/tags`).
 - **Redacción Recursiva de Secretos (`SEC-06` / `SEC-10`):** Limpia PATs/OATs, tokens bearer, JWTs, cabeceras de autenticación y llaves privadas antes de que cualquier sobre MCP, salida CLI o exportación SARIF `0600` salga del proceso.
 
@@ -37,11 +38,11 @@ Integrado dentro de **Ops-11X** junto a [`HostGrid`](../hostgrid/index.md), `@si
 
 | Compuerta de Verificación | Estándar Verificado |
 | :--- | :--- |
-| **Suites Unitarias, Seguridad y Protocolo** | Vitest + `InMemoryTransport` real de `@modelcontextprotocol/sdk` + `FakeDockerHubServer` local sin mocks (Hub API v2 + OCI Registry v2) |
-| **Cobertura (`perFile: true`)** | **`>= 95%`** en líneas, sentencias, ramas y funciones exigido en cada archivo fuente individual |
-| **Pruebas de Mutación Stryker** | **`>= 80%` MSI** sobre los módulos críticos de seguridad, cliente, HTTP y sobres de salida |
-| **Calidad Estática y Cadena de Suministro** | `0` errores TypeScript, `0` advertencias ESLint (`CC <= 5`, Cognitiva `<= 5`, `max-params <= 4`, `max-depth <= 3`), `0` HIGH/CRITICAL en `pnpm audit --prod` y Trivy |
-| **Arquitectura y Laboratorio Ground-Truth** | FINOS CALM 1.2 válido (`6/5/3` servidor; `4/3/3` lab), smoke limpio desde npmjs PASS y laboratorio independiente [`mcp-dockerhub-lab`](https://github.com/tecno-consultores/mcp-dockerhub-lab) (`6/6` escenarios offline `QA-LAB-11X-STD`, `--network none`, `--json <= 2 KB`, Zero-Footprint SHA-256) |
+| **Suites Unitarias, Seguridad y Protocolo** | Vitest + `InMemoryTransport` real de `@modelcontextprotocol/sdk` + `FakeDockerHubServer` local sin mocks (Hub API v2 + OCI Registry v2) + suites reales de subproceso, red, scripts e invariantes trimodales L13 |
+| **Cobertura (`perFile: true`)** | **`>= 95%`** en líneas, sentencias, ramas y funciones exigido en cada archivo fuente individual (incluido `src/index.ts`) |
+| **Pruebas de Mutación Stryker** | **`>= 80%` MSI** sobre los módulos críticos de seguridad, cliente, HTTP, sobres de salida y servicios |
+| **Calidad Estática y Cadena de Suministro** | `0` errores TypeScript, `0` advertencias ESLint (`CC <= 5`, Cognitiva `<= 5`, `max-params <= 4`, `max-depth <= 3`), `0` hallazgos STIG/OWASP, `0` HIGH/CRITICAL en `pnpm audit --prod` y Trivy |
+| **Arquitectura y Laboratorio Ground-Truth** | FINOS CALM 1.2 válido (`7/6/7` servidor; `4/3/3` lab), smoke limpio desde npmjs PASS (CLI symlink + stdio + Streamable HTTP `/healthz`/`/mcp`/`/metrics`/`SIGTERM`) y laboratorio independiente [`mcp-dockerhub-lab`](https://github.com/tecno-consultores/mcp-dockerhub-lab) (`6/6` escenarios offline `QA-LAB-11X-STD`, `--network none`, `--json <= 2 KB`, Zero-Footprint SHA-256) |
 
 ---
 
@@ -49,4 +50,4 @@ Integrado dentro de **Ops-11X** junto a [`HostGrid`](../hostgrid/index.md), `@si
 
 - [Tools, Perfiles y Safe Mode](tools-and-profiles.md) — Catálogo completo de las `36` herramientas en `4` perfiles (`sre-ro`, `release-ops`, `admin-ops`, `full`), `4` recursos `dockerhub://`, `4` prompts `SEC-17` y planes HMAC-SHA256 Safe Mode Híbrido.
 - [Guardrails D1–D8, SecOps y Ops-11X](guardrails-secops-and-ops11x.md) — Cadena de guardrails destructivos (`D1`–`D8`), `OPS-IMG-SYNTHETIC-DIGEST` y `OPS-BACKUP-BEFORE-MUTATE-01` (`hub_verify_ops11x_digest`), reglas `HUB-SEC-001..016`, instantáneas de drift `0600` y exportación SARIF 2.1.0.
-- [Configuración Multi-Cuenta, Streamable HTTP y CLI](setup-http-and-cli.md) — Variables de cuenta única e inventario multi-cuenta YAML `0600`, Streamable HTTP Stateless endurecido (`Bearer` / RBAC YAML / JWT `ES256`–`RS256`, OWASP OSHP, `/metrics`) y los `12` subcomandos CLI orientados a agentes.
+- [Configuración Multi-Cuenta, Streamable HTTP y CLI](setup-http-and-cli.md) — Variables de cuenta única e inventario multi-cuenta YAML `0600`, Streamable HTTP Stateless endurecido (`Bearer` / RBAC YAML / JWT `ES256`–`RS256`, confinamiento `DOCKERHUB_DATA_DIR`, OWASP OSHP, `/metrics`) y los `13` subcomandos CLI orientados a agentes.

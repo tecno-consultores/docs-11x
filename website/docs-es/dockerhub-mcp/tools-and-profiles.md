@@ -49,7 +49,7 @@ Todas las herramientas mutantes permanecen bloqueadas por defecto (`DOCKERHUB_AL
 | :--- | :---: | :--- |
 | `hub_create_repository` | Mutante | Crea un repositorio nuevo (privado por defecto). |
 | `hub_update_repository` | Mutante | Actualiza descripción y metadatos del repositorio. |
-| `hub_delete_tag_plan` | Plan (RO) | Genera un plan Safe Mode HMAC-SHA256 para borrar un tag individual (aplicando `D1`–`D3`, `D8`). |
+| `hub_delete_tag_plan` | Plan (RO) | Genera un plan Safe Mode HMAC-SHA256 para borrar un tag individual (aplicando `D1`–`D3`, `D8`; falla en cerrado con `GUARDRAIL_BLOCKED`, salida `6`, al apuntar a un tag protegido por `D2`/`D3`). |
 | `hub_prune_tags_plan` | Plan (RO) | Genera un plan Safe Mode de poda por política (`keep_last >= 2`, `max_delete <= 100`, `older_than_days`, `stale_pull_days`, regex seguras ante ReDoS). |
 | `hub_inspect_safe_plan` | Solo Lectura | Inspecciona objetivos, hallazgos de guardrails y caducidad de un plan Safe Mode pendiente antes de ejecutarlo. |
 | `hub_execute_safe_plan` | Mutante | Ejecuta un plan Safe Mode firmado con HMAC-SHA256 de un solo uso validado con `crypto.timingSafeEqual` dentro de `TTL <= 300s`. |
@@ -63,8 +63,8 @@ Todas las herramientas mutantes permanecen bloqueadas por defecto (`DOCKERHUB_AL
 | :--- | :---: | :--- |
 | `hub_set_repository_privacy` | `admin-ops` · Mutante | Cambia la visibilidad del repositorio (`private -> public` exige plan Safe Mode bajo `D4`). |
 | `hub_list_access_tokens` | `admin-ops` · Solo Lectura | Lista Personal/Organization Access Tokens de la cuenta (nunca devuelve valores secretos). |
-| `hub_create_access_token` | `admin-ops` · Mutante | Crea un token de acceso acotado (bloqueado por `D6` `DOCKERHUB_ALLOW_TOKEN_MUTATIONS=true`). |
-| `hub_revoke_access_token_plan` | `admin-ops` · Plan (RO) | Planifica la revocación de un token (`D6` + protección inalterable de autocuenta `D7`). |
+| `hub_create_access_token` | `admin-ops` · Mutante | Crea un token Personal u Organization Access Token acotado (`PAT` u `OAT` vía `/v2/orgs/{org}/access-tokens`, bloqueado por `D6` `DOCKERHUB_ALLOW_TOKEN_MUTATIONS=true`). |
+| `hub_revoke_access_token_plan` | `admin-ops` · Plan (RO) | Planifica la revocación de un `PAT` u `OAT` (`/v2/orgs/{org}/access-tokens/{uuid}`, `D6` + protección inalterable de autocuenta `D7`). |
 | `hub_list_org_groups` | `admin-ops` · Solo Lectura | Lista grupos/equipos de la organización. |
 | `hub_list_org_members` | `admin-ops` · Solo Lectura | Lista miembros y roles de la organización. |
 | `hub_manage_repo_group_access` | `admin-ops` · Mutante | Concede o actualiza permisos de grupos sobre repositorios (bloqueado por `D6` `DOCKERHUB_ALLOW_ORG_MUTATIONS=true`). |
@@ -74,6 +74,6 @@ Todas las herramientas mutantes permanecen bloqueadas por defecto (`DOCKERHUB_AL
 
 ## 3. Recursos MCP (`4`), Prompts (`4`) y Safe Mode Híbrido HMAC-SHA256
 
-- **4 Recursos `dockerhub://`:** `dockerhub://accounts`, `dockerhub://profiles`, `dockerhub://rate-limits`, `dockerhub://guardrails`.
-- **4 Prompts Saneados `SEC-17`:** `sop_safe_tag_prune`, `sop_release_digest_verification`, `sop_security_posture_audit`, `sop_token_rotation_checklist`.
-- **Safe Mode Híbrido HMAC-SHA256:** Las acciones destructivas o de alto riesgo nunca se ejecutan en una sola llamada. Las herramientas de planificación emiten un plan JSON canónico firmado con HMAC-SHA256 (`TTL <= 300s`, almacén anti-replay en memoria de un solo uso); `hub_execute_safe_plan` valida la firma en tiempo constante (`crypto.timingSafeEqual`), reevalúa `D1`–`D8` y consume el plan atómicamente para impedir reutilización.
+- **4 Recursos `dockerhub://`:** `dockerhub://accounts`, `dockerhub://guardrails`, `dockerhub://endpoints-catalog`, `dockerhub://rate-limits`.
+- **4 Prompts Saneados `SEC-17`:** `sop_safe_tag_pruning`, `sop_ops11x_release_gate`, `sop_repository_hardening`, `sop_token_rotation_audit`.
+- **Safe Mode Híbrido HMAC-SHA256:** Las acciones destructivas o de alto riesgo nunca se ejecutan en una sola llamada. Las herramientas de planificación emiten un plan JSON canónico firmado con HMAC-SHA256 (`TTL <= 300s`); `hub_execute_safe_plan` y la CLI `plan execute` validan la firma en tiempo constante (`crypto.timingSafeEqual`), reevalúan `D1`–`D8` y consumen el plan atómicamente con seguimiento anti-replay de un solo uso — soportando verificación portable entre procesos mediante `DOCKERHUB_PLAN_SIGNING_SECRET` y un diario anti-replay persistente `chmod 0600` (`DOCKERHUB_PLAN_JOURNAL_FILE`, purga por TTL vía `safePlanJournal.ts`).

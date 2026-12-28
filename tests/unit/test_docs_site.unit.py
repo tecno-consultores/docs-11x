@@ -2620,3 +2620,224 @@ def test_2026_12_27_proposals_wave_en_es_evergreen_parity() -> None:
     assert len(llms_txt.encode("utf-8")) <= 4096
     assert "`qa-11x-convergence-loop`" in llms_txt
     assert "`qa-11x-curia`" in llms_txt
+
+
+def test_2026_12_28_fleet_mcps_hardening_wave_en_es_evergreen_parity() -> None:
+    """Docker Hub MCP (13 CLI/CALM 7-6-7/catalog fix), MikroTik MCP (41 paths/Origin/RBAC/OR syslog/offline Promptfoo) & Proxmox MCP (CWE-297/config_only_firewall/UPID_POLL_ERROR/signed verify_endpoint) EN/ES evergreen parity."""
+    for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
+        # 1. Docker Hub MCP
+        dh_idx = (docs_root / "dockerhub-mcp" / "index.md").read_text(encoding="utf-8")
+        dh_tools = (docs_root / "dockerhub-mcp" / "tools-and-profiles.md").read_text(
+            encoding="utf-8"
+        )
+        dh_sec = (
+            docs_root / "dockerhub-mcp" / "guardrails-secops-and-ops11x.md"
+        ).read_text(encoding="utf-8")
+        dh_cli = (docs_root / "dockerhub-mcp" / "setup-http-and-cli.md").read_text(
+            encoding="utf-8"
+        )
+
+        assert all(
+            tok in dh_idx
+            for tok in (
+                "7/6/7",
+                "undici.Agent",
+                "ReadableStream.getReader()",
+                "/v2/orgs/{org}/access-tokens",
+                "DOCKERHUB_DATA_DIR",
+                "`13`",
+            )
+        )
+        assert all(
+            tok in dh_tools
+            for tok in (
+                "dockerhub://accounts",
+                "dockerhub://guardrails",
+                "dockerhub://endpoints-catalog",
+                "dockerhub://rate-limits",
+                "sop_safe_tag_pruning",
+                "sop_ops11x_release_gate",
+                "sop_repository_hardening",
+                "sop_token_rotation_audit",
+                "DOCKERHUB_PLAN_SIGNING_SECRET",
+                "DOCKERHUB_PLAN_JOURNAL_FILE",
+                "safePlanJournal.ts",
+                "GUARDRAIL_BLOCKED",
+            )
+        )
+        assert "dockerhub://profiles" not in dh_tools
+        assert "sop_safe_tag_prune" not in dh_tools
+        assert all(
+            tok in dh_sec
+            for tok in (
+                "GUARDRAIL_BLOCKED",
+                "HUB-SEC-009",
+                "HUB-SEC-016",
+                "baseline_file",
+                "snapshotHelper.ts",
+                "sha256sum -c",
+                "DOCKERHUB_DATA_DIR",
+            )
+        )
+        assert all(
+            tok in dh_cli
+            for tok in (
+                "13",
+                "plan execute",
+                "DOCKERHUB_DATA_DIR",
+                "pathConfinement.ts",
+                "DOCKERHUB_PLAN_SIGNING_SECRET",
+                "DOCKERHUB_PLAN_JOURNAL_FILE",
+                "fs.realpathSync",
+                "summary.fail > 0",
+            )
+        )
+        assert all(
+            "v1.1.0" not in p and "docs/specs/" not in p
+            for p in (dh_idx, dh_tools, dh_sec, dh_cli)
+        )
+
+        # 2. MikroTik MCP
+        mk_idx = (docs_root / "mikrotik-mcp" / "index.md").read_text(encoding="utf-8")
+        mk_tools = (docs_root / "mikrotik-mcp" / "tools-and-profiles.md").read_text(
+            encoding="utf-8"
+        )
+        mk_cis = (docs_root / "mikrotik-mcp" / "cis-cve-and-drift.md").read_text(
+            encoding="utf-8"
+        )
+        mk_cli = (docs_root / "mikrotik-mcp" / "setup-http-and-cli.md").read_text(
+            encoding="utf-8"
+        )
+
+        assert all(
+            tok in mk_idx
+            for tok in (
+                "MIKROTIK_ALLOW_SYMLINKS=true",
+                "RFC 6066",
+                "**41**",
+                "**44**",
+                "HIGH_CARDINALITY_FILTERS_REQUIRED",
+                "CLIENT_DISCONNECTED",
+                "PROPOSAL_PRINCIPAL_MISMATCH",
+                "NON_RECONSTRUCTIBLE_DELETE",
+            )
+        )
+        assert all(
+            tok in mk_tools
+            for tok in (
+                "PROPOSAL_PRINCIPAL_MISMATCH",
+                "NON_RECONSTRUCTIBLE_DELETE",
+                "ConsoleSchemaInspector",
+                "bgp.as-path",
+                "/routing/rpki/session",
+                "NO_SIGNAL > WARNING",
+                "orig-rate",
+                "aria-expanded",
+                'aria-live="polite"',
+                "prefers-color-scheme: light",
+            )
+        )
+        assert all(
+            tok in mk_cis
+            for tok in (
+                "management_cidr",
+                "CIS-1.06",
+                "CIS-1.15",
+                "CIS-2.01..2.03",
+                "cveMatcher.ts",
+                "ai-evals/mcpOfflineProvider.mjs",
+                'kind: "resource"',
+                "executionSuccessful",
+                "> 4 KiB",
+            )
+        )
+        assert all(
+            tok in mk_cli
+            for tok in (
+                "GET`/`HEAD /healthz",
+                "loopback \u222a MCP_HTTP_ALLOWED_CIDRS",
+                "RbacConfigError",
+                "MIKROTIK_ALLOW_SYMLINKS=true",
+                "scripts/qa-docker-smoke.sh",
+                "scripts/certify-11x.sh",
+                "droppedSpans",
+                "pathGuard.ts",
+            )
+        )
+        assert all(
+            "v3.0.0" not in p and "docs/specs/" not in p
+            for p in (mk_idx, mk_tools, mk_cis, mk_cli)
+        )
+
+        # 3. Proxmox MCP (HEAD v2.3.2 evergreen only)
+        px_idx = (docs_root / "proxmox-mcp" / "index.md").read_text(encoding="utf-8")
+        px_tools = (docs_root / "proxmox-mcp" / "tools-and-profiles.md").read_text(
+            encoding="utf-8"
+        )
+        px_cis = (docs_root / "proxmox-mcp" / "cis-cve-and-migration.md").read_text(
+            encoding="utf-8"
+        )
+        px_dep = (docs_root / "proxmox-mcp" / "deployment-and-semaphore.md").read_text(
+            encoding="utf-8"
+        )
+
+        assert all(
+            tok in px_idx
+            for tok in (
+                "CWE-297",
+                "config_only_firewall",
+                "UPID_POLL_ERROR",
+                "PBSAuthCookie",
+                "PDMAuthCookie",
+                "checkServerIdentity",
+            )
+        )
+        assert all(
+            tok in px_tools
+            for tok in (
+                "verify_endpoint",
+                "verify_field",
+                "verify_expected",
+                "FORBIDDEN_MUTATION_SEGMENTS",
+                "config_only_firewall",
+                "UPID_POLL_ERROR",
+                "override_protected_tags: true",
+                "inFlightDryRunTasks",
+                "performRollback",
+                "cfg_failed_*",
+            )
+        )
+        assert all(
+            tok in px_cis
+            for tok in ("PVE-SEC-08", "unprivileged === 1 || '1'", "PVE::LXC::Config")
+        )
+        assert all(
+            tok in px_dep
+            for tok in (
+                "X-Forwarded-For",
+                "PROXMOX_HTTP_TRUSTED_PROXIES",
+                "inFlightDryRunTasks",
+                "assertNoSecretCliFlags",
+                "createPinnedHttpsAgent",
+                "ADR-0006",
+            )
+        )
+        assert all(
+            "v2.3.2" not in p and "docs/specs/" not in p
+            for p in (px_idx, px_tools, px_cis, px_dep)
+        )
+
+        # 4. MCP Catalog index
+        mcp_idx = (docs_root / "mcp" / "index.md").read_text(encoding="utf-8")
+        assert all(
+            tok in mcp_idx
+            for tok in (
+                "`41`",
+                "CWE-297",
+                "config_only_firewall",
+                "UPID_POLL_ERROR",
+                "DOCKERHUB_DATA_DIR",
+                "plan execute",
+                "`13`",
+            )
+        )
