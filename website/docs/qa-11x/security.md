@@ -1,6 +1,6 @@
 # Security, STIG V6R5, OWASP ASVS 5.0 & AI Governance
 
-Security in QA-11X is mechanically enforced across **22 DISA ASD STIG V6R5 / OWASP ASVS 5.0 reference controls** (`40` defense-in-depth requirements in `SECURITY.md` §4.1–§4.40), **47 deterministic static scanner rules**, **7 FINOS CALM architecture controls**, **Dual-Mode AI Evals**, and the **5-Stage Vibe-Rescue** protocol.
+Security in QA-11X is mechanically enforced across **22 DISA ASD STIG V6R5 / OWASP ASVS 5.0 reference controls** (`40` defense-in-depth requirements in `SECURITY.md` §4.1–§4.40), **48 deterministic static scanner rules**, **7 FINOS CALM architecture controls**, **Dual-Mode AI Evals**, and the **5-Stage Vibe-Rescue** protocol.
 
 ---
 
@@ -33,18 +33,24 @@ Security in QA-11X is mechanically enforced across **22 DISA ASD STIG V6R5 / OWA
 
 ---
 
-## 2. The 47 Static Scanner Rules (`audit_security_stig_owasp`)
+## 2. The 48 Static Scanner Rules (`audit_security_stig_owasp`)
 
 Executed offline via `mcp-qa-11x audit --mode security` or MCP `audit_security_stig_owasp`:
 
-- **Core Security (`18`):** `SEC-01` through `SEC-17` (including `SEC-06` SARIF/secret redaction, `SEC-10` live `.env` file permission enforcement flagging `mode > 0600` as `HIGH` even when gitignored, `SEC-14` WORM HMAC chain, `SEC-15` prod secrets, `SEC-16` Pre-Auth challenge continuity, and `SEC-17` Unicode/BiDi/Variation-Selector smuggling & `.mcp.json` poisoning) plus **`SEC-FAIL-CLOSED-HTTP`** (`HIGH` severity, `MEDIUM` confidence, `DISA STIG V6R5 APSC-DV-002310` / `OWASP ASVS 5.0` / `CWE-636`, `SECURITY.md` `§4.40`), which scans non-test polyglot sources (`.ts`/`.js`/`.py`/`.go`/`.java`/`.kt`/`.cs`/`.php`/`.rs`) and flags reactive fallbacks (`catch`/`except`) or auth-error helpers checking only symbolic codes (`PERMISSION_DENIED`, `UNAUTHORIZED`, `FORBIDDEN`, etc.) or degrading on transport wrappers (`TRANSPORT_ERROR`, `HTTP_CLIENT_ERROR`, `REQUEST_ERROR`) without guarding wrapped numeric HTTP `401`/`403` status/message patterns and `UPID_TIMEOUT`/timeout errors.
-- **Hardening Guardrails:**
+- **Core Security (`18`):** `SEC-01` through `SEC-17` (including `SEC-06` SARIF/secret redaction, `SEC-10` live `.env` file permission enforcement flagging `mode > 0600` as `HIGH` even when gitignored, `SEC-14` WORM HMAC chain, `SEC-15` prod secrets, `SEC-16` Pre-Auth challenge continuity, and expanded `SEC-17` covering Unicode/BiDi/Variation-Selector smuggling, `.mcp.json` / `.codex/config.toml` poisoning, unpinned `uvx`/`bunx`/`docker run`, remote HTTP/SSE MCP endpoints, and cross-server Tool Shadowing) plus **`SEC-FAIL-CLOSED-HTTP`** (`HIGH` severity, `MEDIUM` confidence, `DISA STIG V6R5 APSC-DV-002310` / `OWASP ASVS 5.0` / `CWE-636`, `SECURITY.md` `§4.40`), which scans non-test polyglot sources (`.ts`/`.js`/`.py`/`.go`/`.java`/`.kt`/`.cs`/`.php`/`.rs`) and flags reactive fallbacks (`catch`/`except`) or auth-error helpers checking only symbolic codes (`PERMISSION_DENIED`, `UNAUTHORIZED`, `FORBIDDEN`, etc.) or degrading on transport wrappers (`TRANSPORT_ERROR`, `HTTP_CLIENT_ERROR`, `REQUEST_ERROR`) without guarding wrapped numeric HTTP `401`/`403` status/message patterns and `UPID_TIMEOUT`/timeout errors.
+- **Hardening Guardrails & Suppression Debt:**
   - Expanded `SENSITIVE_HOME_SUBDIRS` path-boundary denylist (`.docker`, `.config/gh`, `.npmrc`, `.netrc`, `.gemini`) alongside fail-closed `TRIVY_OFFLINE_DB_MISSING` when air-gapped Trivy vulnerability DBs are absent.
-  - Deterministic clock pinning via `QA11X_REFERENCE_DATE` for reproducible SARIF baseline and `.qa-11x-ignore` TTL audits, plus `ENTERPRISE_HOLLOW_GATE` detection when `enterprise` repositories declare empty test/security gates.
+  - Deterministic clock pinning via `QA11X_REFERENCE_DATE` for reproducible SARIF baseline and inline `qa-11x-ignore` audits, mandatory **`<= 90d` TTL cap** on inline waivers (`QA-IGNORE-EXPIRED`), non-suppressible **`FORBIDDEN_BASELINE_RULES`** (`SEC-03`, `SEC-04`, `SEC-06`, `SEC-10`, `SEC-12`, `SEC-13`, `SEC-17`, `SEC-CI-INJECT-01`, `SEC-FAIL-CLOSED-HTTP`, enforced alongside `QA-IGNORE-FORBIDDEN`), and `ENTERPRISE_HOLLOW_GATE` detection when `enterprise` repositories declare empty test/security gates.
+- **MCP Runtime & Governance Script P0 Hardening:**
+  - `outputSanitizer.ts`: fail-closed sanitization of untrusted MCP tool returns preventing *IssueTrojan* / indirect Tool Return Poisoning while preserving JSON structure and structural keys such as `rule_id` and `support_email`.
+  - `promptGuard.ts`: removes the 64-token Base64 cap (scans past floods up to a bounded byte ceiling), adds a 5-line split exfiltration window, URL/percent-encoding + hex decoding, and Cyrillic confusables normalization.
+  - `secretRedactor.ts`: IBAN mod-97 (compact + spaced `O(n)`), Spanish NIF/NIE mod-23, session cookies with idempotent negative lookahead `(?!\[REDACTED_COOKIE\])`, and RFC 2606/5737 synthetic allowlist.
+  - `mcp_tools_schema_sha256` + bundled `mcp-server/tools-schemas.json`: additive cryptographic SHA-256 pinning of canonical Zod JSON Schemas for all 20 MCP tools alongside `mcp_tools_catalog_sha256`.
+  - Hardened governance scripts: `cosign_sidecar.py` (`verify-provenance` SLSA/in-toto verification), `curia_tally.py` (`session_integrity_sha256` tamper rejection), `convergence_loop_ctl.py` (fail-closed `override_poc` & `--human-attestation`), `find_test_polluter.py` (`--victim` `O(log N)` bisection), and `socketless_chaos_proxy.py` (offline zero-socket fault injection).
 - **CI/CD Supply Chain (`4`):** `SEC-CI-ACTION-REF` (SHA-40 pinning), `SEC-CI-ARTIPACKED-01` (`persist-credentials: false`), `SEC-CI-INJECT-01` (unsafe expression interpolation), `SEC-CI-PR-TARGET-01` (`pull_request_target` ban).
 - **Specialized Domains (`3`):** `SEC-MOB-01` (OWASP MASVS v2.1), `SEC-RSC-01` (React Server Components DAL), `SEC-WS-PUBSUB-01` (multi-tenant KeyDB WebSocket Pub/Sub).
 - **QA & Container Invariants (`19`):** `QA-CI-ESCAPE-01`, `QA-CLI-TTY-01`, `QA-CONTRACT-SDK-01`, `QA-COV-01`, `QA-DOCKER-LOCK-01`, `QA-DOCKER-LOOP-01`, `QA-DOCKER-TTY-01`, `QA-HEALTH-01`, `QA-IGNORE-EXPIRED`, `QA-IGNORE-FORBIDDEN`, `QA-IGNORE-NO-TRIGGER`, `QA-KARATE-IDEMP`, `QA-MAKE-CURDIR-01`, `QA-MYPY-01`, `QA-PG17-RLS`, `QA-PLAYWRIGHT-PIN-01`, `QA-SMOKE-01`, `QA-SSR-HYDRATION-01`, `QA-STRYKER-CFG-01`.
-- **UI & Edge Integrity (`3`):** `UI-11X-01` (no fixed footers), `UI-11X-02` (no raw UUIDs / catch-all badges), `UI-11X-03` (edge/CDN cache & SPA MIME integrity).
+- **UI, i18n & Edge Integrity (`4`):** `UI-11X-01` (no fixed footers), `UI-11X-02` (no raw UUIDs / catch-all badges), `UI-11X-03` (edge/CDN cache & SPA MIME integrity), and **Rule #48 `QA-UI-I18N-01`** (conditional on i18n/RTL projects with `0` false positives elsewhere, flagging physical CSS `margin-left`/`padding-right`/`text-align: left|right` in favor of W3C CSS Logical Properties).
 
 ---
 

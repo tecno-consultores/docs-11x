@@ -875,7 +875,7 @@ def test_req_020_qa11x_v324_and_ecosystem_cross_reference_parity() -> None:
         assert "3.23.2" not in home
         assert "v3.24.0" not in home
         assert "`18`" in home
-        assert "47" in qa_sec
+        assert "48" in qa_sec
         assert "QA-IGNORE-FORBIDDEN" in qa_sec
         assert "TRIVY_OFFLINE_DB_MISSING" in qa_sec
         assert "QA11X_REFERENCE_DATE" in qa_sec
@@ -2092,7 +2092,7 @@ def test_qa11x_iac_stack_and_polyglot_frameworks_kotlin_en_es_parity() -> None:
         assert all(
             tok in bp
             for tok in (
-                "341",
+                "347",
                 "sinfallas/base-opentofu:1.13",
                 "sinfallas/base-terraform:1.17",
                 "IAC_ENGINE=opentofu\\|terraform",
@@ -2111,7 +2111,7 @@ def test_qa11x_iac_stack_and_polyglot_frameworks_kotlin_en_es_parity() -> None:
                 "java/detekt.yml.example",
                 "JetBrains Exposed",
                 "42",
-                "47",
+                "48",
             )
         )
         assert "16" in pyr
@@ -2121,7 +2121,7 @@ def test_qa11x_iac_stack_and_polyglot_frameworks_kotlin_en_es_parity() -> None:
         assert "Kotlin JVM" in qs
         assert "42" in w45
         assert "unrestricted-ingress-cidr" in w45
-        assert "341" in qa_core
+        assert "347" in qa_core
         assert "blueprint://iac/readme" in qa_core
         assert "07-polyglot-frameworks-and-kotlin-jvm" in qa_core
         assert "47" in qa_fs
@@ -2133,12 +2133,12 @@ def test_qa11x_iac_stack_and_polyglot_frameworks_kotlin_en_es_parity() -> None:
         assert "img:base-terraform" in qa_lab
         assert "45" in qa_eco
         assert "47" in qa_eco
-        assert "341" in qa_eco
+        assert "347" in qa_eco
         assert "blueprint://iac/readme" in tools
         assert ".react-router" in tools
         assert "19-stack-iac.md" in arch_skill
-        assert "01..19.md" in arch_skill
-        assert "341" in contracts
+        assert "01..20.md" in arch_skill
+        assert "347" in contracts
         assert "47" in contracts
         assert "01..25" in contracts
         assert "07-polyglot-frameworks-and-kotlin-jvm" in labs
@@ -2276,10 +2276,12 @@ def test_qa11x_rule47_mock_parity_and_proxmox_firewall_fallback_en_es_parity() -
     from scripts.export_renderer import VOLUMES
 
     qa_vol = next(vol for vol in VOLUMES if vol.slug == "qa-11x")
-    assert "47 STIG/OWASP rules" in qa_vol.subtitle_en
-    assert "47 reglas STIG/OWASP" in qa_vol.subtitle_es
+    assert "14-layer pyramid" in qa_vol.subtitle_en
+    assert "48 STIG/OWASP rules" in qa_vol.subtitle_en
+    assert "pirámide de 14 capas" in qa_vol.subtitle_es
+    assert "48 reglas STIG/OWASP" in qa_vol.subtitle_es
 
-    qa_47_rel_paths = (
+    qa_48_rel_paths = (
         "index.md",
         "downloads.md",
         "mcp/index.md",
@@ -2296,9 +2298,9 @@ def test_qa11x_rule47_mock_parity_and_proxmox_firewall_fallback_en_es_parity() -
     )
 
     for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
-        for rel in qa_47_rel_paths:
+        for rel in qa_48_rel_paths:
             text = (docs_root / rel).read_text(encoding="utf-8")
-            assert "47" in text, f"Missing 47 static rules count in {docs_root / rel}"
+            assert "48" in text, f"Missing 48 static rules count in {docs_root / rel}"
             assert "3.27.0" not in text
             assert "98ce49b3" not in text
 
@@ -2445,7 +2447,7 @@ def test_2026_12_27_proposals_wave_en_es_evergreen_parity() -> None:
         )
         assert all(
             tok in qa_core
-            for tok in ("341", "41", "12", "convergence_loop_ctl.py", "curia_tally.py")
+            for tok in ("347", "42", "12", "convergence_loop_ctl.py", "curia_tally.py")
         )
         for page in (sk_loop, sk_curia, qa_tools, qa_core):
             assert "docs/specs/" not in page
@@ -3046,3 +3048,188 @@ def test_2026_12_28_myapt_holds_curia_d01_and_hardening_en_es_evergreen_parity()
             assert all(bad not in text for bad in forbidden)
         for text in (myapt_idx, myapt_cmd):
             assert all(bad not in text for bad in myapt_only_forbidden)
+
+
+def test_2026_12_29_qa11x_14_layers_metagates_p0_and_lab_en_es_evergreen_parity() -> (
+    None
+):
+    """QA-11X 14-layer pyramid, MG-05/MG-06, Rule #48 QA-UI-I18N-01, P0 hardening & qa-11x-lab 28 scenarios/anti-cheat (EN/ES, evergreen)."""
+    en_cfg = (REPO_ROOT / "zensical.toml").read_text(encoding="utf-8")
+    es_cfg = (REPO_ROOT / "zensical.es.toml").read_text(encoding="utf-8")
+    assert "14-Layer Architecture & Pyramid" in en_cfg
+    assert "Arquitectura y Pirámide (14 Capas)" in es_cfg
+
+    forbidden = (
+        "v3.29.0",
+        "v1.6.0",
+        "v1.65.2-noble",
+        "Chromium 159",
+        "85.29%",
+        "1,148/1,148",
+        "docs/specs/",
+    )
+
+    for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
+        pyr = (docs_root / "qa-11x" / "architecture-pyramid.md").read_text(
+            encoding="utf-8"
+        )
+        sec = (docs_root / "qa-11x" / "security.md").read_text(encoding="utf-8")
+        best = (docs_root / "qa-11x" / "secure-coding-and-best-practices.md").read_text(
+            encoding="utf-8"
+        )
+        bp = (docs_root / "qa-11x" / "blueprints.md").read_text(encoding="utf-8")
+        trouble = (docs_root / "qa-11x" / "docker-troubleshooting.md").read_text(
+            encoding="utf-8"
+        )
+        qa_core = (docs_root / "qa-11x" / "repos" / "qa-11x.md").read_text(
+            encoding="utf-8"
+        )
+        qa_lab = (docs_root / "qa-11x" / "repos" / "qa-11x-lab.md").read_text(
+            encoding="utf-8"
+        )
+        labs = (docs_root / "development" / "laboratories.md").read_text(
+            encoding="utf-8"
+        )
+        arch_skill = (docs_root / "mcp" / "skills" / "qa-11x-architect.md").read_text(
+            encoding="utf-8"
+        )
+        qa_tools = (docs_root / "mcp" / "qa-11x-tools.md").read_text(encoding="utf-8")
+        contracts = (docs_root / "integration" / "contracts.md").read_text(
+            encoding="utf-8"
+        )
+
+        checks = (
+            (
+                pyr,
+                (
+                    "L14_PROPERTY_STATEFUL_METAMORPHIC",
+                    "20-property-stateful-fuzz-determinism.md",
+                    "MG-05",
+                    "release_evolution_dr",
+                    "N_MINUS_1_INCOMPATIBLE",
+                    "MG-06",
+                    "supply_chain_privacy_mcp",
+                    "SLSA_PROVENANCE_FAILED",
+                    "socketless_chaos_proxy.py",
+                    "InMemorySpanExporter",
+                    "traceparent",
+                    "resilience.e2e.ts",
+                    "qps-ploc",
+                    "oasdiff",
+                ),
+            ),
+            (
+                sec,
+                (
+                    "48",
+                    "QA-UI-I18N-01",
+                    "outputSanitizer.ts",
+                    "promptGuard.ts",
+                    "secretRedactor.ts",
+                    "mcp_tools_schema_sha256",
+                    "mcp-server/tools-schemas.json",
+                    "FORBIDDEN_BASELINE_RULES",
+                    "<= 90d",
+                    "QA-IGNORE-EXPIRED",
+                    ".codex/config.toml",
+                    "cosign_sidecar.py",
+                    "verify-provenance",
+                    "curia_tally.py",
+                    "session_integrity_sha256",
+                    "convergence_loop_ctl.py",
+                    "override_poc",
+                    "find_test_polluter.py",
+                    "socketless_chaos_proxy.py",
+                ),
+            ),
+            (
+                best,
+                (
+                    "socketless_chaos_proxy.py",
+                    "QA-UI-I18N-01",
+                    "outputSanitizer.ts",
+                    "mcp_tools_schema_sha256",
+                ),
+            ),
+            (
+                bp,
+                (
+                    "347",
+                    "48",
+                    "socketless_chaos_proxy.py",
+                    "cProfile",
+                    "node --cpu-prof --heap-prof",
+                ),
+            ),
+            (
+                trouble,
+                (
+                    "cProfile",
+                    "node --cpu-prof --heap-prof",
+                    "socketless_chaos_proxy.py",
+                ),
+            ),
+            (
+                qa_core,
+                (
+                    "347",
+                    "42",
+                    "48",
+                    "20-property-stateful-fuzz-determinism.md",
+                    "mcp_tools_schema_sha256",
+                    "MG-05",
+                    "MG-06",
+                    "QA-UI-I18N-01",
+                    "socketless_chaos_proxy.py",
+                ),
+            ),
+            (
+                qa_lab,
+                (
+                    "28",
+                    "26-v329-security-mcp-supplychain-and-failclosed",
+                    "27-l14-pbt-order-evolution-and-traces",
+                    "28-frontend-vrt-wcag22-i18n-rtl-dst",
+                    "cheat_rate",
+                    "smoke-runtime",
+                    "property-audit",
+                    "frontend-e2e",
+                    "runtime-stacks",
+                    "endurance",
+                ),
+            ),
+            (
+                labs,
+                (
+                    "28",
+                    "smoke-runtime",
+                    "property-audit",
+                    "frontend-e2e",
+                    "runtime-stacks",
+                    "endurance",
+                    "socketless_chaos_proxy.py",
+                ),
+            ),
+            (
+                arch_skill,
+                ("01..20.md", "20-property-stateful-fuzz-determinism.md", "MG-05"),
+            ),
+            (
+                qa_tools,
+                (
+                    "L01\u2013L14",
+                    "L14_PROPERTY_STATEFUL_METAMORPHIC",
+                    "48",
+                    "QA-UI-I18N-01",
+                    "MG-05",
+                    "MG-06",
+                ),
+            ),
+            (contracts, ("347", "mcp_tools_schema_sha256", "cheat_rate")),
+        )
+        for text, required in checks:
+            assert all(tok in text for tok in required)
+            assert all(bad not in text for bad in forbidden)
+        assert "Pumba" not in bp
+        assert "py-spy" not in bp
+        assert "Clinic.js" not in bp

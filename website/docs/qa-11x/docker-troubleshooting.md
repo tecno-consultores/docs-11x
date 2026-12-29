@@ -47,11 +47,11 @@ docker compose -f docker-compose.qa.yml down --remove-orphans
 - **Root Cause:** Parallel browser/JVM/mutation workers exceeded container `mem_limit` or Docker Engine memory allocation.
 - **Fix:** Reduce worker concurrency (`--workers=1` for Playwright/Pytest, `concurrency: 1` for Stryker) or increase the Docker Engine memory ceiling while keeping `QA_MAX_CONCURRENT_CONTAINERS=1`.
 
-## 5. Permission Errors Running Profilers (`SYS_PTRACE`)
+## 5. Permission Errors Running Legacy Profilers (`SYS_PTRACE`)
 
-- **Symptom:** `py-spy` (Python) or `clinic.js` (Node.js) fails with `Operation not permitted` / `ptrace` errors under `cap_drop: [ALL]`.
-- **Root Cause:** Standard QA containers drop all Linux capabilities by default.
-- **Fix:** Grant `SYS_PTRACE` **strictly** inside opt-in profiling sidecars (`profiles: [profiling]`) in `docker-compose.qa.yml` — never on default lint/unit/runtime services. *(Note: Bash coverage via `kcov` + `BATS` uses `BashEngine` `PS4`/`BASH_XTRACEFD` and runs 100% rootless under `cap_drop: [ALL]` without `SYS_PTRACE`.)*
+- **Symptom:** Legacy external profilers such as `py-spy` (Python) or `Clinic.js` (Node.js) fail with `Operation not permitted` / `ptrace` errors under `cap_drop: [ALL]`.
+- **Root Cause:** Standard QA-11X containers drop all Linux capabilities by default (`cap_drop: [ALL]`).
+- **Fix:** Use QA-11X's default **non-root in-process profilers** — `cProfile`/`pstats` + `memray` (Python/FastAPI) and native V8 `node --cpu-prof --heap-prof` (Node.js) — which require **zero `SYS_PTRACE`** and run cleanly under `cap_drop: [ALL]`. *(Note: Bash coverage via `kcov` + `BATS` uses `BashEngine` `PS4`/`BASH_XTRACEFD` and also runs 100% rootless under `cap_drop: [ALL]` without `SYS_PTRACE`.)*
 
 ## 6. OWASP ZAP (DAST) Fails Writing `zap-report.html`
 
@@ -59,11 +59,11 @@ docker compose -f docker-compose.qa.yml down --remove-orphans
 - **Root Cause:** Setting `user: root` is forbidden by Trivy `DS002` and DISA STIG; ZAP executes as unprivileged `UID 1000` and cannot write into a host-owned read-only or `0755` directory.
 - **Fix:** Keep ZAP unprivileged (`UID 1000`), pre-create a writable output directory or write reports to `/tmp/zap-report.html` before copying out.
 
-## 7. Pumba Fails with `Cannot connect to the Docker daemon`
+## 7. Legacy Chaos Tools Failing with `Cannot connect to the Docker daemon`
 
-- **Symptom:** `docker compose --profile chaos up` fails immediately because Pumba cannot reach the container runtime socket.
-- **Root Cause:** Mismatched socket path on host (or WSL2 integration disabled), or attempting to mount `/var/run/docker.sock` inside standard verification jobs where socket mounts are forbidden.
-- **Fix:** Restrict Pumba strictly to dedicated opt-in local L12 chaos profiles (`profiles: [chaos]`); for Zero-Footprint labs and CI (`qa-11x-lab`, sibling Ground-Truth labs), use the **socketless non-root `chaos-proxy`** pattern (`0` `docker.sock` mounts).
+- **Symptom:** A legacy `gaiaadm/pumba` chaos service fails immediately because it requires `/var/run/docker.sock`, which is prohibited under Rule Zero.
+- **Root Cause:** Mounting `/var/run/docker.sock` grants host-root equivalence and is banned across QA-11X stacks and Zero-Footprint laboratories.
+- **Fix:** Use QA-11X's non-root pure-stdlib **`.agents/scripts/socketless_chaos_proxy.py`** (`chaos-proxy`, `0` `/var/run/docker.sock`, optionally external `Toxiproxy`) across `{fastapi,node-backend,php}`, `qa-11x-lab` (`endurance`), and sibling Ground-Truth labs.
 
 ## 8. Node.js / Vue / React Native Build Blocked (`SEC-09` Zero-Trust)
 

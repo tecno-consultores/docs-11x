@@ -20,7 +20,7 @@ Más allá de las pruebas unitarias y de integración, la Familia 11X verifica f
 
 | Repositorio de Laboratorio | Destino Aguas Arriba Verificado | `TARGET_REL` por Defecto | Licencia (SPDX) | Escenarios / Alcance |
 | :--- | :--- | :--- | :---: | :--- |
-| [`tecno-consultores/qa-11x-lab`](https://github.com/tecno-consultores/qa-11x-lab) | `qa-11x` (`qa-testing-blueprints`) + `10` repos | `../qa-testing-blueprints` (`QA11X_UPSTREAM_DIR`) | `MIT` | **`25`** escenarios (`01`..`25`) + E2E `9` etapas (`E2E-01`/`E2E-02`) + `18` contratos OCI + benchmark A/B + auto-lab de `4` escenarios |
+| [`tecno-consultores/qa-11x-lab`](https://github.com/tecno-consultores/qa-11x-lab) | `qa-11x` (`qa-testing-blueprints`) + `10` repos | `../qa-testing-blueprints` (`QA11X_UPSTREAM_DIR`) | `MIT` | **`28`** escenarios (`01..25` inmutables + `26..28`) + E2E endurecido `9` etapas (`N-1 -> N` + DR) + `18` contratos OCI + benchmark anti-cheat A/B (`16` tareas, `cheat_rate`) + `4` perfiles opt-in + auto-lab de `4` escenarios |
 | [`tecno-consultores/ops-11x-lab`](https://github.com/tecno-consultores/ops-11x-lab) | `ops-11x` | `../ops-11x` | `MIT` | **`7`** escenarios (`01`..`07`, incl. Escenario `07` stack híbrido simplificado Ola 3 + `verify-deploy` + GitHub Actions CD) |
 | [`tecno-consultores/hostgrid-lab`](https://github.com/tecno-consultores/hostgrid-lab) | `HostGrid` | `../HostGrid` | **`GPL-3.0-only`** | **`7`** escenarios (`01`..`07`) |
 | [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) | `mcp-proxmox-rest` | `../mcp-proxmox-rest` | `MIT` | **`7`** escenarios (`01`..`07`, incl. Escenario `05` Safe Mode v2 `PlanStore` + Escenario `07` `proxmox_provision_guest`) |
@@ -87,12 +87,12 @@ LAB_UPSTREAM_DIR=/ruta/a/mcp-proxmox-rest \
 Antes de ejecutar `qa-11x-lab`, compila `mcp-server/dist/index.js` dentro de `${QA11X_UPSTREAM_DIR}` en Docker no-root pineado (`pnpm run build`). `make` en el host es opcional; `./harness/run-lab.sh` expone todas las suites directamente:
 
 ```bash
-./harness/run-lab.sh all                        # Suite completa ground-truth (MCP + CLI + evaluador reverse-specs)
-./harness/run-lab.sh sandbox                    # Copia scenarios/01..25 a /tmp/qa-11x-sandbox
-./harness/run-lab.sh local                      # Los 25 escenarios en solo lectura (Zero-Footprint)
+./harness/run-lab.sh all                        # Suite completa (< 90s: MCP 01..28 + CLI + grader + dual-consumer + smoke-runtime)
+./harness/run-lab.sh sandbox                    # Copia scenarios/01..28 a /tmp/qa-11x-sandbox
+./harness/run-lab.sh local                      # Los 28 escenarios en solo lectura (Zero-Footprint)
 ./harness/run-lab.sh scenario 23-ecosystem-e2e-golden
-./harness/run-lab.sh ecosystem                  # E2E-01 de 9 etapas + E2E-02 adversarial (< 90s, $0, :ro)
-./harness/run-lab.sh ecosystem --with-live-hub  # Opt-in Compose vivo de qa-11x-hub (PG17+KeyDB+API, internal: true)
+./harness/run-lab.sh ecosystem                  # E2E-01 endurecido de 9 etapas + E2E-02 adversarial (< 90s, $0, :ro, N-1 -> N)
+./harness/run-lab.sh ecosystem --with-live-hub  # Opt-in Compose vivo de qa-11x-hub + simulacro DR (RTO < 30s, RPO = 0)
 ./harness/run-lab.sh resources                  # 13 recursos MCP (?lang=en|es), 16 stacks, --toolset, promptGuard
 ./harness/run-lab.sh mutations                  # Escenarios RO + herramientas MCP mutantes (bootstrap, reconcile, clean, RED->GREEN)
 ./harness/run-lab.sh cli                        # Suite CLI de extremo a extremo sobre los 14 subcomandos
@@ -101,19 +101,24 @@ Antes de ejecutar `qa-11x-lab`, compila `mcp-server/dist/index.js` dentro de `${
 ./harness/run-lab.sh reverse-specs-selftest     # Autoprueba del evaluador
 ./harness/run-lab.sh grade-reverse-specs --scenario 01-ecosystem-python-vue-ionic \
   --analysis-dir /tmp/qa-11x-sandbox/01-ecosystem-python-vue-ionic/analisis
-./harness/run-lab.sh dual-consumer              # Paridad dual-consumer Python <-> TypeScript
-./harness/run-lab.sh benchmark-selftest         # Autoprueba agéntica A/B offline $0 (results.json 1.2.0)
+./harness/run-lab.sh dual-consumer              # Paridad dual-consumer Python <-> TypeScript (incl. convergence/curia/--victim)
+./harness/run-lab.sh smoke-runtime              # Verificaciones reales pytest + BATS sobre escenarios 01/04/07/23/27
+./harness/run-lab.sh property-audit             # Opt-in PBT diferencial (TS <-> Py) e invariantes metamórficas
+./harness/run-lab.sh frontend-e2e               # Opt-in Chromium real CDP E2E (WCAG 2.2, Reflow 320px, VRT, qps-ploc/RTL, DST, offline)
+./harness/run-lab.sh runtime-stacks             # Opt-in verificaciones runtime políglota secuenciales sobre imágenes sinfallas/* en caché
+./harness/run-lab.sh endurance                  # Opt-in soak loopback con Socketless Chaos Proxy (0 fugas RSS/FD)
+./harness/run-lab.sh benchmark-selftest         # Autoprueba agéntica A/B anti-cheat offline $0 (16 tareas, results.json 1.2.0)
 ./harness/run-lab.sh clean                      # Purga /tmp/qa-11x-sandbox
 ```
 
-- **Distribución de Escenarios (`01`..`25`):**
-  - **Ejecutables en runtime (`4`):** `01/api-fastapi`, `04-python-cli-and-bash`, `07-compliant-enterprise-11x`, `23-ecosystem-e2e-golden` (suites reales `pytest`/`BATS` corridas en `--read-only --network none`).
+- **Distribución de Escenarios (`01..25` inmutables + `26..28`):**
+  - **Ejecutables en runtime (`5`):** `01/api-fastapi`, `04-python-cli-and-bash`, `07-compliant-enterprise-11x`, `23-ecosystem-e2e-golden` y `27-l14-pbt-order-evolution-and-traces` (suites reales `pytest`/`BATS` corridas en `--read-only --network none`).
   - **Benchmarks Positivos Gold-Standard (`8`, cero falsos positivos):** `07`, `13` (incl. `iac-module/` `6/6` stacks conformes), `16`, `18`, `20`, `22`, `23`, `25` (`25-compliant-v326-polyglot-frameworks-and-kotlin`).
-  - **Fixtures Adversarios y Políglotas (`17`):** Defectos sintéticos `FAKE_TEST_ONLY_...` sembrados intencionalmente sobre los `16` stacks (incl. `iac/insecure.tf` HCL `SEC-03`), frameworks Nivel-1 sin imagen nueva y Kotlin JVM (`24-v326-polyglot-frameworks-and-kotlin-parity`), trampas anti-spoofing SDD/Living Roadmap (`19`), `SEC-17` Unicode smuggling y zizmor (`21`) y vibe-rescue (`06`).
+  - **Fixtures Adversarios, Seguridad, L14 y Frontend (`20`):** Defectos sintéticos `FAKE_TEST_ONLY_...` sembrados intencionalmente sobre los `16` stacks (incl. `iac/insecure.tf` HCL `SEC-03`), frameworks Nivel-1 sin imagen nueva y Kotlin JVM (`24-v326-polyglot-frameworks-and-kotlin-parity`), trampas anti-spoofing SDD/Living Roadmap (`19`), `SEC-17` Unicode smuggling y zizmor (`21`), vibe-rescue (`06`), supply-chain MCP y P0 fail-closed (`26-v329-security-mcp-supplychain-and-failclosed`), Capa 14 PBT/orden/evolución/trazas OTel (`27-l14-pbt-order-evolution-and-traces`) y frontend VRT/WCAG 2.2/i18n/RTL/DST (`28-frontend-vrt-wcag22-i18n-rtl-dst`).
 
 ### Socketless Chaos Proxy y Red-Teaming MCP Dual-Mode
 
-- **Socketless Chaos Proxy (`harness/chaos-proxy/server.mjs`):** Incluido en los `5` labs Ops/CLI (`0` `/var/run/docker.sock`, corre no-root en puerto efímero de `127.0.0.1`). Inyecta de forma programática latencia (`delayMs`), códigos HTTP de error (`status`, p. ej. `503` transitorio para validar reintentos y circuit breakers) y cierres TCP abruptos (`resetSocket`), devolviendo telemetría `{ requests, injectedFaults }`.
+- **Socketless Chaos Proxy (`harness/chaos-proxy/server.mjs` y `.agents/scripts/socketless_chaos_proxy.py`):** Usado en `qa-11x` (`endurance` y blueprints L12) y los labs Ops/CLI (`0` `/var/run/docker.sock`, corre no-root en puerto efímero de `127.0.0.1`). Inyecta de forma programática latencia (`delayMs`), códigos HTTP de error (`status`, p. ej. `503` transitorio para validar reintentos y circuit breakers) y cierres TCP abruptos (`resetSocket`), devolviendo telemetría `{ requests, injectedFaults }`.
 - **Seguridad MCP Dual-Mode (`hostgrid-lab`, `mcp-proxmox-lab`, `mcp-mikrotik-lab`):**
   - **Modo 1 (`$0` Offline):** Barre esquemas y descripciones de herramientas MCP buscando inyecciones de prompt / tool-poisoning dentro de `--network none`.
   - **Modo 2 (Red Team Opt-In):** Valida suites OWASP LLM Top 10 en `ai-evals/promptfooconfig.yaml` sin acoplar gasto LLM al CI por defecto.

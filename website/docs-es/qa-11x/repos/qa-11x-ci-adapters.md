@@ -1,7 +1,7 @@
 # `qa-11x-ci-adapters` — Adaptadores CI Multi-Forja Solo Verificación
 
 - **Repositorio:** [`tecno-consultores/qa-11x-ci-adapters`](https://github.com/tecno-consultores/qa-11x-ci-adapters)
-- **Distribución:** [GitHub Releases](https://github.com/tecno-consultores/qa-11x-ci-adapters/releases/latest) (fijado por SHA-40; integra `@sinfallas/mcp-qa-11x`, `47` reglas estáticas incl. `QA-IGNORE-FORBIDDEN` y `SEC-FAIL-CLOSED-HTTP`) · **Stack:** Python stdlib puro (`dependencies = []`) + Bash (`core/qa-11x-ci-runner.sh`) + Plantillas YAML · Licencia MIT
+- **Distribución:** [GitHub Releases](https://github.com/tecno-consultores/qa-11x-ci-adapters/releases/latest) (fijado por SHA-40; integra `@sinfallas/mcp-qa-11x`, `48` reglas estáticas incl. `QA-IGNORE-FORBIDDEN`, `SEC-FAIL-CLOSED-HTTP` y `QA-UI-I18N-01`) · **Stack:** Python stdlib puro (`dependencies = []`) + Bash (`core/qa-11x-ci-runner.sh`) + Plantillas YAML · Licencia MIT
 
 ---
 

@@ -10,7 +10,7 @@
 | :-: | :--- | :---: | :--- |
 | 1 | `inspect_project_config` | `core` | Detect 16 stacks (incl. dual-engine `iac/`), Level-1 polyglot frameworks & Kotlin JVM, linter flags, missing pillars, `6` Companion MCP categories (incl. `persistent_memory` / `engram`), tier readiness, and update status |
 | 2 | `inspect_ast_blast_radius` | `core` | Query `graphify-out/graph.json` (incl. `*.astro`, `*.razor`, `*.cshtml`) for code Q&A, hotspots, and pre-edit blast radius |
-| 3 | `audit_test_pyramid_gaps` | `core` | Audit L01–L13 coverage gaps, orphan files/APIs (incl. Astro, Remix/RRv7, TanStack Start, Litestar, Blazor/bUnit, Quarkus/Micronaut/Ktor, Kotlin JVM), and spec coverage |
+| 3 | `audit_test_pyramid_gaps` | `core` | Audit L01–L14 coverage gaps (incl. enterprise-only `L14_PROPERTY_STATEFUL_METAMORPHIC`), orphan files/APIs (incl. Astro, Remix/RRv7, TanStack Start, Litestar, Blazor/bUnit, Quarkus/Micronaut/Ktor, Kotlin JVM), and spec coverage |
 | 4 | `fetch_blueprint_bundle` | `core` | Fetch SHA-256 verified stack blueprints & scripts (`include_content: false` index mode) |
 | 5 | `bootstrap_or_merge_11x` | `core` | Surgically merge `.example` templates without altering app code (`dry_run` default) |
 | 6 | `init_or_append_agents_md` | `core` | Create/update `AGENTS.md` Thin-Repo connector, `.qa-11x.json`, and governance docs |
@@ -19,14 +19,14 @@
 | 9 | `session_flight_recorder` | `core` | Atomic `save`/`recover`/`clear` of `0600` `session_checkpoint.json` & `ACTIVE_TASK.md`; `clear` emits additive `SEC-06`-redacted `memory_handoff_hint` (`<= 500` chars) preserving pre-clear `spec_path` context |
 | 10 | `run_ephemeral_qa` | `core` | Run serialized Rule Zero Docker QA stages (`lint`, `unit`, `sast`, `all`, etc.), `expect_red`, auto-clean L1 |
 | 11 | `clean_workspace_11x` | `core` | 3-level cleanup (L1 caches incl. `.astro`, `.react-router`, `.tanstack`, stopped containers, orphan nets; preserves reports, Docker images & `PROTECTED_BREAKER_REL_PATHS` incl. `.agents/.cache/convergence_state.json`) |
-| 12 | `audit_security_stig_owasp` | `core` | 22 STIG V6R5 / ASVS 5.0 controls + 47 static rules (`+SEC-FAIL-CLOSED-HTTP`, `+SEC-03` HCL & Kotlin SQL templates, `SEC-10` `.env` perm guard, `QA11X_REFERENCE_DATE`, `ENTERPRISE_HOLLOW_GATE`), SARIF 2.1.0, baseline |
+| 12 | `audit_security_stig_owasp` | `core` | 22 STIG V6R5 / ASVS 5.0 controls + 48 static rules (`+QA-UI-I18N-01`, `+SEC-FAIL-CLOSED-HTTP`, `+SEC-03` HCL & Kotlin SQL templates, expanded `SEC-17`, `SEC-10` `.env` perm guard, `<= 90d` `QA-IGNORE-EXPIRED`, `FORBIDDEN_BASELINE_RULES`, `QA11X_REFERENCE_DATE`, `ENTERPRISE_HOLLOW_GATE`), SARIF 2.1.0, baseline |
 | 13 | `certify_11x_gate` | `core` | `13+1`-check pre-commit certification gate (incl. Gate 7 Drizzle/TypeORM/Exposed parity & opt-in cryptographic `RED -> GREEN`) |
 | 14 | `analyze_ecosystem_specs` | `ext` | Zero-footprint multi-repo `:ro` reverse-specs (incl. Level-1 polyglot routes & Kotlin DTOs), OpenAPI 3.1, HTML explorer |
 | 15 | `audit_vibe_prototype` | `ext` | Diagnose/harden AI prototypes (`VIBE-SEC-001`..`QA-005`) + PG17 RLS SQL |
 | 16 | `evaluate_agent_trajectory` | `ext` | Offline/Docker evaluation of agent trajectories & RAG (`rawTrace`, AST order) |
 | 17 | `run_llm_red_team` | `ext` | Audit Promptfoo configs vs OWASP LLM Top 10 & run offline/Docker probes |
 | 18 | `validate_calm_architecture` | `ext` | Validate FINOS CALM `1.2` models, 7 mandatory QA-11X controls, auto-discovery, duplicate-key/dangling-control checks & `"architecture/calm.json": "declined"` |
-| 19 | `evaluate_release_gate` | `ext` | Evaluate `GO`/`NO_GO` release gate from anti-XXE JUnit XML, telemetry & defects |
+| 19 | `evaluate_release_gate` | `ext` | Evaluate `GO`/`NO_GO` release gate from anti-XXE JUnit XML, telemetry, defects, and additive Meta-Gates `MG-05` (`release_evolution_dr`) & `MG-06` (`supply_chain_privacy_mcp`) |
 | 20 | `sync_enterprise_tms` | `ext` | Zero-infra traceability sync (`inventory`/`push`/`pull`) for Jira, Zephyr, Xray, GitHub Issues |
 
 ### `--toolset` Filtering (`QA_11X_TOOLSET`)

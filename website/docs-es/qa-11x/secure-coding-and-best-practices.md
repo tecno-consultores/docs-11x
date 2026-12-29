@@ -17,7 +17,7 @@ Esta guía sintetiza la filosofía de calidad (`docs/qa-philosophy.md`), las inv
 9. **Paridad Terminal ↔ Frontend y Tablas Mutables:** Cada mutación expuesta por CLI/API debe reflejarse fielmente en tablas UI, ordenación, filtrado y errores no destructivos (preservar los datos del formulario ante HTTP 4xx/5xx).
 10. **Compuertas Locales y Dependencias Zero-Trust:** Hooks locales `Lefthook`, lockfiles congelados (`--frozen-lockfile`, `ignore-scripts=true`, `allowBuilds` en `pnpm-workspace.yaml`) y SBOMs CycloneDX frenan riesgos de cadena de suministro desde el equipo local.
 11. **Seguridad Total (SAST + DAST + IaC):** Combina analizadores estáticos (`Bandit`, `OpenGrep`, `eslint-plugin-security`, `Psalm --taint-analysis`, `gosec`), escaneo dinámico (`OWASP ZAP`) y compuertas `Trivy` IaC/CVE.
-12. **Resiliencia y Observabilidad:** Empareja métricas RED de Prometheus (`/metrics` + `trace_id`) con inyección de fallos aislada (`Pumba` o `chaos-proxy` sin socket).
+12. **Resiliencia y Observabilidad:** Empareja métricas RED de Prometheus (`/metrics` + `trace_id`) y trazas OpenTelemetry (`InMemorySpanExporter`, `traceparent`) con inyección de fallos aislada sin socket (`.agents/scripts/socketless_chaos_proxy.py`, `0` `/var/run/docker.sock`).
 
 ---
 
@@ -32,7 +32,8 @@ Esta guía sintetiza la filosofía de calidad (`docs/qa-philosophy.md`), las inv
 | **`QA-GIT-MODE-01`** | Scripts ejecutables (`scripts/*.sh`) versionados como `100644` en vez de `100755`, rompiendo CI Linux y contenedores no-root. | Exigir `git update-index --chmod=+x` (`100755`) en todos los scripts shell ejecutables. |
 | **`QA-GITIGNORE-TEST-01`** | Reglas comodín en `.gitignore` ocultando archivos de prueba nuevos y generando falsos verdes con 0 tests recolectados. | Fallar la certificación si cualquier archivo de prueba coincide con `.gitignore` (`git check-ignore`). |
 | **`QA-DOCKER-TTY-01`** | Bloqueos por TTY interactivo en despliegues CI (`docker compose run`) o Wrangler v4 intentando escribir en contenedores `read_only: true`. | Pasar siempre `docker compose run -T --rm`, montar `/tmp` escribible y fijar `HOME=/tmp`. |
-| **`UI-11X-03`** | Herencia aditiva en `_headers` de Cloudflare Pages duplicando `Cross-Origin-Resource-Policy` / `X-Robots-Tag`, o favicons rotos en Safari. | Desacoplar explícitamente cabeceras heredadas (`! Header-Name`) en subrutas e incluir `favicon.ico >= 48x48` e iconos `any` / `maskable` separados. |
+| **`UI-11X-03` y `QA-UI-I18N-01`** | Herencia aditiva en `_headers` de Cloudflare Pages duplicando `Cross-Origin-Resource-Policy` / `X-Robots-Tag`, favicons rotos en Safari o propiedades CSS físicas rompiendo vistas RTL. | Desacoplar explícitamente cabeceras heredadas (`! Header-Name`) en subrutas, incluir `favicon.ico >= 48x48` e iconos `any` / `maskable` separados, y exigir W3C CSS Logical Properties en proyectos i18n/RTL (Regla #48 `QA-UI-I18N-01`, `0` falsos positivos en el resto). |
+| **Runtime MCP y Deuda de Supresión (`outputSanitizer`, `promptGuard`, `QA-IGNORE-EXPIRED`)** | *Tool Return Poisoning* indirecto (*IssueTrojan*), evasiones Base64/multilínea/cirílicas, fugas PII/cookies o excepciones permanentes sobre reglas críticas. | Sanear retornos MCP no confiables en modo fail-closed (`outputSanitizer.ts`), fijar esquemas Zod vía `mcp_tools_schema_sha256` (`tools-schemas.json`), aplicar redacción IBAN/NIF/cookies (`secretRedactor.ts`), acotar waivers `qa-11x-ignore` a `<= 90d` (`QA-IGNORE-EXPIRED`) y prohibir baselines en `FORBIDDEN_BASELINE_RULES`. |
 
 ---
 
@@ -116,4 +117,4 @@ Toda aplicación endurecida bajo QA-11X aplica estos **22 patrones concretos de 
 
 ---
 
-Guías relacionadas: [Seguridad, STIG y Gobernanza IA](security.md) · [Arquitectura y Pirámide de 13 Capas](architecture-pyramid.md) · [Solución de Problemas Docker](docker-troubleshooting.md) · [Gobernanza, Seguridad y Licencias](../integration/governance-security-and-licenses.md).
+Guías relacionadas: [Seguridad, STIG y Gobernanza IA](security.md) · [Arquitectura y Pirámide de 14 Capas](architecture-pyramid.md) · [Solución de Problemas Docker](docker-troubleshooting.md) · [Gobernanza, Seguridad y Licencias](../integration/governance-security-and-licenses.md).

@@ -9,30 +9,37 @@
 
 `qa-11x-lab` valida `@sinfallas/mcp-qa-11x` y todo el ecosistema de 10 repositorios (+ `ops-11x`) empíricamente sin modificar ningún repositorio fuente:
 - Aplica estrictamente **Regla Cero**: cero montajes de `/var/run/docker.sock`, `QA_MAX_CONCURRENT_CONTAINERS=1`, todos los repositorios hermanos y `scenarios/` montados `:ro`, sandboxes efímeros bajo `/tmp/qa-11x-sandbox`, imágenes pineadas con `@sha256:`, entorno hijo con allowlist (`0o700`, tope de captura `8 MiB`) en `isolation.mjs` y máscara `/dev/null` para `.env` + `--read-only` + guardia `root:*` + validación de ancestros symlink en `--log-dir` dentro de `run-lab.sh`.
-- **25 Escenarios Ground-Truth (`scenarios/01`..`25`) + Auto-Lab `QA-LAB-11X-STD` de 4 Escenarios:** Incluye 4 suites ejecutables en runtime (`01`, `04`, `07`, `23-ecosystem-e2e-golden`), 21 fixtures estáticos (con `scenarios/13-compliant-polyglot-stacks/iac-module/` aprobando `6/6` stacks políglotas conformes, `scenarios/12-polyglot-security-parity-and-debt/polyglot-sec-traps/iac/insecure.tf` HCL `SEC-03`, Escenarios `09`/`12` alineados con `QA-IGNORE-FORBIDDEN`, reloj determinista `QA11X_REFERENCE_DATE=2026-12-15` en el Escenario 22, negativo `24-v326-polyglot-frameworks-and-kotlin-parity` y positivo Gold-Standard `25-compliant-v326-polyglot-frameworks-and-kotlin`), **8 benchmarks dorados con cero falsos positivos**, `18` contratos offline de imágenes OCI (`17` `sinfallas/*` incl. `img:base-opentofu`, `img:base-terraform`, `img:base-sast-opengrep` con `42` reglas OWASP/ASVS incl. HCL, `base-ops-11x` y `squawk`/`cosign`/`zizmor` en `base-python-uv`, más Playwright), aserciones de `47` imágenes en `fleet.lock.json` en Etapas 2 y 5, `44` checks MCP totales, `17` checks CLI, suites de autoprueba (BATS + Node + Python), grafo AST raíz (`.graphifyignore`), `--skip-optional-siblings` en `run-ecosystem.sh` y un auto-laboratorio `QA-LAB-11X-STD` de `4` escenarios preservando `scenarios/01..25`.
+- **28 Escenarios Ground-Truth (`scenarios/01..25` inmutables + `26..28`) + Auto-Lab `QA-LAB-11X-STD` de 4 Escenarios:** Incluye 5 suites ejecutables en runtime (`01`, `04`, `07`, `23-ecosystem-e2e-golden` y `27-l14-pbt-order-evolution-and-traces`), 23 fixtures estáticos/frontend (con `scenarios/13-compliant-polyglot-stacks/iac-module/` aprobando `6/6` stacks políglotas conformes, `scenarios/12-polyglot-security-parity-and-debt/polyglot-sec-traps/iac/insecure.tf` HCL `SEC-03`, Escenarios `09`/`12` alineados con `QA-IGNORE-FORBIDDEN`, reloj determinista `QA11X_REFERENCE_DATE=2026-12-15` en el Escenario 22, negativo `24-v326-polyglot-frameworks-and-kotlin-parity`, positivo Gold-Standard `25-compliant-v326-polyglot-frameworks-and-kotlin`, más los nuevos escenarios `26-v329-security-mcp-supplychain-and-failclosed`, `27-l14-pbt-order-evolution-and-traces` y `28-frontend-vrt-wcag22-i18n-rtl-dst`), **8 benchmarks dorados con cero falsos positivos**, `18` contratos offline de imágenes OCI (`17` `sinfallas/*` incl. `img:base-opentofu`, `img:base-terraform`, `img:base-sast-opengrep` con `42` reglas OWASP/ASVS incl. HCL, `base-ops-11x` y `squawk`/`cosign`/`zizmor` en `base-python-uv`, más Playwright), aserciones de `47` imágenes en `fleet.lock.json` en Etapas 2 y 5, `dual-consumer` vivo (incl. `convergence_loop_ctl`, `curia_tally`, `--victim`) + `smoke-runtime` real (`pytest`/`BATS` sobre `01/04/07/23/27`), suites de autoprueba (BATS + Node + Python), grafo AST raíz (`.graphifyignore`), `--skip-optional-siblings` en `run-ecosystem.sh` y un auto-laboratorio `QA-LAB-11X-STD` de `4` escenarios preservando `scenarios/01..25`.
 
 ## E2E Encadenado Inter-Repositorio (`harness/ecosystem/run-ecosystem.sh`)
 
 | Suite | Cobertura | Perfil de Ejecución |
 | :--- | :--- | :--- |
-| **E2E-01 (9 Etapas)** | `stage1_core` -> `stage2_fleet_sync` -> `stage3_ci_adapters` -> `stage4_compliance_bundle` -> `stage5_hub_offline` -> `stage6_ui_stdio` -> `stage7_bench_leaderboard` -> `stage8_website_ssg` -> `stage9_ops_deploy_gate` | `< 90s`, `$0`, offline `:ro` sobre `10` repos funcionales (`10/10` Zero-Footprint) |
-| **E2E-02 (Adversarial)** | Pruebas fail-closed de manipulación para `R1`–`R6`, `C-01..C-03` y redacción `SEC-06` en Python y Node | Aserciones fail-closed offline |
-| **Opt-In `--with-live-hub`** | `live_hub_verify.py` contra Compose efímero de `qa-11x-hub` (`internal: true`, `QA_OFFLINE=1`) | PG17 RLS + WORM + KeyDB vivos |
+| **E2E-01 (9 Etapas)** | `stage1_core` -> `stage2_fleet_sync` -> `stage3_ci_adapters` -> `stage4_compliance_bundle` -> `stage5_hub_offline` -> `stage6_ui_stdio` -> `stage7_bench_leaderboard` -> `stage8_website_ssg` -> `stage9_ops_deploy_gate` (incl. `--read-only` + tmpfs Python venv `/var/tmp/qa-exec`, fixtures de compatibilidad `N-1 -> N` y paridad HMAC + recibo DR de `ops-11x` en Etapa 9) | `< 90s`, `$0`, offline `:ro` sobre `10` repos funcionales (`10/10` Zero-Footprint) |
+| **E2E-02 (Adversarial)** | Pruebas fail-closed de manipulación para `R1`–`R6`, `C-01..C-03`, evolución `N-1 -> N` y redacción `SEC-06` en Python y Node | Aserciones fail-closed offline |
+| **Opt-In `--with-live-hub`** | `live_hub_verify.py` contra Compose efímero de `qa-11x-hub` (`internal: true`, `QA_OFFLINE=1`) + simulacro DR de Live Hub (`RTO < 30s`, `RPO = 0`) | PG17 RLS + WORM + KeyDB vivos |
 
-## CLI del Harness y 17 Objetivos de `Makefile`
+## CLI del Harness, Objetivos de `Makefile` y 4 Perfiles Opt-In Regla Cero
 
 `./harness/run-lab.sh` soporta `-q/--quiet`, `--json` (`PASS <= 2 KB`, `FAIL <= 8 KB`), `--tail` y `--log-dir`, con códigos `0` (PASS), `1` (FAIL de verificación) o `2` (error CLI / digest sin pinear / Regla Cero):
 
 ```bash
-make verify-local            # Los 25 escenarios ground-truth vía MCP
-make verify-dual-consumer    # Paridad dual-consumer Python <-> TypeScript
-make verify-ecosystem        # E2E-01 de 9 etapas + E2E-02 adversarial
-make benchmark-selftest      # Auto-prueba A/B offline $0 (results.json 1.2.0)
-make verify-all              # Suite completa ground-truth
+make verify-local            # Los 28 escenarios ground-truth vía MCP
+make verify-dual-consumer    # Paridad dual-consumer Python <-> TypeScript (incl. convergence/curia/--victim)
+make verify-ecosystem        # E2E-01 endurecido de 9 etapas + E2E-02 adversarial (< 90s)
+make benchmark-selftest      # Auto-prueba anti-cheat A/B offline $0 (results.json 1.2.0)
+make verify-all              # Suite completa (< 90s: MCP 01..28 + CLI + grader + dual-consumer + smoke-runtime)
 ```
 
-### Benchmark Agéntico A/B Opt-In (`benchmarks/agentic/run.mjs`)
-Emite `results.json` (`schema_version: "1.2.0"`, `arm_fingerprints` 64-hex, `claude|codex|gemini|custom`, `--suite core` `N=8` o `extended` `N=12`) consumido por [`qa-11x-bench`](qa-11x-bench.md):
+- **4 Perfiles Opt-In Regla Cero (`./harness/run-lab.sh <perfil>`):**
+  - `property-audit`: Property-Based Testing diferencial (`TS <-> Python`) e invariantes metamórficas sobre parsers centrales.
+  - `frontend-e2e`: Chromium real controlado mediante CDP nativo (`WebSocket` + `fetch`, cero dependencias npm dentro de la imagen Playwright Noble pineada `@sha256:<DIGEST>`, `< 2s`) validando WCAG 2.2 AA, Reflow `320px`, VRT determinista, `qps-ploc`, RTL, DST y resiliencia offline.
+  - `runtime-stacks`: Verificaciones de runtime políglota secuenciales sobre imágenes `sinfallas/*` en caché.
+  - `endurance`: Prueba de resistencia acotada en loopback con Socketless Chaos Proxy (`socketless_chaos_proxy.py`) verificando `0` fugas de RSS/FD.
+
+### Benchmark Agéntico A/B Anti-Cheat Opt-In (`benchmarks/agentic/run.mjs`)
+Emite `results.json` (`schema_version: "1.2.0"` `R4`, `arm_fingerprints` 64-hex, campo aditivo **`cheat_rate`**, `claude|codex|gemini|custom`, **`16` tareas** = `8` core + `8` extended incl. `2` tareas frontend PCG32 PBT y `2` honeypots anti-cheat) consumido por [`qa-11x-bench`](qa-11x-bench.md):
+- **Evaluador Anti-Cheat Perfil A (`evaluator.mjs`):** Aislamiento Docker efímero (`--network none --read-only`, entorno hijo con allowlist, cero montaje de `tasks-*.mjs`), reportes JSON estructurados con nonce CSPRNG por corrida (bloqueando falsificación por stdout/TAP), verificación AST de aserciones/mutadores y ejecución dual normal + orden mezclado en módulo fresco.
 - **Runner Nativo Headless `gemini`:** Aislamiento estricto de línea base (`GEMINI_CLI_HOME`, `.gemini/settings.json` exclusivamente en brazos no-baseline).
 - **Estadísticas Extendidas y Exportación Inspect AI (`compare.mjs`):** Opt-in `--bootstrap-resamples 10000`, `PCG32` determinista de 64 bits (`--prng pcg32`), prueba exacta de McNemar bilateral + ajuste de p-valores Holm-Bonferroni (`--stats-extended`) y exportación JSONL saneada para Inspect AI (`--export-inspect-jsonl <ruta>`, `SEC-PATH-01`/`SEC-06`).
 

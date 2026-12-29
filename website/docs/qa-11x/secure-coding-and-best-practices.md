@@ -17,7 +17,7 @@ This guide distills the engineering philosophy (`docs/qa-philosophy.md`), mandat
 9. **Terminal ↔ Frontend Parity & Mutable Tables:** Every backend mutation exposed via CLI/API must round-trip cleanly in UI tables, sorting, filtering, and non-destructive error banners (preserve form input on HTTP 4xx/5xx).
 10. **Local Gates & Zero-Trust Dependencies:** Pre-commit/pre-push `Lefthook` hooks, frozen lockfiles (`--frozen-lockfile`, `ignore-scripts=true`, `pnpm-workspace.yaml` `allowBuilds`), and CycloneDX SBOMs stop supply-chain drift at the developer machine.
 11. **Total Security (SAST + DAST + IaC):** Combine static analyzers (`Bandit`, `OpenGrep`, `eslint-plugin-security`, `Psalm --taint-analysis`, `gosec`), dynamic scanning (`OWASP ZAP`), and `Trivy` IaC/CVE gates.
-12. **Resilience & Observability:** Pair Prometheus RED metrics (`/metrics` + `trace_id`) with isolated fault injection (`Pumba` or socketless `chaos-proxy`).
+12. **Resilience & Observability:** Pair Prometheus RED metrics (`/metrics` + `trace_id`) and OpenTelemetry spans (`InMemorySpanExporter`, `traceparent`) with isolated zero-socket fault injection (`.agents/scripts/socketless_chaos_proxy.py`, `0` `/var/run/docker.sock`).
 
 ---
 
@@ -32,7 +32,8 @@ This guide distills the engineering philosophy (`docs/qa-philosophy.md`), mandat
 | **`QA-GIT-MODE-01`** | Executable scripts (`scripts/*.sh`) committed as `100644` instead of `100755`, breaking Linux CI and non-root containers. | Enforce `git update-index --chmod=+x` (`100755`) on all shell entrypoints. |
 | **`QA-GITIGNORE-TEST-01`** | Wildcard `.gitignore` rules accidentally hiding new test files so suites pass with 0 tests collected. | Fail certification if any test file matches `.gitignore` (`git check-ignore`). |
 | **`QA-DOCKER-TTY-01`** | Interactive TTY hangs during CI/automated deploys (`docker compose run`) or Wrangler v4 writing in `read_only: true` containers. | Always pass `docker compose run -T --rm`, mount `/tmp` writable, and set `HOME=/tmp`. |
-| **`UI-11X-03`** | Cloudflare Pages `_headers` additive inheritance duplicating `Cross-Origin-Resource-Policy` / `X-Robots-Tag`, or broken Safari favicons. | Explicitly detach inherited headers (`! Header-Name`) on subpath rules and ship `favicon.ico >= 48x48` + separate `any` / `maskable` icons. |
+| **`UI-11X-03` & `QA-UI-I18N-01`** | Cloudflare Pages `_headers` additive inheritance duplicating `Cross-Origin-Resource-Policy` / `X-Robots-Tag`, broken Safari favicons, or physical CSS directional properties breaking RTL layouts. | Explicitly detach inherited headers (`! Header-Name`) on subpath rules, ship `favicon.ico >= 48x48` + separate `any` / `maskable` icons, and enforce W3C CSS Logical Properties on i18n/RTL projects (Rule #48 `QA-UI-I18N-01`, `0` false positives elsewhere). |
+| **MCP Runtime & Suppression Debt (`outputSanitizer`, `promptGuard`, `QA-IGNORE-EXPIRED`)** | Indirect Tool Return Poisoning (*IssueTrojan*), Base64/split-line/Cyrillic prompt-injection bypasses, PII/cookie leakage, or permanent suppression waivers on critical rules. | Sanitize untrusted MCP tool outputs fail-closed (`outputSanitizer.ts`), pin Zod schemas via `mcp_tools_schema_sha256` (`tools-schemas.json`), enforce IBAN/NIF/cookie redaction (`secretRedactor.ts`), cap inline `qa-11x-ignore` waivers at `<= 90d` (`QA-IGNORE-EXPIRED`), and forbid baseline waivers on `FORBIDDEN_BASELINE_RULES`. |
 
 ---
 
@@ -116,4 +117,4 @@ Every application hardened under QA-11X enforces these **22 concrete mitigation 
 
 ---
 
-Related guides: [Security, STIG & AI Governance](security.md) · [13-Layer Architecture & Pyramid](architecture-pyramid.md) · [Docker Troubleshooting](docker-troubleshooting.md) · [Governance, Security & Licenses](../integration/governance-security-and-licenses.md).
+Related guides: [Security, STIG & AI Governance](security.md) · [14-Layer Architecture & Pyramid](architecture-pyramid.md) · [Docker Troubleshooting](docker-troubleshooting.md) · [Governance, Security & Licenses](../integration/governance-security-and-licenses.md).

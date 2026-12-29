@@ -141,5 +141,5 @@ Para automatizar la rotación de digests en múltiples repositorios con lockfile
 
 - [Blueprints Políglotas (16 Stacks)](blueprints.md) — toolchains QA-11X por stack e imágenes verificadas de la flota.
 - [Solución de Problemas Docker Regla Cero](docker-troubleshooting.md) — permisos UID `10001`, salidas OOM (`137`), builds pnpm `SEC-09` y limpieza de cachés.
-- [Inicio Rápido QA-11X](quickstart.md) — flujo completo opcional de 13 capas usando estas imágenes.
+- [Inicio Rápido QA-11X](quickstart.md) — flujo completo opcional de 14 capas usando estas imágenes.
 - [Docker Hub MCP](../dockerhub-mcp/index.md) — inspección de solo lectura del registro, auditoría de tags y verificación de digests.

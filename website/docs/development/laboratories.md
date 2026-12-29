@@ -20,7 +20,7 @@ Beyond unit and integration tests, the 11X Family verifies real-world security b
 
 | Laboratory Repository | Verified Upstream Target | Default `TARGET_REL` | License (SPDX) | Scenarios / Scope |
 | :--- | :--- | :--- | :---: | :--- |
-| [`tecno-consultores/qa-11x-lab`](https://github.com/tecno-consultores/qa-11x-lab) | `qa-11x` (`qa-testing-blueprints`) + `10` repos | `../qa-testing-blueprints` (`QA11X_UPSTREAM_DIR`) | `MIT` | **`25`** scenarios (`01`..`25`) + `9`-stage E2E (`E2E-01`/`E2E-02`) + `18` OCI contracts + A/B benchmark + `4`-scenario self-lab |
+| [`tecno-consultores/qa-11x-lab`](https://github.com/tecno-consultores/qa-11x-lab) | `qa-11x` (`qa-testing-blueprints`) + `10` repos | `../qa-testing-blueprints` (`QA11X_UPSTREAM_DIR`) | `MIT` | **`28`** scenarios (`01..25` immutable + `26..28`) + hardened `9`-stage E2E (`N-1 -> N` + DR) + `18` OCI contracts + anti-cheat A/B benchmark (`16` tasks, `cheat_rate`) + `4` opt-in profiles + `4`-scenario self-lab |
 | [`tecno-consultores/ops-11x-lab`](https://github.com/tecno-consultores/ops-11x-lab) | `ops-11x` | `../ops-11x` | `MIT` | **`7`** scenarios (`01`..`07`, incl. Scenario `07` Wave 3 simplified hybrid stack + `verify-deploy` + GitHub Actions CD) |
 | [`tecno-consultores/hostgrid-lab`](https://github.com/tecno-consultores/hostgrid-lab) | `HostGrid` | `../HostGrid` | **`GPL-3.0-only`** | **`7`** scenarios (`01`..`07`) |
 | [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) | `mcp-proxmox-rest` | `../mcp-proxmox-rest` | `MIT` | **`7`** scenarios (`01`..`07`, incl. Scenario `05` Safe Mode v2 `PlanStore` + Scenario `07` `proxmox_provision_guest`) |
@@ -87,12 +87,12 @@ LAB_UPSTREAM_DIR=/path/to/mcp-proxmox-rest \
 Before running `qa-11x-lab`, ensure `mcp-server/dist/index.js` is built inside `${QA11X_UPSTREAM_DIR}` using pinned non-root Docker (`pnpm run build`). Host `make` is optional; `./harness/run-lab.sh` exposes every suite directly:
 
 ```bash
-./harness/run-lab.sh all                        # Full ground-truth suite (MCP + CLI + reverse-specs grader)
-./harness/run-lab.sh sandbox                    # Copy scenarios/01..25 into /tmp/qa-11x-sandbox
-./harness/run-lab.sh local                      # All 25 read-only scenarios (Zero-Footprint)
+./harness/run-lab.sh all                        # Full suite (< 90s: MCP 01..28 + CLI + grader + dual-consumer + smoke-runtime)
+./harness/run-lab.sh sandbox                    # Copy scenarios/01..28 into /tmp/qa-11x-sandbox
+./harness/run-lab.sh local                      # All 28 read-only scenarios (Zero-Footprint)
 ./harness/run-lab.sh scenario 23-ecosystem-e2e-golden
-./harness/run-lab.sh ecosystem                  # 9-stage E2E-01 + adversarial E2E-02 (< 90s, $0, :ro)
-./harness/run-lab.sh ecosystem --with-live-hub  # Opt-in live qa-11x-hub Compose (PG17+KeyDB+API, internal: true)
+./harness/run-lab.sh ecosystem                  # Hardened 9-stage E2E-01 + adversarial E2E-02 (< 90s, $0, :ro, N-1 -> N)
+./harness/run-lab.sh ecosystem --with-live-hub  # Opt-in live qa-11x-hub Compose + DR drill readiness (RTO < 30s, RPO = 0)
 ./harness/run-lab.sh resources                  # 13 MCP resources (?lang=en|es), 16 stacks, --toolset, promptGuard
 ./harness/run-lab.sh mutations                  # Read-only + mutating MCP tools (bootstrap, reconcile, clean, RED->GREEN)
 ./harness/run-lab.sh cli                        # End-to-end CLI suite across all 14 subcommands
@@ -101,19 +101,24 @@ Before running `qa-11x-lab`, ensure `mcp-server/dist/index.js` is built inside `
 ./harness/run-lab.sh reverse-specs-selftest     # Grader self-test
 ./harness/run-lab.sh grade-reverse-specs --scenario 01-ecosystem-python-vue-ionic \
   --analysis-dir /tmp/qa-11x-sandbox/01-ecosystem-python-vue-ionic/analisis
-./harness/run-lab.sh dual-consumer              # Python <-> TypeScript dual-consumer parity
-./harness/run-lab.sh benchmark-selftest         # $0 offline agentic A/B self-test (results.json 1.2.0)
+./harness/run-lab.sh dual-consumer              # Python <-> TypeScript dual-consumer parity (incl. convergence/curia/--victim)
+./harness/run-lab.sh smoke-runtime              # Real pytest + BATS runtime checks on scenarios 01/04/07/23/27
+./harness/run-lab.sh property-audit             # Opt-in Differential PBT (TS <-> Py) & metamorphic invariants
+./harness/run-lab.sh frontend-e2e               # Opt-in real Chromium CDP E2E (WCAG 2.2, Reflow 320px, VRT, qps-ploc/RTL, DST, offline)
+./harness/run-lab.sh runtime-stacks             # Opt-in sequential polyglot runtime checks on cached sinfallas/* images
+./harness/run-lab.sh endurance                  # Opt-in Socketless Chaos Proxy loopback soak (0 RSS/FD leak)
+./harness/run-lab.sh benchmark-selftest         # $0 offline anti-cheat agentic A/B self-test (16 tasks, results.json 1.2.0)
 ./harness/run-lab.sh clean                      # Purge /tmp/qa-11x-sandbox
 ```
 
-- **Scenario Split (`01`..`25`):**
-  - **Runtime-executable (`4`):** `01/api-fastapi`, `04-python-cli-and-bash`, `07-compliant-enterprise-11x`, `23-ecosystem-e2e-golden` (real `pytest`/`BATS` suites executed under `--read-only --network none`).
+- **Scenario Split (`01..25` immutable + `26..28`):**
+  - **Runtime-executable (`5`):** `01/api-fastapi`, `04-python-cli-and-bash`, `07-compliant-enterprise-11x`, `23-ecosystem-e2e-golden`, and `27-l14-pbt-order-evolution-and-traces` (real `pytest`/`BATS` suites executed under `--read-only --network none`).
   - **Positive Gold-Standard Benchmarks (`8`, zero false positives):** `07`, `13` (incl. `iac-module/` `6/6` compliant stacks), `16`, `18`, `20`, `22`, `23`, `25` (`25-compliant-v326-polyglot-frameworks-and-kotlin`).
-  - **Adversarial & Polyglot Trap Fixtures (`17`):** Deliberately seeded synthetic `FAKE_TEST_ONLY_...` defects covering all `16` stacks (incl. `iac/insecure.tf` HCL `SEC-03`), Level-1 zero-new-image frameworks & Kotlin JVM (`24-v326-polyglot-frameworks-and-kotlin-parity`), SDD/Living Roadmap anti-spoofing (`19`), `SEC-17` Unicode smuggling & zizmor (`21`), and vibe-rescue (`06`).
+  - **Adversarial, Security, L14 & Frontend Fixtures (`20`):** Deliberately seeded synthetic `FAKE_TEST_ONLY_...` defects covering all `16` stacks (incl. `iac/insecure.tf` HCL `SEC-03`), Level-1 zero-new-image frameworks & Kotlin JVM (`24-v326-polyglot-frameworks-and-kotlin-parity`), SDD/Living Roadmap anti-spoofing (`19`), `SEC-17` Unicode smuggling & zizmor (`21`), vibe-rescue (`06`), MCP supply-chain & fail-closed P0 (`26-v329-security-mcp-supplychain-and-failclosed`), Layer 14 PBT/order/evolution/OTel traces (`27-l14-pbt-order-evolution-and-traces`), and frontend VRT/WCAG 2.2/i18n/RTL/DST (`28-frontend-vrt-wcag22-i18n-rtl-dst`).
 
 ### Socketless Chaos Proxy & Dual-Mode MCP Red-Teaming
 
-- **Socketless Chaos Proxy (`harness/chaos-proxy/server.mjs`):** Included in all `5` Ops/CLI labs (`0` `/var/run/docker.sock`, runs non-root on `127.0.0.1` ephemeral port). Programmatically injects latency (`delayMs`), HTTP error statuses (`status`, e.g., transient `503` for retry/circuit-breaker verification), and abrupt TCP socket resets (`resetSocket`), returning live `{ requests, injectedFaults }` telemetry.
+- **Socketless Chaos Proxy (`harness/chaos-proxy/server.mjs` & `.agents/scripts/socketless_chaos_proxy.py`):** Used across `qa-11x` (`endurance` & L12 blueprints) and the Ops/CLI labs (`0` `/var/run/docker.sock`, runs non-root on `127.0.0.1` ephemeral port). Programmatically injects latency (`delayMs`), HTTP error statuses (`status`, e.g., transient `503` for retry/circuit-breaker verification), and abrupt TCP socket resets (`resetSocket`), returning live `{ requests, injectedFaults }` telemetry.
 - **Dual-Mode MCP Security (`hostgrid-lab`, `mcp-proxmox-lab`, `mcp-mikrotik-lab`):**
   - **Mode 1 (`$0` Offline):** Scans registered MCP tool schemas and descriptions for prompt-injection / tool-poisoning payloads inside `--network none`.
   - **Mode 2 (Opt-In Red Team):** Validates `ai-evals/promptfooconfig.yaml` OWASP LLM Top 10 suites without coupling paid LLM calls to default CI.

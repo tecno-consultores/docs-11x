@@ -10,7 +10,7 @@
 | :-: | :--- | :---: | :--- |
 | 1 | `inspect_project_config` | `core` | Detecta 16 stacks (incl. `iac/` doble motor), frameworks políglotas Nivel-1 y Kotlin JVM, flags de linters, pilares faltantes, `6` categorías Companion MCP (incl. `persistent_memory` / `engram`), tier y actualizaciones |
 | 2 | `inspect_ast_blast_radius` | `core` | Consulta `graphify-out/graph.json` (incl. `*.astro`, `*.razor`, `*.cshtml`) para Q&A de código, hotspots y blast radius |
-| 3 | `audit_test_pyramid_gaps` | `core` | Audita brechas L01–L13, archivos/APIs huérfanos (incl. Astro, Remix/RRv7, TanStack Start, Litestar, Blazor/bUnit, Quarkus/Micronaut/Ktor, Kotlin JVM) y cobertura de especificaciones |
+| 3 | `audit_test_pyramid_gaps` | `core` | Audita brechas L01–L14 (incl. `L14_PROPERTY_STATEFUL_METAMORPHIC` solo `enterprise`), archivos/APIs huérfanos (incl. Astro, Remix/RRv7, TanStack Start, Litestar, Blazor/bUnit, Quarkus/Micronaut/Ktor, Kotlin JVM) y cobertura de especificaciones |
 | 4 | `fetch_blueprint_bundle` | `core` | Obtiene plantillas y scripts por stack verificados con SHA-256 (`include_content: false`) |
 | 5 | `bootstrap_or_merge_11x` | `core` | Fusión quirúrgica de `.example` sin alterar código de app (`dry_run` por defecto) |
 | 6 | `init_or_append_agents_md` | `core` | Crea/actualiza el conector Thin-Repo `AGENTS.md`, `.qa-11x.json` y docs de gobernanza |
@@ -19,14 +19,14 @@
 | 9 | `session_flight_recorder` | `core` | `save`/`recover`/`clear` atómico de `session_checkpoint.json` (`0600`) y `ACTIVE_TASK.md`; `clear` emite `memory_handoff_hint` aditivo redactado `SEC-06` (`<= 500` car.) preservando `spec_path` |
 | 10 | `run_ephemeral_qa` | `core` | Ejecuta etapas Docker QA serializadas Rule Zero (`lint`, `unit`, `sast`, `all`, etc.), `expect_red`, auto-limpia L1 |
 | 11 | `clean_workspace_11x` | `core` | Limpieza 3 niveles (cachés L1 incl. `.astro`, `.react-router`, `.tanstack`, contenedores detenidos, redes huérfanas; preserva reportes, imágenes y `PROTECTED_BREAKER_REL_PATHS` incl. `.agents/.cache/convergence_state.json`) |
-| 12 | `audit_security_stig_owasp` | `core` | 22 controles STIG V6R5 / ASVS 5.0 + 47 reglas estáticas (`+SEC-FAIL-CLOSED-HTTP`, `+SEC-03` HCL y plantillas SQL Kotlin, `SEC-10` permisos `.env`, `QA11X_REFERENCE_DATE`, `ENTERPRISE_HOLLOW_GATE`), SARIF 2.1.0 y línea base |
+| 12 | `audit_security_stig_owasp` | `core` | 22 controles STIG V6R5 / ASVS 5.0 + 48 reglas estáticas (`+QA-UI-I18N-01`, `+SEC-FAIL-CLOSED-HTTP`, `+SEC-03` HCL y plantillas SQL Kotlin, `SEC-17` ampliada, `SEC-10` permisos `.env`, `QA-IGNORE-EXPIRED` `<= 90d`, `FORBIDDEN_BASELINE_RULES`, `QA11X_REFERENCE_DATE`, `ENTERPRISE_HOLLOW_GATE`), SARIF 2.1.0 y línea base |
 | 13 | `certify_11x_gate` | `core` | Compuerta pre-commit de `13+1` chequeos (incl. paridad Gate 7 Drizzle/TypeORM/Exposed y `RED -> GREEN` criptográfico opt-in) |
 | 14 | `analyze_ecosystem_specs` | `ext` | Especificaciones inversas multi-repo `:ro` cero huella (incl. rutas políglotas Nivel-1 y DTOs Kotlin), OpenAPI 3.1 y explorador HTML |
 | 15 | `audit_vibe_prototype` | `ext` | Diagnostica/endurece prototipos IA (`VIBE-SEC-001`..`QA-005`) + SQL RLS PG17 |
 | 16 | `evaluate_agent_trajectory` | `ext` | Evalúa trayectorias de agentes y RAG offline/Docker (`rawTrace`, orden AST) |
 | 17 | `run_llm_red_team` | `ext` | Audita configuraciones Promptfoo vs OWASP LLM Top 10 y sondas offline/Docker |
 | 18 | `validate_calm_architecture` | `ext` | Valida modelos FINOS CALM `1.2`, 7 controles QA-11X, autodescubrimiento, claves duplicadas/controles colgantes y `"architecture/calm.json": "declined"` |
-| 19 | `evaluate_release_gate` | `ext` | Evalúa `GO`/`NO_GO` desde JUnit XML anti-XXE, telemetría y defectos |
+| 19 | `evaluate_release_gate` | `ext` | Evalúa `GO`/`NO_GO` desde JUnit XML anti-XXE, telemetría, defectos y Meta-Compuertas aditivas `MG-05` (`release_evolution_dr`) y `MG-06` (`supply_chain_privacy_mcp`) |
 | 20 | `sync_enterprise_tms` | `ext` | Sincronización de trazabilidad sin infra (`inventory`/`push`/`pull`) Jira/Zephyr/Xray/GitHub |
 
 ### Filtrado `--toolset` (`QA_11X_TOOLSET`)

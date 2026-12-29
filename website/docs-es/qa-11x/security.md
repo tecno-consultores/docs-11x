@@ -1,6 +1,6 @@
 # Seguridad, STIG V6R5, OWASP ASVS 5.0 y Gobernanza IA
 
-La seguridad en QA-11X se impone mecánicamente a través de **22 controles de referencia DISA ASD STIG V6R5 / OWASP ASVS 5.0** (`40` requisitos de defensa en profundidad en `SECURITY.es.md` §4.1–§4.40), **47 reglas estáticas deterministas**, **7 controles de arquitectura FINOS CALM**, **Evaluaciones IA Dual-Mode** y el protocolo **Vibe-Rescue de 5 Etapas**.
+La seguridad en QA-11X se impone mecánicamente a través de **22 controles de referencia DISA ASD STIG V6R5 / OWASP ASVS 5.0** (`40` requisitos de defensa en profundidad en `SECURITY.es.md` §4.1–§4.40), **48 reglas estáticas deterministas**, **7 controles de arquitectura FINOS CALM**, **Evaluaciones IA Dual-Mode** y el protocolo **Vibe-Rescue de 5 Etapas**.
 
 ---
 
@@ -33,18 +33,24 @@ La seguridad en QA-11X se impone mecánicamente a través de **22 controles de r
 
 ---
 
-## 2. Las 47 Reglas del Escáner Estático (`audit_security_stig_owasp`)
+## 2. Las 48 Reglas del Escáner Estático (`audit_security_stig_owasp`)
 
 Se ejecutan offline mediante `mcp-qa-11x audit --mode security` o la herramienta MCP `audit_security_stig_owasp`:
 
-- **Seguridad Central (`18`):** `SEC-01` hasta `SEC-17` (incluyendo `SEC-06` redacción SARIF/secretos, `SEC-10` verificación de permisos en `.env` activos marcando `mode > 0600` como `HIGH` aunque estén en `.gitignore`, `SEC-14` cadena WORM HMAC, `SEC-15` secretos prod, `SEC-16` continuidad de reto Pre-Auth y `SEC-17` smuggling Unicode/BiDi/Variation-Selector y envenenamiento `.mcp.json`), más **`SEC-FAIL-CLOSED-HTTP`** (severidad `HIGH`, confianza `MEDIUM`, `DISA STIG V6R5 APSC-DV-002310` / `OWASP ASVS 5.0` / `CWE-636`, `SECURITY.es.md` `§4.40`), que inspecciona código fuente políglota no-test (`.ts`/`.js`/`.py`/`.go`/`.java`/`.kt`/`.cs`/`.php`/`.rs`) y detecta fallbacks reactivos (`catch`/`except`) o helpers de autorización que validan solo códigos simbólicos (`PERMISSION_DENIED`, `UNAUTHORIZED`, `FORBIDDEN`, etc.) o degradan sobre envoltorios de transporte (`TRANSPORT_ERROR`, `HTTP_CLIENT_ERROR`, `REQUEST_ERROR`) sin proteger respuestas numéricas HTTP `401`/`403` envueltas ni errores `UPID_TIMEOUT`/timeout.
-- **Guardias de Endurecimiento:**
+- **Seguridad Central (`18`):** `SEC-01` hasta `SEC-17` (incluyendo `SEC-06` redacción SARIF/secretos, `SEC-10` verificación de permisos en `.env` activos marcando `mode > 0600` como `HIGH` aunque estén en `.gitignore`, `SEC-14` cadena WORM HMAC, `SEC-15` secretos prod, `SEC-16` continuidad de reto Pre-Auth y `SEC-17` ampliada sobre smuggling Unicode/BiDi/Variation-Selector, envenenamiento de `.mcp.json` / `.codex/config.toml`, `uvx`/`bunx`/`docker run` sin pineo, endpoints MCP remotos HTTP/SSE y Tool Shadowing entre servidores), más **`SEC-FAIL-CLOSED-HTTP`** (severidad `HIGH`, confianza `MEDIUM`, `DISA STIG V6R5 APSC-DV-002310` / `OWASP ASVS 5.0` / `CWE-636`, `SECURITY.es.md` `§4.40`), que inspecciona código fuente políglota no-test (`.ts`/`.js`/`.py`/`.go`/`.java`/`.kt`/`.cs`/`.php`/`.rs`) y detecta fallbacks reactivos (`catch`/`except`) o helpers de autorización que validan solo códigos simbólicos (`PERMISSION_DENIED`, `UNAUTHORIZED`, `FORBIDDEN`, etc.) o degradan sobre envoltorios de transporte (`TRANSPORT_ERROR`, `HTTP_CLIENT_ERROR`, `REQUEST_ERROR`) sin proteger respuestas numéricas HTTP `401`/`403` envueltas ni errores `UPID_TIMEOUT`/timeout.
+- **Guardias de Endurecimiento y Deuda de Supresión:**
   - Lista ampliada `SENSITIVE_HOME_SUBDIRS` en fronteras de rutas (`.docker`, `.config/gh`, `.npmrc`, `.netrc`, `.gemini`) junto a `TRIVY_OFFLINE_DB_MISSING` fail-closed cuando faltan bases locales air-gapped de Trivy.
-  - Reloj determinista mediante `QA11X_REFERENCE_DATE` para auditorías reproducibles de TTL en líneas base SARIF y `.qa-11x-ignore`, además de detección `ENTERPRISE_HOLLOW_GATE` cuando un repositorio `enterprise` declara compuertas vacías.
+  - Reloj determinista mediante `QA11X_REFERENCE_DATE` para auditorías reproducibles de líneas base SARIF y supresiones inline `qa-11x-ignore`, tope obligatorio **`TTL <= 90d`** en excepciones inline (`QA-IGNORE-EXPIRED`), conjunto no suprimible **`FORBIDDEN_BASELINE_RULES`** (`SEC-03`, `SEC-04`, `SEC-06`, `SEC-10`, `SEC-12`, `SEC-13`, `SEC-17`, `SEC-CI-INJECT-01`, `SEC-FAIL-CLOSED-HTTP`, reforzado junto a `QA-IGNORE-FORBIDDEN`), además de detección `ENTERPRISE_HOLLOW_GATE` cuando un repositorio `enterprise` declara compuertas vacías.
+- **Endurecimiento P0 en Runtime MCP y Scripts de Gobernanza:**
+  - `outputSanitizer.ts`: saneamiento fail-closed de retornos no confiables de herramientas MCP para neutralizar *IssueTrojan* / *Tool Return Poisoning* indirecto preservando estructura JSON y claves estructurales como `rule_id` y `support_email`.
+  - `promptGuard.ts`: elimina el límite de 64 tokens Base64 (analiza más allá de inundaciones hasta un techo acotado de bytes), ventana de exfiltración dividida en 5 líneas, decodificación URL/percent-encoding + hex y normalización de *confusables* cirílicos.
+  - `secretRedactor.ts`: IBAN mod-97 (compacto y espaciado `O(n)`), NIF/NIE español mod-23, cookies de sesión con *negative lookahead* idempotente `(?!\[REDACTED_COOKIE\])` y lista blanca sintética RFC 2606/5737.
+  - `mcp_tools_schema_sha256` + `mcp-server/tools-schemas.json`: fijado criptográfico SHA-256 aditivo de los esquemas JSON Zod canónicos de las 20 herramientas MCP junto a `mcp_tools_catalog_sha256`.
+  - Scripts endurecidos: `cosign_sidecar.py` (`verify-provenance` SLSA/in-toto), `curia_tally.py` (`session_integrity_sha256` contra alteración), `convergence_loop_ctl.py` (`override_poc` y `--human-attestation` fail-closed), `find_test_polluter.py` (`--victim` en `O(log N)`) y `socketless_chaos_proxy.py` (inyección de fallos offline sin socket).
 - **Cadena de Suministro CI/CD (`4`):** `SEC-CI-ACTION-REF` (pineo SHA-40), `SEC-CI-ARTIPACKED-01` (`persist-credentials: false`), `SEC-CI-INJECT-01` (interpolación insegura), `SEC-CI-PR-TARGET-01` (prohibición de `pull_request_target`).
 - **Dominios Especializados (`3`):** `SEC-MOB-01` (OWASP MASVS v2.1), `SEC-RSC-01` (DAL en React Server Components), `SEC-WS-PUBSUB-01` (KeyDB WebSocket Pub/Sub multi-tenant).
 - **Invariantes QA y Contenedores (`19`):** `QA-CI-ESCAPE-01`, `QA-CLI-TTY-01`, `QA-CONTRACT-SDK-01`, `QA-COV-01`, `QA-DOCKER-LOCK-01`, `QA-DOCKER-LOOP-01`, `QA-DOCKER-TTY-01`, `QA-HEALTH-01`, `QA-IGNORE-EXPIRED`, `QA-IGNORE-FORBIDDEN`, `QA-IGNORE-NO-TRIGGER`, `QA-KARATE-IDEMP`, `QA-MAKE-CURDIR-01`, `QA-MYPY-01`, `QA-PG17-RLS`, `QA-PLAYWRIGHT-PIN-01`, `QA-SMOKE-01`, `QA-SSR-HYDRATION-01`, `QA-STRYKER-CFG-01`.
-- **Integridad UI y Edge (`3`):** `UI-11X-01` (sin footers fijos), `UI-11X-02` (sin UUIDs crudos ni badges genéricos), `UI-11X-03` (caché edge/CDN e integridad MIME SPA).
+- **Integridad UI, i18n y Edge (`4`):** `UI-11X-01` (sin footers fijos), `UI-11X-02` (sin UUIDs crudos ni badges genéricos), `UI-11X-03` (caché edge/CDN e integridad MIME SPA) y **Regla #48 `QA-UI-I18N-01`** (condicional en proyectos con i18n/RTL y `0` falsos positivos en el resto, marcando propiedades CSS físicas `margin-left`/`padding-right`/`text-align: left|right` en favor de W3C CSS Logical Properties).
 
 ---
 

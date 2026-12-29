@@ -141,5 +141,5 @@ To automate digest rotation across multiple repositories with signed lockfiles, 
 
 - [Polyglot Blueprints (16 Stacks)](blueprints.md) — stack-by-stack QA-11X toolchains and verified fleet images.
 - [Docker Rule Zero Troubleshooting](docker-troubleshooting.md) — fixing UID `10001` file permissions, OOM exits (`137`), `SEC-09` pnpm builds, and cache cleanup.
-- [QA-11X Quick Start](quickstart.md) — optional full 13-layer verification workflow using these images.
+- [QA-11X Quick Start](quickstart.md) — optional full 14-layer verification workflow using these images.
 - [Docker Hub MCP](../dockerhub-mcp/index.md) — read-only registry inspection, tag auditing, and digest verification.
