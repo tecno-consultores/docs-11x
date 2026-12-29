@@ -11,11 +11,12 @@
 
 | Compuerta | Comando | Umbral Obligatorio |
 | :--- | :--- | :--- |
-| Lint Estático Python y Bash | `make qa-lint` | `ruff` (`C901 <= 5`), `mypy --strict`, `radon` Grado A (`CC`/`MI`), `bandit` 0 hallazgos, `shellcheck -x`, `shfmt -i 2 -ci`, auditoría STIG/OWASP |
-| Pruebas Unitarias Python | `make qa-unit` | `pytest` `>= 95.0%` cobertura de líneas + ramas en `scripts/generate-llms-txt.py` y `scripts/validate-docs.py` |
+| Lint Estático Python, Bash y Edge | `make qa-lint` | `ruff` (`C901 <= 5`), `mypy --strict`, `radon` Grado A (`CC`/`MI`), `bandit` 0 hallazgos, `shellcheck -x`, `shfmt -i 2 -ci`, `qa-edge` (`tsc --noEmit --strict`, `prettier --check`) |
+| Pruebas Unitarias Python | `make qa-unit` | `pytest` `>= 95.0%` cobertura de líneas + ramas en `scripts/` |
 | Pruebas Unitarias Bash + Cobertura | `make qa-unit` | `bats` + `kcov` sin privilegios `>= 95.0%` cobertura (`.agents/.cache/coverage/bash.xml`, saneado Anti-XXE) |
+| Pruebas Unitarias Edge Middleware | `make qa-unit` | `qa-edge` (`node --test --experimental-test-coverage >= 95.0%` líneas/ramas/funciones en `functions/_middleware.ts`) |
 | Compilación Dual Offline Zensical | `make docs-build` | `llms.txt` (`<= 4,096 B`) + `llms-full.txt` deterministas, `validate-docs.py` PASS, Zensical EN (`/`) + ES (`/es/`) `--clean --strict` |
-| Compuerta de Artefactos y Specs | `make docs-check` | Verifica `site/{index.html,es/index.html,_headers,llms.txt,llms-full.txt,sitemap.xml,es/sitemap.xml}`, `0` fugas `*spec*`, `deploy-cloudflare.sh --dry-run` |
+| Compuerta de Artefactos y Specs | `make docs-check` | Verifica `site/{index.html,es/index.html,_headers,_routes.json,llms.txt,llms-full.txt,sitemap.xml,es/sitemap.xml}`, `0` fugas `*spec*`, `deploy-cloudflare.sh --dry-run` |
 | Laboratorio Trimodal Offline | `make qa-lab` | `./scripts/run-docs-lab.sh [--json]` validando escenarios Virgin, Nominal y Degraded + presupuestos JSON (`PASS <= 2 KB`, `FAIL <= 8 KB`) |
 | Arquitectura y Seguridad IaC | `make validate-calm` y `./scripts/auditar-infra.sh` | FINOS CALM `architecture/docs-11x.calm.json` PASS + Trivy IaC/FS `0` hallazgos HIGH/CRITICAL |
 | Certificación Completa | `make certify` | `./scripts/run-qa11x-cli.sh certify --project-path /app --offline` |

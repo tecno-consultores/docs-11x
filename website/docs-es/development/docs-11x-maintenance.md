@@ -11,7 +11,7 @@ Todo cambio sobre `docs-11x` es validado de forma fail-closed por `scripts/valid
 1. **Paridad Bilingüe 1:1:** Cada página bajo `website/docs/` (EN) debe tener su espejo exacto bajo `website/docs-es/` (ES), declarada de forma idéntica en `zensical.toml` y `zensical.es.toml`, con `stylesheets/extra.css` idéntico byte a byte.
 2. **Cero Fuga de Specs Internos, Secretos ni Bandeja de Propuestas:** Las especificaciones EARS internas y la bandeja gitignored de propuestas de escritor único permanecen fuera de `docs_dir` y nunca aparecen en Markdown público, `llms.txt`, `llms-full.txt`, exportaciones PDF/ePUB ni en `site/`. Todos los archivos públicos aplican escaneo `SEC-06` de cero secretos.
 3. **Estabilidad de Slugs de Redirección Fase 2:** Nunca renombres ni elimines los slugs congelados de Fase 2 (`/qa-11x/quickstart/`, `/qa-11x/blueprints/`, `/qa-11x/security/`, `/qa-11x/repos/<slug>/`, `/mcp/`, `/mcp/skills/<slug>/`) destino de redirecciones permanentes `301` desde `qa-11x.tecnoconsultores.net`.
-4. **Thin-Repo Puro y SSG Offline:** Cero copias vendoreadas de `.agents/scripts/`; Zensical compila offline (`--clean --strict`, `font = false`, `anchor_linenums = false`) con cabeceras OWASP OSHP `_headers` y contraste WCAG 2.1/2.2 AA.
+4. **Thin-Repo Puro, SSG Offline y Telemetría First-Party en Edge:** Cero copias vendoreadas de `.agents/scripts/`; Zensical compila offline (`--clean --strict`, `font = false`, `anchor_linenums = false`) con cabeceras OWASP OSHP `_headers` y contraste WCAG 2.1/2.2 AA. La observabilidad first-party sin cookies usa un middleware fail-open de Cloudflare Pages (`functions/_middleware.ts`) vinculado en `wrangler.toml` (`WEBS_ANALYTICS` -> `webs_telemetry`, cero IP cruda, cero `User-Agent` crudo, cero cookies, cero query strings fuera de UTM, `SEC-06`) y filtrado por `website/docs/_routes.json` (`site/_routes.json`) para que los activos estáticos no invoquen Workers.
 
 ---
 
@@ -59,14 +59,14 @@ Todas las comprobaciones corren offline dentro de Docker no-root serializado (`Q
 
 | Tarea | Comando | Alcance de Verificación |
 | :--- | :--- | :--- |
-| **Lint Python y Bash** | `make qa-lint` | `ruff` (`C901 <= 5`), `mypy --strict`, `radon cc/mi` Grado A, `bandit` `0`, `shellcheck -x`, `shfmt -i 2 -ci` |
-| **Suites Unitarias y Cobertura** | `make qa-unit` | `pytest >= 95%` líneas+ramas en todos los scripts Python (`generate-llms-txt.py`, `validate-docs.py`, `evergreen_rules.py`, `brand_rules.py`, `export_renderer.py`, `export-docs.py`) + BATS + `kcov >= 95%` rootless |
+| **Lint Python, Bash y Edge** | `make qa-lint` | `ruff` (`C901 <= 5`), `mypy --strict`, `radon cc/mi` Grado A, `bandit` `0`, `shellcheck -x`, `shfmt -i 2 -ci`, `qa-edge` (`tsc --noEmit --strict`, `prettier --check`) |
+| **Suites Unitarias y Cobertura** | `make qa-unit` | `pytest >= 95%` líneas+ramas en todos los scripts Python (`generate-llms-txt.py`, `validate-docs.py`, `evergreen_rules.py`, `brand_rules.py`, `export_renderer.py`, `export-docs.py`), BATS + `kcov >= 95%` rootless y cobertura `qa-edge` Node `>= 95%` en `functions/_middleware.ts` |
 | **Regenerar Endpoints IA** | `make docs-llms` | `website/docs/llms.txt` (`<= 4,096 B`) + `website/docs/llms-full.txt` deterministas (`--check` fail-closed) |
-| **Build y Validación Zensical** | `make docs-build && make docs-check` | EN (`/`) + ES (`/es/`) `--clean --strict`, `validate-docs.py --site-dir site`, `0` fugas de specs, `deploy-cloudflare.sh --dry-run` |
+| **Build y Validación Zensical** | `make docs-build && make docs-check` | EN (`/`) + ES (`/es/`) `--clean --strict`, `validate-docs.py --site-dir site` (incl. `_headers` y `_routes.json`), `0` fugas de specs, `deploy-cloudflare.sh --dry-run` |
 | **Laboratorio Trimodal Offline** | `./scripts/run-docs-lab.sh --json` | Fixtures Virgin, Nominal y Degraded del portal + presupuestos `--json` (`PASS <= 2 KB`) |
 | **Libros Offline PDF y ePUB 3** | `./scripts/build-exports.sh --lang all --volumes all` | `7` volúmenes × `2` idiomas (`complete`, `qa-11x`, `ops-11x`, `integration`, `mcp`, `mygit`, `development`) + `SHA256SUMS.txt` + `manifest.json` |
 | **Limpieza de Cachés L1 y `site/`** | `make clean` (`rm -rf site .cache`) | Purgar `site/` compilado antes de `certify_11x_gate` y de los commits locales |
-| **Despliegue Soberano Cloudflare** | `./scripts/deploy-cloudflare.sh --production --build --with-exports` | Contenedor Wrangler local `--read-only` montando `site/:ro` con `.env.cloudflare` (`chmod 0600`, nunca en CI) |
+| **Despliegue Soberano Cloudflare** | `./scripts/deploy-cloudflare.sh --production --build --with-exports` | Contenedor Wrangler local `--read-only` montando `site/:ro`, `wrangler.toml:ro` y `functions/:ro` con `.env.cloudflare` (`chmod 0600`, nunca en CI) |
 
 !!! tip "Purga Siempre `site/` Antes de `certify_11x_gate`"
     Los bundles JavaScript compilados por Zensical en `site/` deben mantenerse fuera de Git y purgados antes de ejecutar `audit_security_stig_owasp` o `certify_11x_gate`. Recompila `site/` + exportaciones durante el paso explícito de despliegue humano (`./scripts/deploy-cloudflare.sh --production --build --with-exports`), purga después la caché en Cloudflare y vuelve a limpiar `site/`.

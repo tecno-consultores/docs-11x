@@ -11,11 +11,12 @@
 
 | Gate | Command | Mandatory Threshold |
 | :--- | :--- | :--- |
-| Python & Bash Static Lint | `make qa-lint` | `ruff` (`C901 <= 5`), `mypy --strict`, `radon` Grade A (`CC`/`MI`), `bandit` 0 findings, `shellcheck -x`, `shfmt -i 2 -ci`, STIG/OWASP security audit |
-| Python Unit & Contract Tests | `make qa-unit` | `pytest` `>= 95.0%` line + branch coverage on `scripts/generate-llms-txt.py` & `scripts/validate-docs.py` |
+| Python, Bash & Edge Static Lint | `make qa-lint` | `ruff` (`C901 <= 5`), `mypy --strict`, `radon` Grade A (`CC`/`MI`), `bandit` 0 findings, `shellcheck -x`, `shfmt -i 2 -ci`, `qa-edge` (`tsc --noEmit --strict`, `prettier --check`) |
+| Python Unit & Contract Tests | `make qa-unit` | `pytest` `>= 95.0%` line + branch coverage on `scripts/` |
 | Bash Unit Tests + Coverage | `make qa-unit` | `bats` + rootless `kcov >= 95.0%` line coverage (`.agents/.cache/coverage/bash.xml`, Anti-XXE sanitized) |
+| Edge Middleware Unit Tests | `make qa-unit` | `qa-edge` (`node --test --experimental-test-coverage >= 95.0%` lines/branches/functions on `functions/_middleware.ts`) |
 | Offline Zensical Dual Build | `make docs-build` | Deterministic `llms.txt` (`<= 4,096 B`) + `llms-full.txt`, `validate-docs.py` PASS, Zensical EN (`/`) + ES (`/es/`) `--clean --strict` |
-| Built Artifact & Spec Leak Gate | `make docs-check` | Verifies `site/{index.html,es/index.html,_headers,llms.txt,llms-full.txt,sitemap.xml,es/sitemap.xml}`, `0` `*spec*` leaks, `deploy-cloudflare.sh --dry-run` |
+| Built Artifact & Spec Leak Gate | `make docs-check` | Verifies `site/{index.html,es/index.html,_headers,_routes.json,llms.txt,llms-full.txt,sitemap.xml,es/sitemap.xml}`, `0` `*spec*` leaks, `deploy-cloudflare.sh --dry-run` |
 | Offline Trimodal Lab | `make qa-lab` | `./scripts/run-docs-lab.sh [--json]` exercising Virgin, Nominal, and Degraded fixtures + JSON byte budgets (`PASS <= 2 KB`, `FAIL <= 8 KB`) |
 | Architecture & IaC Security | `make validate-calm` & `./scripts/auditar-infra.sh` | FINOS CALM `architecture/docs-11x.calm.json` PASS + Trivy IaC/FS `0` HIGH/CRITICAL findings |
 | Full Certification | `make certify` | `./scripts/run-qa11x-cli.sh certify --project-path /app --offline` |

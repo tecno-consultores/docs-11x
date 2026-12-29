@@ -55,7 +55,13 @@
       "unique-id": "cloudflare-pages-edge",
       "node-type": "system",
       "name": "Cloudflare Pages Edge (https://docs-11x.tecnoconsultores.net/)",
-      "description": "Static HTTPS edge serving compiled EN/ES documentation, llms.txt endpoints, sitemaps, and OWASP OSHP security headers."
+      "description": "Static HTTPS edge serving compiled EN/ES documentation, llms.txt endpoints, sitemaps, _routes.json filtering, and OWASP OSHP security headers."
+    },
+    {
+      "unique-id": "edge-analytics-middleware",
+      "node-type": "service",
+      "name": "First-Party Edge Analytics Middleware (functions/_middleware.ts)",
+      "description": "Fail-open cookieless Cloudflare Pages Function writing zero-PII (SEC-06) telemetry to Workers Analytics Engine (WEBS_ANALYTICS -> webs_telemetry) for non-preview GET/HEAD document requests filtered by website/docs/_routes.json."
     }
   ],
   "relationships": [
@@ -131,7 +137,7 @@
     },
     {
       "unique-id": "rel-deployer-publishes-edge",
-      "description": "Human-approved local deploy uploads static bundle and _headers to Cloudflare Pages.",
+      "description": "Human-approved local deploy uploads static bundle, _headers, _routes.json, and read-only mounted functions/_middleware.ts to Cloudflare Pages.",
       "relationship-type": {
         "connects": {
           "source": {
@@ -139,6 +145,20 @@
           },
           "destination": {
             "node": "cloudflare-pages-edge"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "rel-edge-invokes-analytics-middleware",
+      "description": "Cloudflare Pages Edge invokes fail-open functions/_middleware.ts on non-excluded routes via _routes.json to emit cookieless zero-PII metrics to WEBS_ANALYTICS (webs_telemetry).",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "cloudflare-pages-edge"
+          },
+          "destination": {
+            "node": "edge-analytics-middleware"
           }
         }
       }
@@ -185,7 +205,8 @@
       "nodes": [
         "internal-specs-governance",
         "public-markdown-sources",
-        "python-validation-engines"
+        "python-validation-engines",
+        "edge-analytics-middleware"
       ],
       "relationships": [
         "rel-engines-validate-markdown",
@@ -208,11 +229,13 @@
       "nodes": [
         "github-readonly-ci",
         "local-wrangler-deployer",
-        "cloudflare-pages-edge"
+        "cloudflare-pages-edge",
+        "edge-analytics-middleware"
       ],
       "relationships": [
         "rel-deployer-reads-site",
-        "rel-deployer-publishes-edge"
+        "rel-deployer-publishes-edge",
+        "rel-edge-invokes-analytics-middleware"
       ]
     }
   }

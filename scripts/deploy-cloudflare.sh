@@ -148,7 +148,7 @@ load_cf_env_file() {
 }
 
 validate_site_artifacts() {
-  local required=("${ROOT_DIR}/wrangler.toml" "${SITE_DIR}/index.html" "${SITE_DIR}/es/index.html" "${SITE_DIR}/_headers" "${SITE_DIR}/llms.txt" "${SITE_DIR}/llms-full.txt" "${SITE_DIR}/sitemap.xml" "${SITE_DIR}/es/sitemap.xml")
+  local required=("${ROOT_DIR}/wrangler.toml" "${ROOT_DIR}/functions/_middleware.ts" "${SITE_DIR}/index.html" "${SITE_DIR}/es/index.html" "${SITE_DIR}/_headers" "${SITE_DIR}/_routes.json" "${SITE_DIR}/llms.txt" "${SITE_DIR}/llms-full.txt" "${SITE_DIR}/sitemap.xml" "${SITE_DIR}/es/sitemap.xml")
   if [ "${WITH_EXPORTS}" -eq 1 ]; then
     required+=("${SITE_DIR}/downloads/SHA256SUMS.txt" "${SITE_DIR}/downloads/manifest.json")
   fi
@@ -171,6 +171,9 @@ run_offline_build() {
   QA_UID="${UID_NUM}" QA_GID="${GID_NUM}" "${DOCKER_BIN}" compose --project-directory "${ROOT_DIR}" -f "${ROOT_DIR}/docker-compose.docs.yml" run --rm -T -u "${UID_NUM}:${GID_NUM}" docs-build-es
   if [ -f "${ROOT_DIR}/website/docs/_headers" ] && [ ! -f "${SITE_DIR}/_headers" ]; then
     cp "${ROOT_DIR}/website/docs/_headers" "${SITE_DIR}/_headers"
+  fi
+  if [ -f "${ROOT_DIR}/website/docs/_routes.json" ] && [ ! -f "${SITE_DIR}/_routes.json" ]; then
+    cp "${ROOT_DIR}/website/docs/_routes.json" "${SITE_DIR}/_routes.json"
   fi
   rm -rf "${ROOT_DIR}/.cache"
 }
@@ -219,7 +222,7 @@ main() {
     build_deployer_image
   fi
 
-  "${DOCKER_BIN}" run --rm --restart=no --read-only --cap-drop=ALL --security-opt=no-new-privileges:true --memory=1g --pids-limit=256 -u "${UID_NUM}:${GID_NUM}" --tmpfs /tmp:size=64M,noexec,nosuid,nodev --tmpfs /app/.wrangler:size=64M,mode=1777,noexec,nosuid,nodev --tmpfs /app/node_modules/.cache/wrangler:size=64M,mode=1777,noexec,nosuid,nodev -e HOME=/tmp -e CLOUDFLARE_API_TOKEN -e CLOUDFLARE_ACCOUNT_ID -v "${SITE_DIR}:/site:ro" -v "${ROOT_DIR}/wrangler.toml:/app/wrangler.toml:ro" "${IMAGE}" pages deploy /site --project-name "${PROJECT_NAME}" --branch "${BRANCH}" --commit-dirty=true
+  "${DOCKER_BIN}" run --rm --restart=no --read-only --cap-drop=ALL --security-opt=no-new-privileges:true --memory=1g --pids-limit=256 -u "${UID_NUM}:${GID_NUM}" --tmpfs /tmp:size=64M,noexec,nosuid,nodev --tmpfs /app/.wrangler:size=64M,mode=1777,noexec,nosuid,nodev --tmpfs /app/node_modules/.cache/wrangler:size=64M,mode=1777,noexec,nosuid,nodev -e HOME=/tmp -e CLOUDFLARE_API_TOKEN -e CLOUDFLARE_ACCOUNT_ID -v "${SITE_DIR}:/site:ro" -v "${ROOT_DIR}/wrangler.toml:/app/wrangler.toml:ro" -v "${ROOT_DIR}/functions:/app/functions:ro" "${IMAGE}" pages deploy /site --project-name "${PROJECT_NAME}" --branch "${BRANCH}" --commit-dirty=true
   emit_ok "Deployed site/ to Cloudflare Pages project '${PROJECT_NAME}' (mode=${MODE}, branch=${BRANCH})."
 }
 

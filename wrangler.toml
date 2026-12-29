@@ -5,3 +5,7 @@
 name = "docs-11x"
 compatibility_date = "2026-12-18"
 pages_build_output_dir = "site"
+
+[[analytics_engine_datasets]]
+binding = "WEBS_ANALYTICS"
+dataset = "webs_telemetry"

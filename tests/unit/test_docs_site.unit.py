@@ -3233,3 +3233,97 @@ def test_2026_12_29_qa11x_14_layers_metagates_p0_and_lab_en_es_evergreen_parity(
         assert "Pumba" not in bp
         assert "py-spy" not in bp
         assert "Clinic.js" not in bp
+
+
+def test_req_057_to_req_060_edge_analytics_telemetry_and_deploy_wiring() -> None:
+    """REQ-057..REQ-060: Workers Analytics Engine binding, _routes.json, middleware, deployer mount, and QA wiring."""
+    # REQ-057: wrangler.toml binding + _routes.json schema/limits + required artifact registration
+    wrangler = tomllib.loads((REPO_ROOT / "wrangler.toml").read_text(encoding="utf-8"))
+    datasets = wrangler.get("analytics_engine_datasets", [])
+    assert datasets == [{"binding": "WEBS_ANALYTICS", "dataset": "webs_telemetry"}]
+
+    routes = json.loads((DOCS_ROOT / "_routes.json").read_text(encoding="utf-8"))
+    assert routes["version"] == 1
+    assert routes["include"] == ["/*"]
+    excludes = routes["exclude"]
+    assert len(routes["include"]) + len(excludes) <= 100
+    assert all(len(rule) <= 100 for rule in [*routes["include"], *excludes])
+    for required_exclude in (
+        "/assets/*",
+        "/es/assets/*",
+        "/favicons/*",
+        "/es/favicons/*",
+        "/brand/*",
+        "/downloads/*",
+        "/stylesheets/*",
+        "/es/stylesheets/*",
+        "/search.json",
+        "/es/search.json",
+        "/favicon.ico",
+        "/robots.txt",
+        "/sitemap.xml",
+        "/es/sitemap.xml",
+    ):
+        assert required_exclude in excludes
+
+    val_mod = _load_script_module("validate_docs_req057", VALIDATE_SCRIPT)
+    assert "_routes.json" in val_mod.REQUIRED_SITE_ARTIFACTS
+
+    makefile_text = (REPO_ROOT / "Makefile").read_text(encoding="utf-8")
+    assert "site/_routes.json" in makefile_text
+    assert "qa-edge" in makefile_text
+
+    # REQ-058: functions/_middleware.ts shared webs_telemetry contract (zero PII, MIT license)
+    middleware_path = REPO_ROOT / "functions" / "_middleware.ts"
+    assert middleware_path.is_file()
+    middleware_text = middleware_path.read_text(encoding="utf-8")
+    for token in (
+        "SPDX-License-Identifier: MIT",
+        "WEBS_ANALYTICS",
+        "writeDataPoint",
+        "export async function onRequest",
+        "export function recordEdgeMetric",
+        "export function resolveContentKind",
+        "export function classifyClient",
+        ".pages.dev",
+    ):
+        assert token in middleware_text
+
+    # REQ-059: deployer validates _middleware.ts + _routes.json, mounts /app/functions:ro; CSP & overrides verified
+    deploy_text = DEPLOY_SCRIPT.read_text(encoding="utf-8")
+    assert 'functions/_middleware.ts"' in deploy_text
+    assert '_routes.json"' in deploy_text
+    assert '-v "${ROOT_DIR}/functions:/app/functions:ro"' in deploy_text
+
+    headers_text = (DOCS_ROOT / "_headers").read_text(encoding="utf-8")
+    assert "Referrer-Policy: strict-origin-when-cross-origin" in headers_text
+    assert "X-Frame-Options: DENY" in headers_text
+    assert "https://static.cloudflareinsights.com" in headers_text
+    assert "https://cloudflareinsights.com" in headers_text
+
+    for override in (REPO_ROOT / "website" / "overrides").rglob("*.html"):
+        assert 'target="_blank"' not in override.read_text(encoding="utf-8")
+
+    # REQ-060: Rule Zero qa-edge service, FINOS CALM, bilingual maintenance & testing docs
+    qa_compose = (REPO_ROOT / "docker-compose.qa.yml").read_text(encoding="utf-8")
+    assert "qa-edge:" in qa_compose
+    assert "sinfallas/base-node-ionic:26@sha256:3349056a" in qa_compose
+
+    calm = json.loads(
+        (REPO_ROOT / "architecture" / "docs-11x.calm.json").read_text(encoding="utf-8")
+    )
+    node_ids = {node["unique-id"] for node in calm["nodes"]}
+    assert "edge-analytics-middleware" in node_ids
+
+    en_maint = (DOCS_ROOT / "development" / "docs-11x-maintenance.md").read_text(
+        encoding="utf-8"
+    )
+    es_maint = (DOCS_ES_ROOT / "development" / "docs-11x-maintenance.md").read_text(
+        encoding="utf-8"
+    )
+    for text in (en_maint, es_maint):
+        assert "WEBS_ANALYTICS" in text
+        assert "webs_telemetry" in text
+        assert "functions/_middleware.ts" in text
+        assert "_routes.json" in text
+        assert "docs/specs/" not in text

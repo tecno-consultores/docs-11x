@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "include": ["/*"],
+  "exclude": [
+    "/assets/*",
+    "/es/assets/*",
+    "/favicons/*",
+    "/es/favicons/*",
+    "/brand/*",
+    "/downloads/*",
+    "/stylesheets/*",
+    "/es/stylesheets/*",
+    "/search.json",
+    "/es/search.json",
+    "/favicon.ico",
+    "/robots.txt",
+    "/sitemap.xml",
+    "/es/sitemap.xml"
+  ]
+}

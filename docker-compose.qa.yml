@@ -83,3 +83,29 @@ services:
     volumes:
       - .:/app:ro
     working_dir: /app
+
+  qa-edge:
+    image: sinfallas/base-node-ionic:26@sha256:3349056a95914ff0d8ea2373ef21f9519d2350c5fbf14cbc99b5b87b1904ccf9
+    hostname: docs11x_qa_edge
+    pull_policy: if_not_present
+    mem_limit: 1g
+    restart: "no"
+    cpus: "${QA_CPU_LIMIT:-2.0}"
+    pids_limit: 256
+    network_mode: none
+    read_only: true
+    user: "${QA_UID:-1000}:${QA_GID:-1000}"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:size=64M,noexec,nosuid,nodev
+    environment:
+      HOME: /tmp
+      TZ: "${TZ:-UTC}"
+      QA_OFFLINE: "${QA_OFFLINE:-1}"
+      NO_COLOR: "1"
+    volumes:
+      - .:/app:ro
+    working_dir: /app

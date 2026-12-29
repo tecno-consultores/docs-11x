@@ -60,6 +60,7 @@ def _check_nominal(tmp_dir: Path) -> dict[str, Any]:
         "index.html",
         "es/index.html",
         "_headers",
+        "_routes.json",
         "llms.txt",
         "llms-full.txt",
         "sitemap.xml",
