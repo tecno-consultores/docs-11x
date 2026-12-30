@@ -3327,3 +3327,267 @@ def test_req_057_to_req_060_edge_analytics_telemetry_and_deploy_wiring() -> None
         assert "functions/_middleware.ts" in text
         assert "_routes.json" in text
         assert "docs/specs/" not in text
+
+
+def test_2026_12_30_proposals_wave_dockerhub_mikrotik_qa11x_and_hostgrid_en_es_evergreen_parity() -> (
+    None
+):
+    """Evergreen EN/ES parity for Docker Hub MCP, MikroTik MCP + Lab, QA-11X HUNK_REVERSAL/qa.sh fallback, and HostGrid updates."""
+    for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
+        dh_idx = (docs_root / "dockerhub-mcp" / "index.md").read_text(encoding="utf-8")
+        dh_tools = (docs_root / "dockerhub-mcp" / "tools-and-profiles.md").read_text(
+            encoding="utf-8"
+        )
+        dh_sec = (
+            docs_root / "dockerhub-mcp" / "guardrails-secops-and-ops11x.md"
+        ).read_text(encoding="utf-8")
+        dh_cli = (docs_root / "dockerhub-mcp" / "setup-http-and-cli.md").read_text(
+            encoding="utf-8"
+        )
+        mk_idx = (docs_root / "mikrotik-mcp" / "index.md").read_text(encoding="utf-8")
+        mk_tools = (docs_root / "mikrotik-mcp" / "tools-and-profiles.md").read_text(
+            encoding="utf-8"
+        )
+        mk_cis = (docs_root / "mikrotik-mcp" / "cis-cve-and-drift.md").read_text(
+            encoding="utf-8"
+        )
+        mk_cli = (docs_root / "mikrotik-mcp" / "setup-http-and-cli.md").read_text(
+            encoding="utf-8"
+        )
+        labs = (docs_root / "development" / "laboratories.md").read_text(
+            encoding="utf-8"
+        )
+        conv = (docs_root / "mcp" / "skills" / "qa-11x-convergence-loop.md").read_text(
+            encoding="utf-8"
+        )
+        cert = (docs_root / "mcp" / "skills" / "qa-11x-docker-certifier.md").read_text(
+            encoding="utf-8"
+        )
+        qa_tools = (docs_root / "mcp" / "qa-11x-tools.md").read_text(encoding="utf-8")
+        hg_idx = (docs_root / "hostgrid" / "index.md").read_text(encoding="utf-8")
+        hg_arch = (docs_root / "hostgrid" / "architecture-and-topologies.md").read_text(
+            encoding="utf-8"
+        )
+        hg_patch = (docs_root / "hostgrid" / "patching-and-governance.md").read_text(
+            encoding="utf-8"
+        )
+        hg_sec = (docs_root / "hostgrid" / "security-and-mcp.md").read_text(
+            encoding="utf-8"
+        )
+        hg_qs = (docs_root / "hostgrid" / "quickstart-and-deployment.md").read_text(
+            encoding="utf-8"
+        )
+        dev_idx = (docs_root / "development" / "index.md").read_text(encoding="utf-8")
+        dev_rel = (docs_root / "development" / "releases-and-publishing.md").read_text(
+            encoding="utf-8"
+        )
+        dl = (docs_root / "downloads.md").read_text(encoding="utf-8")
+
+        checks = (
+            (
+                dh_idx,
+                (
+                    "maybeFetchConfig",
+                    "OFFLINE_MODE_ACTIVE",
+                    "assertNotRetiredEndpoint",
+                    "compareCodeUnits",
+                    "propertyAndFuzz.test.ts",
+                    "27",
+                    "mcp_dockerhub_http_requests_total",
+                    "test/harness.test.mjs",
+                ),
+            ),
+            (
+                dh_tools,
+                (
+                    "baseline_file",
+                    "ed25519_public_key_file",
+                    "executePortableSafePlan",
+                    "enforceActionGuardrails",
+                    "SAFE_PLAN_INVALID",
+                ),
+            ),
+            (
+                dh_sec,
+                (
+                    "HUB-SEC-007",
+                    "HUB-SEC-012",
+                    "SNAPSHOT_REPO_LIMIT",
+                    "SNAPSHOT_TAG_LIMIT",
+                    "FILE_PERMISSION_ERROR",
+                    "lstatSync",
+                    "ed25519_public_key_file",
+                ),
+            ),
+            (
+                dh_cli,
+                (
+                    "dockerhub:read",
+                    "dockerhub:metrics",
+                    "403 Forbidden",
+                    "ed25519_public_key_file",
+                ),
+            ),
+            (
+                mk_idx,
+                (
+                    "src/security/symlinkGuard.ts",
+                    "resolveSafeRootDir",
+                    "hasRawTraversalSegment",
+                    "HttpAuditLogger",
+                    "ipv6/firewall/connection",
+                    "ipv6/firewall/address-list",
+                    "13",
+                ),
+            ),
+            (
+                mk_tools,
+                (
+                    "1d02:03:04",
+                    "ipv6/firewall/connection",
+                    "00:00:00.450",
+                    "mgmt_interface_list",
+                    "ip/service",
+                ),
+            ),
+            (
+                mk_cis,
+                (
+                    "computeCisScore",
+                    "system,debug",
+                    "authentication-protocol",
+                    "wifi/security",
+                    ".pem",
+                    "mgmt_interface_list",
+                ),
+            ),
+            (
+                mk_cli,
+                (
+                    "Retry-After",
+                    "HttpAuditLogger",
+                    "symlinkGuard.ts",
+                    "ipv6/firewall/connection",
+                ),
+            ),
+            (
+                labs,
+                (
+                    ".mcp-mikrotik-lab-sandbox",
+                    "LAB_LOCK_FILE",
+                    "5/4/5",
+                    "4/3/3",
+                    "test/harness.test.mjs",
+                    "MikrotikRestClient",
+                ),
+            ),
+            (
+                conv,
+                (
+                    "HUNK_REVERSAL",
+                    "git show --format= -w --unified=0",
+                    "--override-poc",
+                    "CYCLE_DETECTED (rc=42)",
+                ),
+            ),
+            (
+                cert,
+                (
+                    "ENOENT",
+                    "./scripts/qa.sh <stage>",
+                    "512 KiB",
+                    "shell: false",
+                    "--privileged",
+                    ".agents/.qa-evidence.json",
+                ),
+            ),
+            (
+                qa_tools,
+                (
+                    "ENOENT",
+                    "./scripts/qa.sh <stage>",
+                    "512 KiB",
+                    "--privileged",
+                    ".agents/.qa-evidence.json",
+                ),
+            ),
+            (
+                hg_idx,
+                (
+                    "ppa:sinfallas/stuff",
+                    "0009_v032_indexes_and_cleanup",
+                    "FOR NO KEY UPDATE",
+                    "_try_insert_revoked_jti",
+                    "64:ff9b::/96",
+                    "UMask=0022",
+                    "10",
+                    "12",
+                ),
+            ),
+            (
+                hg_arch,
+                (
+                    "0001..0009",
+                    "73/73",
+                    "HOSTGRID_RELAY_MAX_CACHE_BYTES",
+                    "HOSTGRID_RELAY_MAX_CACHE_MB",
+                    "HOSTGRID_NGINX_AUTH_RATE_PER_MIN",
+                    "ROLE_GRANTS_SQL",
+                    "WORM_VERIFY_SQL",
+                    "skipped_ssrf",
+                    "locked_at",
+                ),
+            ),
+            (
+                hg_patch,
+                (
+                    "UMask=0022",
+                    "var/cache/libdnf5",
+                    "apt-mark hold",
+                    "pkg=ver",
+                    "umountfs",
+                    "POST /api/v1/bundles/register",
+                ),
+            ),
+            (
+                hg_sec,
+                (
+                    "_try_insert_revoked_jti",
+                    "QrCodeSvg.tsx",
+                    "64:ff9b::/96",
+                    "ascii_host",
+                    "FOR NO KEY UPDATE",
+                    "POST /api/v1/bundles/register",
+                ),
+            ),
+            (
+                hg_qs,
+                (
+                    "ppa:sinfallas/stuff",
+                    "hostgrid-agent",
+                    "hostgrid-relay",
+                    "HOSTGRID_RELAY_MAX_CACHE_MB",
+                    "0001..0009",
+                    "10/12/7",
+                    "test_property_based_l14.py",
+                ),
+            ),
+            (dev_idx, ("ppa:sinfallas/stuff", "hostgrid-agent", "hostgrid-relay")),
+            (dev_rel, ("hostgrid-{agent,relay}", "ppa:sinfallas/stuff")),
+            (dl, ("hostgrid-agent", "hostgrid-relay", "ppa:sinfallas/stuff")),
+        )
+        forbidden = (
+            "v1.2.0",
+            "v3.0.1",
+            "v1.1.0",
+            "v3.30.1",
+            "v0.3.3",
+            "package-linux",
+            "docs/specs/",
+        )
+        for text, required in checks:
+            assert all(tok in text for tok in required)
+            assert all(bad not in text for bad in forbidden)
+        assert ".deb`/`.rpm" not in hg_qs
+        assert ".deb`/`.rpm" not in hg_idx
+        assert ".deb`/`.rpm" not in dl

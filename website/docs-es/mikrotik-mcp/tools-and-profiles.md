@@ -27,14 +27,14 @@ Configurable globalmente (`MIKROTIK_TOOLSET_PROFILE`, por defecto `full`) o por 
 | Herramienta | Propósito |
 | :--- | :--- |
 | `mikrotik_list_routers` | Metadatos de flota visibles por RBAC, sonda opcional de alcance y estado del circuit-breaker por router (0 secretos). |
-| `mikrotik_get_router_health` | CPU, RAM, uptime, placa, versiones RouterOS/RouterBOARD, sensores y expiración TLS `/certificate` sin clave privada. |
+| `mikrotik_get_router_health` | CPU, RAM, uptime (incluyendo parseo lineal `O(n)` de uptimes pegados como `1d02:03:04` en `normalizers.ts`), placa, versiones RouterOS/RouterBOARD, sensores y expiración TLS `/certificate` sin clave privada. |
 | `mikrotik_check_sfp_optical_ddm` | Potencia óptica Rx/Tx DOM/DDM en SFP/SFP+/QSFP, temperatura, bias, alarmas, umbrales (precedencia `NO_SIGNAL > WARNING`) y parseo JSON de carriles. |
 | `mikrotik_inspect_interfaces_and_l1` | Contadores Ethernet L1/L2 (velocidad degradada, MTU/L2MTU, caídas, errores RX FCS/CRC, drops) y muestra de tráfico acotada. |
 | `mikrotik_get_l2_topology` | Grafo consolidado L2 MNDP/LLDP/PoE (`/interface/ethernet/poe/monitor`) con detección de ciclos. |
 | `mikrotik_plan_poe_aware_upgrade` | Plan pasivo de actualización en DAG inverso por oleadas (hojas PoE primero, switches PoE/core y `unknown_poe_load_parents` al final; `check_for_updates` opt-in; nunca reinicia). |
-| `mikrotik_query_readonly` | Consulta REST `GET` / `POST .../print` con guardia de 5 barreras (`41` rutas bloqueadas, `44` verbos mutantes + `12` prefijos, `filters` obligatorios en `ip/route` e `ipv6/route`), `.proplist`, `.query`, `offset`, `compact` y `11` tablas anti-OOM. |
+| `mikrotik_query_readonly` | Consulta REST `GET` / `POST .../print` con guardia de 5 barreras (`41` rutas bloqueadas, `44` verbos mutantes + `12` prefijos, `filters` obligatorios en `5` tablas: `ip/route`, `ipv6/route`, `routing/route`, `ip/firewall/connection`, `ipv6/firewall/connection`), `.proplist`, `.query`, `offset`, `compact` y `13` tablas anti-OOM (incl. `ipv6/firewall/address-list`). |
 | `mikrotik_inspect_menu_schema` | Descubrimiento `/rest/console/inspect` (`syntax`\|`child`) cacheado por `(versión, menu_path)` con respaldo offline `7.13..7.25+`. |
-| `mikrotik_inspect_modern_v7` | Inspecciona `6` dominios v7 (`certificates`, `wireguard_vpn` filtrando peers deshabilitados, auditoría `ipsec_ikev2` + `ip/ipsec/policy` contra cifrados débiles/`blowfish`/`pfs-group=none`, `containers` excl. `/container/envs`, `netwatch_v7`, `bgp_evpn_rpki` incl. `/routing/rpki/session`). |
+| `mikrotik_inspect_modern_v7` | Inspecciona `6` dominios v7 (`certificates`, `wireguard_vpn` filtrando peers deshabilitados y normalizando handshakes sub-segundo `450ms`/`0.5s`/`00:00:00.450` como `0s`, auditoría `ipsec_ikev2` + `ip/ipsec/policy` contra cifrados débiles/`blowfish`/`pfs-group=none`, `containers` excl. `/container/envs`, `netwatch_v7`, `bgp_evpn_rpki` incl. `/routing/rpki/session`). |
 | `mikrotik_inspect_routing_bgp_ospf` | Sesiones/conexiones BGP (redactando `tcp-md5-key`) y vecinos/instancias OSPF en paralelo. |
 | `mikrotik_query_bgp_looking_glass` | Búsqueda exacta de prefijos IPv4/IPv6 en `/routing/route` RIB/FIB preservando comunidades BGP y atributos punteados v7 (`bgp.as-path`, `bgp.local-pref`, `bgp.med`, `bgp.ext-communities`, `bgp.large-communities`). |
 | `mikrotik_inspect_routing_deep` | Sesiones BFD, conexiones BGP, filtros de enrutamiento v7, rutas inactivas, MPLS/LDP/VPLS, RADIUS saneado y caché DNS pasiva. |
@@ -46,7 +46,7 @@ Configurable globalmente (`MIKROTIK_TOOLSET_PROFILE`, por defecto `full`) o por 
 
 | Herramienta | Propósito |
 | :--- | :--- |
-| `mikrotik_detect_traffic_anomalies` | Uso de conntrack IPv4 y `/ipv6/firewall/connection`, principales orígenes/destinos con `orig-rate`/`repl-rate` reales + delta de 2 muestras (`threshold_packets`/`threshold_pps`), indicadores de flood SYN/UDP y aviso de truncamiento `> 5 MiB`. |
+| `mikrotik_detect_traffic_anomalies` | Uso de conntrack IPv4 y `/ipv6/firewall/connection` con cuotas equilibradas IPv4/IPv6, contadores `Map` seguros ante prototipos, principales orígenes/destinos con `orig-rate`/`repl-rate` reales + delta de 2 muestras (`threshold_packets`/`threshold_pps`), indicadores de flood SYN/UDP y propagación de truncamiento `> 5 MiB` / 2.ª muestra vía `warning` opcional válido por esquema. |
 | `mikrotik_inspect_isp_services` | Subsistemas ISP/enterprise (`ppp_bras` con `.proplist` estricto sin secretos sobre `ppp/secret`, `ipam_pools`, `qos_queues`, `switching_rogue_dhcp`, `sdwan_tunnels`, `wifi_rf`). |
 | `mikrotik_get_router_logs` | Entradas de log de RouterOS filtradas por severidad, tópico y texto con redacción recursiva de secretos. |
 | `mikrotik_run_cis_audit` | Benchmark canónico CIS RouterOS v7 de `36` directivas (`base`, `isp`, `corp`, `all`), estrictamente `FAIL_CLOSED`. |
@@ -63,7 +63,7 @@ Configurable globalmente (`MIKROTIK_TOOLSET_PROFILE`, por defecto `full`) o por 
 | :--- | :--- |
 | `mikrotik_plan_network_change` | Crea propuesta de un solo uso (`TTL 5 min`: clásica, multipaso `1..10` ops o `9` blueprints tipados) con `/rest/console/inspect` previo y vista de rollback LIFO. |
 | `mikrotik_apply_planned_change` | Ejecuta Safe Mode 60s (`dry_run: true`, vinculación `principal_id` con `PROPOSAL_PRINCIPAL_MISMATCH`, mutex por router y validación de `safemode_seconds` antes de consumir la propuesta, rollback por scheduler `/system/clock + 60s`, guardia `NON_RECONSTRUCTIBLE_DELETE` + rollback `DELETE` intersectado con `ConsoleSchemaInspector`, rearmado de scheduler tras compensación parcial REST `4xx`, timeouts LIFO proporcionales, `verify_ping_target` y `elicitation` adaptativa `MIKROTIK_APPROVAL_MODE`). |
-| `mikrotik_plan_cis_remediation` | Compila hallazgos CIS fallidos en propuestas Safe Mode conscientes de versión (`7.13–7.23` vs `>= 7.24`, exige `mikrotik:audit` + `mikrotik:mutate`), derivando `CIS-1.06` a manual sin `management_cidr` y separando menús protegidos como manuales. |
+| `mikrotik_plan_cis_remediation` | Compila hallazgos CIS fallidos en propuestas Safe Mode conscientes de versión (`7.13–7.23` vs `>= 7.24`, exige `mikrotik:audit` + `mikrotik:mutate`), rechazando `mgmt_interface_list="all"`, derivando `CIS-1.06` a manual sin `management_cidr` y separando menús protegidos como manuales. |
 | `mikrotik_reconnect_pppoe_session` | Previsualización y reconexión dirigida de una sola sesión PPPoE activa (`pppoe_username`, `reason`, `confirm: true` explícito) reverificando la sesión dentro del mutex por router. |
 
 ---
@@ -77,7 +77,7 @@ Configurable globalmente (`MIKROTIK_TOOLSET_PROFILE`, por defecto `full`) o por 
 
 ### Doble Bloqueo y 24 Menús Destructivos Bloqueados Permanentemente
 Incluso con `MIKROTIK_ENABLE_MUTATIONS=true` + `allow_writes: true` por router:
-- Cada comando inverso LIFO se envuelve en `:do { ... } on-error={}` + `/system/scheduler remove`, preservando la posición exacta de reglas de firewall/routing/colas vía `place-before=*NEXT_ID` (excluyendo filas `dynamic`), aplicando timeouts de limpieza LIFO proporcionales (`>= 15s` o `steps * 5s`), gestionando HTTP `500` `INSUFFICIENT_POLICY` de forma definitiva y detectando `SAFE_MODE_ALREADY_REVERTED`.
+- Cada comando inverso LIFO se envuelve en `:do { ... } on-error={}` + `/system/scheduler remove`, empleando `PATCH` con cadena vacía en la compensación activa de `ip/service`, preservando la posición exacta de reglas de firewall/routing/colas (incluidos anclajes `place-before=*NEXT_ID` al final de cadenas de 2 reglas, excluyendo filas `dynamic`), ordenando los pasos acotados del scheduler de rollback en orden LIFO real, aplicando timeouts de limpieza LIFO proporcionales (`>= 15s` o `steps * 5s`), gestionando HTTP `500` `INSUFFICIENT_POLICY` de forma definitiva y detectando `SAFE_MODE_ALREADY_REVERTED`.
 - La aprobación adaptativa (`MIKROTIK_APPROVAL_MODE`: `auto` | `elicitation-required` | `code-only`) lanza diálogo UI `elicitation` en clientes `stdio` y cae limpiamente a `confirmation_code` en HTTP sin estado.
 - **24 menús destructivos** (`system/reset-configuration`, `system/license`, `disk/format-drive`, `user`, `certificate`, `system/reboot`, `system/shutdown`, `system/backup`, `system/package`, `system/console`, `system/clock`, `system/routerboard/settings`, `file`, `console`, `import`, `system/script`, `system/scheduler`, `snmp/community`, `container`, `container/envs`, `ip/ipsec/key`, `tool/fetch`, `tool/e-mail`, `tool/sms`) y todos los atributos `on-*` / `*-script` se **rechazan incondicionalmente**.
 

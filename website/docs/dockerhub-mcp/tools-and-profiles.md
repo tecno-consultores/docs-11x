@@ -41,7 +41,7 @@ All mutating tools remain blocked by default (`DOCKERHUB_ALLOW_WRITES=false`) re
 | `hub_audit_security_posture` | Run deterministic `HUB-SEC-001..016` posture evaluation (returning `SKIPPED` when evidence is missing — zero hardcoded `PASS`). |
 | `hub_verify_ops11x_digest` | Verify active & `N-1` rollback `@sha256:` digests against `OPS-IMG-SYNTHETIC-DIGEST` and `OPS-BACKUP-BEFORE-MUTATE-01`. |
 | `hub_diff_namespace_state` | Compare live namespace state against a `0600` canonical drift snapshot (SHA-256 + optional Ed25519). |
-| `hub_export_compliance_sarif` | Export `SEC-06`-redacted `0600` SARIF 2.1.0 + `.sha256` sidecar for [`qa-11x-hub`](../qa-11x/repos/qa-11x-hub.md). |
+| `hub_export_compliance_sarif` | Export `SEC-06`-redacted `0600` SARIF 2.1.0 + `.sha256` sidecar for [`qa-11x-hub`](../qa-11x/repos/qa-11x-hub.md), forwarding optional `baseline_file` and `ed25519_public_key_file` so `HUB-SEC-016` drift evaluates directly inside SARIF exports. |
 
 ### `release-ops` (`+9` → `28` Tools)
 
@@ -76,4 +76,4 @@ All mutating tools remain blocked by default (`DOCKERHUB_ALLOW_WRITES=false`) re
 
 - **4 `dockerhub://` Resources:** `dockerhub://accounts`, `dockerhub://guardrails`, `dockerhub://endpoints-catalog`, `dockerhub://rate-limits`.
 - **4 `SEC-17` Sanitized Prompts:** `sop_safe_tag_pruning`, `sop_ops11x_release_gate`, `sop_repository_hardening`, `sop_token_rotation_audit`.
-- **HMAC-SHA256 Hybrid Safe Mode:** Destructive and high-risk actions never execute directly in a single call. Planning tools emit a canonical JSON plan signed with HMAC-SHA256 (`TTL <= 300s`); `hub_execute_safe_plan` and CLI `plan execute` validate the signature in constant time (`crypto.timingSafeEqual`), re-evaluate `D1`–`D8` guardrails, and consume the plan atomically against single-use anti-replay tracking — supporting cross-process portable verification via `DOCKERHUB_PLAN_SIGNING_SECRET` and a persistent `chmod 0600` anti-replay journal (`DOCKERHUB_PLAN_JOURNAL_FILE`, TTL eviction via `safePlanJournal.ts`).
+- **HMAC-SHA256 Hybrid Safe Mode:** Destructive and high-risk actions never execute directly in a single call. Planning tools emit a canonical JSON plan signed with HMAC-SHA256 (`TTL <= 300s`); `hub_execute_safe_plan` and CLI `plan execute` (`executePortableSafePlan`) verify the HMAC signature in constant time (`crypto.timingSafeEqual`), TTL (`<= 300s`), and single-use anti-replay journal state non-destructively **before** running `enforceActionGuardrails` (`D1`–`D8`) against the verified plan — rejecting tampered in-memory payloads with `SAFE_PLAN_INVALID`, enforcing `D1` across every `target.id` on `delete_repository`, and consuming the plan atomically via cross-process `DOCKERHUB_PLAN_SIGNING_SECRET` and the persistent `chmod 0600` anti-replay journal (`DOCKERHUB_PLAN_JOURNAL_FILE`, TTL eviction via `safePlanJournal.ts`).

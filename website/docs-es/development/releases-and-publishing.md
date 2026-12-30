@@ -45,7 +45,7 @@ Ejecuta esta secuencia exacta antes de etiquetar o publicar cualquier repositori
 | **`qa-11x-hub`** | — | — | `sinfallas/qa-11x-hub-{api,web}` | Tag + notas | — | — |
 | **`qa-11x-fleet-sync` y `compliance-bundle`** | — | — | — | Tag + notas | `ppa:sinfallas/stuff` | — |
 | **`ops-11x`** | `ops-11x` | `@sinfallas/mcp-ops-11x` | `sinfallas/base-ops-11x` | Tag + notas | `ops-11x-{target,runner}-host` | — |
-| **`HostGrid`** (`GPL-3.0-only`) | — | — *(MCP embebido)* | `sinfallas/hostgrid-{server,web,relay}` (`amd64`/`arm64`) | Binarios Go estáticos, `.deb`/`.rpm`, SBOM, `SHA256SUMS` | — | — |
+| **`HostGrid`** (`GPL-3.0-only`) | — | — *(MCP embebido)* | `sinfallas/hostgrid-{server,web,relay}` (`amd64`/`arm64`) | Binarios Go estáticos, SBOM, `SHA256SUMS` | `hostgrid-{agent,relay}` (`ppa:sinfallas/stuff`) | — |
 | **`mcp-proxmox-rest`** | — | `@sinfallas/mcp-proxmox-rest` | — *(solo `npmjs`)* | Tag + notas | — | — |
 | **`mcp-mikrotik-rest`** | — | `@sinfallas/mcp-mikrotik-rest` | — *(solo `npmjs`)* | Tag + notas | — | — |
 | **`mcp-nginx-proxy-manager`** | — | `@sinfallas/mcp-nginx-proxy-manager` | — *(solo `npmjs`)* | Tag + notas | — | — |

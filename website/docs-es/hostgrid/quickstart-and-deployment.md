@@ -1,6 +1,6 @@
 # Inicio Rápido, Referencia CLI y Despliegue HA de HostGrid
 
-HostGrid requiere **únicamente Docker Engine + Docker Compose v2** en el host del operador o Control Plane — no hace falta instalar Go, Python, Node.js, OpenSSL ni GNU `make` en el host usando `./scripts/make-in-docker.sh <target>` sin socket Docker (cero montaje `/var/run/docker.sock`).
+HostGrid requiere **únicamente Docker Engine + Docker Compose v2 + GNU `make` en el host** del operador o Control Plane — no hace falta instalar Go, Python, Node.js ni OpenSSL en el host. Los targets que orquestan Docker se ejecutan directamente vía `make` del host (nunca montando `/var/run/docker.sock`), mientras `scripts/make-in-docker.sh` ejecuta targets puros sin Docker (`help`) sin socket y falla cerrado ante targets Docker.
 
 ---
 
@@ -28,7 +28,7 @@ Para despliegue productivo multi-worker HA sobre PostgreSQL 17 (cero Redis), con
 ### Paso 2 — Generar PKI Interna (TLS 1.3 / mTLS + Ed25519)
 
 ```bash
-./scripts/make-in-docker.sh generate-pki \
+make generate-pki \
   PKI_ARGS="--server-san DNS:controlplane.internal --relay-san DNS:relay.dmz"
 ```
 
@@ -55,17 +55,26 @@ docker compose --env-file deploy/.env \
 
 ---
 
-## 2. Instalación de Binarios Nativos / `.deb` / `.rpm` en Hosts Linux
+## 2. Instalación de Paquetes `.deb` desde Launchpad PPA y Binarios Estáticos en Hosts Linux
 
-Compila binarios estáticos y paquetes nativos offline en Docker (o descarga binarios estáticos Go, `.deb`/`.rpm`, SBOM CycloneDX 1.5 `hostgrid-sbom.cdx.json` y `SHA256SUMS` desde [GitHub Releases](https://github.com/tecno-consultores/HostGrid/releases/latest)):
+Los paquetes Linux `.deb` para `hostgrid-agent` y `hostgrid-relay` se construyen **exclusivamente en Launchpad.net** (`ppa:sinfallas/stuff`, verificados en buildd Go `1.22` sobre Ubuntu 20.04–26.04 — cero constructores locales de paquetes Linux):
 
 ```bash
-./scripts/make-in-docker.sh build-agent     # dist/agent/ (amd64, arm64, 386)
-./scripts/make-in-docker.sh build-relay     # dist/relay/ (amd64, arm64)
-./scripts/make-in-docker.sh package-linux   # dist/packages/ (.deb y .rpm + SHA256SUMS)
+# Hosts Ubuntu / Debian vía Launchpad PPA (canal exclusivo .deb para Linux;
+# ver Empaquetado Launchpad de Ops-11X para bootstrap DEB822 Día 0 de ppa:sinfallas/stuff)
+sudo myapt ppa add sinfallas/stuff
+sudo myapt install hostgrid-agent   # o hostgrid-relay
 ```
 
-Instala automáticamente con detección de `systemd` o `SysVinit` mediante `deploy/install-host.sh`:
+Para distribuciones no Debian o entornos *air-gapped*, compila los binarios estáticos Go offline en Docker (o descarga binarios estáticos Go, SBOM CycloneDX 1.5 `hostgrid-sbom.cdx.json` y `SHA256SUMS` desde [GitHub Releases](https://github.com/tecno-consultores/HostGrid/releases/latest)):
+
+```bash
+make build-agent     # dist/agent/ (amd64, arm64, 386)
+make build-relay     # dist/relay/ (amd64, arm64)
+make sbom            # SBOM CycloneDX 1.5 (hostgrid-sbom.cdx.json)
+```
+
+Instala los binarios estáticos automáticamente con detección de `systemd` o `SysVinit` (`UMask=0022`, preservando `/etc/hostgrid` `0750 root:hostgrid` en nodos con relay co-ubicado mientras conserva `/opt/hostgrid/tools` en `0700`) mediante `deploy/install-host.sh`:
 
 ```bash
 # Servidor Linux monitoreado (soporta systemd y SysVinit)
@@ -92,6 +101,8 @@ sudo ./deploy/install-host.sh --role relay --binary ./dist/relay/hostgrid-relay-
 
 ### `hostgrid-relay` y `agentless/collect_posix.sh`
 
+Tanto `hostgrid-agent` como `hostgrid-relay` rechazan argumentos posicionales CLI inesperados en modo *fail-closed*. `hostgrid-relay` admite flags duales fail-closed de cuota de caché `--max-cache-bytes`/`HOSTGRID_RELAY_MAX_CACHE_BYTES` (por defecto `536870912` bytes) y `--max-cache-mb`/`HOSTGRID_RELAY_MAX_CACHE_MB` (por defecto `512` MiB), rechazando valores `<= 0` o conflictivos:
+
 ```bash
 # Relay DMZ fail-closed TLS 1.3 + mTLS (caché disco LRU 512 MiB, cero claves privadas Ed25519)
 ./hostgrid-relay \
@@ -114,22 +125,22 @@ ssh -T root@legacy-host < agentless/collect_posix.sh > host.json
 
 ## 4. Targets Offline de Certificación QA-11X Enterprise
 
-Cada capa de verificación corre offline dentro de contenedores Docker no-root serializados mediante `./scripts/make-in-docker.sh <target>` (o `make <target>`):
+Cada capa de verificación corre offline dentro de contenedores Docker no-root serializados directamente mediante GNU `make <target>` del host:
 
 | Target | Capa de Pirámide y Alcance de Verificación |
 | :--- | :--- |
-| `make qa-lint` | L01–L02: `gofmt`, `go vet`, `golangci-lint` (`CC <= 5`), `ruff`, `mypy --strict`, `tsc`, `eslint`, `shellcheck`, validación Compose y auditoría de secretos. |
-| `make qa-unit` | L03: `104` `pytest` (`95.22%`), Go `9/9` paquetes (`agent/` + `relay/`), `72/72` `vitest` (`98.92%`, ramas `>= 95%`) y `30/30` BATS/kcov. |
-| `make qa-parity` | L04: Integración real PostgreSQL 17, upgrade/downgrade Alembic `0001..0008` (`22/22` tablas) y prueba del trigger WORM. |
+| `make qa-lint` | L01–L02: `gofmt`, `go vet`, `golangci-lint` (`CC <= 5`), `ruff`, `mypy --strict`, `tsc`, `eslint --max-warnings 0`, `shellcheck`, validación Compose y auditoría de secretos. |
+| `make qa-unit` | L03 + L14: `pytest` (`>= 95%` cobertura) + Hypothesis PBT (`test_property_based_l14.py`), suites Go `agent/` + `relay/` y `Fuzz*`, `vitest` (`>= 95%` ramas) y BATS/kcov (`>= 95%`, incl. regresión de empaquetado exclusivo Launchpad). |
+| `make qa-parity` | L04: Integración real PostgreSQL 17, upgrade/downgrade Alembic `0001..0009` (`22/22` tablas, `73/73` endpoints), prueba del trigger WORM y verificación ida y vuelta real `backup-postgres.sh` → `restore-postgres.sh` (`scripts/test-postgres.sh`). |
 | `make qa-contracts` | L05: Fronteras topológicas AST, `0` vistas UI huérfanas, paridad API ↔ UI y paridad ORM ↔ Alembic. |
 | `make qa-bdd` | L06: Contratos API y flujo de negocio UI en caja negra con Karate Labs contra Control Plane efímero. |
-| `make qa-e2e-browser` | L07: Chromium Playwright real + `@axe-core/playwright` (`0` violaciones WCAG 2.2 AA en 6 rutas, bloqueo STIG `423`, carga 45 MB en Nginx). |
-| `make qa-mutation` | L08: Pruebas de mutación reales (`Mutmut` en `server/` + `Stryker` en `web/`, `MSI >= 80%`). |
+| `make qa-e2e-browser` | L07: Chromium Playwright real + `@axe-core/playwright` (`0` violaciones WCAG 2.2 AA en Login, las `7` rutas y pestañas de `/hosts/:hostId`, bloqueo STIG `423`, carga 45 MB en Nginx). |
+| `make qa-mutation` | L08: Pruebas de mutación reales (`Mutmut` en `7` módulos críticos de `server/` + `Stryker` en `web/`, `MSI >= 80%`). |
 | `make test-e2e-stack` | L09: E2E full-stack Docker TLS 1.3/mTLS (PG17 + Server + Web + Relay + Agent + parcheo en vivo + colector Syslog RFC 5424). |
-| `make test-patching-real` | Prueba real sin mocks en Debian: upgrade `apt-get`, detección Safe Mode y rollback `dpkg -i` (`2.0.0 → 1.0.0`). |
+| `make test-patching-real` | Prueba real sin mocks en Debian: upgrade `apt-get`, verificación SUID `04755` / `postinst` `0644` bajo `UMask=0022`, detección Safe Mode y rollback `dpkg -i` (`2.0.0 → 1.0.0`). |
 | `make qa-perf-fleet` | L10: Ingesta concurrente de flota en k6 (`20` agentes × `250` paquetes, `2` workers Uvicorn, rate limiter PG `UNLOGGED`, verificación WORM). |
 | `make scan-trivy` | L11: Escaneo Trivy IaC, FS y OCI (`0 HIGH/CRITICAL`). |
 | `make qa-chaos` | L12: Observabilidad Prometheus + **Chaos Proxy sin socket** no-root (`UID 10001`, cero `/var/run/docker.sock`) + carga + verificación de integridad WORM HMAC. |
-| `make certify` | Compuerta local estricta QA-11X Enterprise (CALM `10/10/7`) + `make sbom` (CycloneDX 1.5 firmado Ed25519), complementado con el laboratorio Ground-Truth [`tecno-consultores/hostgrid-lab`](https://github.com/tecno-consultores/hostgrid-lab) (`7/7` escenarios; ver [Guía de Laboratorios](../development/laboratories.md)). |
+| `make certify` | Compuerta local estricta QA-11X Enterprise (FINOS CALM 1.2 `10/12/7`, OWASP ASVS 5.0) + `make sbom` (CycloneDX 1.5 firmado Ed25519), complementado con el laboratorio Ground-Truth [`tecno-consultores/hostgrid-lab`](https://github.com/tecno-consultores/hostgrid-lab) (`7/7` escenarios; ver [Guía de Laboratorios](../development/laboratories.md)). |
 
 Volver a: [Visión General HostGrid](index.md) · [Visión General Ops-11X](../ops-11x/index.md) · [Mapa del Ecosistema e Instalación Fácil](../integration/ecosystem-map-and-setup.md).

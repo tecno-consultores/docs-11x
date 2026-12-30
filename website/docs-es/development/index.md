@@ -39,7 +39,7 @@ Complementando el [inventario de `10` repositorios de `qa-11x-ecosystem`](../qa-
 | :--- | :--- | :---: | :--- |
 | **Plano de Control** | [`tecno-consultores/ops-11x-ecosystem`](https://github.com/tecno-consultores/ops-11x-ecosystem) | `MIT` | Git (gobernanza `DOCS_ONLY`) |
 | **Motor Núcleo** | [`tecno-consultores/ops-11x`](https://github.com/tecno-consultores/ops-11x) | `MIT` | PyPI (`ops-11x`), npmjs (`@sinfallas/mcp-ops-11x`) + MCP Registry, Docker Hub (`sinfallas/base-ops-11x`), Launchpad PPA |
-| **Control Plane Día 2** | [`tecno-consultores/HostGrid`](https://github.com/tecno-consultores/HostGrid) | **`GPL-3.0-only`** | GitHub Releases (binarios Go estáticos, `.deb`/`.rpm`, SBOM CycloneDX 1.5), Docker Hub multi-arch (`sinfallas/hostgrid-{server,web,relay}`) |
+| **Control Plane Día 2** | [`tecno-consultores/HostGrid`](https://github.com/tecno-consultores/HostGrid) | **`GPL-3.0-only`** | GitHub Releases (binarios Go estáticos, SBOM CycloneDX 1.5, `SHA256SUMS`), Launchpad PPA `.deb` (`ppa:sinfallas/stuff`: `hostgrid-agent`, `hostgrid-relay`), Docker Hub multi-arch (`sinfallas/hostgrid-{server,web,relay}`) |
 | **MCP Hipervisor** | [`tecno-consultores/mcp-proxmox-rest`](https://github.com/tecno-consultores/mcp-proxmox-rest) | `MIT` | npmjs (`@sinfallas/mcp-proxmox-rest`) + Official MCP Registry (`29` tools) |
 | **MCP Red** | [`tecno-consultores/mcp-mikrotik-rest`](https://github.com/tecno-consultores/mcp-mikrotik-rest) | `MIT` | npmjs (`@sinfallas/mcp-mikrotik-rest`) + Official MCP Registry (`29` tools) |
 | **MCP Proxy Perimetral** | [`tecno-consultores/mcp-nginx-proxy-manager`](https://github.com/tecno-consultores/mcp-nginx-proxy-manager) | `MIT` | npmjs (`@sinfallas/mcp-nginx-proxy-manager`) + Official MCP Registry (`39` tools) |
