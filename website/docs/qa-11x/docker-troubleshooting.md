@@ -1,6 +1,6 @@
 # Docker Rule Zero Troubleshooting
 
-Under **Rule Zero**, every linter, compiler, test suite, DAST scanner, and SBOM generator in **QA-11X** and **Ops-11X** runs inside serialized, non-root, ephemeral Docker containers (`QA_MAX_CONCURRENT_CONTAINERS=1`, `--rm --restart=no --cap-drop=ALL --network none`). This guide covers all **15 verified failure modes** and their deterministic fixes without compromising non-root isolation or polluting the host workstation.
+Under **Rule Zero**, every linter, compiler, test suite, DAST scanner, and SBOM generator in **QA-11X** and **Ops-11X** runs inside serialized, non-root, ephemeral Docker containers (`QA_MAX_CONCURRENT_CONTAINERS=1`, `--rm --restart=no --cap-drop=ALL --network none`). This guide covers all **16 verified failure modes & delegation patterns** and their deterministic fixes without compromising non-root isolation or polluting the host workstation.
 
 ---
 
@@ -131,6 +131,20 @@ docker compose -f docker-compose.qa.yml exec -T postgres \
 [keyfile]
 unmanaged-devices=interface-name:veth*;interface-name:docker0;interface-name:br-*
 ```
+
+## 16. Lightweight / Docker-Less Client Delegation (Remote SSH Workspace Runner)
+
+- **Symptom:** Running QA-11X from a low-power LXC bridge node, thin laptop, or sandboxed workstation without a local Docker daemon fails Rule Zero pre-flight.
+- **Fix:** Delegate `run_ephemeral_qa` to any standard OpenSSH + Docker host (LAN workstation, VPS, homelab, or Codespaces via `~/.ssh/config` `ProxyCommand`) with **zero** vendor SDKs and **zero** `DOCKER_HOST=ssh://`, using operator-only `QA_REMOTE_RUNNER_*` env vars (highest precedence) or `.qa-11x.json#remoteRunner` (`mode: "off" | "ssh" | "auto"`, `syncMethod: "tar" | "rsync"`, `strictHostKeyChecking: "yes" | "accept-new"`):
+
+```bash
+# Delegate QA-11X ephemeral Docker stages to an OpenSSH host alias from ~/.ssh/config
+export QA_REMOTE_RUNNER_MODE=ssh
+export QA_REMOTE_RUNNER_HOST=qa-runner-host
+npx -y @sinfallas/mcp-qa-11x@latest doctor --json
+```
+
+- **Security & Cleanup Guarantees (`SECURITY.md` §4.42):** `RunEphemeralQaInputSchema` exposes **no `remote_host` tool parameter** (blocking prompt-injection exfiltration), rejects credential/RCE keys (`password`, `privateKey`, `identityFile`, `preCommand`, `postCommand`, `sshOptions`, `proxyCommand`), enforces `SEC-06`/`SEC-PATH-01` outbound exclusions and remote per-UID `slot-0.lock` serialization, tears down Compose and deletes the remote run directory in `finally`, and harvests allowlisted evidence via pre-extraction `tar -tvzf` anti-zip-slip checks (`<= 10 MiB`/file, `<= 25 MiB` total). When `mode: "ssh"` is healthy, `qa-11x doctor` reports `remote_runner` ready and satisfies Rule Zero without local Docker.
 
 ---
 

@@ -56,20 +56,20 @@ Control the exposed tool surface with `NPM_TOOLSET_PROFILE` plus optional wildca
 | Tool | Safety Posture |
 | :--- | :--- |
 | `npm_create_proxy_host` | Secure defaults, `dry_run=true` preview, `NPM_ALLOW_ADVANCED_CONFIG` latch. |
-| `npm_update_proxy_host` | `S1` live-state check, serialized per-resource `PUT` merge mutex, `dry_run=true`, rollback on failure. |
+| `npm_update_proxy_host` | `S1` live-state check, refuses direct `updates.enabled` changes fail-closed (`SAFE_MODE_REQUIRED`; use `npm_enable_host` or Hybrid Safe Mode `disable`), serialized per-resource `PUT` merge mutex, `dry_run=true`, rollback on failure. |
 | `npm_create_proxy_host_with_letsencrypt` | One-shot proxy host onboarding + Let's Encrypt certificate provisioning with `dry_run=true`. |
 | `npm_enable_host` | Re-enable a disabled proxy, redirection, dead host, or stream with `S1` protected-domain checks. |
 | `npm_upsert_redirection_host` | Create or update redirection host with `S1` protection, partial-update field preservation, and `dry_run=true`. |
 | `npm_upsert_dead_host` | Create or update 404 dead host with `S1` protection, partial-update field preservation, and `dry_run=true`. |
-| `npm_upsert_stream` | Create or update L4 TCP/UDP stream with protocol validation, `S1` host protection, partial-update preservation, and `dry_run=true`. |
-| `npm_upsert_access_list` | Create or update access list with IP/CIDR validation, `S1` reverse dependent scan, partial-update preservation, and `dry_run=true`. |
+| `npm_upsert_stream` | Create or update L4 TCP/UDP stream with live-state protocol validation (`assertEffectiveStreamProtocols` refusing disabling the sole active `tcp_forwarding`/`udp_forwarding` protocol with `STREAM_PROTOCOL`), `S1` host protection, partial-update preservation, and `dry_run=true`. |
+| `npm_upsert_access_list` | Create or update access list with IP/CIDR validation, `S1` reverse dependent scan, pre-mutation `?expand=items,clients` rollback snapshot, partial-update preservation, and `dry_run=true`. |
 
 ### TLS Lifecycle Operations (`tls-ops` — `+4` Tools -> `28`)
 
 | Tool | Safety Posture |
 | :--- | :--- |
 | `npm_request_certificate` | Auto-adapts `< 2.13` vs `>= 2.13` Let's Encrypt schema (HTTP-01 / DNS-01) with `dry_run=true`. |
-| `npm_renew_certificate` | Trigger certificate renewal with pre-check and `dry_run=true`. |
+| `npm_renew_certificate` | Trigger certificate renewal with `S1` protected-domain checks (including unattached/malformed certs), pre-mutation snapshot, pre-check, and `dry_run=true`. |
 | `npm_test_http_challenge` | Validate HTTP-01 domain reachability prior to issuance or renewal. |
 | `npm_download_certificate` | **Latched off by default (`S8`, `NPM_ALLOW_CERT_EXPORT=false`)**; exports binary `.zip` bundle via `getBinary()` strictly inside `NPM_OUTPUT_DIR` (`O_NOFOLLOW` `0600`). |
 
@@ -95,7 +95,7 @@ Control the exposed tool surface with `NPM_TOOLSET_PROFILE` plus optional wildca
 ## 4. Hybrid Safe Mode Workflow
 
 1. **Read-Only Default:** All mutations fail closed unless **all** applicable gates pass: `NPM_ALLOW_WRITES=true`, per-instance `allow_writes: true`, and (over HTTP) RBAC scope `npm:mutate`.
-2. **Standard Writes (`dry_run=true`):** Create/update tools preview merged payloads and validate `S1` protected domains before applying through the per-resource `PUT` merge mutex.
+2. **Standard Writes (`dry_run=true`, `REQ-012` `OPT-A`):** Create/update tools (`npm_upsert_access_list`, `npm_renew_certificate`, etc.) preview merged payloads, enforce `S1` protected-domain + reverse-dependency checks, capture pre-mutation rollback snapshots, and apply through the per-resource `PUT` merge mutex; direct `updates.enabled` edits inside `npm_update_proxy_host` are blocked fail-closed (`SAFE_MODE_REQUIRED`), and partial stream updates reject disabling the sole active protocol (`STREAM_PROTOCOL`).
 3. **Destructive Operations (Two-Phase Signed Plan):** Deleting or disabling hosts, streams, certificates, or access lists (`disable` rejected on `/nginx/certificates` and `/nginx/access-lists`) requires `npm_plan_destructive_change` -> inspection of the single-use HMAC-SHA256 signed plan (`TTL <= 300s`, wired to optional `NPM_PLAN_SIGNING_SECRET >= 32`) -> `npm_apply_planned_change` verifying live `snapshotSha256` drift + adaptive approval (including real MCP `server.server.elicitInput(...)`) and sanitized logical rollback `POST` payloads if a live call fails.
 
 Next: [Guardrails S1–S8, SecOps & Docs Grounding](guardrails-secops-and-docs.md) · [Fleet Setup, Streamable HTTP & CLI](setup-http-and-cli.md).

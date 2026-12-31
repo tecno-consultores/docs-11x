@@ -11,7 +11,7 @@ Los pipelines `[[mirrors]]` en `mygit` son completamente **agnósticos a la dire
    mygit mirror status selfhosted-to-github --repo mygit
    ```
 
-   Estados reportados por destino: `IN_SYNC`, `OUT_OF_DATE`, `MISSING_IN_TARGET`, `EMPTY_SOURCE` o `ERROR`.
+   Estados reportados por destino: `IN_SYNC`, `OUT_OF_DATE`, `MISSING_IN_TARGET`, `EMPTY_SOURCE` o `ERROR` (incluidas las violaciones de visibilidad privado→público `visibility_mismatch` reportadas *fail-closed* como `ERROR`).
 
 2. **Previsualiza los cambios de forma segura:**
 
@@ -59,9 +59,11 @@ mygit push --retry-failed
 mygit workspace clone github --dir ~/src/github --workers 4 --no-private --exclude "archive-*"
 ```
 
+Los envíos a múltiples remotos (`remotes.py`) aíslan timeouts por remoto y soportan rutas con espacios en `list_remotes`, mientras que las vistas de estado y refresco diario (`status_views.py`, `daily_refresh.py`) aíslan timeouts de `is_git_repo` y estado por repositorio propagando `timeout_sec`.
+
 ## Espejado periódico sin demonio (`systemd --user`)
 
-Programa ejecuciones desatendidas en Linux usando temporizadores `systemd --user` sin privilegios root (cero RAM en reposo):
+Programa ejecuciones desatendidas en Linux usando temporizadores `systemd --user` sin privilegios root (cero RAM en reposo; `timer.py` escapa los metacaracteres `$`/`;` de systemd y preserva la resolución de `MYGIT_CONFIG`):
 
 ```bash
 # Instalar temporizador horario para todos los pipelines (o pasar --pipeline NAME; exige ruta absoluta del binario mygit en ExecStart=)

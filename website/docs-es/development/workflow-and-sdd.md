@@ -55,7 +55,7 @@ En el primer turno mutante, anuncia `[QA-11X | Tier: <tier> | Path: <DOCS_ONLY|M
 
 | Artefacto | Propósito y Disciplina Obligatoria |
 | :--- | :--- |
-| **`CHANGELOG.{md,es.md}`** | Conservar permanentemente el encabezado `## [Unreleased]` encima del último release (**Guardia `G1`**); documentar cada cambio sustantivo con paridad EN + ES. |
+| **`CHANGELOG.{md,es.md}`** | Conservar permanentemente el encabezado `## [Unreleased]` encima del último release (**Guardia `G1`**); aplicar el **Contrato Híbrido `CHANGELOG.md`** (`1–2` líneas concretas en `MICRO_CHANGE`, subsecciones Keep a Changelog con archivos afectados, causa raíz, corrección, impacto y verificación en `FULL_11X`/convergencia/vibe-rescue, cero enlaces a `docs/QA_11X_HANDOFF.md` o `.agents/artifacts/**`, verificado de forma no bloqueante por `[CHANGELOG-DETAIL-01]`) con paridad EN + ES. |
 | **`ROADMAP.{md,es.md}`** | **Living Roadmap Patrón A:** rastrea *únicamente* hitos activos (`In Progress`) y planificados (`Pending`); gradúa las olas completadas hacia `CHANGELOG.{md,es.md}` y valida con `verify_roadmap_consistency.py --require-living-roadmap`. |
 | **`TESTING.{md,es.md}`** | Mantener los comandos ejecutables Regla Cero (`make qa-lint`, `make qa-unit`, `make qa-lab`, `make certify` y alternativas Docker sin `make`) sincronizados con `Makefile`. |
 | **ADRs (`docs/adr/NNNN-*.md`)** | Registrar decisiones arquitectónicas irreversibles (`Contexto`, `Decisión`, `Estado`, `Consecuencias`) en EN + ES al introducir subsistemas, fronteras o transportes nuevos. |
@@ -86,11 +86,12 @@ mygit wt clean --json
 - **Permitido en paralelo:** Múltiples worktrees o subagentes leyendo código o editando **archivos disjuntos**.
 - **Estrictamente serializado (`1` contenedor a la vez):** Toda ejecución de Docker QA (`QA_MAX_CONCURRENT_CONTAINERS=1`), compilación, escaneo Trivy y laboratorio Ground-Truth corre desde un único coordinador — nunca lances procesos `docker run` paralelos entre subagentes.
 
-### Conventional Commits y Frontera Humana de Push (`QA-GIT-GATE-01`)
+### Conventional Commits, Separación Producto vs. QA-11X y Frontera Humana de Push (`QA-GIT-GATE-01`)
 
-1. Utiliza **Conventional Commits** concisos en inglés (`feat(scope): ...`, `fix(scope): ...`, `docs(scope): ...`, `refactor(scope): ...`, `test(scope): ...`, `chore(scope): ...`).
-2. Nunca ejecutes `git push`, `mygit up`, `mygit push` ni desactives protecciones (`--allow-risky`, `--allow-protected`, `--yes`, `--force`) sin **autorización humana explícita** en la sesión activa.
-3. Obtén siempre **evidencia Docker QA fresca tras la última edición** y ejecuta `clean_workspace_11x(dry_run=false)` antes de declarar `PASS` o hacer commit.
+1. Utiliza **Conventional Commits** concisos en inglés (`feat(scope): ...`, `fix(scope): ...`, `docs(scope): ...`, `refactor(scope): ...`, `test(scope): ...`, `chore(scope): ...`). En corridas `FULL_11X`, convergencia y vibe-rescue, incluye un cuerpo estructurado de 4 campos (`Why / Root cause`, `Changes`, `Impact / Breaking`, `Verified`) y separa los commits de correcciones/pruebas de producto (`fix(...)`, `feat(...)`, `test(...)`) del scaffolding de QA-11X (`chore(qa-11x): ...`, `docs(handoff): ...`) para facilitar revisiones, cherry-picks o reversiones limpias.
+2. Para entregas de rama sin Pull Request en repositorios colaboradores, genera el único archivo atómico y sobrescribible `docs/QA_11X_HANDOFF.md` **estrictamente bajo petición opt-in del operador** (`convergence_loop_ctl.py render-report --write-handoff`); por defecto no se crean archivos de handoff rastreados.
+3. Nunca ejecutes `git push`, `mygit up`, `mygit push` ni desactives protecciones (`--allow-risky`, `--allow-protected`, `--yes`, `--force`) sin **autorización humana explícita** en la sesión activa.
+4. Obtén siempre **evidencia Docker QA fresca tras la última edición** y ejecuta `clean_workspace_11x(dry_run=false)` antes de declarar `PASS` o hacer commit.
 
 ---
 

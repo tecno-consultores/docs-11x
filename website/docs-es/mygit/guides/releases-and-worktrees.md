@@ -16,7 +16,7 @@ mygit rel plan major       # incremento major -> release/vX.0.0
 mygit rel plan patch --step 2 --json
 ```
 
-`plan` verifica que el árbol de trabajo esté limpio en una rama permitida de `[release].base_branches`, escanea `refs/tags`, `refs/heads` y `refs/remotes` para saltar versiones ya reservadas (partiendo limpiamente de `v0.0.0` si no existen etiquetas) y advierte cuando la última etiqueta no es ancestro de `HEAD`.
+`plan` verifica que el árbol de trabajo esté limpio en una rama permitida de `[release].base_branches`, inspecciona referencias remotas en solo lectura mediante `git ls-remote --heads --tags` (`0` escrituras en `.git/`, usado también en `--dry-run` de `release start`/`tag`) junto a `refs/tags`, `refs/heads` y `refs/remotes` para saltar versiones ya reservadas (partiendo limpiamente de `v0.0.0` si no existen etiquetas) y advierte cuando la última etiqueta no es ancestro de `HEAD`.
 
 ### 2. Iniciar una rama de release (worktree aislado opcional)
 
@@ -55,7 +55,7 @@ mygit rel tag --no-edit --push
 !!! warning "Protección contra bloqueos de editor sin TTY y `O_NOFOLLOW`"
     En ejecuciones no interactivas / sin TTY, `mygit rel tag` exige `--no-edit` o `--notes-file PATH`; de lo contrario aborta de inmediato con código de salida `6` en lugar de colgarse en `GIT_EDITOR`. `--notes-file` impone lecturas `O_NOFOLLOW` de archivo regular (rechazando enlaces simbólicos), las etiquetas siempre se crean con `--cleanup=verbatim` y las etiquetas duplicadas se rechazan con código de salida `2`.
 
-Personaliza `base_branches`, `remote` y `tag_prefix` bajo `[release]` en [Configuración (`config.toml`)](configuration.md). *(Nota: `mygit rel tag --push` y los `fetch` remotos de release utilizan actualmente el timeout por defecto de `300s` del ejecutor.)*
+Personaliza `base_branches`, `remote` y `tag_prefix` bajo `[release]` en [Configuración (`config.toml`)](configuration.md). El valor `git_timeout_sec` se propaga de extremo a extremo en todos los flujos Git (`context`, `daily`, `remotes`, `release`, `release_notes` y `mirror`), y las vistas IA (`ai_views.py`) fijan `diff.noprefix=false`, `diff.mnemonicPrefix=false` y `--no-renames` para un parseo determinista.
 
 ---
 
@@ -78,4 +78,4 @@ mygit wt clean --merged
 ### Barreras de seguridad al copiar archivos en worktrees
 - Los archivos relativos configurados en `[worktree].copy_files` o pasados con `--copy-file` se abren estrictamente con **`O_NOFOLLOW`** + verificación de archivo regular, rechazando cualquier enlace simbólico así como *path traversal* (`..`, rutas absolutas -> código de salida `2`).
 - Los archivos que coincidan con `[safety].secret_path_globs` (como `.env`, `*.pem`, `*.key`) o contengan firmas de credenciales incrustadas (incluidos **tokens `npm_`**, GitHub/GitLab/AWS y claves PEM) se bloquean con código de salida `6` salvo que se pase explícitamente `--allow-risky`.
-- Los alias heredados `wt-list`, `wt-add` y `wt-rm` siguen soportados por compatibilidad.
+- Los worktrees *bare* se gestionan de forma limpia junto a los worktrees enlazados, y los alias heredados `wt-list`, `wt-add` y `wt-rm` siguen soportados por compatibilidad.

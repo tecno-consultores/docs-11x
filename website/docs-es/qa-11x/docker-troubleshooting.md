@@ -1,6 +1,6 @@
 # Solución de Problemas Docker (Regla Cero)
 
-Bajo **Regla Cero**, cada linter, compilador, suite de pruebas, escáner DAST y generador SBOM en **QA-11X** y **Ops-11X** se ejecuta dentro de contenedores Docker efímeros, sin privilegios root y serializados (`QA_MAX_CONCURRENT_CONTAINERS=1`, `--rm --restart=no --cap-drop=ALL --network none`). Esta guía reúne los **15 modos de fallo verificados** y sus soluciones deterministas sin sacrificar el aislamiento no-root ni contaminar el host.
+Bajo **Regla Cero**, cada linter, compilador, suite de pruebas, escáner DAST y generador SBOM en **QA-11X** y **Ops-11X** se ejecuta dentro de contenedores Docker efímeros, sin privilegios root y serializados (`QA_MAX_CONCURRENT_CONTAINERS=1`, `--rm --restart=no --cap-drop=ALL --network none`). Esta guía reúne los **16 modos de fallo y patrones de delegación verificados** y sus soluciones deterministas sin sacrificar el aislamiento no-root ni contaminar el host.
 
 ---
 
@@ -131,6 +131,20 @@ docker compose -f docker-compose.qa.yml exec -T postgres \
 [keyfile]
 unmanaged-devices=interface-name:veth*;interface-name:docker0;interface-name:br-*
 ```
+
+## 16. Delegación desde Clientes Ligeros sin Docker Local (Remote SSH Workspace Runner)
+
+- **Síntoma:** Ejecutar QA-11X desde un nodo LXC puente de bajo consumo, portátil ligero o estación sin demonio Docker local falla el pre-flight de Regla Cero.
+- **Solución:** Delega `run_ephemeral_qa` a cualquier host estándar con OpenSSH + Docker (estación LAN, VPS, homelab o Codespaces vía `ProxyCommand` en `~/.ssh/config`) con **cero** SDKs de proveedor y **cero** `DOCKER_HOST=ssh://`, mediante variables exclusivas del operador `QA_REMOTE_RUNNER_*` (máxima precedencia) o `.qa-11x.json#remoteRunner` (`mode: "off" | "ssh" | "auto"`, `syncMethod: "tar" | "rsync"`, `strictHostKeyChecking: "yes" | "accept-new"`):
+
+```bash
+# Delegar etapas Docker efímeras de QA-11X a un alias OpenSSH definido en ~/.ssh/config
+export QA_REMOTE_RUNNER_MODE=ssh
+export QA_REMOTE_RUNNER_HOST=qa-runner-host
+npx -y @sinfallas/mcp-qa-11x@latest doctor --json
+```
+
+- **Garantías de Seguridad y Limpieza (`SECURITY.es.md` §4.42):** `RunEphemeralQaInputSchema` **no expone ningún parámetro `remote_host`** (bloqueando la exfiltración por *prompt injection*), rechaza claves de credenciales/RCE (`password`, `privateKey`, `identityFile`, `preCommand`, `postCommand`, `sshOptions`, `proxyCommand`), aplica exclusiones salientes `SEC-06`/`SEC-PATH-01` y serialización remota `slot-0.lock` por UID, desmonta Compose y borra el directorio remoto en `finally`, y recolecta evidencias permitidas mediante verificación previa `tar -tvzf` anti-zip-slip (`<= 10 MiB`/archivo, `<= 25 MiB` totales). Cuando `mode: "ssh"` está sano, `qa-11x doctor` reporta `remote_runner` listo y satisface Regla Cero sin Docker local.
 
 ---
 

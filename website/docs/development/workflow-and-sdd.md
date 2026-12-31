@@ -55,7 +55,7 @@ On the first mutating turn, announce `[QA-11X | Tier: <tier> | Path: <DOCS_ONLY|
 
 | Artifact | Purpose & Mandatory Discipline |
 | :--- | :--- |
-| **`CHANGELOG.{md,es.md}`** | Keep a permanent `## [Unreleased]` heading above the latest release entry (**Guard `G1`**); document every substantive change in EN + ES parity. |
+| **`CHANGELOG.{md,es.md}`** | Keep a permanent `## [Unreleased]` heading above the latest release entry (**Guard `G1`**); apply the **Hybrid `CHANGELOG.md` Contract** (`1–2` concrete lines for `MICRO_CHANGE`, structured Keep a Changelog subsections with affected files, root cause, fix, impact & verification on `FULL_11X`/convergence/vibe-rescue, zero links to `docs/QA_11X_HANDOFF.md` or `.agents/artifacts/**`, audited non-blockingly by `[CHANGELOG-DETAIL-01]`) in EN + ES parity. |
 | **`ROADMAP.{md,es.md}`** | **Pattern A Living Roadmap:** tracks *only* active (`In Progress`) and planned (`Pending`) milestones; graduate completed waves into `CHANGELOG.{md,es.md}` and validate via `verify_roadmap_consistency.py --require-living-roadmap`. |
 | **`TESTING.{md,es.md}`** | Keep executable Rule Zero verification commands (`make qa-lint`, `make qa-unit`, `make qa-lab`, `make certify`, and host-without-`make` Docker fallbacks) synchronized with `Makefile`. |
 | **ADRs (`docs/adr/NNNN-*.md`)** | Record irreversible architectural decisions (`Context`, `Decision`, `Status`, `Consequences`) in EN + ES when introducing new subsystems, boundaries, or transports. |
@@ -86,11 +86,12 @@ mygit wt clean --json
 - **Allowed in parallel:** Multiple worktrees or subagents reading code or editing **disjoint files**.
 - **Strictly serialized (`1` container at a time):** Every Docker QA run (`QA_MAX_CONCURRENT_CONTAINERS=1`), build, Trivy scan, and Ground-Truth Lab execution runs through the single coordinator — never spawn parallel `docker run` processes across subagents.
 
-### Conventional Commits & Human Push Boundary (`QA-GIT-GATE-01`)
+### Conventional Commits, Product vs. QA-11X Separation & Human Push Boundary (`QA-GIT-GATE-01`)
 
-1. Use concise English **Conventional Commits** (`feat(scope): ...`, `fix(scope): ...`, `docs(scope): ...`, `refactor(scope): ...`, `test(scope): ...`, `chore(scope): ...`).
-2. Never run `git push`, `mygit up`, `mygit push`, or bypass safety flags (`--allow-risky`, `--allow-protected`, `--yes`, `--force`) without **explicit human authorization** in the active session.
-3. Always obtain **fresh Docker QA evidence after the final edit** and run `clean_workspace_11x(dry_run=false)` before claiming `PASS` or committing.
+1. Use concise English **Conventional Commits** (`feat(scope): ...`, `fix(scope): ...`, `docs(scope): ...`, `refactor(scope): ...`, `test(scope): ...`, `chore(scope): ...`). On `FULL_11X`, convergence, and vibe-rescue runs, include a 4-field structured body (`Why / Root cause`, `Changes`, `Impact / Breaking`, `Verified`) and separate product fixes/tests (`fix(...)`, `feat(...)`, `test(...)`) from QA-11X governance/scaffolding commits (`chore(qa-11x): ...`, `docs(handoff): ...`) so reviewers can inspect, cherry-pick, or revert product code cleanly.
+2. For PR-less branch reviews in a collaborator's repository, generate the single atomic, overwriteable `docs/QA_11X_HANDOFF.md` artifact **strictly on opt-in operator request** (`convergence_loop_ctl.py render-report --write-handoff`); default runs leave zero tracked handoff files behind.
+3. Never run `git push`, `mygit up`, `mygit push`, or bypass safety flags (`--allow-risky`, `--allow-protected`, `--yes`, `--force`) without **explicit human authorization** in the active session.
+4. Always obtain **fresh Docker QA evidence after the final edit** and run `clean_workspace_11x(dry_run=false)` before claiming `PASS` or committing.
 
 ---
 

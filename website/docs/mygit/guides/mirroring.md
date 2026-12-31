@@ -11,7 +11,7 @@
    mygit mirror status selfhosted-to-github --repo mygit
    ```
 
-   Statuses reported per target: `IN_SYNC`, `OUT_OF_DATE`, `MISSING_IN_TARGET`, `EMPTY_SOURCE`, or `ERROR`.
+   Statuses reported per target: `IN_SYNC`, `OUT_OF_DATE`, `MISSING_IN_TARGET`, `EMPTY_SOURCE`, or `ERROR` (including private-to-public `visibility_mismatch` violations reported fail-closed as `ERROR`).
 
 2. **Preview changes safely:**
 
@@ -59,9 +59,11 @@ mygit push --retry-failed
 mygit workspace clone github --dir ~/src/github --workers 4 --no-private --exclude "archive-*"
 ```
 
+Remote pushes (`remotes.py`) isolate timeouts per remote and handle spaced remote paths in `list_remotes`, while multi-repository status and daily refresh views (`status_views.py`, `daily_refresh.py`) isolate `is_git_repo` and status timeouts per repository using the configured `timeout_sec`.
+
 ## Periodic Mirroring Without a Daemon (`systemd --user`)
 
-Schedule unattended mirror runs on Linux using non-root `systemd --user` timers (zero resident daemon RAM):
+Schedule unattended mirror runs on Linux using non-root `systemd --user` timers (zero resident daemon RAM; `timer.py` escapes `$`/`;` systemd metacharacters and preserves `MYGIT_CONFIG` resolution):
 
 ```bash
 # Install hourly timer for all pipelines (or pass --pipeline NAME; requires an absolute mygit binary path in ExecStart=)

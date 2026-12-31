@@ -71,9 +71,9 @@
 | **Authentication (Fail-Closed Exit `6`)** | Choose: (1) Least-privilege Static Bearer `MCP_HTTP_TOKEN` (`>= 32` chars, constant-time `timingSafeEqual`, defaulting to `viewer` / `sre-ro` without `npm:audit` or `npm:mutate`; opt in explicitly via `MCP_HTTP_STATIC_ROLE=viewer\|secops\|operator\|admin` and `MCP_HTTP_STATIC_PROFILE=sre-ro\|proxy-ops\|tls-ops\|full`), (2) `chmod 0600` RBAC YAML `MCP_RBAC_TOKENS_FILE` referencing `token_env` with scopes (`npm:read` / `npm:audit` / `npm:mutate`), or (3) local asymmetric **`ES256`/`RS256`** PEM JWT (`MCP_JWT_PUBLIC_KEY_FILE`, `MCP_JWT_ALG`, `MCP_JWT_ISSUER`, `MCP_JWT_AUDIENCE`). Startup validates RBAC/JWT fail-closed. |
 | **`npm:audit` Scope & Shared State** | Enforces `npm:audit` on `/metrics`, `npm_audit_security`, `npm_check_cves`, `npm_diff_config`, `npm_export_compliance_sarif`, and `npm_list_audit_log`. Shares `HybridSafeModePlanner` (optional `NPM_PLAN_SIGNING_SECRET >= 32`), `DocsIndexCache`, `NpmClient` map, and lazy `60s` TTL (`MCP_HTTP_CERT_METRICS_TTL_MS`) certificate expiry collector across HTTP requests with TTL eviction and JSON-RPC batch rate limiting. |
 | **OAuth Metadata & Headers** | Serves RFC 9728 `/.well-known/oauth-protected-resource` and emits OWASP OSHP security headers on every response. |
-| **Origin, Host & Rate Guards** | Enforces `MCP_HTTP_ALLOWED_HOSTS` and `MCP_HTTP_ALLOWED_CIDRS` allowlists, rejects invalid media types (`415`) and oversized bodies (`413`), and rate-limits at **`60` reads/min** and **`15` mutations/min** (`429`, including JSON-RPC batches). |
+| **Origin, Host & Rate Guards** | Enforces `MCP_HTTP_ALLOWED_HOSTS` (with bracketed `[::1]` IPv6 loopback allowlisting) and startup-validated `MCP_HTTP_ALLOWED_CIDRS` (rejecting malformed CIDRs and IPv4 `%zone` tokens, restricting `%zone` strictly to IPv6), rejects invalid media types (`415`) and oversized bodies (`413`), and enforces dual-bucket sliding-window rate limiting (`allowDual`) at **`60` reads/min** and **`15` mutations/min** (`429`, including JSON-RPC batches). |
 | **Health & Telemetry** | Private-only `/healthz` and `npm:audit`-authenticated Prometheus `/metrics` (RED metrics + lazy `60s` TTL `npm_certificate_expiry_timestamp_seconds`). |
-| **Tamper-Safe Audit Log** | Writes symlink-safe `0600` (`O_NOFOLLOW`) NDJSON audit records to `MCP_HTTP_AUDIT_LOG_PATH`. |
+| **Tamper-Safe Audit Log** | Writes camelCase `HttpAuditRecord` (`targetId`, `principalId`) entries via an async non-blocking `O_APPEND \| O_NOFOLLOW \| O_NONBLOCK` `0600` NDJSON sink (`createNdjsonAuditSink` with `flush()` on shutdown) to `MCP_HTTP_AUDIT_LOG_PATH`, deliberately separated from `NPM_OUTPUT_DIR`-confined tool exports. |
 
 ```bash
 MCP_HTTP_HOST=127.0.0.1 \
@@ -98,7 +98,7 @@ NPM_HOMELAB_PASSWORD="<from-secret-manager>" \
 | `MCP_HTTP_STATIC_ROLE` / `MCP_HTTP_STATIC_PROFILE` | Explicit elevation for `MCP_HTTP_TOKEN` (`viewer\|secops\|operator\|admin` and `sre-ro\|proxy-ops\|tls-ops\|full`; defaults to read-only `viewer` / `sre-ro`). |
 | `MCP_HTTP_CERT_METRICS_TTL_MS` | Cache TTL in milliseconds (default `60000`) for lazy `/metrics` `npm_certificate_expiry_timestamp_seconds` refreshes. |
 
-- **Containers & Local QA:** The `Dockerfile` runs as non-root UID `10001` with `/app/output` and live `/healthz` `HEALTHCHECK`; `docker-compose.yml` mounts `config/npm-fleet.sample.yaml` and `/app/output` out of the box. Repository verification includes `make qa-bats` (`tests/bats/scripts.bats`), `make qa-docker-smoke`, and `make qa-integration` (`tests/integration/realWorld.test.ts`).
+- **Containers & Local QA:** The `Dockerfile` keeps immutable application files owned by `0:0` (`root:root`, read-only to non-root UID `10001`), creates `/app/output` (`0700`, `10001:10001`) in the runtime stage, and runs a live `/healthz` `HEALTHCHECK`; `docker-compose.yml` treats single-instance `NPM_URL`/`NPM_EMAIL`/`NPM_PASSWORD` as optional (`:-`) so `NPM_INVENTORY_FILE` fleet deployments work without dummy single-instance variables, aligns `HEALTHCHECK` dynamically with `process.env.MCP_HTTP_PORT || '3000'`, and mounts `config/npm-fleet.sample.yaml` plus `/app/output` out of the box (`.env.example` documents bracketed `[::1]` IPv6 loopback hosts). Repository verification includes `make qa-bats` (`tests/bats/scripts.bats`), `make qa-docker-smoke`, `make qa-integration` (`tests/integration/realWorld.test.ts`), offline chaos fault-injection (`make qa-chaos`, `tests/integration/chaosFaults.test.ts`), seeded property/fuzz security tests (`tests/security/propertiesAndFuzz.test.ts`), `--prod` tarball `stdio` MCP smoke, and offline **22-module Stryker mutation testing** (`make qa-mutation`, `>= 80%` MSI, including `src/config/inventory.ts` and `src/services/securityAudit.ts`).
 
 ---
 
@@ -108,7 +108,7 @@ NPM_HOMELAB_PASSWORD="<from-secret-manager>" \
 
 | Subcommand | Purpose |
 | :--- | :--- |
-| `serve [--stdio \| --http] [--host <ip>] [--port <n>] [--check]` | Launch `stdio` or hardened Stateless Streamable HTTP MCP server, or validate config fail-closed (`--check`). |
+| `serve [--stdio \| --http] [--host <ip>] [--port <n>] [--check]` | Launch `stdio` or hardened Stateless Streamable HTTP MCP server, or validate config plus `--host`/`--port` flags fail-closed (`--check`). |
 | `doctor [--live] [--offline]` | Audit config, `0600` files, guardrails, optional live `/api` probes, `docs_reachable` (`true \| false \| 'skipped_offline'`), and parallel SSRF-guarded npm `update_check` (`up_to_date \| update_available \| error \| skipped_offline`, fail-soft without altering exit codes; `--offline` / `NPM_OFFLINE=true` → `skipped_offline`). |
 | `init-inventory [--output <path>] [--force]` | Print or write (overwriting cleanly with `--force`) a `chmod 0600` split-credential fleet YAML template. |
 | `install-skill [--dir <path>]` | Print or install the bundled `< 20 KB` zero-trust operator `SKILL.md` runbook. |

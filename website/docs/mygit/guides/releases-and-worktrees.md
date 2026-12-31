@@ -16,7 +16,7 @@ mygit rel plan major       # major bump -> release/vX.0.0
 mygit rel plan patch --step 2 --json
 ```
 
-`plan` checks that the working tree is clean on an allowed `[release].base_branches` branch, scans `refs/tags`, `refs/heads`, and `refs/remotes` to skip already-reserved versions (starting cleanly from `v0.0.0` if no tags exist), and warns when the latest tag is not an ancestor of `HEAD`.
+`plan` checks that the working tree is clean on an allowed `[release].base_branches` branch, inspects remote refs read-only via `git ls-remote --heads --tags` (`0` `.git/` writes, also used by `--dry-run` in `release start`/`tag`) alongside local `refs/tags`, `refs/heads`, and `refs/remotes` to skip already-reserved versions (starting cleanly from `v0.0.0` if no tags exist), and warns when the latest tag is not an ancestor of `HEAD`.
 
 ### 2. Start a Release Branch (Optional Isolated Worktree)
 
@@ -55,7 +55,7 @@ mygit rel tag --no-edit --push
 !!! warning "Non-TTY Editor & `O_NOFOLLOW` Protection"
     In non-TTY / automated runs, `mygit rel tag` requires `--no-edit` or `--notes-file PATH`; otherwise it aborts immediately with exit code `6` instead of hanging on `GIT_EDITOR`. `--notes-file` enforces `O_NOFOLLOW` regular-file reads (rejecting symlinks), tags are always created with `--cleanup=verbatim`, and duplicate tags are rejected with exit code `2`.
 
-Customize `base_branches`, `remote`, and `tag_prefix` under `[release]` in [Configuration (`config.toml`)](configuration.md). *(Note: `mygit rel tag --push` and release remote fetches currently use the `300s` runner default timeout.)*
+Customize `base_branches`, `remote`, and `tag_prefix` under `[release]` in [Configuration (`config.toml`)](configuration.md). Configured `git_timeout_sec` propagates across all Git workflows (`context`, `daily`, `remotes`, `release`, `release_notes`, and `mirror`), and AI diff views (`ai_views.py`) enforce `diff.noprefix=false`, `diff.mnemonicPrefix=false`, and `--no-renames` for deterministic parsing.
 
 ---
 
@@ -78,4 +78,4 @@ mygit wt clean --merged
 ### Worktree File-Seeding Guardrails
 - Relative files configured in `[worktree].copy_files` or passed via `--copy-file` are opened strictly with **`O_NOFOLLOW`** + regular-file verification, rejecting all symlinks as well as path traversal (`..`, absolute paths -> exit code `2`).
 - Files matching `[safety].secret_path_globs` (such as `.env`, `*.pem`, `*.key`) or containing embedded credential signatures (including **`npm_` tokens**, GitHub/GitLab/AWS tokens, and PEM keys) are blocked with exit code `6` unless `--allow-risky` is explicitly passed.
-- Legacy aliases `wt-list`, `wt-add`, and `wt-rm` remain supported for compatibility.
+- Bare worktrees are handled cleanly alongside linked worktrees, and legacy aliases `wt-list`, `wt-add`, and `wt-rm` remain supported for compatibility.

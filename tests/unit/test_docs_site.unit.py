@@ -3591,3 +3591,236 @@ def test_2026_12_30_proposals_wave_dockerhub_mikrotik_qa11x_and_hostgrid_en_es_e
         assert ".deb`/`.rpm" not in hg_qs
         assert ".deb`/`.rpm" not in hg_idx
         assert ".deb`/`.rpm" not in dl
+
+
+def test_2026_12_31_proposals_wave_en_es_evergreen_parity() -> None:
+    """Evergreen EN/ES parity for QA-11X SSH runner/handoff, Ops-11X multi-arch/convergence, NPM MCP, Proxmox MCP + live lab, and mygit."""
+    forbidden = (
+        "v3.31.0",
+        "v3.32.0",
+        "v3.32.1",
+        "v1.6.1",
+        "v1.4.3",
+        "v2.6.1",
+        "v2.1.1",
+        "v1.2.1",
+        "v3.0.1",
+        "v1.3.0",
+        "8b5751ca",
+        "cbf832d4",
+        "docs/specs/",
+    )
+    for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
+        qa_core = (docs_root / "qa-11x" / "repos" / "qa-11x.md").read_text(
+            encoding="utf-8"
+        )
+        qa_lab = (docs_root / "qa-11x" / "repos" / "qa-11x-lab.md").read_text(
+            encoding="utf-8"
+        )
+        qa_sec = (docs_root / "qa-11x" / "security.md").read_text(encoding="utf-8")
+        qa_best = (
+            docs_root / "qa-11x" / "secure-coding-and-best-practices.md"
+        ).read_text(encoding="utf-8")
+        qa_trouble = (docs_root / "qa-11x" / "docker-troubleshooting.md").read_text(
+            encoding="utf-8"
+        )
+        wf_sdd = (docs_root / "development" / "workflow-and-sdd.md").read_text(
+            encoding="utf-8"
+        )
+        qa_tools = (docs_root / "mcp" / "qa-11x-tools.md").read_text(encoding="utf-8")
+        arch_sk = (docs_root / "mcp" / "skills" / "qa-11x-architect.md").read_text(
+            encoding="utf-8"
+        )
+        conv_sk = (
+            docs_root / "mcp" / "skills" / "qa-11x-convergence-loop.md"
+        ).read_text(encoding="utf-8")
+        vibe_sk = (docs_root / "mcp" / "skills" / "qa-11x-vibe-rescue.md").read_text(
+            encoding="utf-8"
+        )
+        cert_sk = (
+            docs_root / "mcp" / "skills" / "qa-11x-docker-certifier.md"
+        ).read_text(encoding="utf-8")
+        ops_pkg = (docs_root / "ops-11x" / "packaging-launchpad.md").read_text(
+            encoding="utf-8"
+        )
+        ops_bp = (docs_root / "ops-11x" / "blueprints.md").read_text(encoding="utf-8")
+        ops_eng = (docs_root / "ops-11x" / "engine-and-rules.md").read_text(
+            encoding="utf-8"
+        )
+        ops_mcp = (docs_root / "mcp" / "ops-11x-tools.md").read_text(encoding="utf-8")
+        ops_qs = (docs_root / "ops-11x" / "quickstart.md").read_text(encoding="utf-8")
+        labs = (docs_root / "development" / "laboratories.md").read_text(
+            encoding="utf-8"
+        )
+        npm_sec = (
+            docs_root / "nginx-proxy-manager-mcp" / "guardrails-secops-and-docs.md"
+        ).read_text(encoding="utf-8")
+        npm_tools = (
+            docs_root / "nginx-proxy-manager-mcp" / "tools-and-profiles.md"
+        ).read_text(encoding="utf-8")
+        npm_cli = (
+            docs_root / "nginx-proxy-manager-mcp" / "setup-http-and-cli.md"
+        ).read_text(encoding="utf-8")
+        px_tools = (docs_root / "proxmox-mcp" / "tools-and-profiles.md").read_text(
+            encoding="utf-8"
+        )
+        px_cis = (docs_root / "proxmox-mcp" / "cis-cve-and-migration.md").read_text(
+            encoding="utf-8"
+        )
+        px_dep = (docs_root / "proxmox-mcp" / "deployment-and-semaphore.md").read_text(
+            encoding="utf-8"
+        )
+        mg_sec = (docs_root / "mygit" / "reference" / "testing-security.md").read_text(
+            encoding="utf-8"
+        )
+        mg_rel = (
+            docs_root / "mygit" / "guides" / "releases-and-worktrees.md"
+        ).read_text(encoding="utf-8")
+        mg_mir = (docs_root / "mygit" / "guides" / "mirroring.md").read_text(
+            encoding="utf-8"
+        )
+
+        checks = (
+            (
+                qa_core,
+                ("§4.42", "remoteRunner", "[CHANGELOG-DETAIL-01]", "--write-handoff"),
+            ),
+            (qa_sec, ("§4.42", "QA_REMOTE_RUNNER_*", "remote_host", "tar -tvzf")),
+            (
+                qa_best,
+                ("[CHANGELOG-DETAIL-01]", "QA_11X_HANDOFF.md", "Why / Root cause"),
+            ),
+            (qa_trouble, ("QA_REMOTE_RUNNER_MODE=ssh", "slot-0.lock", "tar -tvzf")),
+            (
+                wf_sdd,
+                ("[CHANGELOG-DETAIL-01]", "QA_11X_HANDOFF.md", "Why / Root cause"),
+            ),
+            (
+                qa_tools,
+                ("QA_REMOTE_RUNNER_*", "remote_runner", "[CHANGELOG-DETAIL-01]"),
+            ),
+            (arch_sk, ("16-harness-tools-and-worktrees.md", "QA_11X_HANDOFF.md")),
+            (
+                conv_sk,
+                (
+                    "initial_commit_sha",
+                    "--write-handoff",
+                    "QA_11X_HANDOFF.md",
+                    "HUNK_HEADER_RE",
+                    "TRIVIAL_BARE_IDENT_RE",
+                    "hunks[]",
+                    "git show <commit>:<rel>",
+                ),
+            ),
+            (
+                qa_lab,
+                (
+                    "ops-11x version --json",
+                    "08-v210-security-hardening-and-round1-contracts",
+                    "07-provision-guest",
+                    "`41`",
+                ),
+            ),
+            (vibe_sk, ("QA_11X_HANDOFF.md", "chore(qa-11x)")),
+            (cert_sk, ("QA_REMOTE_RUNNER_*", "slot-0.lock", "remote_runner")),
+            (
+                ops_pkg,
+                (
+                    "USE_SUDO_EXEC=auto",
+                    "visudo-rs",
+                    "/usr/lib/tmpfiles.d/ops-11x.conf",
+                    "usermod -p '*'",
+                ),
+            ),
+            (
+                ops_bp,
+                (
+                    "REQ-087",
+                    "http://127.0.0.1:8428/health",
+                    "ubuntu-24.04",
+                    "aws_rds_cluster_instance",
+                ),
+            ),
+            (
+                ops_eng,
+                (
+                    "_fs_safe.py",
+                    "_gitlab_gates.py",
+                    "GREENMASK_SHA256_ARM64",
+                    "linux/arm64",
+                ),
+            ),
+            (ops_mcp, ("autoSelectFamily", "AbortSignal.timeout", "RFC 2765")),
+            (
+                ops_qs,
+                (
+                    "linux/arm64",
+                    "scripts/build-base-ops-11x.sh",
+                    "buildkit-qemu-aarch64",
+                    "8/8",
+                ),
+            ),
+            (
+                labs,
+                (
+                    "08-v210-security-hardening-and-round1-contracts",
+                    "./harness/run-lab.sh live",
+                    "verify-live.mjs",
+                    "live-e2e-selftest.mjs",
+                ),
+            ),
+            (
+                npm_sec,
+                (
+                    "REQ-012",
+                    "SAFE_MODE_REQUIRED",
+                    "STREAM_PROTOCOL",
+                    "normalizeApiPath",
+                    "PUBKEY_OVERRIDE_FORBIDDEN",
+                    "27",
+                ),
+            ),
+            (
+                npm_tools,
+                ("SAFE_MODE_REQUIRED", "assertEffectiveStreamProtocols", "REQ-012"),
+            ),
+            (
+                npm_cli,
+                (
+                    "allowDual",
+                    "createNdjsonAuditSink",
+                    "make qa-chaos",
+                    "propertiesAndFuzz.test.ts",
+                    "22",
+                ),
+            ),
+            (px_tools, ("assertPlanGuestBinding", "/disks/wipedisk", "moveto")),
+            (px_cis, ("PVE-HA-03", "cluster_nodes", "<= 8")),
+            (
+                px_dep,
+                (
+                    "validateTargetUrlPreDns",
+                    "auditSink.close()",
+                    "./harness/run-lab.sh live",
+                ),
+            ),
+            (
+                mg_sec,
+                (
+                    "64:ff9b::/96",
+                    "RFC 2765",
+                    "parse_api_bool",
+                    "LocalBareProvider",
+                    "O_NONBLOCK",
+                    "configured_token_envs",
+                ),
+            ),
+            (
+                mg_rel,
+                ("git ls-remote --heads --tags", "git_timeout_sec", "ai_views.py"),
+            ),
+            (mg_mir, ("visibility_mismatch", "remotes.py", "MYGIT_CONFIG")),
+        )
+        for text, required in checks:
+            assert all(tok in text for tok in required)
+            assert all(bad not in text for bad in forbidden)

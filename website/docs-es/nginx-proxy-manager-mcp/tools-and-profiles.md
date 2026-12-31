@@ -56,20 +56,20 @@ Controla la superficie expuesta mediante `NPM_TOOLSET_PROFILE` y los filtros opc
 | Herramienta | Postura de Seguridad |
 | :--- | :--- |
 | `npm_create_proxy_host` | Valores seguros por defecto, vista previa `dry_run=true` y cerrojo `NPM_ALLOW_ADVANCED_CONFIG`. |
-| `npm_update_proxy_host` | Validación en vivo `S1`, mutex serializado de fusión `PUT`, `dry_run=true` y rollback ante fallos. |
+| `npm_update_proxy_host` | Validación en vivo `S1`, rechaza cambios directos en `updates.enabled` *fail-closed* (`SAFE_MODE_REQUIRED`; usar `npm_enable_host` o `disable` en Hybrid Safe Mode), mutex serializado de fusión `PUT`, `dry_run=true` y rollback ante fallos. |
 | `npm_create_proxy_host_with_letsencrypt` | Alta en un paso de proxy host + emisión Let's Encrypt con soporte `dry_run=true`. |
 | `npm_enable_host` | Reactiva un proxy host, redirección, dead host o stream deshabilitado con controles `S1` de dominios protegidos. |
 | `npm_upsert_redirection_host` | Crea o actualiza host de redirección con protección `S1`, preservación de campos en updates parciales y `dry_run=true`. |
 | `npm_upsert_dead_host` | Crea o actualiza host 404 con protección `S1`, preservación de campos en updates parciales y `dry_run=true`. |
-| `npm_upsert_stream` | Crea o actualiza stream L4 TCP/UDP con validación de protocolo, protección `S1`, preservación de campos en updates parciales y `dry_run=true`. |
-| `npm_upsert_access_list` | Crea o actualiza lista de acceso con validación IP/CIDR, escaneo inverso `S1`, preservación de campos en updates parciales y `dry_run=true`. |
+| `npm_upsert_stream` | Crea o actualiza stream L4 TCP/UDP con validación viva de protocolo (`assertEffectiveStreamProtocols` rechazando deshabilitar el único protocolo activo `tcp_forwarding`/`udp_forwarding` con `STREAM_PROTOCOL`), protección `S1`, preservación de campos en updates parciales y `dry_run=true`. |
+| `npm_upsert_access_list` | Crea o actualiza lista de acceso con validación IP/CIDR, escaneo inverso `S1`, snapshot de rollback previo (`?expand=items,clients`), preservación de campos en updates parciales y `dry_run=true`. |
 
 ### Ciclo de Vida TLS (`tls-ops` — `+4` Tools -> `28`)
 
 | Herramienta | Postura de Seguridad |
 | :--- | :--- |
 | `npm_request_certificate` | Adapta automáticamente el esquema Let's Encrypt `< 2.13` vs `>= 2.13` (HTTP-01 / DNS-01) con `dry_run=true`. |
-| `npm_renew_certificate` | Lanza renovación de certificado con pre-chequeo y `dry_run=true`. |
+| `npm_renew_certificate` | Lanza renovación de certificado con controles `S1` (incluidos certificados no adjuntos o malformados), snapshot previo a mutar, pre-chequeo y `dry_run=true`. |
 | `npm_test_http_challenge` | Verifica accesibilidad HTTP-01 del dominio antes de emitir o renovar. |
 | `npm_download_certificate` | **Bloqueada por defecto (`S8`, `NPM_ALLOW_CERT_EXPORT=false`)**; exporta bundle binario `.zip` vía `getBinary()` estrictamente dentro de `NPM_OUTPUT_DIR` (`O_NOFOLLOW` `0600`). |
 
@@ -95,7 +95,7 @@ Controla la superficie expuesta mediante `NPM_TOOLSET_PROFILE` y los filtros opc
 ## 4. Flujo de Safe Mode Híbrido
 
 1. **Solo Lectura por Defecto:** Toda mutación falla cerrada salvo que se cumplan **todas** las compuertas: `NPM_ALLOW_WRITES=true`, `allow_writes: true` en la instancia y (por HTTP) alcance RBAC `npm:mutate`.
-2. **Escrituras Estándar (`dry_run=true`):** Las herramientas de alta y actualización previsualizan el payload fusionado y validan dominios protegidos `S1` antes de aplicar bajo el mutex `PUT` por recurso.
+2. **Escrituras Estándar (`dry_run=true`, `REQ-012` `OPT-A`):** Las herramientas de alta y actualización (`npm_upsert_access_list`, `npm_renew_certificate`, etc.) previsualizan el payload fusionado, validan dominios protegidos y dependencias inversas `S1`, capturan snapshots previos de rollback y aplican bajo el mutex `PUT` por recurso; las mutaciones directas de `updates.enabled` en `npm_update_proxy_host` se rechazan *fail-closed* (`SAFE_MODE_REQUIRED`) y los updates parciales de stream rechazan deshabilitar el único protocolo activo (`STREAM_PROTOCOL`).
 3. **Operaciones Destructivas (Plan Firmado en Dos Fases):** Eliminar o deshabilitar hosts, streams, certificados o listas de acceso (`disable` rechazado en `/nginx/certificates` y `/nginx/access-lists`) requiere `npm_plan_destructive_change` -> revisión del plan firmado HMAC-SHA256 de un solo uso (`TTL <= 300s`, conectado opcionalmente a `NPM_PLAN_SIGNING_SECRET >= 32`) -> `npm_apply_planned_change` verificando deriva en vivo de `snapshotSha256` + aprobación adaptativa (incluido `server.server.elicitInput(...)` MCP real) y rollback lógico con payloads `POST` saneados si falla la llamada en vivo.
 
 Siguiente: [Guardrails S1–S8, SecOps y Docs Grounding](guardrails-secops-and-docs.md) · [Flota, Streamable HTTP y CLI](setup-http-and-cli.md).

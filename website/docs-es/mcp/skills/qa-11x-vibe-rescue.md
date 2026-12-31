@@ -11,3 +11,7 @@ Cargar al rescatar, auditar o llevar a producción prototipos generados con Bolt
 3. **`VIBE-TYPE-003` (Tipado Estricto y Validación):** Erradica escapes `any`, añade listas explícitas DTO en Zod/Pydantic y activa `mypy --strict` / `tsc --strict`.
 4. **`VIBE-ARCH-004` (Extracción de Fronteras):** Desacopla lógica de negocio y llamadas de red desde componentes UI monolíticos hacia puertos y servicios testeables.
 5. **`VIBE-QA-005` (Línea Base de Pruebas Rule Zero):** Hidrata `docker-compose.qa.yml`, cobertura unitaria `>= 95%` y pruebas Playwright en navegador real asegurando cero regresión visual.
+
+## Disciplina de Handoff de Rama y `CHANGELOG.md`
+- Aplica el **Contrato Híbrido `CHANGELOG.md`** (subsecciones Keep a Changelog detallando archivos afectados, síntoma/causa raíz, corrección, impacto y verificación; cero enlaces a archivos efímeros de handoff) y **Conventional Commits estructurados de 4 campos** separando las correcciones/pruebas de producto (`fix(...)`, `feat(...)`, `test(...)`) del scaffolding QA-11X (`chore(qa-11x): ...`).
+- Genera `docs/QA_11X_HANDOFF.md` **estrictamente en modo opt-in** cuando el operador lo solicita para revisiones de rama sin Pull Request.
