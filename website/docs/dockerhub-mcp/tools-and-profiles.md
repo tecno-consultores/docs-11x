@@ -1,6 +1,6 @@
-# Tools, Profiles & Safe Mode (`36` MCP Tools)
+# Tools, Profiles & Safe Mode (`37` MCP Tools)
 
-`@sinfallas/mcp-dockerhub-rest` exposes **36 intention-oriented tools** across **4 scoped profiles**, **4 `dockerhub://` resources**, and **4 `SEC-17` sanitized SOP prompts**. Every tool returns a dual `content` + `structuredContent` envelope validated by Zod `outputSchema`, capped at `<= 16 KiB` with bounded truncation and fail-closed `SEC-06`/`SEC-10` redaction.
+`@sinfallas/mcp-dockerhub-rest` exposes **37 intention-oriented tools** across **4 scoped profiles**, **4 `dockerhub://` resources**, and **4 `SEC-17` sanitized SOP prompts**. Every tool returns a dual `content` + `structuredContent` envelope validated by Zod `outputSchema`, capped at `<= 16 KiB` with bounded truncation and fail-closed `SEC-06`/`SEC-10` redaction.
 
 ---
 
@@ -8,18 +8,18 @@
 
 | Profile | Tools | Default Mode | Included Scope |
 | :--- | :---: | :--- | :--- |
-| `sre-ro` *(default)* | **`19`** | Read-Only | Account/org discovery, public search, pull rate limits, repo & tag inspection, OCI manifest & tag comparison, immutable tag audit, webhooks & audit logs, `HUB-SEC-001..016` posture audit, `hub_verify_ops11x_digest`, namespace drift diff, and `0600` SARIF 2.1.0 export |
-| `release-ops` | **`28`** | Read + Release Writes (gated) | All `sre-ro` (`19`) + repo creation/update, immutable tag rules, webhook creation/delete plan, Safe Mode tag delete & policy prune plans (`hub_prune_tags_plan`), plan inspection, and plan execution (`hub_execute_safe_plan`) |
-| `admin-ops` | **`35`** | Read + Admin Writes (gated) | All `release-ops` (`28`) + repository visibility changes (`D4`), PAT/OAT inventory/create/revoke plan (`D6`/`D7`), org groups/members, and repo-group RBAC management |
-| `full` | **`36`** | Complete Surface (gated) | All `admin-ops` (`35`) + repository deletion planning (`hub_delete_repository_plan`, additionally gated by `D5` `DOCKERHUB_ALLOW_REPO_DELETE=true`) |
+| `sre-ro` *(default)* | **`20`** | Read-Only | Account/org discovery, public search, pull rate limits, repo & tag inspection, OCI manifest, tag comparison, OCI 1.1 SBOM/DSSE attestation diffing (`hub_diff_sbom_attestations`), immutable tag audit, webhooks & audit logs, `HUB-SEC-001..016` posture audit, `hub_verify_ops11x_digest`, namespace drift diff, and `0600` SARIF 2.1.0 export |
+| `release-ops` | **`29`** | Read + Release Writes (gated) | All `sre-ro` (`20`) + repo creation/update, immutable tag rules, webhook creation/delete plan, Safe Mode tag delete & policy prune plans (`hub_prune_tags_plan`), plan inspection, and plan execution (`hub_execute_safe_plan`) |
+| `admin-ops` | **`36`** | Read + Admin Writes (gated) | All `release-ops` (`29`) + repository visibility changes (`D4`), PAT/OAT inventory/create/revoke plan (`D6`/`D7`), org groups/members, and repo-group RBAC management |
+| `full` | **`37`** | Complete Surface (gated) | All `admin-ops` (`36`) + repository deletion planning (`hub_delete_repository_plan`, additionally gated by `D5` `DOCKERHUB_ALLOW_REPO_DELETE=true`) |
 
 All mutating tools remain blocked by default (`DOCKERHUB_ALLOW_WRITES=false`) regardless of profile until explicit operator opt-in is enabled.
 
 ---
 
-## 2. Complete 36-Tool Catalog
+## 2. Complete 37-Tool Catalog
 
-### `sre-ro` — Read-Only Diagnostics, OCI Inspection & SecOps (`19` Tools)
+### `sre-ro` — Read-Only Diagnostics, OCI Inspection & SecOps (`20` Tools)
 
 | Tool | Purpose |
 | :--- | :--- |
@@ -33,6 +33,7 @@ All mutating tools remain blocked by default (`DOCKERHUB_ALLOW_WRITES=false`) re
 | `hub_get_tag` | Inspect detailed metadata and platform digests for a specific tag. |
 | `hub_inspect_oci_manifest` | Fetch raw multi-arch OCI manifest index, platform digests, config labels, and referrers via `registry-1.docker.io`. |
 | `hub_compare_tags` | Compare architectures, digests, sizes, and labels across two tags. |
+| `hub_diff_sbom_attestations` | Diff CycloneDX/SPDX SBOMs and DSSE attestations across two tags via OCI 1.1 Referrers API, inline index attestations, or `sha256-<hex>` tag fallback (`<= 2 MiB` cap; deterministic package/signer diffs; supports opt-in extra registries). |
 | `hub_get_immutable_tags` | Read configured Docker Hub immutable tag rules for a repository. |
 | `hub_verify_immutable_tags` | Verify active tags against expected immutability policies (`D3`). |
 | `hub_list_webhooks` | List configured repository webhooks (redacting callback secrets). |
@@ -43,7 +44,7 @@ All mutating tools remain blocked by default (`DOCKERHUB_ALLOW_WRITES=false`) re
 | `hub_diff_namespace_state` | Compare live namespace state against a `0600` canonical drift snapshot (SHA-256 + optional Ed25519). |
 | `hub_export_compliance_sarif` | Export `SEC-06`-redacted `0600` SARIF 2.1.0 + `.sha256` sidecar for [`qa-11x-hub`](../qa-11x/repos/qa-11x-hub.md), forwarding optional `baseline_file` and `ed25519_public_key_file` so `HUB-SEC-016` drift evaluates directly inside SARIF exports. |
 
-### `release-ops` (`+9` → `28` Tools)
+### `release-ops` (`+9` → `29` Tools)
 
 | Tool | Mode | Purpose |
 | :--- | :---: | :--- |
@@ -57,7 +58,7 @@ All mutating tools remain blocked by default (`DOCKERHUB_ALLOW_WRITES=false`) re
 | `hub_create_webhook` | Mutating | Create a repository webhook with HTTPS validation. |
 | `hub_delete_webhook_plan` | Plan (RO) | Generate a Safe Mode plan to delete a webhook. |
 
-### `admin-ops` (`+7` → `35` Tools) & `full` (`+1` → `36` Tools)
+### `admin-ops` (`+7` → `36` Tools) & `full` (`+1` → `37` Tools)
 
 | Tool | Profile / Mode | Purpose |
 | :--- | :---: | :--- |

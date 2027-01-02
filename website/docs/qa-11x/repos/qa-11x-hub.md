@@ -32,7 +32,7 @@
   --token-file ~/.config/qa11x-hub.token --dry-run --json --limit 20
 ```
 
-Tokens passed on CLI argv (`--token`/`--api-token`) fail closed with exit code `2`; `--token-file` enforces mode `0600`/`0400`.
+Tokens passed on CLI argv (`--token`/`--token=*`/`--api-token`/`--api-token=*`) fail closed with exit code `2`; `--token-file` enforces mode `0600`/`0400`. `hub-ingest.sh` validates `need_val` before `shift 2`, defaults `--docker-network bridge` with regex validation, adds `--allow-insecure-http`, `-V`/`--version`, and `guard_non_root_host`; `hub_ingest_client.py` rejects URL credentials and IMDS/link-local targets, caps redirects (`<= 5`), artifact uploads (`16 MiB`), and response reads (`2 MiB`), redacts tokens, retries transient HTTP errors, and enforces single-artifact `--cosign-bundle`.
 
 ### Optional Launchpad PPA Package (`qa-11x-hub-ingest`)
 

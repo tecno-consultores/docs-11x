@@ -9,7 +9,7 @@
 
 `qa-11x-compliance-bundle` compiles local read-only QA-11X artifacts into **bit-for-bit deterministic, zero-source-code audit evidence bundles** inside `--network none --read-only` Docker (`sinfallas/base-python-uv:3.15`):
 - **Deterministic Outputs:** UUIDv5 seeded from `NAMESPACE_QA11X`, deterministic `.tar.gz` (`PAX_FORMAT`, `mtime=0`, `uid=0`, `gid=0`, `mode=0644`, `compresslevel=9`), and strict duplicate JSON key rejection.
-- **Zero Source Code & Hardening (`SEC-06`):** Verifies zero embedded code snippets, redacts secrets and `<LOCAL_HOME>` paths, scans `bundle-manifest.json` and `.cosign.bundle` sidecars for `SEC-06` leaks, enforces a streaming `64 KiB` archive extraction cap (anti-gzip-bomb), runs fail-closed Cosign verification in `verify_lab.py`, neutralizes CSV formula injection (`=`, `+`, `-`, `@`, `\t`, `\r`), and ships `.agents/boundaries.json` plus a `5`-scenario `QA-LAB-11X-STD` offline lab.
+- **Zero Source Code & Hardening (`SEC-06`):** Verifies zero embedded code snippets, redacts secrets and `<LOCAL_HOME>` paths, scans `bundle-manifest.json` and `.cosign.bundle` sidecars for `SEC-06` leaks, enforces a streaming `64 KiB` archive extraction cap (anti-gzip-bomb), uses physical `pwd -P` + colon-in-path rejection and symlink guards on `--cosign-key`/`--cosign-pub`/`--bundle`, hardens `_cosign.py` (`QA11X_COSIGN_BIN`, `timeout=60`, `COSIGN_PASSWORD` redaction, `--` separator), runs fail-closed Cosign verification in `verify_lab.py`, neutralizes CSV formula injection (`=`, `+`, `-`, `@`, `\t`, `\r`), and ships `.agents/boundaries.json` plus a `5`-scenario `QA-LAB-11X-STD` offline lab.
 - **Inputs Collected (`:ro`):** `pr_verdict_attestation.json`, `*.sarif`, `ci_gate_result.json`, EARS `*.spec.md`, FINOS CALM `*.calm.json`, CycloneDX SBOM (`*.cdx.json`), OpenVEX `.openvex.json` (`v0.2.0`), `fleet.lock.json`, `mutation_summary.json`, and `sarif-baseline.json`.
 
 ## Generated Evidence Artifacts (5 Core + Detached Cosign Sidecars)
@@ -23,9 +23,8 @@
 ## CLI Commands & Exit Codes
 
 ```bash
-# Optional: install system-wide on Ubuntu 24.04 LTS (noble) / 26.04 LTS (resolute) via Launchpad PPA
-sudo add-apt-repository ppa:sinfallas/stuff
-sudo apt update && sudo apt install qa-11x-compliance-bundle
+# Optional: install system-wide on Ubuntu 24.04 LTS (noble) / 26.04 LTS (resolute) via DEB822 Launchpad PPA + myapt
+sudo myapt install qa-11x-compliance-bundle
 
 # Build deterministic multi-framework bundle + archive + offline Cosign v3 sidecars (optional --timestamp ISO-8601)
 ./scripts/compliance-bundle.sh build \

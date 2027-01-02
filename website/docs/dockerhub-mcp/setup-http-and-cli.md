@@ -62,7 +62,7 @@ Bare interactive TTY invocation prints concise help and exits `0` without hangin
 | `mcp-config` | Emit a ready-to-paste `mcpServers` JSON snippet. |
 | `export-compliance --output-dir <dir>` | Export `0600` `SEC-06`-redacted SARIF 2.1.0 posture report + portable basename `.sha256` sidecar (accepting `baseline_file` and `ed25519_public_key_file` for `HUB-SEC-016` drift evaluation). |
 | `repo` | Inspect or manage Docker Hub repositories (list, get, metadata, privacy checks). |
-| `tag` | List, inspect, compare OCI manifests, or verify `OPS-IMG-SYNTHETIC-DIGEST` + `N-1` tags. |
+| `tag` | List, inspect, compare OCI manifests, diff OCI 1.1 SBOM/DSSE attestations (`tag sbom-diff`), or verify `OPS-IMG-SYNTHETIC-DIGEST` + `N-1` tags. |
 | `prune` | Generate or inspect Safe Mode policy-driven tag pruning plans (`keep_last >= 2`, `D1`–`D3`, `D8`). |
 | `plan execute <plan-file>` | Execute a portable HMAC-SHA256 Safe Mode plan across independent CLI processes using `DOCKERHUB_PLAN_SIGNING_SECRET` and the `0600` anti-replay journal (`DOCKERHUB_PLAN_JOURNAL_FILE`). |
 | `audit` | Execute `HUB-SEC-001..016` posture audits and namespace drift diffs (`0600` snapshots); `audit --sarif` forwards `baseline_file` / `ed25519_public_key_file` and exits `5` when `summary.fail > 0`. |
@@ -72,4 +72,4 @@ Bare interactive TTY invocation prints concise help and exits `0` without hangin
 !!! warning "Strict Hardening Defaults (Operational Checklist)"
     Operators automating `mcp-dockerhub-rest` should account for six fail-closed defaults: (1) Streamable HTTP file I/O requires `DOCKERHUB_DATA_DIR` (and `dockerhub:mutate`/`dockerhub:admin` for writes); (2) `POST /mcp` rejects JSON-RPC batch arrays with HTTP `400`; (3) single-tag `hub_delete_tag_plan` throws `GUARDRAIL_BLOCKED` (exit `6`) on `D2`/`D3`-protected tags; (4) `HUB-SEC-016` verifies a signed/hashed `baseline_file` (forwarded across `hub_export_compliance_sarif`, `audit --sarif`, and `export-compliance`) instead of accepting a boolean `drift_detected`; (5) `audit --sarif` exits `5` when `summary.fail > 0`; and (6) `POST /mcp` requires `dockerhub:read`, returning `403 Forbidden` to metrics-only (`dockerhub:metrics`) or empty-scope RBAC principals.
 
-Back to [Docker Hub MCP Overview](index.md) · [MCP Catalog (`173` Tools)](../mcp/index.md) · [Ecosystem Map & `mcp_config.json`](../integration/ecosystem-map-and-setup.md).
+Back to [Docker Hub MCP Overview](index.md) · [MCP Catalog (`177` Tools)](../mcp/index.md) · [Ecosystem Map & `mcp_config.json`](../integration/ecosystem-map-and-setup.md).

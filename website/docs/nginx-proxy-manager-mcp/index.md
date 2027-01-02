@@ -15,9 +15,9 @@ Nested inside **Ops-11X** alongside [`HostGrid`](../hostgrid/index.md), `@sinfal
 | :--- | :--- | :--- |
 | **IaC & Delivery Gates** | [`@sinfallas/mcp-ops-11x`](../mcp/ops-11x-tools.md) (`9` tools) | [`ops-11x`](../ops-11x/index.md) (cloud OpenTofu + Launchpad `.deb` hosts) |
 | **Day-2 Linux Fleet** | [`hostgrid-mcp`](../hostgrid/security-and-mcp.md) (`10` tools, `GPL-3.0-only`) | [`HostGrid`](../hostgrid/index.md) |
-| **Edge Reverse Proxy & TLS** | **`@sinfallas/mcp-nginx-proxy-manager` (`39` tools, `0` SSH)** | **Nginx Proxy Manager fleet (`/api`, `v2.11–v2.17+`)** |
-| **Virtualization Fleet (Proxmox)** | [`@sinfallas/mcp-proxmox-rest`](../proxmox-mcp/index.md) (`29` tools, `0` SSH) | [`Proxmox VE / PBS`](../proxmox-mcp/index.md) + [`HostGrid`](../hostgrid/index.md) |
-| **Network Fleet (MikroTik)** | [`@sinfallas/mcp-mikrotik-rest`](../mikrotik-mcp/index.md) (`29` tools, `0` SSH) | `RoSGrid` |
+| **Edge Reverse Proxy & TLS** | **`@sinfallas/mcp-nginx-proxy-manager` (`40` tools, `0` SSH)** | **Nginx Proxy Manager fleet (`/api`, `v2.11–v2.17+`)** |
+| **Virtualization Fleet (Proxmox)** | [`@sinfallas/mcp-proxmox-rest`](../proxmox-mcp/index.md) (`30` tools, `0` SSH) | [`Proxmox VE / PBS`](../proxmox-mcp/index.md) + [`HostGrid`](../hostgrid/index.md) |
+| **Network Fleet (MikroTik)** | [`@sinfallas/mcp-mikrotik-rest`](../mikrotik-mcp/index.md) (`30` tools, `0` SSH) | `RoSGrid` |
 
 ---
 
@@ -41,14 +41,14 @@ Nested inside **Ops-11X** alongside [`HostGrid`](../hostgrid/index.md), `@sinfal
 | :--- | :--- |
 | **Typecheck, Lint & Complexity** | `tsc --noEmit` (`0` errors), `eslint --max-warnings 0` (`CC <= 5`, Cognitive `<= 5`), `prettier --check` |
 | **Unit, Security, Protocol & Real-World Integration** | Vitest + real MCP SDK `InMemoryTransport` + `tests/integration/realWorld.test.ts` (`make qa-integration` against pinned `jc21/nginx-proxy-manager`), `>= 95%` per-file line/branch/function coverage (`perFile: true`) |
-| **Stryker Mutation Testing** | **`>= 80%` MSI** across `20` security-critical modules |
-| **Shell, Packaging & Container Smoke** | `ShellCheck` + BATS (`tests/bats/scripts.bats`, `make qa-bats`), `pnpm pack` `.bin` symlink `--prod` smoke, `Dockerfile` non-root UID `10001` with `/app/output` + live `/healthz` `HEALTHCHECK` + `401`/`403` + `SIGTERM` (`make qa-docker-smoke`), and `docker-compose.yml` with `config/npm-fleet.sample.yaml` + `/app/output` mount |
+| **Stryker Mutation Testing** | **`>= 80%` MSI** across `24` security-critical modules |
+| **Shell, Packaging & Container Smoke** | `ShellCheck` + BATS (`tests/bats/scripts.bats`, `make qa-bats`), `pnpm pack` `.bin` symlink `--prod` smoke, `Dockerfile` non-root UID `10001` with `/app/output` + live `/healthz` `HEALTHCHECK` + `401`/`403` + `SIGTERM` (`make qa-docker-smoke`), `docker-compose.yml` with `config/npm-fleet.sample.yaml` + `/app/output` mount, and standalone Ground-Truth lab [`tecno-consultores/mcp-nginx-proxy-manager-lab`](https://github.com/tecno-consultores/mcp-nginx-proxy-manager-lab) (`6/6` offline scenarios) |
 | **Static Security & Architecture** | `0` STIG/OWASP findings, `0` HIGH/CRITICAL Trivy (secrets/IaC/CVE) & `pnpm audit --prod`, valid FINOS CALM (`7` nodes, `6` relationships, `3` controls), `lefthook.yml`, `.agents/boundaries.json`, and `scripts/actualizar-grafos-graphify.sh` |
 
 ---
 
 ## 4. Documentation Map
 
-- [Tools, Profiles & Safe Mode](tools-and-profiles.md) — Complete catalog of all `39` tools across `4` scoped profiles (`sre-ro`, `proxy-ops`, `tls-ops`, `full`), `4` `npm://` resources, `4` `sop_*` prompts, and Hybrid Safe Mode HMAC plans.
+- [Tools, Profiles & Safe Mode](tools-and-profiles.md) — Complete catalog of all `40` tools across `4` scoped profiles (`sre-ro`, `proxy-ops`, `tls-ops`, `full`), `4` `npm://` resources, `4` `sop_*` prompts, and Hybrid Safe Mode HMAC plans.
 - [Guardrails S1–S8, SecOps & Docs Grounding](guardrails-secops-and-docs.md) — Anti-self-lockout guardrails (`S1`–`S8` + `D13`), `21` `NPM-SEC-001..021` hardening checks, Ed25519 drift, NVD v2.0 CVE matching, local `0600` SARIF 2.1.0 confined to `NPM_OUTPUT_DIR`, and official `nginxproxymanager.com` grounding.
 - [Fleet Setup, Streamable HTTP & CLI](setup-http-and-cli.md) — Single-instance `stdio` and `0600` multi-instance YAML inventory, hardened Stateless Streamable HTTP (least-privilege `MCP_HTTP_TOKEN`, `npm:audit` scope, RBAC YAML / `ES256`–`RS256` JWT, OWASP OSHP, Prometheus `/metrics`), environment variables, and all `9` async-only CLI subcommands.

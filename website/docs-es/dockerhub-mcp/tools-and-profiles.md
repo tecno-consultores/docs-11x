@@ -1,6 +1,6 @@
-# Tools, Perfiles y Safe Mode (`36` Tools MCP)
+# Tools, Perfiles y Safe Mode (`37` Tools MCP)
 
-`@sinfallas/mcp-dockerhub-rest` expone **36 herramientas orientadas a intención** organizadas en **4 perfiles acotados**, **4 recursos `dockerhub://`** y **4 prompts SOP saneados bajo `SEC-17`**. Cada herramienta devuelve un sobre dual `content` + `structuredContent` validado con Zod `outputSchema`, acotado a `<= 16 KiB` con truncamiento determinista y redacción fail-closed `SEC-06`/`SEC-10`.
+`@sinfallas/mcp-dockerhub-rest` expone **37 herramientas orientadas a intención** organizadas en **4 perfiles acotados**, **4 recursos `dockerhub://`** y **4 prompts SOP saneados bajo `SEC-17`**. Cada herramienta devuelve un sobre dual `content` + `structuredContent` validado con Zod `outputSchema`, acotado a `<= 16 KiB` con truncamiento determinista y redacción fail-closed `SEC-06`/`SEC-10`.
 
 ---
 
@@ -8,18 +8,18 @@
 
 | Perfil | Herramientas | Modo por Defecto | Alcance Incluido |
 | :--- | :---: | :--- | :--- |
-| `sre-ro` *(por defecto)* | **`19`** | Solo Lectura | Descubrimiento de cuentas/orgs, búsqueda pública, límites de descarga, repositorios y tags, manifiestos OCI y comparación de tags, auditoría de tags inmutables, webhooks y logs de auditoría, postura `HUB-SEC-001..016`, `hub_verify_ops11x_digest`, diff de drift y exportación SARIF 2.1.0 `0600` |
-| `release-ops` | **`28`** | Lectura + Escritura Releases (bloqueada) | Todo `sre-ro` (`19`) + creación/actualización de repos, reglas de tags inmutables, creación y plan de borrado de webhooks, planes Safe Mode de borrado y poda por política (`hub_prune_tags_plan`), inspección y ejecución de planes (`hub_execute_safe_plan`) |
-| `admin-ops` | **`35`** | Lectura + Escritura Admin (bloqueada) | Todo `release-ops` (`28`) + cambios de visibilidad (`D4`), inventario/creación/plan de revocación de PAT/OAT (`D6`/`D7`), grupos/miembros de org y permisos RBAC de repositorios |
-| `full` | **`36`** | Superficie Completa (bloqueada) | Todo `admin-ops` (`35`) + planificación de borrado de repositorio (`hub_delete_repository_plan`, protegida adicionalmente por `D5` `DOCKERHUB_ALLOW_REPO_DELETE=true`) |
+| `sre-ro` *(por defecto)* | **`20`** | Solo Lectura | Descubrimiento de cuentas/orgs, búsqueda pública, límites de descarga, repositorios y tags, manifiestos OCI, comparación de tags, comparación SBOM/DSSE OCI 1.1 (`hub_diff_sbom_attestations`), auditoría de tags inmutables, webhooks y logs de auditoría, postura `HUB-SEC-001..016`, `hub_verify_ops11x_digest`, diff de drift y exportación SARIF 2.1.0 `0600` |
+| `release-ops` | **`29`** | Lectura + Escritura Releases (bloqueada) | Todo `sre-ro` (`20`) + creación/actualización de repos, reglas de tags inmutables, creación y plan de borrado de webhooks, planes Safe Mode de borrado y poda por política (`hub_prune_tags_plan`), inspección y ejecución de planes (`hub_execute_safe_plan`) |
+| `admin-ops` | **`36`** | Lectura + Escritura Admin (bloqueada) | Todo `release-ops` (`29`) + cambios de visibilidad (`D4`), inventario/creación/plan de revocación de PAT/OAT (`D6`/`D7`), grupos/miembros de org y permisos RBAC de repositorios |
+| `full` | **`37`** | Superficie Completa (bloqueada) | Todo `admin-ops` (`36`) + planificación de borrado de repositorio (`hub_delete_repository_plan`, protegida adicionalmente por `D5` `DOCKERHUB_ALLOW_REPO_DELETE=true`) |
 
 Todas las herramientas mutantes permanecen bloqueadas por defecto (`DOCKERHUB_ALLOW_WRITES=false`) independientemente del perfil hasta que el operador active explícitamente el opt-in.
 
 ---
 
-## 2. Catálogo Completo de las 36 Herramientas
+## 2. Catálogo Completo de las 37 Herramientas
 
-### `sre-ro` — Diagnóstico Solo Lectura, Inspección OCI y SecOps (`19` Tools)
+### `sre-ro` — Diagnóstico Solo Lectura, Inspección OCI y SecOps (`20` Tools)
 
 | Tool | Propósito |
 | :--- | :--- |
@@ -33,6 +33,7 @@ Todas las herramientas mutantes permanecen bloqueadas por defecto (`DOCKERHUB_AL
 | `hub_get_tag` | Inspecciona metadatos detallados y digests por plataforma de un tag específico. |
 | `hub_inspect_oci_manifest` | Obtiene el índice de manifiesto OCI multi-arch, digests por plataforma, etiquetas de configuración y *referrers* vía `registry-1.docker.io`. |
 | `hub_compare_tags` | Compara arquitecturas, digests, tamaños y etiquetas entre dos tags. |
+| `hub_diff_sbom_attestations` | Compara SBOMs CycloneDX/SPDX y attestations DSSE entre dos tags vía OCI 1.1 Referrers API, attestations embebidas en índice o fallback `sha256-<hex>` (tope `<= 2 MiB`; diffs deterministas de paquetes/firmantes; soporta registros extra opt-in). |
 | `hub_get_immutable_tags` | Consulta las reglas configuradas de tags inmutables en Docker Hub. |
 | `hub_verify_immutable_tags` | Verifica los tags activos contra políticas esperadas de inmutabilidad (`D3`). |
 | `hub_list_webhooks` | Lista los webhooks configurados del repositorio (redactando secretos de callback). |
@@ -43,7 +44,7 @@ Todas las herramientas mutantes permanecen bloqueadas por defecto (`DOCKERHUB_AL
 | `hub_diff_namespace_state` | Compara el estado vivo del namespace contra una instantánea canónica de drift `0600` (SHA-256 + Ed25519 opcional). |
 | `hub_export_compliance_sarif` | Exporta SARIF 2.1.0 `0600` redactado bajo `SEC-06` + sidecar `.sha256` para [`qa-11x-hub`](../qa-11x/repos/qa-11x-hub.md), reenviando `baseline_file` y `ed25519_public_key_file` opcionales para evaluar la deriva `HUB-SEC-016` directamente dentro de la exportación SARIF. |
 
-### `release-ops` (`+9` → `28` Tools)
+### `release-ops` (`+9` → `29` Tools)
 
 | Tool | Modo | Propósito |
 | :--- | :---: | :--- |
@@ -57,7 +58,7 @@ Todas las herramientas mutantes permanecen bloqueadas por defecto (`DOCKERHUB_AL
 | `hub_create_webhook` | Mutante | Crea un webhook de repositorio con validación HTTPS. |
 | `hub_delete_webhook_plan` | Plan (RO) | Genera un plan Safe Mode para eliminar un webhook. |
 
-### `admin-ops` (`+7` → `35` Tools) y `full` (`+1` → `36` Tools)
+### `admin-ops` (`+7` → `36` Tools) y `full` (`+1` → `37` Tools)
 
 | Tool | Perfil / Modo | Propósito |
 | :--- | :---: | :--- |

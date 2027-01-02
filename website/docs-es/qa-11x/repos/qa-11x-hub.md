@@ -32,7 +32,7 @@
   --token-file ~/.config/qa11x-hub.token --dry-run --json --limit 20
 ```
 
-Pasar tokens por argv (`--token`/`--api-token`) aborta con código `2`; `--token-file` exige permisos `0600`/`0400`.
+Pasar tokens por argv (`--token`/`--token=*`/`--api-token`/`--api-token=*`) aborta con código `2`; `--token-file` exige permisos `0600`/`0400`. `hub-ingest.sh` valida `need_val` antes de `shift 2`, usa `--docker-network bridge` por defecto con validación regex, añade `--allow-insecure-http`, `-V`/`--version` y `guard_non_root_host`; `hub_ingest_client.py` bloquea credenciales en URL e IPs IMDS/link-local, limita redirecciones (`<= 5`), cargas de artefactos (`16 MiB`) y lecturas de respuesta (`2 MiB`), redacta tokens, reintenta fallos HTTP transitorios y exige artefacto único para `--cosign-bundle`.
 
 ### Paquete Opcional de Launchpad PPA (`qa-11x-hub-ingest`)
 

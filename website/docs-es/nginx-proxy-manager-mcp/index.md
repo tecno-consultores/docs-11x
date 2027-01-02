@@ -15,9 +15,9 @@ Anidado dentro de **Ops-11X** junto a [`HostGrid`](../hostgrid/index.md), `@sinf
 | :--- | :--- | :--- |
 | **IaC y Compuertas de Despliegue** | [`@sinfallas/mcp-ops-11x`](../mcp/ops-11x-tools.md) (`9` tools) | [`ops-11x`](../ops-11x/index.md) (OpenTofu nube + hosts `.deb` Launchpad) |
 | **Flota Linux Día 2** | [`hostgrid-mcp`](../hostgrid/security-and-mcp.md) (`10` tools, `GPL-3.0-only`) | [`HostGrid`](../hostgrid/index.md) |
-| **Proxy Inverso y TLS Perimetral** | **`@sinfallas/mcp-nginx-proxy-manager` (`39` tools, `0` SSH)** | **Flota Nginx Proxy Manager (`/api`, `v2.11–v2.17+`)** |
-| **Flota de Virtualización (Proxmox)** | [`@sinfallas/mcp-proxmox-rest`](../proxmox-mcp/index.md) (`29` tools, `0` SSH) | [`Proxmox VE / PBS`](../proxmox-mcp/index.md) + [`HostGrid`](../hostgrid/index.md) |
-| **Flota de Red (MikroTik)** | [`@sinfallas/mcp-mikrotik-rest`](../mikrotik-mcp/index.md) (`29` tools, `0` SSH) | `RoSGrid` |
+| **Proxy Inverso y TLS Perimetral** | **`@sinfallas/mcp-nginx-proxy-manager` (`40` tools, `0` SSH)** | **Flota Nginx Proxy Manager (`/api`, `v2.11–v2.17+`)** |
+| **Flota de Virtualización (Proxmox)** | [`@sinfallas/mcp-proxmox-rest`](../proxmox-mcp/index.md) (`30` tools, `0` SSH) | [`Proxmox VE / PBS`](../proxmox-mcp/index.md) + [`HostGrid`](../hostgrid/index.md) |
+| **Flota de Red (MikroTik)** | [`@sinfallas/mcp-mikrotik-rest`](../mikrotik-mcp/index.md) (`30` tools, `0` SSH) | `RoSGrid` |
 
 ---
 
@@ -41,14 +41,14 @@ Anidado dentro de **Ops-11X** junto a [`HostGrid`](../hostgrid/index.md), `@sinf
 | :--- | :--- |
 | **Tipado, Lint y Complejidad** | `tsc --noEmit` (`0` errores), `eslint --max-warnings 0` (`CC <= 5`, Cognitive `<= 5`), `prettier --check` |
 | **Suites Unitarias, Seguridad, Protocolo e Integración Real** | Vitest + transporte real `InMemoryTransport` del SDK MCP + `tests/integration/realWorld.test.ts` (`make qa-integration` contra `jc21/nginx-proxy-manager` fijado), cobertura por archivo `>= 95%` en líneas/ramas/funciones (`perFile: true`) |
-| **Pruebas de Mutación Stryker** | **`>= 80%` MSI** en `20` módulos críticos de seguridad |
-| **Shell, Empaquetado y Smoke de Contenedor** | `ShellCheck` + BATS (`tests/bats/scripts.bats`, `make qa-bats`), prueba smoke de `.bin` `--prod` vía `pnpm pack`, `Dockerfile` no-root UID `10001` con `/app/output` + `HEALTHCHECK` vivo `/healthz` + `401`/`403` + `SIGTERM` (`make qa-docker-smoke`) y `docker-compose.yml` con `config/npm-fleet.sample.yaml` + montaje `/app/output` |
+| **Pruebas de Mutación Stryker** | **`>= 80%` MSI** en `24` módulos críticos de seguridad |
+| **Shell, Empaquetado y Smoke de Contenedor** | `ShellCheck` + BATS (`tests/bats/scripts.bats`, `make qa-bats`), prueba smoke de `.bin` `--prod` vía `pnpm pack`, `Dockerfile` no-root UID `10001` con `/app/output` + `HEALTHCHECK` vivo `/healthz` + `401`/`403` + `SIGTERM` (`make qa-docker-smoke`), `docker-compose.yml` con `config/npm-fleet.sample.yaml` + montaje `/app/output` y laboratorio Ground-Truth independiente [`tecno-consultores/mcp-nginx-proxy-manager-lab`](https://github.com/tecno-consultores/mcp-nginx-proxy-manager-lab) (`6/6` escenarios offline) |
 | **Seguridad Estática y Arquitectura** | `0` hallazgos STIG/OWASP, `0` HIGH/CRITICAL en Trivy (secretos/IaC/CVE) y `pnpm audit --prod`, FINOS CALM válido (`7` nodos, `6` relaciones, `3` controles), `lefthook.yml`, `.agents/boundaries.json` y `scripts/actualizar-grafos-graphify.sh` |
 
 ---
 
 ## 4. Mapa de Documentación
 
-- [Tools, Perfiles y Safe Mode](tools-and-profiles.md) — Catálogo completo de las `39` herramientas en `4` perfiles (`sre-ro`, `proxy-ops`, `tls-ops`, `full`), `4` recursos `npm://`, `4` prompts `sop_*` y planes HMAC de Safe Mode Híbrido.
+- [Tools, Perfiles y Safe Mode](tools-and-profiles.md) — Catálogo completo de las `40` herramientas en `4` perfiles (`sre-ro`, `proxy-ops`, `tls-ops`, `full`), `4` recursos `npm://`, `4` prompts `sop_*` y planes HMAC de Safe Mode Híbrido.
 - [Guardrails S1–S8, SecOps y Docs Grounding](guardrails-secops-and-docs.md) — Guardrails anti-autobloqueo (`S1`–`S8` + `D13`), `21` verificaciones `NPM-SEC-001..021`, drift firmado Ed25519, cruce CVEs NVD v2.0, SARIF 2.1.0 local `0600` confinado a `NPM_OUTPUT_DIR` y grounding oficial en `nginxproxymanager.com`.
 - [Flota, Streamable HTTP y CLI](setup-http-and-cli.md) — Configuración `stdio` e inventario multi-instancia `0600`, Streamable HTTP endurecido (`MCP_HTTP_TOKEN` de mínimo privilegio, alcance `npm:audit`, RBAC YAML / JWT `ES256`–`RS256`, OWASP OSHP, Prometheus `/metrics`), variables de entorno y los `9` subcomandos CLI solo asíncronos.

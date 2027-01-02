@@ -76,25 +76,25 @@ nav = [
       { "Seguridad, DISA STIG y MCP (10)" = "hostgrid/security-and-mcp.md" },
       { "Inicio Rápido y Despliegue HA" = "hostgrid/quickstart-and-deployment.md" },
     ] },
-    { "Proxmox MCP (29)" = [
+    { "Proxmox MCP (30)" = [
       { "Visión General Proxmox MCP" = "proxmox-mcp/index.md" },
       { "Tools, Perfiles y Safe Mode" = "proxmox-mcp/tools-and-profiles.md" },
       { "CIS, CVEs y Migración VMware" = "proxmox-mcp/cis-cve-and-migration.md" },
       { "Despliegue, Aprovisionamiento y SARIF" = "proxmox-mcp/deployment-and-semaphore.md" },
     ] },
-    { "MikroTik MCP (29)" = [
+    { "MikroTik MCP (30)" = [
       { "Visión General MikroTik MCP" = "mikrotik-mcp/index.md" },
       { "Tools, Perfiles y Safe Mode" = "mikrotik-mcp/tools-and-profiles.md" },
       { "Auditoría CIS, CVEs y Drift" = "mikrotik-mcp/cis-cve-and-drift.md" },
       { "RouterOS, HTTP y CLI" = "mikrotik-mcp/setup-http-and-cli.md" },
     ] },
-    { "Nginx Proxy Manager MCP (39)" = [
+    { "Nginx Proxy Manager MCP (40)" = [
       { "Visión General NPM MCP" = "nginx-proxy-manager-mcp/index.md" },
       { "Tools, Perfiles y Safe Mode" = "nginx-proxy-manager-mcp/tools-and-profiles.md" },
       { "Guardrails S1–S8, SecOps y Docs Grounding" = "nginx-proxy-manager-mcp/guardrails-secops-and-docs.md" },
       { "Flota, Streamable HTTP y CLI" = "nginx-proxy-manager-mcp/setup-http-and-cli.md" },
     ] },
-    { "Docker Hub MCP (36)" = [
+    { "Docker Hub MCP (37)" = [
       { "Visión General Docker Hub MCP" = "dockerhub-mcp/index.md" },
       { "Tools, Perfiles y Safe Mode" = "dockerhub-mcp/tools-and-profiles.md" },
       { "Guardrails D1–D8, SecOps y Ops-11X" = "dockerhub-mcp/guardrails-secops-and-ops11x.md" },

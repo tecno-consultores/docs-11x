@@ -9,7 +9,7 @@
 
 `qa-11x-compliance-bundle` compila artefactos QA-11X locales en modo solo lectura en **paquetes de evidencia bit-a-bit deterministas y sin código fuente** dentro de Docker `--network none --read-only` (`sinfallas/base-python-uv:3.15`):
 - **Salidas Deterministas:** UUIDv5 determinista desde `NAMESPACE_QA11X`, `.tar.gz` reproducible (`PAX_FORMAT`, `mtime=0`, `uid=0`, `gid=0`, `mode=0644`, `compresslevel=9`) y rechazo estricto de claves JSON duplicadas.
-- **Cero Código Fuente y Endurecimiento (`SEC-06`):** Verifica ausencia de fragmentos de código, redacta secretos y rutas `<LOCAL_HOME>`, escanea `bundle-manifest.json` y sidecars `.cosign.bundle` contra fugas `SEC-06`, impone un tope de extracción en streaming de `64 KiB` (anti-gzip-bomb), aplica verificación Cosign fail-closed en `verify_lab.py`, neutraliza inyección de fórmulas CSV (`=`, `+`, `-`, `@`, `\t`, `\r`) e incluye `.agents/boundaries.json` junto a un laboratorio offline `QA-LAB-11X-STD` de `5` escenarios.
+- **Cero Código Fuente y Endurecimiento (`SEC-06`):** Verifica ausencia de fragmentos de código, redacta secretos y rutas `<LOCAL_HOME>`, escanea `bundle-manifest.json` y sidecars `.cosign.bundle` contra fugas `SEC-06`, impone un tope de extracción en streaming de `64 KiB` (anti-gzip-bomb), usa `pwd -P` físico + rechazo de `:` en rutas y guardas anti-symlink en `--cosign-key`/`--cosign-pub`/`--bundle`, endurece `_cosign.py` (`QA11X_COSIGN_BIN`, `timeout=60`, redacción de `COSIGN_PASSWORD` y separador `--`), aplica verificación Cosign fail-closed en `verify_lab.py`, neutraliza inyección de fórmulas CSV (`=`, `+`, `-`, `@`, `\t`, `\r`) e incluye `.agents/boundaries.json` junto a un laboratorio offline `QA-LAB-11X-STD` de `5` escenarios.
 - **Entradas Recolectadas (`:ro`):** `pr_verdict_attestation.json`, `*.sarif`, `ci_gate_result.json`, specs EARS `*.spec.md`, FINOS CALM `*.calm.json`, SBOM CycloneDX (`*.cdx.json`), OpenVEX `.openvex.json` (`v0.2.0`), `fleet.lock.json`, `mutation_summary.json` y `sarif-baseline.json`.
 
 ## Artefactos de Evidencia Generados (5 Centrales + Sidecars Cosign)
@@ -23,9 +23,8 @@
 ## Comandos CLI y Códigos de Salida
 
 ```bash
-# Opcional: instalar a nivel de sistema en Ubuntu 24.04 LTS (noble) / 26.04 LTS (resolute) vía Launchpad PPA
-sudo add-apt-repository ppa:sinfallas/stuff
-sudo apt update && sudo apt install qa-11x-compliance-bundle
+# Opcional: instalar a nivel de sistema en Ubuntu 24.04 LTS (noble) / 26.04 LTS (resolute) vía Launchpad PPA DEB822 + myapt
+sudo myapt install qa-11x-compliance-bundle
 
 # Generar paquete determinista multi-marco + archivo + sidecars Cosign v3 offline (--timestamp ISO-8601 opcional)
 ./scripts/compliance-bundle.sh build \

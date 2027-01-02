@@ -1,6 +1,6 @@
-# Tools, Perfiles y Safe Mode Híbrido (`39` Herramientas)
+# Tools, Perfiles y Safe Mode Híbrido (`40` Herramientas)
 
-`@sinfallas/mcp-nginx-proxy-manager` expone **`39` herramientas MCP curadas**, **`4` recursos `npm://`** y **`4` prompts `sop_*` saneados**, con `annotations` explícitas MCP (`RO_LOCAL`, `RO_OPEN_WORLD`, `WRITE_SAFE`, `WRITE_DESTRUCTIVE`), `outputSchema` en Zod y sobres duales redactados `content` + `structuredContent`.
+`@sinfallas/mcp-nginx-proxy-manager` expone **`40` herramientas MCP curadas**, **`4` recursos `npm://`** y **`4` prompts `sop_*` saneados**, con `annotations` explícitas MCP (`RO_LOCAL`, `RO_OPEN_WORLD`, `WRITE_SAFE`, `WRITE_DESTRUCTIVE`), `outputSchema` en Zod y sobres duales redactados `content` + `structuredContent`.
 
 ---
 
@@ -10,19 +10,19 @@ Controla la superficie expuesta mediante `NPM_TOOLSET_PROFILE` y los filtros opc
 
 | Perfil | Tools Expuestas | Postura y Alcance |
 | :--- | :---: | :--- |
-| **`sre-ro`** *(por defecto)* | **`24`** | Estrictamente solo lectura: inventario, salud, logs, búsqueda inversa por dominio, auditoría de certificados por vencer, sonda TLS en puerto 443, auditoría de `21` reglas de seguridad, CVEs, drift firmado, exportación local `0600` SARIF 2.1.0 (`NPM_OUTPUT_DIR`) y grounding de docs/OpenAPI. |
-| **`proxy-ops`** | **`32`** | `sre-ro` + `8` herramientas operativas para creación, actualización fusionada de hosts/streams/access-lists, alta en un paso con Let's Encrypt y reactivación de hosts. |
-| **`tls-ops`** | **`28`** | `sre-ro` + `4` herramientas de ciclo de vida TLS (emisión adaptativa Let's Encrypt `< 2.13` / `>= 2.13`, renovación, prueba HTTP-01 y descarga bloqueada `S8`). |
-| **`full`** | **`39`** | Todas las herramientas de `sre-ro`, `proxy-ops` y `tls-ops`, más Safe Mode Híbrido (`npm_plan_destructive_change`, `npm_apply_planned_change`) y gestión bloqueada `S6`/`S7` de cuentas y ajustes. |
+| **`sre-ro`** *(por defecto)* | **`25`** | Estrictamente solo lectura: inventario, salud, logs, búsqueda inversa por dominio, auditoría de certificados por vencer, sonda TLS en puerto 443, auditoría de `21` reglas de seguridad, auditoría batch de flota (`npm_batch_fleet_audit`), CVEs, drift firmado, exportación local `0600` SARIF 2.1.0 (`NPM_OUTPUT_DIR`) y grounding de docs/OpenAPI. |
+| **`proxy-ops`** | **`33`** | `sre-ro` + `8` herramientas operativas para creación, actualización fusionada de hosts/streams/access-lists, alta en un paso con Let's Encrypt y reactivación de hosts. |
+| **`tls-ops`** | **`29`** | `sre-ro` + `4` herramientas de ciclo de vida TLS (emisión adaptativa Let's Encrypt `< 2.13` / `>= 2.13`, renovación, prueba HTTP-01 y descarga bloqueada `S8`). |
+| **`full`** | **`40`** | Todas las herramientas de `sre-ro`, `proxy-ops` y `tls-ops`, más Safe Mode Híbrido (`npm_plan_destructive_change`, `npm_apply_planned_change`) y gestión bloqueada `S6`/`S7` de cuentas y ajustes. |
 
 !!! tip "Filtrado de Colecciones en Cliente (Anti-OOM)"
     Nginx Proxy Manager no ofrece paginación del lado servidor en sus listados. Las `6` herramientas de colecciones (`npm_list_proxy_hosts`, `npm_list_redirection_hosts`, `npm_list_dead_hosts`, `npm_list_streams`, `npm_list_certificates`, `npm_list_access_lists`) soportan filtrado en cliente mediante `limit` (`1..500`), `offset`, `domain` (subcadena insensible a mayúsculas), `enabled` y `compact` (`true` para campos resumidos).
 
 ---
 
-## 2. Catálogo Completo de Herramientas (`39` Tools)
+## 2. Catálogo Completo de Herramientas (`40` Tools)
 
-### Solo Lectura, Diagnóstico, SecOps y Docs (`sre-ro` — `24` Tools, Por Defecto)
+### Solo Lectura, Diagnóstico, SecOps y Docs (`sre-ro` — `25` Tools, Por Defecto)
 
 | Herramienta | Propósito |
 | :--- | :--- |
@@ -45,13 +45,14 @@ Controla la superficie expuesta mediante `NPM_TOOLSET_PROFILE` y los filtros opc
 | `npm_audit_expiring_certificates` | Detecta certificados vencidos o por vencer con referencias inversas `used_by` de hosts/streams. |
 | `npm_verify_tls_deployment` | Compara el vencimiento configurado en NPM con el certificado hoja servido en vivo en el puerto `443` (bloquea link-local/metadatos cloud `169.254.0.0/16`, `fe80::/10` con timeouts estrictos de socket y reloj). |
 | `npm_audit_security` | Ejecuta las `21` verificaciones deterministas de endurecimiento (`NPM-SEC-001..021`, exige alcance HTTP `npm:audit`). |
+| `npm_batch_fleet_audit` | Ejecuta auditorías de postura `NPM-SEC-001..021` sobre múltiples instancias de flota con concurrencia acotada y aislamiento de timeouts por instancia (exige alcance HTTP `npm:audit`). |
 | `npm_check_cves` | Cruza la versión detectada de NPM con avisos offline + NIST NVD v2.0 opt-in (severidad CVSS v4.0/v3.1/v3.0/v2 + descripciones `en` + rangos CPE; desactivado en `NPM_OFFLINE=true`; exige alcance HTTP `npm:audit`). |
 | `npm_diff_config` | Captura (`save_golden`) o compara snapshots declarativos canónicos confinados estrictamente dentro de `NPM_OUTPUT_DIR` (`O_NOFOLLOW` `0600`), con SHA-256 y verificación Ed25519 opcional (`NPM_BASELINE_PUBKEY_PATH`; exige alcance HTTP `npm:audit`). |
 | `npm_export_compliance_sarif` | Ejecuta la auditoría de `21` controles y escribe SARIF 2.1.0 local `0600` + `.sha256` estrictamente dentro de `NPM_OUTPUT_DIR` (`O_NOFOLLOW`, redactado `SEC-06`; exige alcance HTTP `npm:audit`). |
 | `npm_search_docs` | Busca en la documentación oficial `https://nginxproxymanager.com/` (caché `24h` + índice offline) y esquema OpenAPI. |
 | `npm_get_doc_topic` | Extrae texto limpio de `nginxproxymanager.com` o resuelve contratos OpenAPI locales `api:<ruta>`. |
 
-### Operaciones de Proxy, Streams y Listas de Acceso (`proxy-ops` — `+8` Tools -> `32`)
+### Operaciones de Proxy, Streams y Listas de Acceso (`proxy-ops` — `+8` Tools -> `33`)
 
 | Herramienta | Postura de Seguridad |
 | :--- | :--- |
@@ -64,7 +65,7 @@ Controla la superficie expuesta mediante `NPM_TOOLSET_PROFILE` y los filtros opc
 | `npm_upsert_stream` | Crea o actualiza stream L4 TCP/UDP con validación viva de protocolo (`assertEffectiveStreamProtocols` rechazando deshabilitar el único protocolo activo `tcp_forwarding`/`udp_forwarding` con `STREAM_PROTOCOL`), protección `S1`, preservación de campos en updates parciales y `dry_run=true`. |
 | `npm_upsert_access_list` | Crea o actualiza lista de acceso con validación IP/CIDR, escaneo inverso `S1`, snapshot de rollback previo (`?expand=items,clients`), preservación de campos en updates parciales y `dry_run=true`. |
 
-### Ciclo de Vida TLS (`tls-ops` — `+4` Tools -> `28`)
+### Ciclo de Vida TLS (`tls-ops` — `+4` Tools -> `29`)
 
 | Herramienta | Postura de Seguridad |
 | :--- | :--- |
@@ -73,7 +74,7 @@ Controla la superficie expuesta mediante `NPM_TOOLSET_PROFILE` y los filtros opc
 | `npm_test_http_challenge` | Verifica accesibilidad HTTP-01 del dominio antes de emitir o renovar. |
 | `npm_download_certificate` | **Bloqueada por defecto (`S8`, `NPM_ALLOW_CERT_EXPORT=false`)**; exporta bundle binario `.zip` vía `getBinary()` estrictamente dentro de `NPM_OUTPUT_DIR` (`O_NOFOLLOW` `0600`). |
 
-### Safe Mode Destructivo y Administración con Cerrojo (`full` — `+3` Tools -> `39`)
+### Safe Mode Destructivo y Administración con Cerrojo (`full` — `+3` Tools -> `40`)
 
 | Herramienta | Postura de Seguridad |
 | :--- | :--- |

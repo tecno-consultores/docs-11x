@@ -1,8 +1,8 @@
-# Tools, Profiles & Safe Mode (`29` MCP Tools)
+# Tools, Profiles & Safe Mode (`30` MCP Tools)
 
-`@sinfallas/mcp-mikrotik-rest` exposes **29 NOC and SecOps tools** (`25` read-only by default + `4` opt-in fail-closed mutation tools). Every tool declares strict JSON Schema **`outputSchema`**, runtime **`outputValidator`**, explicit MCP **`annotations`**, and dual `content` + `structuredContent` envelopes.
+`@sinfallas/mcp-mikrotik-rest` exposes **30 NOC and SecOps tools** (`26` read-only by default + `4` opt-in fail-closed mutation tools). Every tool declares strict JSON Schema **`outputSchema`**, runtime **`outputValidator`**, explicit MCP **`annotations`**, and dual `content` + `structuredContent` envelopes.
 
-> **MCP Annotations & Prompt Hardening:** While `25` tools are exposed by default in read-only mode, `3` of them (`mikrotik_diff_config`, `mikrotik_export_compliance_sarif`, and `mikrotik_plan_poe_aware_upgrade`) declare `readOnlyHint: false` and `idempotentHint: false` (plus `openWorldHint: true` on the latter two) because they support opt-in local file writes, flash exports, or update checks. All SOP prompt inputs pass through a range-table **`SEC-17` Unicode prompt sanitizer** (`src/mcp/prompts.ts`, stripping BiDi overrides, Unicode Tags, Variation Selectors, and delimiter injections).
+> **MCP Annotations & Prompt Hardening:** While `26` tools are exposed by default in read-only mode, `3` of them (`mikrotik_diff_config`, `mikrotik_export_compliance_sarif`, and `mikrotik_plan_poe_aware_upgrade`) declare `readOnlyHint: false` and `idempotentHint: false` (plus `openWorldHint: true` on the latter two) because they support opt-in local file writes, flash exports, or update checks. All SOP prompt inputs pass through a range-table **`SEC-17` Unicode prompt sanitizer** (`src/mcp/prompts.ts`, stripping BiDi overrides, Unicode Tags, Variation Selectors, and delimiter injections).
 
 ---
 
@@ -12,17 +12,17 @@ Configure globally (`MIKROTIK_TOOLSET_PROFILE`, default `full`) or per HTTP RBAC
 
 | Profile | Persona | Tool Count & Scope |
 | :--- | :--- | :--- |
-| `full` *(default)* | Senior NOC / NetOps Admin | All **29** tools (`25` read-only + `4` opt-in mutations when double-lock & scopes permit). |
-| `noc-l1` | Tier-1 NOC Triage | **17** strictly read-only tools (inventory, health, SFP DDM, L1/L2, PoE planner, `query_readonly`, live/360° probes, CPU profile, anomalies, logs, triage, schema, `modern_v7`, docs). |
-| `isp-bras` | ISP BRAS / Subscriber Ops | **21** tools: all `17` `noc-l1` tools + `inspect_isp_services` + opt-in `reconnect_pppoe_session`, `plan_network_change`, `apply_planned_change`. |
-| `core-routing` | Core / Backbone Routing | **22** tools: L1/L2/SFP/PoE, `query_readonly`, BGP/OSPF, Looking Glass, deep routing (BFD/MPLS/filters), probes, CPU, logs, triage, `diff_config`, schema, `modern_v7`, docs + opt-in `plan`/`apply`. |
-| `secops-audit` | SecOps & Compliance Audit | **14** tools: inventory, health, `query_readonly`, logs, `run_cis_audit`, `check_fleet_cves`, `diff_config`, `export_compliance_sarif`, schema, `modern_v7`, docs + opt-in `plan_cis_remediation`, `apply_planned_change`. |
+| `full` *(default)* | Senior NOC / NetOps Admin | All **30** tools (`26` read-only + `4` opt-in mutations when double-lock & scopes permit). |
+| `noc-l1` | Tier-1 NOC Triage | **18** strictly read-only tools (inventory, health, SFP DDM, L1/L2, PoE & maintenance wave planners, `query_readonly`, live/360° probes, CPU profile, anomalies, logs, triage, schema, `modern_v7`, docs). |
+| `isp-bras` | ISP BRAS / Subscriber Ops | **22** tools: all `18` `noc-l1` tools + `inspect_isp_services` + opt-in `reconnect_pppoe_session`, `plan_network_change`, `apply_planned_change`. |
+| `core-routing` | Core / Backbone Routing | **23** tools: L1/L2/SFP/PoE, maintenance waves, `query_readonly`, BGP/OSPF, Looking Glass, deep routing (BFD/MPLS/filters), probes, CPU, logs, triage, `diff_config`, schema, `modern_v7`, docs + opt-in `plan`/`apply`. |
+| `secops-audit` | SecOps & Compliance Audit | **15** tools: inventory, health, `query_readonly`, logs, `run_cis_audit`, `check_fleet_cves`, `diff_config`, `export_compliance_sarif`, schema, `modern_v7`, maintenance waves, docs + opt-in `plan_cis_remediation`, `apply_planned_change`. |
 
 ---
 
-## 2. Complete 29-Tool Catalog
+## 2. Complete 30-Tool Catalog
 
-### Inventory, Health, L1/L2, Schema, Modern v7 & Routing (`15` Read-Only Tools)
+### Inventory, Health, L1/L2, Schema, Modern v7 & Routing (`16` Read-Only Tools)
 
 | Tool | Purpose |
 | :--- | :--- |
@@ -32,9 +32,10 @@ Configure globally (`MIKROTIK_TOOLSET_PROFILE`, default `full`) or per HTTP RBAC
 | `mikrotik_inspect_interfaces_and_l1` | Ethernet L1/L2 counters (degraded speed, MTU/L2MTU, link-downs, RX FCS/CRC, drops) and bounded traffic sample. |
 | `mikrotik_get_l2_topology` | Consolidated MNDP/LLDP/PoE (`/interface/ethernet/poe/monitor`) L2 topology graph with cycle detection. |
 | `mikrotik_plan_poe_aware_upgrade` | Passive reverse-DAG wave upgrade plan (PoE leaves first, PoE switches/core and `unknown_poe_load_parents` last; opt-in gated `check_for_updates`; never reboots). |
-| `mikrotik_query_readonly` | 5-barrier guarded REST `GET` / `POST .../print` (`41` denylisted paths, `44` mutating verbs + `12` prefixes, mandatory `filters` on `5` tables: `ip/route`, `ipv6/route`, `routing/route`, `ip/firewall/connection`, `ipv6/firewall/connection`) with `.proplist`, `.query`, `offset`, `compact`, and `13` anti-OOM tables (incl. `ipv6/firewall/address-list`). |
-| `mikrotik_inspect_menu_schema` | `/rest/console/inspect` (`syntax`\|`child`) schema discovery cached by `(version, menu_path)` with `7.13..7.25+` offline fallback. |
-| `mikrotik_inspect_modern_v7` | Inspect `6` v7 domains (`certificates`, `wireguard_vpn` filtering disabled peers and normalizing sub-second handshakes `450ms`/`0.5s`/`00:00:00.450` as `0s`, `ipsec_ikev2` + `ip/ipsec/policy` weak-cipher/`blowfish`/`pfs-group=none` audit, `containers` excl. `/container/envs`, `netwatch_v7`, `bgp_evpn_rpki` incl. `/routing/rpki/session`). |
+| `mikrotik_plan_maintenance_waves` | Deterministic acyclic-DAG fleet maintenance wave planner with live telemetry gates and fail-closed blast-radius isolation across roles/tags. |
+| `mikrotik_query_readonly` | 5-barrier guarded REST `GET` / `POST .../print` (`41` denylisted paths, `44` mutating verbs + `12` prefixes, mandatory `filters` on `5` tables: `ip/route`, `ipv6/route`, `routing/route`, `ip/firewall/connection`, `ipv6/firewall/connection`) with `.proplist`, `.query`, guided `offset` + `next_offset`/`pagination_hint` (`limit` `1..100` as page size), strictly validated Zero-Trust in-memory `group_by` aggregation + `summary_only` (prototype-safe `Map`, redacted values prior to counting, `BGP_COMMUNITY_ALLOWLIST` preservation, `groups[]` + `items: []`), and `13` anti-OOM tables (incl. `'dynamic'` default attribute parity on IPv4/IPv6 `firewall/address-list`). |
+| `mikrotik_inspect_menu_schema` | `/rest/console/inspect` (`syntax`\|`child`) schema discovery cached by `(version, menu_path)` with `7.13..7.25+` offline fallback and `15` curated singleton schemas (`CANONICAL_SINGLETON_MENUS`). |
+| `mikrotik_inspect_modern_v7` | Inspect `9` v7 domains (`certificates`, `wireguard_vpn` filtering disabled peers and normalizing sub-second handshakes `450ms`/`0.5s`/`00:00:00.450` as `0s`, `ipsec_ikev2` + `ip/ipsec/policy` weak-cipher/`blowfish`/`pfs-group=none` audit, `containers` excl. `/container/envs`, `netwatch_v7`, `bgp_evpn_rpki` incl. `/routing/rpki/session`, `doh`, `vrf`, `ipv6_nd`). |
 | `mikrotik_inspect_routing_bgp_ospf` | Parallel BGP sessions/connections (redacting `tcp-md5-key`) and OSPF neighbors/instances. |
 | `mikrotik_query_bgp_looking_glass` | Exact IPv4/IPv6 prefix lookup across `/routing/route` RIB/FIB preserving BGP communities and dotted v7 attributes (`bgp.as-path`, `bgp.local-pref`, `bgp.med`, `bgp.ext-communities`, `bgp.large-communities`). |
 | `mikrotik_inspect_routing_deep` | BFD sessions, BGP connections, v7 routing filters, inactive routes, MPLS/LDP/VPLS, sanitized RADIUS, passive DNS cache. |
@@ -78,8 +79,9 @@ Configure globally (`MIKROTIK_TOOLSET_PROFILE`, default `full`) or per HTTP RBAC
 ### Double-Lock & 24 Permanently Blocked Destructive Menus
 Even with `MIKROTIK_ENABLE_MUTATIONS=true` + per-router `allow_writes: true` armed:
 - Every LIFO inverse command is wrapped in `:do { ... } on-error={}` + `/system/scheduler remove`, using empty-string `PATCH` during active `ip/service` compensation, preserving ordered firewall/routing/queue positions (including 2-rule tail-chain `place-before=*NEXT_ID` anchors, excluding `dynamic` rows), sorting narrowed rollback scheduler steps in true LIFO order, applying proportional LIFO cleanup timeouts (`>= 15s` or `steps * 5s`), handling HTTP `500` `INSUFFICIENT_POLICY` definitively, and detecting `SAFE_MODE_ALREADY_REVERTED`.
-- Adaptive approval (`MIKROTIK_APPROVAL_MODE`: `auto` | `elicitation-required` | `code-only`) prompts interactive UI `elicitation` on `stdio` clients while falling back cleanly to `confirmation_code` on Stateless HTTP.
-- **24 destructive menus** (`system/reset-configuration`, `system/license`, `disk/format-drive`, `user`, `certificate`, `system/reboot`, `system/shutdown`, `system/backup`, `system/package`, `system/console`, `system/clock`, `system/routerboard/settings`, `file`, `console`, `import`, `system/script`, `system/scheduler`, `snmp/community`, `container`, `container/envs`, `ip/ipsec/key`, `tool/fetch`, `tool/e-mail`, `tool/sms`) and all `on-*` / `*-script` attributes are **unconditionally rejected**.
+- Adaptive approval (`MIKROTIK_APPROVAL_MODE`: `auto` | `elicitation-required` | `code-only`) prompts interactive UI `elicitation` on `stdio` clients while falling back cleanly to `confirmation_code` on Stateless HTTP, and separates fail-closed elicitation error codes (`ELICITATION_DECLINED`, `ELICITATION_CANCELED`, `ELICITATION_UNAVAILABLE_ON_TRANSPORT`, `ELICITATION_TRANSPORT_ERROR`) across `apply_planned_change` and `reconnect_pppoe_session` for headless/daemon hosts.
+- **15 Curated Singletons & Strict-Boolean `on-link`:** `CANONICAL_SINGLETON_MENUS` covers `15` safe-mutable RouterOS v7 singletons (including `ipv6/nd/prefix/default`, `interface/bridge/settings`, `ip/dhcp-server/config`, `system/ntp/server`) with actionable `SINGLETON_REQUIRES_POST_SET` / `SINGLETON_DELETE_UNSUPPORTED` errors on `PATCH`/`DELETE`, and allowlists strictly boolean `on-link` (`yes|no|true|false`, RFC 4861, `SAFE_NON_SCRIPT_MENU_ATTRS`) exclusively on `ipv6/nd/prefix` and `ipv6/nd/prefix/default` while keeping non-boolean values and all real `on-*` / `*-script` attributes fail-closed (`-32602`).
+- **24 destructive menus** (`system/reset-configuration`, `system/license`, `disk/format-drive`, `user`, `certificate`, `system/reboot`, `system/shutdown`, `system/backup`, `system/package`, `system/console`, `system/clock`, `system/routerboard/settings`, `file`, `console`, `import`, `system/script`, `system/scheduler`, `snmp/community`, `container`, `container/envs`, `ip/ipsec/key`, `tool/fetch`, `tool/e-mail`, `tool/sms`) and all real `on-*` / `*-script` attributes are **unconditionally rejected**.
 
 ---
 

@@ -20,7 +20,7 @@ La Familia 11X coordina la evolución multi-repositorio mediante **dos repositor
 | Plano de Control | Alcance | Repositorios Gestionados | Guardias Permanentes | Artefactos Clave |
 | :--- | :--- | :---: | :---: | :--- |
 | **[`tecno-consultores/qa-11x-ecosystem`](https://github.com/tecno-consultores/qa-11x-ecosystem)** (`MIT`) | Motor de verificación QA-11X, satélites, benchmarks, cumplimiento y UI | **`10` repos** | `R1–R6` (`11` contratos compartidos) | `ROADMAP.{md,es.md}`, `CONTRACTS.{md,es.md}`, `CHANGELOG.{md,es.md}`, specs EARS cross-repo, `AGENTS.md`, `tests/lab/` |
-| **[`tecno-consultores/ops-11x-ecosystem`](https://github.com/tecno-consultores/ops-11x-ecosystem)** (`MIT`) | Motor Ops-11X, HostGrid, MCPs standalone de flota, `mygit`, 5 labs Ground-Truth y portal | **`13` repos** (`11` `tecno-consultores/*` + `2` `sinfallas/*` gobernados) | `G1–G5` (`7` contratos compartidos) | `ROADMAP.{md,es.md}`, `CONTRACTS.{md,es.md}`, `CHANGELOG.{md,es.md}`, `architecture/ops-11x-ecosystem.calm.json` (`8/8/5`), specs EARS cross-repo, `AGENTS.md`, `tests/lab/` |
+| **[`tecno-consultores/ops-11x-ecosystem`](https://github.com/tecno-consultores/ops-11x-ecosystem)** (`MIT`) | Motor Ops-11X, HostGrid, MCPs standalone de flota, `mygit`, `myapt`, `8` labs Ground-Truth y portal | **`17` repos** (`15` `tecno-consultores/*` + `2` `sinfallas/*` gobernados) | `G1–G5` + `LIC-ISO` (`scripts/pre_release_guard.py`, `7` contratos compartidos) | `ROADMAP.{md,es.md}`, `CONTRACTS.{md,es.md}`, `CHANGELOG.{md,es.md}`, `architecture/ops-11x-ecosystem.calm.json` (`8/8/5`), E2E encadenado de federación offline, specs EARS cross-repo, `AGENTS.md`, `tests/lab/` |
 
 ### Vetos Estrictos Anti-Bloat de los Planos de Control
 
@@ -31,31 +31,32 @@ La Familia 11X coordina la evolución multi-repositorio mediante **dos repositor
 
 ---
 
-## 2. Inventario Oficial de los 13 Repositorios de `ops-11x-ecosystem`
+## 2. Inventario Oficial de los 17 Repositorios de `ops-11x-ecosystem`
 
-Complementando el [inventario de `10` repositorios de `qa-11x-ecosystem`](../qa-11x/repos/qa-11x-ecosystem.md), `ops-11x-ecosystem` gobierna los siguientes `13` repositorios en tres zonas de licencia SPDX aisladas:
+Complementando el [inventario de `10` repositorios de `qa-11x-ecosystem`](../qa-11x/repos/qa-11x-ecosystem.md), `ops-11x-ecosystem` gobierna los siguientes `17` repositorios activos en tres zonas de licencia SPDX aisladas:
 
 | Rol | Repositorio | Licencia (SPDX) | Canal(es) de Distribución |
 | :--- | :--- | :---: | :--- |
-| **Plano de Control** | [`tecno-consultores/ops-11x-ecosystem`](https://github.com/tecno-consultores/ops-11x-ecosystem) | `MIT` | Git (gobernanza `DOCS_ONLY`) |
-| **Motor Núcleo** | [`tecno-consultores/ops-11x`](https://github.com/tecno-consultores/ops-11x) | `MIT` | PyPI (`ops-11x`), npmjs (`@sinfallas/mcp-ops-11x`) + MCP Registry, Docker Hub (`sinfallas/base-ops-11x`), Launchpad PPA |
+| **Plano de Control** | [`tecno-consultores/ops-11x-ecosystem`](https://github.com/tecno-consultores/ops-11x-ecosystem) | `MIT` | Git (gobernanza `DOCS_ONLY`, `scripts/pre_release_guard.py`, E2E encadenado de federación) |
+| **Motor Núcleo** | [`tecno-consultores/ops-11x`](https://github.com/tecno-consultores/ops-11x) | `MIT` | PyPI (`ops-11x`), npmjs (`@sinfallas/mcp-ops-11x`) + MCP Registry, Docker Hub multi-arch (`sinfallas/base-ops-11x`), Launchpad PPA |
 | **Control Plane Día 2** | [`tecno-consultores/HostGrid`](https://github.com/tecno-consultores/HostGrid) | **`GPL-3.0-only`** | GitHub Releases (binarios Go estáticos, SBOM CycloneDX 1.5, `SHA256SUMS`), Launchpad PPA `.deb` (`ppa:sinfallas/stuff`: `hostgrid-agent`, `hostgrid-relay`), Docker Hub multi-arch (`sinfallas/hostgrid-{server,web,relay}`) |
-| **MCP Hipervisor** | [`tecno-consultores/mcp-proxmox-rest`](https://github.com/tecno-consultores/mcp-proxmox-rest) | `MIT` | npmjs (`@sinfallas/mcp-proxmox-rest`) + Official MCP Registry (`29` tools) |
-| **MCP Red** | [`tecno-consultores/mcp-mikrotik-rest`](https://github.com/tecno-consultores/mcp-mikrotik-rest) | `MIT` | npmjs (`@sinfallas/mcp-mikrotik-rest`) + Official MCP Registry (`29` tools) |
-| **MCP Proxy Perimetral** | [`tecno-consultores/mcp-nginx-proxy-manager`](https://github.com/tecno-consultores/mcp-nginx-proxy-manager) | `MIT` | npmjs (`@sinfallas/mcp-nginx-proxy-manager`) + Official MCP Registry (`39` tools) |
-| **MCP Registro Contenedores** | [`tecno-consultores/mcp-dockerhub-rest`](https://github.com/tecno-consultores/mcp-dockerhub-rest) | `MIT` | npmjs (`@sinfallas/mcp-dockerhub-rest`) + Official MCP Registry (`36` tools) |
+| **MCP Hipervisor** | [`tecno-consultores/mcp-proxmox-rest`](https://github.com/tecno-consultores/mcp-proxmox-rest) | `MIT` | npmjs (`@sinfallas/mcp-proxmox-rest`) + Official MCP Registry (`30` tools) |
+| **MCP Red** | [`tecno-consultores/mcp-mikrotik-rest`](https://github.com/tecno-consultores/mcp-mikrotik-rest) | `MIT` | npmjs (`@sinfallas/mcp-mikrotik-rest`) + Official MCP Registry (`30` tools) |
+| **MCP Proxy Perimetral** | [`tecno-consultores/mcp-nginx-proxy-manager`](https://github.com/tecno-consultores/mcp-nginx-proxy-manager) | `MIT` | npmjs (`@sinfallas/mcp-nginx-proxy-manager`) + Official MCP Registry (`40` tools) |
+| **MCP Registro Contenedores** | [`tecno-consultores/mcp-dockerhub-rest`](https://github.com/tecno-consultores/mcp-dockerhub-rest) | `MIT` | npmjs (`@sinfallas/mcp-dockerhub-rest`) + Official MCP Registry (`37` tools) |
 | **Par GitOps** | [`sinfallas/mygit`](https://github.com/sinfallas/mygit) | **`GPL-2.0-only`** | PyPI (`mygit-cli`), GitHub Releases, Launchpad PPA (`ppa:sinfallas/stuff`) |
 | **CLI APT Paralela** | [`tecno-consultores/myapt`](https://github.com/tecno-consultores/myapt) | `MIT` | Solo `.deb` en Launchpad PPA (`ppa:sinfallas/stuff`, `Architecture: all`, Guardia `G5`) |
-| **Laboratorio Ground-Truth** | [`tecno-consultores/ops-11x-lab`](https://github.com/tecno-consultores/ops-11x-lab) | `MIT` | Clon Git local + Docker Regla Cero (`7` escenarios) |
+| **Laboratorio Ground-Truth** | [`tecno-consultores/ops-11x-lab`](https://github.com/tecno-consultores/ops-11x-lab) | `MIT` | Clon Git local + Docker Regla Cero (`8` escenarios) |
 | **Laboratorio Ground-Truth** | [`tecno-consultores/hostgrid-lab`](https://github.com/tecno-consultores/hostgrid-lab) | **`GPL-3.0-only`** | Clon Git local + Docker Regla Cero (`7` escenarios) |
-| **Laboratorio Ground-Truth** | [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) | `MIT` | Clon Git local + Docker Regla Cero (`7` escenarios) |
-| **Laboratorio Ground-Truth** | [`tecno-consultores/mcp-mikrotik-lab`](https://github.com/tecno-consultores/mcp-mikrotik-lab) | `MIT` | Clon Git local + Docker Regla Cero (`7` escenarios) |
-| **Laboratorio Ground-Truth** | [`tecno-consultores/mcp-dockerhub-lab`](https://github.com/tecno-consultores/mcp-dockerhub-lab) | `MIT` | Clon Git local + Docker Regla Cero (`6` escenarios, `QA-LAB-11X-STD`) |
+| **Laboratorio Ground-Truth** | [`tecno-consultores/mcp-proxmox-lab`](https://github.com/tecno-consultores/mcp-proxmox-lab) | `MIT` | Clon Git local + Docker Regla Cero (`9` escenarios offline + `live` opt-in) |
+| **Laboratorio Ground-Truth** | [`tecno-consultores/mcp-mikrotik-lab`](https://github.com/tecno-consultores/mcp-mikrotik-lab) | `MIT` | Clon Git local + Docker Regla Cero (`8` escenarios) |
+| **Laboratorio Ground-Truth** | [`tecno-consultores/mcp-nginx-proxy-manager-lab`](https://github.com/tecno-consultores/mcp-nginx-proxy-manager-lab) | `MIT` | Clon Git local + Docker Regla Cero (`6` escenarios, `QA-LAB-11X-STD`) |
+| **Laboratorio Ground-Truth** | [`tecno-consultores/mcp-dockerhub-lab`](https://github.com/tecno-consultores/mcp-dockerhub-lab) | `MIT` | Clon Git local + Docker Regla Cero (`7` escenarios, `QA-LAB-11X-STD`) |
 | **Laboratorio Ground-Truth** | [`sinfallas/mygit-lab`](https://github.com/sinfallas/mygit-lab) | **`GPL-2.0-only`** | Clon Git local + Docker Regla Cero (`6` escenarios) |
 | **Laboratorio Ground-Truth** | [`tecno-consultores/myapt-lab`](https://github.com/tecno-consultores/myapt-lab) | `MIT` | Clon Git local + Docker Regla Cero (`QA-LAB-11X-STD`, Grupos `A–F`) |
 | **Portal Público** | [`tecno-consultores/ops-11x-website`](https://github.com/tecno-consultores/ops-11x-website) | `MIT` | Cloudflare Pages (`https://ops-11x.tecnoconsultores.net/`) |
 
-*(Adición planificada en Wave 2: repositorio standalone `tecno-consultores/mcp-nginx-proxy-manager-lab` para llevar la cobertura operativa de Ground-Truth Labs a `6/6` productos.)*
+*(Los `8/8` laboratorios Ground-Truth Ops/CLI pasan offline a lo largo de `85/85` escenarios verificados.)*
 
 ---
 
@@ -63,7 +64,7 @@ Complementando el [inventario de `10` repositorios de `qa-11x-ecosystem`](../qa-
 
 ### Aislamiento Estricto de Licencias SPDX (`MIT` ↔ `GPL-3.0-only` ↔ `GPL-2.0-only`)
 
-- **Zona `MIT`:** Los `10` repositorios `QA-11X`, `docs-11x`, `ops-11x-ecosystem`, `ops-11x`, `ops-11x-lab`, `ops-11x-website`, `mcp-dockerhub-rest`, `mcp-dockerhub-lab`, `mcp-proxmox-rest`, `mcp-proxmox-lab`, `mcp-mikrotik-rest`, `mcp-mikrotik-lab`, `mcp-nginx-proxy-manager`, `myapt` y `myapt-lab`.
+- **Zona `MIT`:** Los `10` repositorios `QA-11X`, `docs-11x`, `ops-11x-ecosystem`, `ops-11x`, `ops-11x-lab`, `ops-11x-website`, `mcp-dockerhub-rest`, `mcp-dockerhub-lab`, `mcp-proxmox-rest`, `mcp-proxmox-lab`, `mcp-mikrotik-rest`, `mcp-mikrotik-lab`, `mcp-nginx-proxy-manager`, `mcp-nginx-proxy-manager-lab`, `myapt` y `myapt-lab`.
 - **Zona `GPL-3.0-only`:** `HostGrid` y `hostgrid-lab`. Intercambia datos con repositorios `MIT` estrictamente mediante artefactos locales `0600` JSON/SARIF (Proxmox Federation Bundle v1 y SARIF 2.1.0 redactado `SEC-06`) — **cero librerías compartidas o código copiado**.
 - **Zona `GPL-2.0-only`:** `mygit` y `mygit-lab`. Se invoca estrictamente como binario CLI externo (`mygit --json`) — **cero importaciones de código Python entre zonas de licencia**.
 

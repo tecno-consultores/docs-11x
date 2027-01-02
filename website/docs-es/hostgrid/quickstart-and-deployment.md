@@ -57,7 +57,9 @@ docker compose --env-file deploy/.env \
 
 ## 2. Instalación de Paquetes `.deb` desde Launchpad PPA y Binarios Estáticos en Hosts Linux
 
-Los paquetes Linux `.deb` para `hostgrid-agent` y `hostgrid-relay` se construyen **exclusivamente en Launchpad.net** (`ppa:sinfallas/stuff`, verificados en buildd Go `1.22` sobre Ubuntu 20.04–26.04 — cero constructores locales de paquetes Linux):
+Los paquetes Linux `.deb` para `hostgrid-agent` y `hostgrid-relay` se construyen **exclusivamente en Launchpad.net** (`ppa:sinfallas/stuff`, `debhelper-compat (= 12)`, `Multi-Arch: foreign`, verificados en buildd Go `1.22` sobre Ubuntu 20.04–26.04 con `go test ./...` offline vía `-buildvcs=false` — cero constructores locales de paquetes Linux):
+- `hostgrid-relay` distribuye `relay.env.example` canónico (con las 6 variables de ajuste del relay) bajo `/usr/share/hostgrid-relay/relay.env.example` (cumpliendo la Política Debian §12.3 en imágenes mínimas/cloud con `path-exclude=/usr/share/doc/*`, además de copia en `/usr/share/doc/hostgrid-relay/examples/relay.env.example`) y siembra `/etc/hostgrid/relay.env` (`0640 root:hostgrid`) con guardas anti-symlink.
+- Ambas unidades systemd endurecen `ConditionPathExists` y `StartLimit*` (preservando `UMask=0022` en el agente), el script SysVinit de `hostgrid-agent` emplea `$remote_fs` + `/run/hostgrid-agent.pid` + `force-reload` y las actualizaciones preservan la habilitación de servicios.
 
 ```bash
 # Hosts Ubuntu / Debian vía Launchpad PPA (canal exclusivo .deb para Linux;

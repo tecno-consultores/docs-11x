@@ -62,7 +62,7 @@ La invocación interactiva sin argumentos imprime ayuda concisa y sale con `0` s
 | `mcp-config` | Emite un bloque JSON `mcpServers` listo para copiar. |
 | `export-compliance --output-dir <dir>` | Exporta el reporte de postura SARIF 2.1.0 `0600` redactado (`SEC-06`) + sidecar `.sha256` portable por nombre base (admitiendo `baseline_file` y `ed25519_public_key_file` para evaluar la deriva `HUB-SEC-016`). |
 | `repo` | Inspecciona o gestiona repositorios de Docker Hub (listado, detalle, metadatos y privacidad). |
-| `tag` | Lista, inspecciona, compara manifiestos OCI o verifica tags `OPS-IMG-SYNTHETIC-DIGEST` + `N-1`. |
+| `tag` | Lista, inspecciona, compara manifiestos OCI, compara attestations SBOM/DSSE OCI 1.1 (`tag sbom-diff`) o verifica tags `OPS-IMG-SYNTHETIC-DIGEST` + `N-1`. |
 | `prune` | Genera o inspecciona planes Safe Mode de poda por política (`keep_last >= 2`, `D1`–`D3`, `D8`). |
 | `plan execute <archivo-plan>` | Ejecuta un plan Safe Mode HMAC-SHA256 portable entre procesos CLI independientes usando `DOCKERHUB_PLAN_SIGNING_SECRET` y el diario anti-replay `0600` (`DOCKERHUB_PLAN_JOURNAL_FILE`). |
 | `audit` | Ejecuta auditorías de postura `HUB-SEC-001..016` y diffs de drift del namespace (`0600`); `audit --sarif` reenvía `baseline_file` / `ed25519_public_key_file` y sale con `5` cuando `summary.fail > 0`. |
@@ -72,4 +72,4 @@ La invocación interactiva sin argumentos imprime ayuda concisa y sale con `0` s
 !!! warning "Valores Estrictos de Endurecimiento (Lista Operativa)"
     Quienes automaticen `mcp-dockerhub-rest` deben considerar seis comportamientos fail-closed: (1) la E/S de archivos sobre Streamable HTTP exige `DOCKERHUB_DATA_DIR` (y `dockerhub:mutate`/`dockerhub:admin` para escrituras); (2) `POST /mcp` rechaza arreglos batch JSON-RPC con HTTP `400`; (3) `hub_delete_tag_plan` sobre un solo tag lanza `GUARDRAIL_BLOCKED` (salida `6`) en tags protegidos por `D2`/`D3`; (4) `HUB-SEC-016` verifica un `baseline_file` con hash/firma (reenviado en `hub_export_compliance_sarif`, `audit --sarif` y `export-compliance`) en lugar de aceptar un booleano `drift_detected`; (5) `audit --sarif` termina con código `5` cuando `summary.fail > 0`; y (6) `POST /mcp` exige `dockerhub:read`, devolviendo `403 Forbidden` a principales solo-métricas (`dockerhub:metrics`) o sin alcances RBAC.
 
-Volver a [Visión General Docker Hub MCP](index.md) · [Catálogo MCP (`173` Herramientas)](../mcp/index.md) · [Mapa del Ecosistema y `mcp_config.json`](../integration/ecosystem-map-and-setup.md).
+Volver a [Visión General Docker Hub MCP](index.md) · [Catálogo MCP (`177` Herramientas)](../mcp/index.md) · [Mapa del Ecosistema y `mcp_config.json`](../integration/ecosystem-map-and-setup.md).

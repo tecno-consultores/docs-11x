@@ -9,7 +9,7 @@
 
 ## Ubuntu 24.04 LTS y Ubuntu 26.04 LTS (PPA Launchpad DEB822 Nativo + `myapt`)
 
-Los paquetes `.deb` oficiales se publican en Launchpad en [ppa:sinfallas/stuff](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff) mediante `.sources` DEB822 nativo con la huella OpenPGP v4 fijada `6CBDF4AC1D98F36A67068B77AF4A89A7FBBEBFF2` (cero `software-properties-common`, cero `add-apt-repository`):
+Los paquetes `.deb` oficiales (`Architecture: all`, `Multi-Arch: foreign`, dependencias de compilación `python3-wheel` + `python3-pytest <!nocheck>`, `preinst` acotado a `< 2.0.0-1` con guarda de symlinks y soporte `${DPKG_ROOT}`, autocompletados `bash`/`zsh`/`fish` y manpage verificada con `groff`) se publican en Launchpad en [ppa:sinfallas/stuff](https://launchpad.net/~sinfallas/+archive/ubuntu/stuff) mediante `.sources` DEB822 nativo con la huella OpenPGP v4 fijada `6CBDF4AC1D98F36A67068B77AF4A89A7FBBEBFF2` (cero `software-properties-common`, cero `add-apt-repository`):
 
 ```bash
 sudo install -d -m 0755 /etc/apt/keyrings

@@ -630,7 +630,7 @@ def test_req_011_to_req_014_proxmox_mcp_and_mygit_consolidation() -> None:
         assert "mygit/index.md" in home_text
         assert "@sinfallas/mcp-proxmox-rest" in mcp_text
         assert "@sinfallas/mcp-mikrotik-rest" in mcp_text
-        assert "173" in mcp_text
+        assert "177" in mcp_text
         assert mikrotik_url in mk_index
         assert "mcp-mikrotik-rest.tecnoconsultores.net" not in mk_index
         assert "mcp-mikrotik-rest.tecnoconsultores.net" not in home_text
@@ -1143,8 +1143,8 @@ def test_req_028_ops_mikrotik_proxmox_docs_sync_parity() -> None:
         assert "GHCR" not in px_dep
         assert "`tofu`" not in px_cis
         assert "PBS-BAK-01..05" in px_cis
-        assert "`15`" in px_tools
-        assert "`13`" in px_tools
+        assert "`16`" in px_tools
+        assert "`14`" in px_tools
         assert "2375/2376" in ops_eng
         assert "OPS11X_DRIFT_ALLOW_PORTS" in ops_sec
         assert "OPS11X_COSIGN_PUBLIC_KEY" in ops_sec
@@ -1201,9 +1201,9 @@ def test_req_030_proxmox_mcp_v120_docs_grounding_and_qa11x_parity() -> None:
         )
         dl = (docs_root / "downloads.md").read_text(encoding="utf-8")
 
-        assert "`173`" in home
-        assert "`173`" in mcp_idx
-        assert "`173`" in dl
+        assert "`177`" in home
+        assert "`177`" in mcp_idx
+        assert "`177`" in dl
         assert "@sinfallas/mcp-proxmox-rest" in mcp_idx
         assert "@sinfallas/mcp-proxmox-rest" in p_idx
         assert "proxmox_search_docs" in p_idx
@@ -1212,11 +1212,11 @@ def test_req_030_proxmox_mcp_v120_docs_grounding_and_qa11x_parity() -> None:
         assert "proxmox_get_doc_topic" in p_tools
         assert "apidoc.js" in p_tools
         assert "source: 'local_node'" in p_tools
-        assert "`29`" in p_tools
-        assert "`15`" in p_tools
-        assert "`12`" in p_tools
-        assert "`10`" in p_tools
+        assert "`30`" in p_tools
+        assert "`16`" in p_tools
         assert "`13`" in p_tools
+        assert "`10`" in p_tools
+        assert "`14`" in p_tools
         assert "Strict-Transport-Security" in p_dep
         assert "GET /metrics" in p_dep
         assert "mcp_proxmox_http_requests_total" in p_dep
@@ -1225,7 +1225,7 @@ def test_req_030_proxmox_mcp_v120_docs_grounding_and_qa11x_parity() -> None:
         assert "docker-compose.chaos.yml" in p_dep
         assert "@sinfallas/mcp-proxmox-rest@latest" in eco
         assert "@sinfallas/mcp-proxmox-rest@1.1.0" not in eco
-        assert "`173`" in eco
+        assert "`177`" in eco
 
 
 def test_req_031_to_req_036_hostgrid_onboarding_and_compact_llms() -> None:
@@ -1376,15 +1376,15 @@ def test_req_037_to_req_041_nginx_proxy_manager_mcp_onboarding() -> None:
         assert "npm_certificate_expiry_timestamp_seconds" in npm_cli
         assert "init-inventory" in npm_cli
         assert "nginx-proxy-manager-mcp/index.md" in home
-        assert "`173`" in home
+        assert "`177`" in home
         assert "../nginx-proxy-manager-mcp/index.md" in ops_idx
         assert "@sinfallas/mcp-nginx-proxy-manager" in mcp_idx
-        assert "`173`" in mcp_idx
+        assert "`177`" in mcp_idx
         assert "../nginx-proxy-manager-mcp/index.md" in playbook
         assert "npm_export_compliance_sarif" in int_idx
         assert '"nginx-proxy-manager"' in eco
         assert "@sinfallas/mcp-nginx-proxy-manager@latest" in eco
-        assert "`173`" in hg_sec
+        assert "`177`" in hg_sec
         assert "nginx-proxy-manager-mcp/index.md" in dl
 
     llms_txt = (DOCS_ROOT / "llms.txt").read_text(encoding="utf-8")
@@ -2039,7 +2039,7 @@ def test_qa11x_backlog_wave_and_dockerhub_mcp_en_es_parity() -> None:
         assert "serve --transport http" in dh_cli
         assert "mcp-dockerhub-lab" in labs
         assert "@sinfallas/mcp-dockerhub-rest" in mcp_idx
-        assert "`173`" in mcp_idx
+        assert "`177`" in mcp_idx
 
     assert check_evergreen_markdown("Install `Docker Hub MCP v1.0.0`", "en/bad.md")
     assert check_evergreen_markdown("Run `mcp-dockerhub-lab v1.0.0`", "en/bad.md")
@@ -2191,7 +2191,7 @@ def test_qa11x_docker_images_catalog_en_es_parity() -> None:
             encoding="utf-8"
         )
         assert all(tok in catalog for tok in expected_tokens)
-        assert "`amd64` *" in catalog
+        assert "`amd64`, `arm64`" in catalog
         assert "docker-images.md" in (docs_root / "qa-11x" / "index.md").read_text(
             encoding="utf-8"
         )
@@ -3392,7 +3392,7 @@ def test_2026_12_30_proposals_wave_dockerhub_mikrotik_qa11x_and_hostgrid_en_es_e
                     "assertNotRetiredEndpoint",
                     "compareCodeUnits",
                     "propertyAndFuzz.test.ts",
-                    "27",
+                    "29",
                     "mcp_dockerhub_http_requests_total",
                     "test/harness.test.mjs",
                 ),
@@ -3823,4 +3823,143 @@ def test_2026_12_31_proposals_wave_en_es_evergreen_parity() -> None:
         )
         for text, required in checks:
             assert all(tok in text for tok in required)
+            assert all(bad not in text for bad in forbidden)
+
+
+def test_2027_01_01_proposals_wave_en_es_evergreen_parity() -> None:
+    """2027-01-01 proposals wave: 177 MCP tools, 17 Ops-11X repos, PDM 1.0 GA + guest blueprints, MikroTik guided group_by/mTLS/waves, NPM batch audit + lab, Docker Hub SBOM diff + OCI v1.1, and Launchpad PPA Waves 3-4 hardening EN/ES evergreen parity."""
+    forbidden = (
+        "docs/specs/",
+        "v3.2.0",
+        "v3.1.1",
+        "v1.3.0",
+        "v2.2.0",
+        "2.1.2-3",
+        "0.3.3-3",
+    )
+    for docs_root in (DOCS_ROOT, DOCS_ES_ROOT):
+        dev_idx = (docs_root / "development" / "index.md").read_text(encoding="utf-8")
+        labs = (docs_root / "development" / "laboratories.md").read_text(
+            encoding="utf-8"
+        )
+        mk_tools = (docs_root / "mikrotik-mcp" / "tools-and-profiles.md").read_text(
+            encoding="utf-8"
+        )
+        mk_cis = (docs_root / "mikrotik-mcp" / "cis-cve-and-drift.md").read_text(
+            encoding="utf-8"
+        )
+        mk_cli = (docs_root / "mikrotik-mcp" / "setup-http-and-cli.md").read_text(
+            encoding="utf-8"
+        )
+        px_idx = (docs_root / "proxmox-mcp" / "index.md").read_text(encoding="utf-8")
+        px_tools = (docs_root / "proxmox-mcp" / "tools-and-profiles.md").read_text(
+            encoding="utf-8"
+        )
+        px_dep = (docs_root / "proxmox-mcp" / "deployment-and-semaphore.md").read_text(
+            encoding="utf-8"
+        )
+        npm_tools = (
+            docs_root / "nginx-proxy-manager-mcp" / "tools-and-profiles.md"
+        ).read_text(encoding="utf-8")
+        dh_idx = (docs_root / "dockerhub-mcp" / "index.md").read_text(encoding="utf-8")
+        dh_tools = (docs_root / "dockerhub-mcp" / "tools-and-profiles.md").read_text(
+            encoding="utf-8"
+        )
+        ops_pkg = (docs_root / "ops-11x" / "packaging-launchpad.md").read_text(
+            encoding="utf-8"
+        )
+        hg_qs = (docs_root / "hostgrid" / "quickstart-and-deployment.md").read_text(
+            encoding="utf-8"
+        )
+        myapt_idx = (docs_root / "myapt" / "index.md").read_text(encoding="utf-8")
+        mygit_inst = (
+            docs_root / "mygit" / "getting-started" / "installation.md"
+        ).read_text(encoding="utf-8")
+        qa_fs = (docs_root / "qa-11x" / "repos" / "qa-11x-fleet-sync.md").read_text(
+            encoding="utf-8"
+        )
+        qa_hub = (docs_root / "qa-11x" / "repos" / "qa-11x-hub.md").read_text(
+            encoding="utf-8"
+        )
+        qa_cb = (
+            docs_root / "qa-11x" / "repos" / "qa-11x-compliance-bundle.md"
+        ).read_text(encoding="utf-8")
+
+        checks = (
+            (
+                dev_idx,
+                (
+                    "`17`",
+                    "mcp-nginx-proxy-manager-lab",
+                    "scripts/pre_release_guard.py",
+                    "LIC-ISO",
+                    "85/85",
+                ),
+            ),
+            (
+                labs,
+                (
+                    "mcp-nginx-proxy-manager-lab",
+                    "PDM 1.0 GA",
+                    "tombstones",
+                    "SBOM",
+                    "85/85",
+                ),
+            ),
+            (
+                mk_tools,
+                (
+                    "mikrotik_plan_maintenance_waves",
+                    "group_by",
+                    "summary_only",
+                    "CANONICAL_SINGLETON_MENUS",
+                    "SAFE_NON_SCRIPT_MENU_ATTRS",
+                    "`30`",
+                ),
+            ),
+            (mk_cis, ("CIS-1.16", "CIS-3.10")),
+            (
+                mk_cli,
+                (
+                    "MIKROTIK_TLS_CLIENT_CERT_FILE",
+                    "MCP_HTTP_JWT_JWKS_URL",
+                    "--approval-mode",
+                ),
+            ),
+            (px_idx, ("pdmCollector.ts", "PDMAPIToken", "`30`")),
+            (px_tools, ("proxmox_export_guest_blueprint", "`30`")),
+            (px_dep, ("export-blueprint", "guest-blueprint-v1")),
+            (npm_tools, ("npm_batch_fleet_audit", "`40`", "`25`")),
+            (dh_idx, ("DOCKERHUB_OCI_EXTRA_REGISTRIES", "`37`")),
+            (
+                dh_tools,
+                (
+                    "hub_diff_sbom_attestations",
+                    "`37`",
+                    "`20`",
+                ),
+            ),
+            (
+                ops_pkg,
+                (
+                    "/usr/lib/ops-11x/",
+                    "/var/lib/ops-11x",
+                    "ops-deploy.authorized_keys",
+                    "OPS11X_DEPLOY_TIMEOUT",
+                ),
+            ),
+            (hg_qs, ("/usr/share/hostgrid-relay/relay.env.example", "UMask=0022")),
+            (
+                myapt_idx,
+                ("Multi-Arch: foreign", 'dpkg-statoverride --root="${DPKG_ROOT}"'),
+            ),
+            (mygit_inst, ("Multi-Arch: foreign", "python3-pytest <!nocheck>")),
+            (qa_fs, ("tarball_mode=1", "QA11X_COSIGN_BIN")),
+            (qa_hub, ("guard_non_root_host", "--allow-insecure-http")),
+            (qa_cb, ("pwd -P", "QA11X_COSIGN_BIN")),
+        )
+        for text, required in checks:
+            assert all(tok in text for tok in required), (
+                f"Missing token in check: {required}"
+            )
             assert all(bad not in text for bad in forbidden)
